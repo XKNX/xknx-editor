@@ -32,6 +32,7 @@ from editor_mcp.tools.project import (
     unsecured_ids,
 )
 from editor_mcp.tools.structure import new_ip_addresses
+from editor_mcp.unknown_names import unknown_names
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.plugins.project.bulk_edits import BulkEdits
 from xknxeditor.app.plugins.project.extended_copy import (
@@ -62,6 +63,16 @@ if TYPE_CHECKING:
 # for connecting, checking and restarting, and a part per symbol (a symbol takes about 6 s through
 # a KNXnet/IP tunnel; slower links need more).
 _SYMBOL_BASE_TIMEOUT = 180.0
+# What a pair of project_link_com_objects takes.
+_OBJECT_PAIR = (
+    *(
+        f"{side}_{key}"
+        for side in ("source", "target")
+        for key in ("node_id", "device_address", "com_object_ref_id")
+    ),
+    "address",
+    "name",
+)
 _SYMBOL_TIMEOUT_PER_SLOT = 10.0
 
 
@@ -927,6 +938,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         edits = BulkEdits(ctx.api)
         if target_line_address is not None:
+            if target_line_id is not None:
+                raise ToolError("pass target_line_id or target_line_address, not both")
             target_line_id = _line_id(target_line_address)
         targets = [
             t
@@ -1356,7 +1369,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {source_node_id | source_device_address, source_com_object_ref_id, target_node_id |
         target_device_address, target_com_object_ref_id, address?, name?}: each device by its
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
-        empty for the next free one, name or empty for the source object's name. An address that
+        empty for the next free one, name or empty for the source object's name. An unknown key
+        in any pair refuses the whole call and names the pair's index. An address that
         is no group address refuses the whole call; a pair whose address is in use is left out, and
         its error names the group address that has it, with its id. A pair whose objects shared a
         group address before the call is linked through another one all the same, and reported in
@@ -1372,6 +1386,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         secured automatically."""
         require_project(ctx)
         edits = BulkEdits(ctx.api)
+
+        for index, pair in enumerate(pairs):
+            if issue := unknown_names("keys", pair, _OBJECT_PAIR):
+                raise ToolError(f"pair {index}: {issue}")
 
         def _link() -> dict[str, Any]:
             specs: list[tuple[Any, Any, str, str]] = []

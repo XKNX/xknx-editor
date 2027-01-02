@@ -578,15 +578,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the rules of project_set_medium apply); ``latency_ms`` the network latency (400 LAN,
         1000 WLAN, 2000 WAN, 4000 Mobile, 8000 Satellite); ``multicast_address`` of the IP
         routing (224.0.0.0 to 239.255.255.255); ``security`` of the IP routing (On needs a
-        project password: it creates the backbone key); ``bus_connection`` "" for Automatic, or
+        project password: it creates the backbone key, as Auto does for a router commissioned
+        securely); ``bus_connection`` "" for Automatic, or
         the parameter of one of project_get_backbone's configured_connections or
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.
         All changes are one undo step (project_undo), except the security, which is not undone;
-        when one is refused, none is made. The devices whose
-        download writes the new latency, multicast address or backbone key get medium_config
-        among their pending_download_parts (project_list_devices). Returns
-        what project_get_backbone returns."""
+        when one is refused, none is made. The devices whose download writes the new latency,
+        multicast address, backbone key or that the routing is not secured any more get
+        medium_config among their pending_download_parts (project_list_devices). Returns what
+        project_get_backbone returns."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
@@ -948,8 +949,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Returns {items, count, total} in address order; each item has {group_address_id, group_address,
         name, senders, receivers}, senders and receivers being lists of {node_id,
-        individual_address, name}. A device that sends and receives is in both. The device of a
-        device or channel scope, and every device with with_group_objects=true, also has
+        individual_address, name}, name being the product's for a device without one of its own. A
+        device that sends and receives is in both. The device of a device or channel scope, and every device with with_group_objects=true, also has
         group_objects: the group objects it sends or receives with there, each {db_id, number,
         name, channel} with channel {id, name} or null (the channels come from the device's
         parameters, so with_group_objects is slower on a whole project). Use project_list_links
@@ -1018,14 +1019,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             else:
                 scope = Scope("all")
             hubs, _inside = in_scope(project_hubs(project), scope, rooms, objects)
-            devices = {d.node_id: d for d in project.devices}
+            devices = {
+                d.node_id: d for d in (*project.devices, *project.unloaded_devices)
+            }
 
             def entry(member: Member, index: int) -> dict[str, Any]:
                 d = devices.get(member.node_id)
                 out: dict[str, Any] = {
                     "node_id": member.node_id,
                     "individual_address": (d.individual_address or None) if d else None,
-                    "name": d.name if d else "",
+                    "name": d.display_name if d else "",
                 }
                 if with_group_objects or member.node_id == chosen:
                     own = group_objects(member.node_id)

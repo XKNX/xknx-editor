@@ -319,6 +319,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "pass exactly one of group_range_id or group_range (e.g. '1' or '1/2')"
             )
         printed = (group_range or "").strip().removesuffix("/*")
+        if group_range is not None and not printed:
+            # In free style no group has a printed address: an empty one would name the first.
+            raise ToolError(
+                "group_range is empty: pass a printed address like '1' or '1/2', or the "
+                "group_range_id from project_list_group_ranges (always in free style, whose "
+                "groups have no printed address)"
+            )
 
         def _find(nodes: list[Any]) -> Any:
             for r in nodes:
@@ -352,8 +359,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address below it, also one added later, then counts as having a value source in
         project_health. Kept in the project only, never exported. Identify the group by
         ``group_range_id`` (from project_list_group_ranges) OR ``group_range`` (its printed
-        address, "1" for a main group, "1/2" for a middle group). Undoable with project_undo.
-        Returns {id, address, name, written_by_another_program, written_by_another_program_from}
+        address, "1" for a main group, "1/2" for a middle group; groups in free style have none). Undoable with
+        project_undo. Returns {id, address, name, written_by_another_program, written_by_another_program_from}
         as project_list_group_ranges lists them."""
         require_project(ctx)
 

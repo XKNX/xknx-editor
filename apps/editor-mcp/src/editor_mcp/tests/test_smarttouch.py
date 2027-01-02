@@ -620,3 +620,55 @@ async def test_an_empty_name_an_item_does_not_take_is_told(
                 ],
             )
             assert result["results"][0]["status"] == status
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize("value", ["false", "true", 0, None])
+@pytest.mark.parametrize(
+    ("action", "param"),
+    [("set_alarms_enabled", "enabled"), ("set_mounting", "vertical")],
+)
+async def test_batch_takes_only_true_or_false_for_a_switch(
+    panel_server, action: str, param: str, value: object, dry_run: bool
+) -> None:
+    """The text "false" must not switch it on."""
+    server, project, node_id = panel_server
+    async with Client(server) as client:
+        before, panel = project.cursor, project.smarttouch(node_id)
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "edit_smarttouch",
+                    "params": {"node_id": node_id, "action": action, param: value},
+                }
+            ],
+            dry_run=dry_run,
+        )
+        assert f"{param} must be true or false (without quotes), not {value!r}" in [
+            entry.get("issue") or entry.get("error") for entry in result["results"]
+        ]
+        assert (project.cursor, project.smarttouch(node_id)) == (before, panel)
+
+
+async def test_batch_switches_the_alarms(panel_server) -> None:
+    server, project, node_id = panel_server
+    async with Client(server) as client:
+        for enabled in (True, False):
+            result = await _data(
+                client,
+                "project_batch",
+                operations=[
+                    {
+                        "op": "edit_smarttouch",
+                        "params": {
+                            "node_id": node_id,
+                            "action": "set_alarms_enabled",
+                            "enabled": enabled,
+                        },
+                    }
+                ],
+            )
+            assert result["failed"] == 0, result
+            assert project.smarttouch(node_id)["alarms_enabled"] is enabled

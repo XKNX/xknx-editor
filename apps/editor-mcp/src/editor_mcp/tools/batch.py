@@ -10,8 +10,9 @@ Atomic apply rolls back the project edits and restores history on the first fail
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import nullcontext, suppress
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Event, Timer
 from typing import TYPE_CHECKING, Any, cast, get_args
@@ -82,6 +83,7 @@ from editor_mcp.tools.structure import (
     set_function_type,
 )
 from editor_mcp.type_sizes import size_mismatches
+from editor_mcp.unknown_names import unknown_names
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
@@ -322,15 +324,6 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
 
 def _tool_op_issue(model: type[_ToolOp], params: dict[str, Any]) -> str | None:
     """Why ``params`` are none the op can take in any project, or None."""
-    unknown = [name for name in params if name not in model.model_fields]
-    if unknown:
-        hints = "".join(
-            _placeholder(params, name) for name in ("device", "ga") if name in unknown
-        )
-        return (
-            f"unknown params: {', '.join(unknown)}; allowed: "
-            f"{', '.join(model.model_fields)}{hints}"
-        )
     try:
         model.model_validate(params).check()
     except ValidationError as exc:
@@ -349,12 +342,21 @@ def _tool_op_issue(model: type[_ToolOp], params: dict[str, Any]) -> str | None:
     return None
 
 
-def _placeholder(p: dict[str, Any], name: str) -> str:
-    """The hint for a param named like the op list's placeholder ``name`` ("device", "ga")."""
-    if name not in p:
-        return ""
-    return (
+def _unknown_params_issue(operation: _Operation, params: dict[str, Any]) -> str | None:
+    """Which of ``params`` the op does not take, or None."""
+    optional = operation.optional
+    if isinstance(optional, Mapping):
+        action = params["action"]
+        if not isinstance(action, str) or action not in optional:
+            return None  # the op itself refuses the action
+        optional = (*_DEVICE, *optional[action])
+    issue = unknown_names("params", params, (*operation.required, *optional))
+    if issue is None:
+        return None
+    return issue + "".join(
         f"; {name!r} in the op list stands for that pair, it is not a param of its own"
+        for name in ("device", "ga")
+        if name in params
     )
 
 
@@ -418,13 +420,16 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
         params.get("dpt"), str | None
     ):
         return "dpt must be a text"
-    flag = _BOOLEANS.get(op)
+    if op == "edit_smarttouch":
+        flag = smarttouch.BOOLEANS.get(str(params.get("action")))
+    else:
+        flag = _BOOLEANS.get(op)
     if flag is not None:
         value = params.get(flag)
         if not isinstance(value, bool) and (
             value is not None or flag not in _NULL_BOOLEANS
         ):
-            return f"{flag} must be true or false"
+            return f"{flag} must be true or false (without quotes), not {value!r}"
     return None
 
 
@@ -453,7 +458,7 @@ def _try_operations(
                     copy.noticing_outgrown() as outgrown,
                     copy.noticing_size_mismatches() as mismatches,
                 ):
-                    made = handlers[operation["op"]][1](operation.get("params") or {})
+                    made = handlers[operation["op"]].run(operation.get("params") or {})
             except Exception as exc:
                 check_cancelled(cancel)
                 issue = str(exc)
@@ -476,15 +481,29 @@ def _try_operations(
     return results
 
 
-type _Handlers = dict[
-    str, tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]
-]
+# The pairs that name a device and a group address.
+_DEVICE = ("node_id", "device_address")
+_GA = ("group_address_id", "group_address")
+
+
+@dataclass(frozen=True)
+class _Operation:
+    """An op of project_batch. It takes the ``required`` and the ``optional`` params and no
+    others."""
+
+    required: tuple[str, ...]
+    # By action for an op whose params depend on it: what each takes besides the device.
+    optional: tuple[str, ...] | Mapping[str, tuple[str, ...]]
+    run: Callable[[dict[str, Any]], dict[str, Any]]
+
+
+type _Handlers = dict[str, _Operation]
 
 
 def _operations(
     ctx: McpContext, project: ProjectService, catalog: CatalogService
 ) -> _Handlers:
-    """The ops on ``project``, each with its required params."""
+    """The ops on ``project``, each with its params."""
 
     def _device(p: dict[str, Any], *, include_unloaded: bool = False) -> Any:
         """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
@@ -496,7 +515,6 @@ def _operations(
         if (node_id is None) == (device_address is None):
             raise ValueError(
                 "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
-                + _placeholder(p, "device")
             )
         if device_address is not None:
             devices: list[Device | UnloadedDevice] = list(project.devices)
@@ -534,7 +552,6 @@ def _operations(
         if (gid is None) == (g is None):
             raise ValueError(
                 "pass exactly one of group_address_id (int) or group_address (str, e.g. '10/1/2')"
-                + _placeholder(p, "ga")
             )
         if g is not None:
             ids = project.group_address_ids(g) if isinstance(g, str) else []
@@ -853,9 +870,9 @@ def _operations(
         if reason:
             raise ValueError(reason)
 
-    # op name -> (required params, handler). Handlers raise ValueError on bad input. The device
-    # identifier (node_id | device_address) is NOT in `required` because the op itself picks the
-    # right form and errors clearly; same for group_address_id | group_address on link.
+    # Handlers raise ValueError on bad input. The device identifier (node_id | device_address) is
+    # NOT in `required` because the op itself picks the right form and errors clearly; same for
+    # group_address_id | group_address on link.
     def _op_plugin(p: dict[str, Any], op: str) -> dict[str, Any]:
         device = _device(p)
         if op == "setup_plugin":
@@ -1106,108 +1123,209 @@ def _operations(
         )
 
     return {
-        "add_device": (("product_ref_id",), _op_add_device),
-        "rename_device": ((), _op_rename_device),
-        "move_device_to_segment": (("segment_id",), _op_move_device_to_segment),
-        "remove_device": ((), _op_remove_device),
-        "set_individual_address": (("address",), _op_set_individual_address),
-        "set_parameter": ((), _op_set_parameter),
-        "import_mdt_visucontrol": (("path",), _op_mdt_visucontrol),
-        "set_mdt_symbol": (("slot",), _op_mdt_symbol),
-        "load_mdt_default_symbols": ((), _op_mdt_defaults),
-        "import_mdt_symbol_library": (("path",), _op_mdt_import_library),
-        "import_mdt_default_library": (("path",), _op_mdt_import_defaults),
-        "restore_mdt_symbol": (("slot",), _op_mdt_restore),
-        "set_mdt_layout": (
-            ("page_number", "name", "orientation", "tiles"),
-            _op_mdt_layout,
+        "add_device": _Operation(
+            ("product_ref_id",), ("name", "space_id", "count"), _op_add_device
         ),
-        "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
-        "edit_smarttouch": (("action",), _op_edit_smarttouch),
-        "edit_carel": (("action",), _op_edit_carel),
-        "set_griesser": (("channels",), _op_set_griesser),
-        "edit_beg_dali": (("action",), _op_edit_beg_dali),
-        "edit_rcp": (("edits",), _op_edit_rcp),
-        "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
-        "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
-        "import_stored_plugin_config": (
+        "rename_device": _Operation(
             (),
-            lambda p: _op_plugin(p, "import_stored_plugin_config"),
+            (*_DEVICE, "name", "description", "expected_name", "expected_description"),
+            _op_rename_device,
         ),
-        "import_plugin_config": (
-            ("config_json",),
-            lambda p: _op_plugin(p, "import_plugin_config"),
+        "move_device_to_segment": _Operation(
+            ("segment_id",), _DEVICE, _op_move_device_to_segment
         ),
-        "set_plugin_parameter": (
+        "remove_device": _Operation((), _DEVICE, _op_remove_device),
+        "set_individual_address": _Operation(
+            ("address",), _DEVICE, _op_set_individual_address
+        ),
+        "set_parameter": _Operation(
+            (),
+            (
+                *_DEVICE,
+                "parameter_ref_id",
+                "parameter_id",
+                "label",
+                "subtree_id",
+                "tree_token",
+                "value_label",
+                "value",
+                "confirm",
+            ),
+            _op_set_parameter,
+        ),
+        "import_mdt_visucontrol": _Operation(("path",), _DEVICE, _op_mdt_visucontrol),
+        "set_mdt_symbol": _Operation(
+            ("slot",), (*_DEVICE, "grayscale_hex"), _op_mdt_symbol
+        ),
+        "load_mdt_default_symbols": _Operation(
+            (), (*_DEVICE, "new_library"), _op_mdt_defaults
+        ),
+        "import_mdt_symbol_library": _Operation(
+            ("path",), (*_DEVICE, "invert"), _op_mdt_import_library
+        ),
+        "import_mdt_default_library": _Operation(
+            ("path",), _DEVICE, _op_mdt_import_defaults
+        ),
+        "restore_mdt_symbol": _Operation(("slot",), _DEVICE, _op_mdt_restore),
+        "set_mdt_layout": _Operation(
+            ("page_number", "name", "orientation", "tiles"), _DEVICE, _op_mdt_layout
+        ),
+        "set_mdt_symbol_library": _Operation(
+            ("new_library",), _DEVICE, _op_mdt_library
+        ),
+        "edit_smarttouch": _Operation(
+            ("action",), smarttouch.ACTION_PARAMS, _op_edit_smarttouch
+        ),
+        "edit_carel": _Operation(("action",), carel.ACTION_PARAMS, _op_edit_carel),
+        "set_griesser": _Operation(
+            ("channels",),
+            (*_DEVICE, "library", "product", "motor", "from_channel"),
+            _op_set_griesser,
+        ),
+        "edit_beg_dali": _Operation(
+            ("action",), beg_dali.ACTION_PARAMS, _op_edit_beg_dali
+        ),
+        "edit_rcp": _Operation(("edits",), _DEVICE, _op_edit_rcp),
+        "edit_gira_smartsensor": _Operation(
+            ("edits",), _DEVICE, _op_edit_gira_smartsensor
+        ),
+        "setup_plugin": _Operation(
+            (), _DEVICE, lambda p: _op_plugin(p, "setup_plugin")
+        ),
+        "import_stored_plugin_config": _Operation(
+            (), _DEVICE, lambda p: _op_plugin(p, "import_stored_plugin_config")
+        ),
+        "import_plugin_config": _Operation(
+            ("config_json",), _DEVICE, lambda p: _op_plugin(p, "import_plugin_config")
+        ),
+        "set_plugin_parameter": _Operation(
             ("ref_id", "value"),
+            _DEVICE,
             lambda p: _op_plugin(p, "set_plugin_parameter"),
         ),
-        "edit_e64pro": (("revision", "edits"), _op_edit_e64pro),
-        "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
-        "edit_gira_dali": (("action",), _op_edit_gira_dali),
-        "edit_gira_gateway": (("action",), _op_edit_gira_gateway),
-        "edit_siemens_dali2": (("action", "short_address"), _op_edit_siemens_dali2),
-        "set_com_object_flag": (
-            ("com_object_ref_id", "flag", "value"),
-            _op_set_com_object_flag,
+        "edit_e64pro": _Operation(
+            ("revision", "edits"), (*_DEVICE, "channel"), _op_edit_e64pro
         ),
-        "set_com_object_acknowledgement": (
+        "import_insta_dgwd": _Operation(
+            ("revision", "xml"), _DEVICE, _op_import_insta_dgwd
+        ),
+        "edit_gira_dali": _Operation(
+            ("action",),
+            (
+                *_DEVICE,
+                "line",
+                "short_address",
+                "target_short_address",
+                "group",
+                "groups",
+                "members",
+                "device_no",
+                "name",
+                "allow_multiple_groups",
+                "update_project_id",
+            ),
+            _op_edit_gira_dali,
+        ),
+        "edit_gira_gateway": _Operation(
+            ("action",), (*_DEVICE, "options"), _op_edit_gira_gateway
+        ),
+        "edit_siemens_dali2": _Operation(
+            ("action", "short_address"),
+            (
+                *_DEVICE,
+                "line",
+                "channel",
+                "random_address",
+                "kind",
+                "instance_number",
+                "resolution",
+            ),
+            _op_edit_siemens_dali2,
+        ),
+        "set_com_object_flag": _Operation(
+            ("com_object_ref_id", "flag", "value"), _DEVICE, _op_set_com_object_flag
+        ),
+        "set_com_object_acknowledgement": _Operation(
             ("com_object_ref_id", "enabled"),
+            (*_DEVICE, *_GA),
             _op_set_com_object_acknowledgement,
         ),
-        "create_group_address": ((), _op_create_group_address),
-        "rename_group_address": (
+        "create_group_address": _Operation(
+            (), ("address", "name", "dpt"), _op_create_group_address
+        ),
+        "rename_group_address": _Operation(
             ("name",),
+            _GA,
             _on_group_address(
                 lambda ga_id, p: project.rename_group_address(ga_id, p["name"])
             ),
         ),
-        "set_group_address_central": (
+        "set_group_address_central": _Operation(
             ("central",),
+            _GA,
             _on_group_address(
                 lambda ga_id, p: project.set_group_address_central(
                     ga_id, bool(p["central"])
                 )
             ),
         ),
-        "set_group_address_written_by_another_program": (
+        "set_group_address_written_by_another_program": _Operation(
             ("written",),
+            _GA,
             _on_group_address(
                 lambda ga_id, p: project.set_group_address_written_by_another_program(
                     ga_id, bool(p["written"])
                 )
             ),
         ),
-        "rename_group_range": (("group_range_id", "name"), _op_rename_group_range),
-        "rename_function": (("function_id", "name"), _op_rename_function),
-        "set_group_address_dpt": (
+        "rename_group_range": _Operation(
+            ("group_range_id", "name"), (), _op_rename_group_range
+        ),
+        "rename_function": _Operation(("function_id", "name"), (), _op_rename_function),
+        "set_group_address_dpt": _Operation(
+            (), (*_GA, "dpt"), _on_group_address(_set_group_address_dpt)
+        ),
+        "move_group_address": _Operation(
+            ("group_range_id",), _GA, _on_group_address(_move_group_address)
+        ),
+        "remove_group_address": _Operation((), _GA, _op_remove_group_address),
+        "link_com_object": _Operation(
+            ("com_object_ref_id",), (*_DEVICE, *_GA, "is_sending"), _op_link_com_object
+        ),
+        "set_com_object_sending": _Operation(
+            ("com_object_ref_id",), (*_DEVICE, *_GA), _op_set_com_object_sending
+        ),
+        "unlink_com_object": _Operation(
             (),
-            _on_group_address(_set_group_address_dpt),
+            ("assignment_id", *_DEVICE, "com_object_ref_id", *_GA),
+            _op_unlink_com_object,
         ),
-        "move_group_address": (
-            ("group_range_id",),
-            _on_group_address(_move_group_address),
-        ),
-        "remove_group_address": ((), _op_remove_group_address),
-        "link_com_object": (
-            ("com_object_ref_id",),
-            _op_link_com_object,
-        ),
-        "set_com_object_sending": (
-            ("com_object_ref_id",),
-            _op_set_com_object_sending,
-        ),
-        "unlink_com_object": ((), _op_unlink_com_object),
-        "change_bus_interface_group_addresses": (
+        "change_bus_interface_group_addresses": _Operation(
             ("interface", "action"),
+            (
+                *_DEVICE,
+                "group_address_ids",
+                "group_addresses",
+                "group_range_ids",
+                "group_ranges",
+            ),
             _op_change_bus_interface,
         ),
-        "create_area": (("area_number",), _op_create_area),
-        "create_line": (("area_id", "line_number"), _op_create_line),
-        "set_comment": (("kind",), _op_set_comment),
-        "set_status": (("kind", "status"), _op_set_status),
-        "set_description": (
+        "create_area": _Operation(
+            ("area_number",), ("name", "medium"), _op_create_area
+        ),
+        "create_line": _Operation(
+            ("area_id", "line_number"), ("name", "medium"), _op_create_line
+        ),
+        "set_comment": _Operation(
+            ("kind",), ("element_id", "field", "text", "paragraphs"), _op_set_comment
+        ),
+        "set_status": _Operation(
+            ("kind", "status"), ("element_id", *_DEVICE), _op_set_status
+        ),
+        "set_description": _Operation(
             ("kind", "element_id", "description"),
+            (),
             lambda p: (
                 set_description(
                     project, p["kind"], int(p["element_id"]), p["description"]
@@ -1222,13 +1340,13 @@ def _operations(
 def _tool_operations(project: ProjectService) -> _Handlers:
     """The ops of :data:`_TOOL_OPS` on ``project``."""
 
-    def as_tool(
-        model: type[_ToolOp],
-    ) -> tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]:
-        required = tuple(
-            name for name, field in model.model_fields.items() if field.is_required()
+    def as_tool(model: type[_ToolOp]) -> _Operation:
+        fields = model.model_fields
+        return _Operation(
+            tuple(name for name, field in fields.items() if field.is_required()),
+            tuple(name for name, field in fields.items() if not field.is_required()),
+            lambda p: model.model_validate(p).apply(project),
         )
-        return required, lambda p: model.model_validate(p).apply(project)
 
     return {op: as_tool(model) for op, model in _TOOL_OPS.items()}
 
@@ -1242,6 +1360,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         op: dict[str, Any], index: int, style: GroupAddressStyle
     ) -> dict[str, Any]:
         name = op.get("op")
+        if issue := unknown_names("keys of the operation", op, ("op", "params")):
+            return {"index": index, "op": name, "valid": False, "issue": issue}
         given: Any = op.get("params") or {}
         if not isinstance(given, dict):
             return {
@@ -1258,8 +1378,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": f"unknown op {name!r}; allowed: {', '.join(sorted(handlers))}",
             }
-        required, _ = handlers[name]
-        missing = [k for k in required if k not in params]
+        missing = [k for k in handlers[name].required if k not in params]
         if missing:
             return {
                 "index": index,
@@ -1278,6 +1397,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": "missing params: assignment_id, or com_object_ref_id with device and ga",
             }
+        if issue := _unknown_params_issue(handlers[name], params):
+            return {"index": index, "op": name, "valid": False, "issue": issue}
         if name == "rename_device":
             error = device_text_error(
                 params.get("name"),
@@ -1312,6 +1433,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         one_undo_step: bool = False,
     ) -> dict[str, Any]:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
+        An unknown key or param is refused with the allowed ones, also in a dry run.
         These are undoable project steps; applying changes to hardware requires connection tools.
         A batch may require multiple project_undo calls; with one_undo_step=true a single one
         takes back all its edits. Before a batch that changes many devices or group addresses, show
@@ -1389,11 +1511,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
           name), "move" (item_id, index [parent_id]), "move_control" (control_id, position),
           "resize_control" (control_id, columns [rows]), "delete" (item_id),
-          "set_alarms_enabled" (enabled), "set_parameter" (ref_id, value; as
+          "set_alarms_enabled" (enabled: true or false), "set_parameter" (ref_id, value; as
           project_smarttouch_set_parameter), "copy" / "cut" (item_id, target_id [position]),
           "add_favourite" (control_id [name]), "rename_favourite" (index, name),
           "delete_favourite" (index), "place_favourite" (index, page_id, position),
-          "set_mounting" (vertical) or "repair". id is the added or changed item's (a
+          "set_mounting" (vertical: true or false) or "repair". id is the added or changed item's (a
           favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
           repair).
         - set_parameter: device, optional confirm=true to approve a reported native association loss,
@@ -1466,7 +1588,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
         The next thirteen are the tools of the same name (project_create_space, ...), with their
-        params, results and refusals; an unknown param is refused:
+        params, results and refusals:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
         - move_space: space_id [new_parent_id; omitted/null: top level]
@@ -1621,7 +1743,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                     failed = True
                     continue
-                handler = handlers[op["op"]][1]
+                handler = handlers[op["op"]].run
                 try:
                     with (
                         project.noticing_outgrown() as outgrown,

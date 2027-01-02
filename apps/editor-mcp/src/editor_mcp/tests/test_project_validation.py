@@ -122,6 +122,22 @@ async def test_extended_copy_checks_source_and_destination(client: Client) -> No
         line_addresses=["1.1"],
         target_line_address="1.1",
     )
+    (line,) = [
+        entry["id"]
+        for listed in topology["items"]
+        for entry in listed["lines"]
+        if listed["area_number"] == 1 and entry["line_number"] == 1
+    ]
+    for preview in (True, False):
+        await _error(
+            client,
+            copy,
+            "pass target_line_id or target_line_address, not both",
+            segment_ids=[1],
+            target_line_id=line + 1000,
+            target_line_address="1.1",
+            preview=preview,
+        )
     assert await _data(client, "project_topology") == topology
 
 

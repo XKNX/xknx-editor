@@ -188,6 +188,21 @@ def _optional_str(value: object) -> str | None:
     return None if value is None else str(value)
 
 
+# What each action of edit takes besides the device.
+ACTION_PARAMS: dict[str, tuple[str, ...]] = {
+    action: (*params, "confirm")
+    for action, params in {
+        "add": ("variable",),
+        "delete": ("number",),
+        "set_knx_type": ("number", "datapoint_type"),
+        "set": ("number", "field", "value"),
+        "set_general": ("setting", "value"),
+        "set_table": ("table", "name", "count"),
+        "set_entry": ("table", "entry", "value", "text"),
+    }.items()
+}
+
+
 def edit(
     project: ProjectService, node_id: int, action: str, p: Mapping[str, Any]
 ) -> dict[str, Any]:

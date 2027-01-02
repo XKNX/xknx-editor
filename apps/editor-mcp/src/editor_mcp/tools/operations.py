@@ -452,9 +452,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ends at once; a running download stops at its next bus exchange (the device then needs a
         new download); a parameter script is asked to stop. ``force`` is the panel's Force stop:
         it aborts a parameter script that has ignored its cancel for 10 s, and leaves the other
-        operations as they are. Returns {canceled}:
-        how many operations were canceled (or force-stopped), and ``already_ended`` with those of the
-        ``operation_ids`` that ended by themselves in the moment of the cancel, when there are any."""
+        operations as they are. Returns {canceled}: how many operations were canceled (or
+        force-stopped). When there are any, also ``not_stopped`` [{operation_id, reason}]: those
+        ``force`` left as they are, and ``already_ended``: those of the ``operation_ids`` that ended
+        by themselves in the moment of the cancel."""
         service = _operations()
 
         def _cancel() -> dict[str, Any]:
@@ -479,14 +480,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             items = list(dict.fromkeys(items))
             if force:
-                # Beside a script that can be stopped, the others are left as they are.
-                items = [i for i in items if i.can_force_stop] or items
+                left: list[dict[str, Any]] = []
                 for item in items:
                     try:
                         item.force_stop()
                     except ValueError as exc:
-                        raise ToolError(str(exc)) from exc
-                return {"canceled": len(items)}
+                        left.append(
+                            {"operation_id": item.operation_id, "reason": str(exc)}
+                        )
+                forced: dict[str, Any] = {"canceled": len(items) - len(left)}
+                if left:
+                    forced["not_stopped"] = left
+                return forced
             items = [i for i in items if not i.cancel_requested]
             # The waiting ones first, as Cancel All does: none starts when the running one ends.
             for item in sorted(items, key=lambda i: i is queue.current):

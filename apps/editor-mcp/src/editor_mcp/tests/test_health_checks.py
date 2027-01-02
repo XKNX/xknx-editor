@@ -21,6 +21,7 @@ from editor_mcp.tests.security_tables_full_support import _server
 from editor_mcp.tests.server_support import (
     _FIXTURE,
     SendingIntegration,
+    _build,
     _build_ctx,
     _data,
 )
@@ -257,6 +258,39 @@ async def test_marked_group_addresses_and_groups_have_a_value_source(
         )
         assert batch["ok"] == 1
         assert await _missing(client) == ["1/1/1"]
+
+
+@pytest.mark.parametrize("empty", ["", " ", "/*"])
+@pytest.mark.parametrize("style", ["Free", "ThreeLevel"])
+async def test_an_empty_group_range_marks_nothing(
+    tmp_path: Path, style: str, empty: str
+) -> None:
+    """A group of a project in free style has no printed address: an empty one is not its."""
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(
+            client,
+            "project_new",
+            path=str(tmp_path / "p.xknx"),
+            group_address_style=style,
+        )
+        if style == "Free":
+            project.create_free_group_range(None, "First", 1, 100)
+        else:
+            project.create_group_range(None, "First")
+        before = project.cursor
+        result = await client.call_tool(
+            "project_set_group_range_written_by_another_program",
+            {"written": True, "group_range": empty},
+            raise_on_error=False,
+        )
+        assert result.is_error
+        assert "group_range is empty" in str(result.content)
+        assert "group_range_id" in str(result.content)
+        assert project.cursor == before
+        ranges = (await _data(client, "project_list_group_ranges"))["items"]
+        assert ranges
+        assert not any(r["written_by_another_program"] for r in ranges)
 
 
 def _write_from(source: str, destination: str) -> bytes:
