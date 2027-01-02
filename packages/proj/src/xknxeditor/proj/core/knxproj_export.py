@@ -120,6 +120,7 @@ from xknxeditor.proj.core.manufacturer_xml import (
     combine_product_members,
     merge_members,
     missing_product_devices,
+    referenced_applications,
 )
 from xknxeditor.proj.core.member_names import safe_members
 from xknxeditor.proj.core.missing_products import MissingProduct, missing_products
@@ -137,6 +138,7 @@ from xknxeditor.proj.core.product_prune import (
     prune_product_members,
 )
 from xknxeditor.proj.core.project_secrets import (
+    CONFIG_SECRET_ATTRIBUTES,
     InvalidProjectPassword,
     ProjectCipher,
     ProjectPasswordRequired,
@@ -302,6 +304,9 @@ class ExportResult:
     product_prune: ProductPruneReport | None = None
     long_texts: list[LongText] = field(default_factory=list[LongText])
     cleaned_texts: list[CleanedText] = field(default_factory=list[CleanedText])
+
+    device_ids: dict[int, str] = field(default_factory=dict[int, str])
+    group_address_ids: dict[int, str] = field(default_factory=dict[int, str])
 
     def __str__(
         self,
@@ -808,6 +813,7 @@ def _resolve_export_sources(
     fetch_master: bool,
     master_cache_dir: Path | str | None = None,
     catalog_sources: CatalogExportSources | None = None,
+    config_app: bool = False,
 ) -> tuple[str, str, PackedMembers, bytes | None]:
     """Resolve the schema, namespace, manufacturer members and master XML the archive is built from.
 
@@ -845,7 +851,10 @@ def _resolve_export_sources(
         if catalog_files:
             sources = merge_members(sources, catalog_files)
         master_xml = master_xml or catalog_master
-    if sources or catalog_has_products:
+    if config_app and sources:
+        apps = referenced_applications(sources, (d.hardware2program for d in devices))
+        devices.extend(DeviceProduct("", "", app, False) for app in apps)
+    if sources or catalog_has_products or (config_app and own):
         effective_extra = combine_product_members(own, sources, devices)
         effective_master = _usable_master(project.knx_master_xml, schema) or master_xml
     else:
@@ -981,6 +990,7 @@ def export_knxproj(
     project_name: str | None = None,
     remove_unused_products: bool = False,
     password: str | None = None,
+    config_device_id: int | None = None,
     cancelled: Callable[[], bool] | None = None,
     module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
     | None = None,
@@ -1038,6 +1048,7 @@ def export_knxproj(
         the source ``.xknx``.
       remove_unused_products: Leave out the bundled product data no device uses (see
         :mod:`product_prune`). The source ``.xknx`` is not changed.
+      config_device_id: Export an unprotected, secret-free copy with product data and only this device's payloads.
       password: The password of a password-protected project: it decrypts the project's secrets
         and protects the exported project folder. Raises :class:`ProjectPasswordRequired` when
         missing and :class:`InvalidProjectPassword` when wrong.
@@ -1129,7 +1140,7 @@ def export_knxproj(
                 raise ValueError(f"{source} is not a project (no project row)")
             import_notes_raw = project.import_notes
             cipher: ProjectCipher | None = None
-            if project.password_salt:
+            if project.password_salt and config_device_id is None:
                 if not password:
                     raise ProjectPasswordRequired("the project is password-protected")
                 cipher = ProjectCipher.derive(password, project.password_salt)
@@ -1150,11 +1161,39 @@ def export_knxproj(
                 extra_files,
                 master_xml,
                 master_source,
-                fetch_master,
+                fetch_master and config_device_id is None,
                 master_cache_dir,
                 catalog_sources,
+                config_app=config_device_id is not None,
             )
-            if remove_unused_products and effective_extra:
+            if config_device_id is not None:
+                target = session.get(Device, config_device_id)
+                if (
+                    target is None
+                    or not target.product_ref_id
+                    or not target.hardware2program_ref_id
+                ):
+                    raise ValueError("Missing device product")
+                used = used_product_ids(session)
+                products, programs = used.products, used.hardware2programs
+                applications = used.applications | referenced_applications(
+                    effective_extra, programs
+                )
+                manufacturers = {
+                    ref.partition("_")[0] for ref in products | programs | applications
+                }
+                for member in list(effective_extra):
+                    if member.partition("/")[0].removesuffix(
+                        ".signature"
+                    ) not in manufacturers or member.lower().endswith(".etsapp"):
+                        del effective_extra[member]
+                effective_extra, prune_report = prune_product_members(
+                    effective_extra,
+                    products,
+                    programs,
+                    applications,
+                )
+            elif remove_unused_products and effective_extra:
                 used = used_product_ids(session)
                 effective_extra, prune_report = prune_product_members(
                     effective_extra,
@@ -1200,7 +1239,8 @@ def export_knxproj(
                     effective_extra,
                     master_xml,
                     master_version,
-                    certificate_signer,
+                    certificate_signer if config_device_id is None else None,
+                    config_device_id=config_device_id,
                     cipher=cipher,
                     password=password if cipher is not None else None,
                     history_text=(
@@ -1313,6 +1353,8 @@ def export_knxproj(
         product_prune=prune_report,
         long_texts=too_long,
         cleaned_texts=writer.cleaned_texts,
+        device_ids=writer.device_ids,
+        group_address_ids=writer.group_address_ids,
     )
 
 
@@ -2092,6 +2134,7 @@ class _Writer:
         master_version: int,
         certificate_signer: CertificateSigner | None = None,
         *,
+        config_device_id: int | None = None,
         cipher: ProjectCipher | None = None,
         password: str | None = None,
         history_text: str | None = None,
@@ -2111,6 +2154,11 @@ class _Writer:
         if installation is not None:
             _reserve_source_identities(self._ids, installation)
         ga_link_id, di_id = _assign_ids(pid, installation, self._ids)
+        self._config_device_id = config_device_id
+        self.device_ids = di_id
+        self.group_address_ids = {
+            row: f"{pid}-0_{token}" for row, token in ga_link_id.items()
+        }
 
         if master_xml is None:
             master = self._root()
@@ -2174,7 +2222,7 @@ class _Writer:
         # Re-emit the project log verbatim so a round-trip preserves the history. The Comment is
         # written exactly as imported (stored encrypted); Date/UserName are plaintext. Skipped when the
         # project carries no traces, keeping ProjectTraces (minOccurs=0) absent.
-        if project.traces:
+        if config_device_id is None and project.traces:
             traces_el = self._el(info, "ProjectTraces")
             for trace in project.traces:
                 self._el(
@@ -2190,13 +2238,26 @@ class _Writer:
         # ProjectInformation in schema order (Installations live in 0.xml, not here).
         from .addin_data import export_addin_data
 
-        project_subtrees = project.extra_subtrees or {}
-        for name in ("UserFiles",):
-            if raw := project_subtrees.get(name):
+        addin_files: Mapping[str, bytes] = {}
+        if config_device_id is None:
+            if raw := (project.extra_subtrees or {}).get("UserFiles"):
                 self._graft(p, ET.fromstring(raw))
-        addin_metadata, addin_files = export_addin_data(project, installation)
-        if len(addin_metadata):
-            self._graft(p, addin_metadata)
+            addin_metadata, addin_files = export_addin_data(project, installation)
+            if len(addin_metadata):
+                self._graft(p, addin_metadata)
+        else:
+            for root in (proj_xml, zero_xml):
+                for element in root.iter():
+                    for key, value in element.items():
+                        if (
+                            key.rpartition("}")[2] in CONFIG_SECRET_ATTRIBUTES
+                            or "enc1:" in value
+                        ):
+                            del element.attrib[key]
+                    if "enc1:" in (element.text or ""):
+                        element.text = None
+                    if "enc1:" in (element.tail or ""):
+                        element.tail = None
 
         own_paths = {
             "knx_master.xml",
@@ -2225,7 +2286,11 @@ class _Writer:
             **addin_files,
         }
         # The source's other project folder files (user files, data of device configuration apps).
-        project_files = _unzip_members(project.imported_project_files)
+        project_files = (
+            _unzip_members(project.imported_project_files)
+            if config_device_id is None
+            else PackedMembers()
+        )
         kept_files = {
             rel: project_files[rel]
             for rel in safe_members(project_files, "the project folder")
@@ -2310,7 +2375,19 @@ class _Writer:
         check_cancelled()
         sign_member_map(members)
         audit = audit_and_sign_folders(members)
-        missing_refs = _audit_installation_refs(members)
+        if config_device_id is None:
+            missing_refs = _audit_installation_refs(members)
+        else:
+            (device_xml,) = (
+                item
+                for item in zero_xml.iterfind(".//{*}DeviceInstance")
+                if item.get("Id") == di_id[config_device_id]
+            )
+            missing_refs = _audit_xml_refs(
+                [ET.tostring(device_xml, encoding="utf-8")], members
+            )
+            if any(b"enc1:" in members[name] for name in members):
+                raise ValueError("Unexpected sealed value")
         check_cancelled()
 
         # An unsigned export carries no project certificate. An empty `{pid}_M-dummy` license marker
@@ -2830,7 +2907,8 @@ class _Writer:
         self._build_additional_addresses(di, device)
         # <BinaryData> (schema order: later still). A DCA's persisted state (e.g. the MDT DALI
         # "DaliGC16-Backup-Store") lives here; re-emit it verbatim so it round-trips.
-        self._build_binary_data(di, device, device_id, ga_link_id)
+        if self._config_device_id in (None, device.id):
+            self._build_binary_data(di, device, device_id, ga_link_id)
         # <IPConfig> (schema order: after BinaryData, before Security). IP interface/router config
         # (assign method, static IP/subnet/gateway/MAC), captured verbatim on import and re-emitted.
         self._build_ip_config(di, device)
@@ -3034,7 +3112,11 @@ class _Writer:
         The captured subtrees carry project/20+ elements (e.g. GroupObjectTree, IPConfig), so they
         are left out of a project/14 rather than writing XML the importer would reject. The devices
         on no line are written as those on a line are, with what the schema defines."""
-        stored = installation.unassigned_devices_xml or []
+        stored = (
+            installation.unassigned_devices_xml or []
+            if self._config_device_id is None
+            else []
+        )
         schema = self._ns.rsplit("/", 1)[-1]
         if stored and not (schema.isdigit() and int(schema) >= 20):
             logger.debug("captured unassigned devices left out for schema %s", schema)

@@ -11,6 +11,7 @@ from typing import Any, cast
 
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
@@ -360,9 +361,7 @@ def _apply_disabled_buttons(style: imgui.Style, windows: bool, dark: bool) -> No
 
 def _disabled_now() -> bool:
     """Whether the next item is drawn disabled (inside imgui.begin_disabled)."""
-    return bool(
-        imgui.get_current_context().current_item_flags & imgui.ItemFlags_.disabled
-    )
+    return bool(current_context().current_item_flags & imgui.ItemFlags_.disabled)
 
 
 def _install_disabled_buttons() -> None:
@@ -376,7 +375,7 @@ def _install_disabled_buttons() -> None:
         def drawn(*args: object, _original: Any = original, **kwargs: object) -> bool:
             if not _disabled_button or not _disabled_now():
                 return _original(*args, **kwargs)
-            context = imgui.get_current_context()
+            context = current_context()
             imgui.push_style_var(imgui.StyleVar_.alpha, context.disabled_alpha_backup)
             fill = _disabled_button[imgui.Col_.button]
             for col in (

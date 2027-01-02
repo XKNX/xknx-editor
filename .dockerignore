@@ -21,4 +21,7 @@ node_modules
 .DS_Store
 # Packaging/docs not needed inside the image (keeps the build cache stable when they change)
 .mcp.json
+packages/config-app-host/host/artifacts
+packages/config-app-host/host/upstream
+packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt
 xknx-web-container.png
