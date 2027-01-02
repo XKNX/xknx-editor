@@ -15,6 +15,7 @@ from editor_gui.plugins.project.ui import mass_linker
 
 from xknxeditor.app.device import ComObject, ComObjectFlags
 from xknxeditor.app.dpt import DPT_UNKNOWN
+from xknxeditor.app.plugins.project import mass_linking
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
@@ -72,14 +73,14 @@ def main() -> None:
         panel._rows2.append(mass_linker._Row("Lighting", source, target_co=target))
 
     calculations = 0
-    first_free = mass_linker.first_free_values
+    first_free = mass_linking.first_free_values
 
     def counted(used: set[int], start: int, count: int) -> list[int]:
         nonlocal calculations
         calculations += 1
         return first_free(used, start, count)
 
-    with patch.object(mass_linker, "first_free_values", counted):
+    with patch.object(mass_linking, "first_free_values", counted):
         started = perf_counter()
         for _ in range(args.frames):
             suggestions = panel._co_suggestions()

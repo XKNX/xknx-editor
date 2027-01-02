@@ -11,7 +11,7 @@ from zipfile import BadZipFile, ZipFile
 
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.proj.core.whole_file import write_whole
 
 # The settings file and key with the SHA-256 of the help files the user agreed to open.
@@ -88,6 +88,4 @@ def accept(path: Path) -> None:
     except OSError:
         return
     if digest not in (accepted := _accepted()):
-        settings = load_settings(_SETTINGS)
-        settings[_ACCEPTED] = [*accepted, digest]
-        save_settings(_SETTINGS, settings)
+        change_settings(_SETTINGS, **{_ACCEPTED: [*accepted, digest]})

@@ -48,6 +48,7 @@ from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.connection.service import SecureTunnel
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.secure_config import GroupSecurity
     from xknxeditor.proj import ProjectService as _ProjectService
     from xknxeditor.proj.core.fdsk import Fdsk
@@ -1616,9 +1617,9 @@ class SecurityMixin(Declared):
         )
 
     def record_secure_download(
-        self, device: Device, result: object, tool_key: bytes | None
+        self, device: Device, result: "DownloadResult", tool_key: bytes | None
     ) -> None:
-        """Record what a secured download left in the device (its ``DownloadResult``): the Tool
+        """Record what a secured download left in the device (``result``): the Tool
         Key it uses now (``tool_key``, the one the download was given, else the one of those it
         may have that it answered to) and its next Sequence
         Number Sending, or the FDSK again after an unload that reset it to its factory state or a
@@ -1626,19 +1627,17 @@ class SecurityMixin(Declared):
         reset the device did not confirm leaves the Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
             return
-        if getattr(result, "factory_reset", False) or getattr(
-            result, "factory_key_restored", False
-        ):
+        if result.factory_reset or result.factory_key_restored:
             self.record_factory_reset(device)
             return
-        if tool_key is not None and getattr(result, "tool_key_loaded", False):
+        if tool_key is not None and result.tool_key_loaded:
             self.set_tool_key_loaded(device, tool_key)
-        elif answered := getattr(result, "answered_key", None):
+        elif answered := result.answered_key:
             with self._io_lock:
                 self._svc.set_tool_key_answered(self._pid, device.node_id, answered)
             self._bump(structural=False)
-        sequence = getattr(result, "sequence_number", None)
-        if isinstance(sequence, int):
+        sequence = result.sequence_number
+        if sequence is not None:
             with self._io_lock:
                 self._svc.set_device_sequence_number(
                     self._pid, device.node_id, sequence

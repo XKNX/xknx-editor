@@ -81,7 +81,6 @@ from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
     INCOMPLETE_DEVICES,
     MISSING_LINK_ADDRESSES,
-    MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
     NEWER_PROJECT_SCHEMA,
@@ -1331,10 +1330,6 @@ def _detect_import_losses(root: ET.Element, extras: _RawExtras) -> list[ImportLo
 
     # Per-instance com-object overrides (@Text/@FunctionText/@Description) are now preserved through
     # import/export (see _build_com_object), so they are no longer a loss and not reported here.
-
-    multi_segment_lines = sum(1 for segs in extras.segments.values() if len(segs) > 1)
-    if multi_segment_lines:
-        losses.append(ImportLoss(MULTI_SEGMENT, multi_segment_lines, detail=""))
 
     return losses
 

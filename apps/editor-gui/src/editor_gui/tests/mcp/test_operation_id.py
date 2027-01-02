@@ -18,6 +18,7 @@ from xknxeditor.app.plugins.project.program_queue import (
     ProgramQueue,
     ScriptRun,
 )
+from xknxeditor.download.download import DownloadResult
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -234,7 +235,9 @@ async def test_a_tool_returns_the_id_of_what_it_started(
         active, _ = await _operations(client)
         waiting = active[1]["operation_id"]
         started[other.node_id].set_result(None)
-        started[node_id].set_result(None)
+        # Only a download has a result of its own.
+        download = tool == "connection_assign_individual_address"
+        started[node_id].set_result(DownloadResult() if download else None)
         result = (await call).structured_content
         assert result is not None
         assert result["operation_id"] == waiting != other.operation_id

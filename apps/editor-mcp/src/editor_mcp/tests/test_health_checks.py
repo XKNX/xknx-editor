@@ -285,7 +285,7 @@ async def test_an_empty_group_range_marks_nothing(
             raise_on_error=False,
         )
         assert result.is_error
-        assert "group_range is empty" in str(result.content)
+        assert "group_range must not be empty" in str(result.content)
         assert "group_range_id" in str(result.content)
         assert project.cursor == before
         ranges = (await _data(client, "project_list_group_ranges"))["items"]

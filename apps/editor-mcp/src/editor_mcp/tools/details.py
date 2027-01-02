@@ -658,9 +658,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         table of a device would outgrow what its application allows (the error names the
         device); group_range: the number of a main
         (0-31) or middle group (0-7); group_address: the whole address in the project's style
-        ("1/2/3"), its links move with it (refused when the Security forced on its new group
-        does not allow them); space: the space's number, a free text. Undoable with
-        project_undo. Returns project_get_element's fields, or {kind, element_id, number} for a
+        ("1/2/3"), its links move with it (refused when another one has it, which the error
+        names, or when the Security forced on its new group does not allow them); space: the
+        space's number, a free text. Undoable with project_undo. Returns project_get_element's fields, or {kind, element_id, number} for a
         space."""
         require_project(ctx)
 

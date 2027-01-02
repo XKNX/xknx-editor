@@ -52,7 +52,9 @@ def test_market_and_language_changes_update_the_same_search(
         lambda: [OnlineMarket("DE", "Germany"), OnlineMarket("AT", "Austria")],
     )
     monkeypatch.setattr(filters_module, "load_settings", lambda _name: {"market": "DE"})
-    monkeypatch.setattr(filters_module, "save_settings", lambda *_args: None)
+    monkeypatch.setattr(
+        filters_module, "change_settings", lambda *_args, **_values: None
+    )
     monkeypatch.setattr(filters_module, "product_language", lambda: "fr-FR")
     filters = OnlineFilters(client)
     panel = CatalogPanel(
@@ -145,7 +147,9 @@ class _Filtered:
         monkeypatch.setattr(filters_module, "load_settings", lambda _name: stored)
         self.saved: list[object] = []
         monkeypatch.setattr(
-            filters_module, "save_settings", lambda *args: self.saved.append(args)
+            filters_module,
+            "change_settings",
+            lambda _name, **values: self.saved.append(values),
         )
         monkeypatch.setattr(filters_module, "product_language", lambda: "fr-FR")
         monkeypatch.setattr(Thread, "start", Thread.run)

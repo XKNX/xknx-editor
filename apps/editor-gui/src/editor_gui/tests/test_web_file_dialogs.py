@@ -8,6 +8,7 @@ import os
 import zipfile
 from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import quote
 
@@ -51,8 +52,16 @@ class _Page:
         )
         self.gestures = TouchGestures(ImGuiTouchUi(imgui.get_io()))
         self.time = 0.0
+        # How long reading a folder takes. Measured, a slow machine would read it less often.
+        self.read_seconds = 0.0
+        self._clock = 0.0
+        monkeypatch.setattr(dialogs, "time", SimpleNamespace(perf_counter=self._tick))
         for name in ("button", "selectable", "checkbox", "input_text"):
             monkeypatch.setattr(imgui, name, self._noting(getattr(imgui, name)))
+
+    def _tick(self) -> float:
+        self._clock += self.read_seconds
+        return self._clock
 
     def _chosen(self, path: Path, *, download: bool) -> None:
         if download:
@@ -842,6 +851,16 @@ def _texts(page: _Page, monkeypatch: pytest.MonkeyPatch) -> list[str]:
         patch.setattr(imgui, "text_wrapped", text_wrapped)
         page.frames()
     return shown
+
+
+def test_a_folder_that_takes_long_to_read_is_read_less_often(page: _Page) -> None:
+    page.read_seconds = 0.5
+    page.show(WebOpenFile(page.hub, "Open"))
+    page.write("late.txt")
+    page.frames(9 * 60)
+    assert "late.txt##late.txt" not in page.rects
+    page.frames(60)
+    assert "late.txt##late.txt" in page.rects
 
 
 def test_open_goes_into_folders_and_up_again(

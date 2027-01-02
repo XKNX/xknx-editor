@@ -43,7 +43,8 @@ from editor_mcp.tools.project import (
     MEDIA,
     PLUGIN_PARAMETERS_ERROR,
     Name,
-    add_several_devices,
+    SelectorError,
+    add_catalog_product,
     apply_parameter,
     change_bus_interface,
     check_datapoint_type,
@@ -62,16 +63,17 @@ from editor_mcp.tools.project import (
     perform_link,
     perform_set_sending,
     perform_unlink,
-    product_data_error,
     rename_area,
     rename_line,
     rename_space,
+    require_device,
+    require_group_address_id,
+    require_space,
     resolve_in_scope,
     resolve_parameter_id,
     set_device_space,
     shared_planning_limit,
     unlink_device,
-    without_product_data,
 )
 from editor_mcp.tools.structure import (
     FunctionType,
@@ -87,7 +89,6 @@ from editor_mcp.unknown_names import unknown_names
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
-from xknxeditor.app.plugins.project.service import DeviceProduct
 from xknxeditor.app.plugins.project.service_mixins.carel import CarelConfirmation
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.proj import GroupAddressInUseError
@@ -103,7 +104,6 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from xknxeditor.app.device import Device, UnloadedDevice
     from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -353,10 +353,15 @@ def _unknown_params_issue(operation: _Operation, params: dict[str, Any]) -> str 
     issue = unknown_names("params", params, (*operation.required, *optional))
     if issue is None:
         return None
-    return issue + "".join(
+    return issue + "".join(_placeholder(params, name) for name in ("device", "ga"))
+
+
+def _placeholder(p: dict[str, Any], name: str) -> str:
+    """The hint for a param named like the op list's placeholder ``name`` ("device", "ga")."""
+    if name not in p:
+        return ""
+    return (
         f"; {name!r} in the op list stands for that pair, it is not a param of its own"
-        for name in ("device", "ga")
-        if name in params
     )
 
 
@@ -510,64 +515,28 @@ def _operations(
     """The ops on ``project``, each with its params."""
 
     def _device(p: dict[str, Any], *, include_unloaded: bool = False) -> Any:
-        """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
-        must be present in ``p``, so a caller can address a device by its individual address and
-        skip the project_list_devices round-trip. ``include_unloaded`` as for
-        :func:`require_device`."""
-        node_id = p.get("node_id")
-        device_address = p.get("device_address")
-        if (node_id is None) == (device_address is None):
-            raise ValueError(
-                "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
+        """The device of an op, by node_id OR device_address."""
+        try:
+            return require_device(
+                project,
+                p.get("node_id"),
+                p.get("device_address"),
+                include_unloaded=include_unloaded,
             )
-        if device_address is not None:
-            devices: list[Device | UnloadedDevice] = list(project.devices)
-            if include_unloaded:
-                devices.extend(project.unloaded_devices)
-            matches = [d for d in devices if d.individual_address == device_address]
-            if not matches:
-                if missing := without_product_data(
-                    project, device_address=device_address
-                ):
-                    raise ValueError(product_data_error(missing))
-                raise ValueError(
-                    f"no device with individual_address {device_address!r}"
-                )
-            if len(matches) > 1:
-                nids = sorted(d.node_id for d in matches)
-                raise ValueError(
-                    f"individual_address {device_address!r} is ambiguous (node_ids: {nids})"
-                )
-            return matches[0]
-        assert node_id is not None  # proven by the exactly-one check above
-        device = project.find_device_by_node_id(node_id)
-        if device is None and (missing := without_product_data(project, node_id)):
-            if include_unloaded:
-                return missing
-            raise ValueError(product_data_error(missing))
-        if device is None:
-            raise ValueError(f"no device with node_id {node_id}")
-        return device
+        except SelectorError as exc:
+            raise ValueError(exc.reason + _placeholder(p, "device")) from exc
 
     def _group_address_id(p: dict[str, Any]) -> int:
-        """Resolve a GA id by group_address_id OR group_address (printed form). Exactly one."""
-        gid = p.get("group_address_id")
-        g = p.get("group_address")
-        if (gid is None) == (g is None):
-            raise ValueError(
-                "pass exactly one of group_address_id (int) or group_address (str, e.g. '10/1/2')"
+        """The id of the group address of an op, by group_address_id OR group_address."""
+        ga_id, address = p.get("group_address_id"), p.get("group_address")
+        if ga_id is None and not isinstance(address, str | None):
+            raise ValueError(f"no group address {address!r}")
+        try:
+            return require_group_address_id(
+                project, None if ga_id is None else int(ga_id), address
             )
-        if g is not None:
-            ids = project.group_address_ids(g) if isinstance(g, str) else []
-            if not ids:
-                raise ValueError(f"no group address {g!r}")
-            if len(ids) > 1:
-                raise ValueError(f"group_address {g!r} is ambiguous (ids: {ids})")
-            return ids[0]
-        assert gid is not None  # proven by the exactly-one check above
-        if not project.has_group_address(int(gid)):
-            raise ValueError(f"no group address with id {gid}")
-        return int(gid)
+        except SelectorError as exc:
+            raise ValueError(exc.reason + _placeholder(p, "ga")) from exc
 
     def _on_group_address(
         apply: Callable[[int, dict[str, Any]], object],
@@ -594,6 +563,7 @@ def _operations(
         return device
 
     def _op_add_device(p: dict[str, Any]) -> dict[str, Any]:
+        # The first product in the catalog, where project_add_device takes the newest version.
         product = next(
             (
                 x
@@ -604,38 +574,21 @@ def _operations(
         )
         if product is None:
             raise ValueError(f"unknown product {p['product_ref_id']!r}")
-        # A product without an application program (e.g. a power supply) has none to load.
-        app = (
-            catalog.get_application(product.application_id)
-            if product.application_id is not None
-            else None
-        )
-        if product.application_id is not None and app is None:
-            raise ValueError(f"application for {p['product_ref_id']!r} not in catalog")
         space_id = p.get("space_id")
-        if space_id is not None and project.find_space(space_id) is None:
-            raise ValueError(f"no space with id {space_id}")
+        if space_id is not None:
+            require_space(project, space_id)
         count = p.get("count", 1)
-        if count > 1:
-            ids = add_several_devices(
-                project,
-                catalog,
-                product,
-                app,
-                count=count,
-                name=p.get("name") or "",
-                space_id=space_id,
-            )
-            return {"node_id": ids[0], "node_ids": ids}
-        node_id = project.add_device(
-            product_ref_id=product.product_ref_id,
-            hardware2program_ref_id=product.hardware2program_ref_id,
+        ids = add_catalog_product(
+            project,
+            catalog,
+            product,
+            count=count,
             name=p.get("name") or "",
-            app=app,
-            product=DeviceProduct.of(product, catalog.product_name(product)),
             space_id=space_id,
         )
-        return {"node_id": node_id}
+        if count == 1:
+            return {"node_id": ids[0]}
+        return {"node_id": ids[0], "node_ids": ids}
 
     def _op_set_individual_address(p: dict[str, Any]) -> dict[str, Any]:
         # A refused address raises its reason. One like "1.1.05" is stored as "1.1.5".

@@ -53,6 +53,24 @@ def test_the_same_main_type_matches_and_no_point_left_gives_none() -> None:
     assert function_roles("FT-1", links) == ["SwitchOnOff", "InfoOnOff", "", ""]
 
 
+@pytest.mark.parametrize("function_type", ["FT-1", "FT-2", "FT-6", "FT-10"])
+def test_a_state_never_gets_the_role_of_a_command(function_type: str) -> None:
+    state, switch = ("", "DPST-1-11"), ("", "DPST-1-1")
+    for links in permutations([(state, "InfoOnOff"), (switch, "SwitchOnOff")]):
+        assert function_roles(function_type, [link for link, _role in links]) == [
+            role for _link, role in links
+        ]
+    assert function_roles(function_type, [state]) == ["InfoOnOff"]
+    assert function_roles(function_type, [state, state]) == ["InfoOnOff", ""]
+    assert function_roles(function_type, [("InfoOnOff", None), state]) == [
+        "InfoOnOff",
+        "",
+    ]
+    assert function_roles(function_type, [("SwitchOnOff", "DPST-1-11")]) == [
+        "SwitchOnOff"
+    ]
+
+
 def test_custom_and_unknown_types_keep_the_stored_roles() -> None:
     assert function_roles("FT-0", [("Mine", None), ("", "DPST-1-1")]) == ["Mine", ""]
     assert function_roles(None, [("", None)]) == [""]

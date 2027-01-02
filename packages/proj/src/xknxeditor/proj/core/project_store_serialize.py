@@ -508,8 +508,8 @@ class _StoreBuilder:
                         Puid=self._p("L", line.id),
                     )
                     # A line with several segments cannot be represented; the devices still all
-                    # belong to the line, so they are flattened onto it (import already notes the
-                    # segment loss, see core.import_notes).
+                    # belong to the line, so they are flattened onto it. Nothing tells the user of it
+                    # yet: the window does not offer this format.
                     for segment in segments:
                         for device in segment.devices:
                             self._build_device(line_el, device)

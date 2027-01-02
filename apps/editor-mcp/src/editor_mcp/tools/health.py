@@ -18,6 +18,7 @@ from editor_mcp.tools.project import (
     _ga_dict,  # pyright: ignore[reportPrivateUsage]
     _written_from_dict,  # pyright: ignore[reportPrivateUsage]
     require_group_address_id,
+    require_group_range,
 )
 from xknxeditor.app.plugins.health.service import (
     CHECKS,
@@ -312,42 +313,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    def _group_range_id(group_range_id: int | None, group_range: str | None) -> int:
-        """A main or middle group by its id OR its printed address ("1" or "1/2")."""
-        if (group_range_id is None) == (group_range is None):
-            raise ToolError(
-                "pass exactly one of group_range_id or group_range (e.g. '1' or '1/2')"
-            )
-        printed = (group_range or "").strip().removesuffix("/*")
-        if group_range is not None and not printed:
-            # In free style no group has a printed address: an empty one would name the first.
-            raise ToolError(
-                "group_range is empty: pass a printed address like '1' or '1/2', or the "
-                "group_range_id from project_list_group_ranges (always in free style, whose "
-                "groups have no printed address)"
-            )
-
-        def _find(nodes: list[Any]) -> Any:
-            for r in nodes:
-                if (
-                    (r.id == group_range_id)
-                    if group_range is None
-                    else (r.address == printed)
-                ):
-                    return r
-                found = _find(r.children)
-                if found is not None:
-                    return found
-            return None
-
-        node = _find(project.get_group_range_tree())
-        if node is None:
-            raise ToolError(
-                f"no group range {group_range_id if group_range is None else group_range!r}; "
-                "call project_list_group_ranges for the project's groups"
-            )
-        return int(node.id)
-
     @tool("write", edits_project=True)
     def project_set_group_range_written_by_another_program(
         written: bool,
@@ -365,14 +330,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
-            range_id = _group_range_id(group_range_id, group_range)
+            range_id = require_group_range(project, group_range_id, group_range).id
             project.set_group_range_written_by_another_program(range_id, written)
-            node = next(
-                (r for r in _flat(project.get_group_range_tree()) if r.id == range_id),
-                None,
-            )
-            if node is None:
-                raise ToolError(f"no group range with id {range_id}")
+            node = require_group_range(project, range_id)
             return {
                 "id": node.id,
                 "address": node.address or "",
@@ -384,11 +344,3 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_set)
-
-
-def _flat(nodes: list[Any]) -> list[Any]:
-    out: list[Any] = []
-    for r in nodes:
-        out.append(r)
-        out.extend(_flat(r.children))
-    return out

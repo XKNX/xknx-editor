@@ -13,7 +13,7 @@ from imgui_bundle.imgui import internal
 
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 
 _SETTINGS = "app"
 # Narrower than this at 100 % scaling (a phone), a table is laid out this wide and scrolls
@@ -37,9 +37,7 @@ def reset_all_tables() -> None:
     """Every table back to its default columns: widths, order, visibility and sorting."""
     generation = _current_generation() + 1
     _generation[:] = [generation]
-    data = load_settings(_SETTINGS)
-    data[_GENERATION_KEY] = generation
-    save_settings(_SETTINGS, data)
+    change_settings(_SETTINGS, **{_GENERATION_KEY: generation})
 
 
 def data_table_id(str_id: str) -> str:

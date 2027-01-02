@@ -194,7 +194,7 @@ def test_100_percent_has_nothing_to_reset() -> None:
 def test_in_the_browser_ui_the_browser_zooms(monkeypatch: pytest.MonkeyPatch) -> None:
     """The page handles the keys itself; the menu asks it to zoom."""
     asked: list[float] = []
-    hub = SimpleNamespace(zoom=1.25, set_zoom=asked.append)
+    hub = SimpleNamespace(zoom=1.25, set_zoom=asked.append, stage_keyboard=False)
     monkeypatch.setattr(web, "active_hub", hub)
     assert zoom.current() == 1.25
     for direction in (1, -1, 0):

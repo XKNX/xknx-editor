@@ -17,6 +17,7 @@ import pytest
 from xknx.exceptions import ManagementConnectionError, XKNXException
 from xknx.telegram import IndividualAddress, apci
 
+from xknxeditor.download import merge
 from xknxeditor.download.commissioning import (
     download_individual_address,
     program_individual_address,
@@ -708,6 +709,68 @@ async def test_another_device_in_programming_mode_during_an_overwrite() -> None:
     assert bus.writes() == []
     assert other.state == ("15.15.255", True)
     # Not left waiting for an address.
+    assert device.state == ("1.1.9", False)
+
+
+_ACCESS_KEY = 0x11223344
+_OVERWRITE_IN_THE_CLEAR = pytest.mark.parametrize(
+    "name", ["overwrite", "overwrite, programming mode in memory", "RF, overwrite"]
+)
+
+
+@pytest.fixture
+def _access_protection(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """The mask version has access protection."""
+    monkeypatch.setattr(merge, "mask_authorize_levels", lambda *_args: 4)
+
+
+@_OVERWRITE_IN_THE_CLEAR
+@pytest.mark.parametrize("held", [None, _ACCESS_KEY])
+@pytest.mark.usefixtures("_access_protection")
+async def test_an_overwrite_shows_the_access_key_of_the_project(
+    name: str, held: int | None
+) -> None:
+    """Also to a device that has none."""
+    bus, device = _WAYS[name].bus()
+    device.access_key = held
+    await download_individual_address(
+        bus.xknx, _ADDRESS, access_key=_ACCESS_KEY, **_WAYS[name].options
+    )
+    await bus.assert_closed()
+    assert device.state == ("1.1.5", False)
+
+
+@_OVERWRITE_IN_THE_CLEAR
+@pytest.mark.usefixtures("_access_protection")
+async def test_an_overwrite_that_fails_switches_off_with_the_access_key(
+    name: str,
+) -> None:
+    way = _WAYS[name]
+    other = Device(
+        FACTORY, _OTHER_SERIAL, mask=0x07B0, programming_mode=True, domain=way.domain
+    )
+    bus, device = way.bus(other)
+    device.access_key = _ACCESS_KEY
+    with pytest.raises(ProgrammingModeError, match="More than one") as error:
+        await download_individual_address(
+            bus.xknx, _ADDRESS, access_key=_ACCESS_KEY, **way.options
+        )
+    await bus.assert_closed()
+    assert not isinstance(error.value, ProgrammingModeLeftOn)
+    assert device.state == ("1.1.9", False)
+
+
+@_OVERWRITE_IN_THE_CLEAR
+@pytest.mark.usefixtures("_access_protection")
+async def test_an_overwrite_without_the_access_key_of_the_device(name: str) -> None:
+    bus, device = _WAYS[name].bus()
+    device.access_key = _ACCESS_KEY
+    with pytest.raises(DownloadError):
+        await download_individual_address(
+            bus.xknx, _ADDRESS, access_key=0x55667788, **_WAYS[name].options
+        )
+    await bus.assert_closed()
+    assert bus.writes() == []
     assert device.state == ("1.1.9", False)
 
 

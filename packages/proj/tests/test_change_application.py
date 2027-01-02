@@ -113,6 +113,41 @@ def test_change_undo_restores_the_device(tmp_path: Path) -> None:
     assert not device.application_program_loaded
 
 
+def test_change_undo_takes_away_what_was_calculated_since(tmp_path: Path) -> None:
+    """A calculated value is stored as no undo step, with the module instances and group
+    objects that follow from it."""
+    svc, pid, device_id, _ga = _project(tmp_path)
+
+    def rows() -> tuple[list[str], ...]:
+        device = svc.devices(pid)[0]
+        return (
+            [p.ref_id for p in device.parameters],
+            [m.instance_id for m in device.module_instances],
+            [c.ref_id for c in device.com_objects],
+            [b.name for b in device.binary_data],
+        )
+
+    before = rows()
+    _change(svc, pid, device_id)
+    svc.store_calculated_parameters(
+        pid,
+        device_id,
+        [(f"{NEW}_P-3_R-3", None, "2")],
+        com_object_target=[(f"{NEW}_O-3_R-3", None)],
+        app_program_id=NEW,
+        module_instances=[("MD-2_M-2_MI-1", "MD-2_M-2")],
+        binary_data={"Calculated": b"1"},
+    )
+    assert rows() == (
+        [f"{NEW}_P-3_R-3"],
+        ["MD-2_M-1_MI-1", "MD-2_M-2_MI-1"],
+        [f"{NEW}_O-3_R-3"],
+        ["Calculated"],
+    )
+    svc.undo(pid)
+    assert rows() == before
+
+
 def test_update_carries_values_settings_and_links(tmp_path: Path) -> None:
     svc, pid, device_id, ga = _project(tmp_path)
     svc.change_device_application(
