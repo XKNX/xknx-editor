@@ -1076,3 +1076,95 @@ async def test_a_product_of_a_project_recovers_a_device(
         assert values[f"{app}_P-157_R-157"] == "1"
     finally:
         project.close()
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_a_device_read_again_replaces_the_one_added(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also without auto_apply; and a device whose add was undone can be added again."""
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    mcp, service = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        application = service._api.catalog.get_application(product["application_id"])
+        assert application is not None
+        device = RecoveredDevice(
+            address="1.1.3",
+            application_id=application.id,
+            device_address=0x1103,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            parameters=RecoveredParameters(values={}, unknown=[]),
+        )
+        _see_the_catalog(service)
+        service.entries = [
+            RecoverEntry(
+                address="1.1.3",
+                mask_version=0x07B0,
+                product_ref_id=product["product_ref_id"],
+                hardware2program_ref_id=product["hardware2program_ref_id"],
+                product_name=product["name"],
+                application=application,
+                recovered=device,
+            )
+        ]
+        service.phase = "recovered"
+        _fake_bus(monkeypatch, service, [])
+        conn = service._api.connection
+        connected = SimpleNamespace(current_address=IndividualAddress("1.1.250"))
+        monkeypatch.setattr(type(conn), "xknx", property(lambda self: connected))
+
+        def run_async(work: Any) -> Future[Any]:
+            done: Future[Any] = Future()
+
+            def run() -> None:
+                try:
+                    done.set_result(asyncio.run(work))
+                except BaseException as exc:
+                    done.set_exception(exc)
+
+            threading.Thread(target=run).start()
+            return done
+
+        monkeypatch.setattr(conn, "run_async", run_async)
+        monkeypatch.setattr(
+            "xknxeditor.app.plugins.recover.service.recover_device_at",
+            AsyncMock(return_value=dataclasses.replace(device, group_addresses=[1])),
+        )
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        assert (await _data(client, "recover_add_to_project"))["added"] == 1
+        project = service._api.project
+        cursor = project.cursor
+        result = await _data(client, "recover_read_back", timeout=60.0)
+        (entry,) = result["entries"]
+        assert (entry["applied"], entry["error"]) == (True, None)
+        assert project.cursor > cursor
+        assert project.history()[0].origin == "mcp"
+        assert len(project.devices) == 1
+
+        # Changed by hand: it stays, and the entry says why.
+        (added,) = project.devices
+        com_object = next(co for co in added.com_objects if co.db_id is not None)
+        project.set_com_object_description(added, com_object.id, "Lamp")
+        cursor = project.cursor
+        result = await _data(client, "recover_read_back", timeout=60.0)
+        (entry,) = result["entries"]
+        assert (entry["applied"], entry["error"]) == (False, S.NOT_REPLACED_CHANGED)
+        assert project.cursor == cursor
+
+        while project.devices:
+            await _data(client, "project_undo")
+        (entry,) = (await _data(client, "recover_status"))["entries"]
+        assert entry["applied"] is False
+        again = await _data(client, "recover_add_to_project")
+        assert (again["added"], again["failed"]) == (1, 0)
+        assert again["entries"][0]["applied"] is True
+        # Deleted instead of undone.
+        (added,) = project.devices
+        project.remove_device(added.node_id)
+        assert (await _data(client, "recover_add_to_project"))["added"] == 1

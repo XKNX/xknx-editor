@@ -31,6 +31,7 @@ from xknxeditor.app.plugins.connection.service import (
 )
 from xknxeditor.app.plugins.recover.differences import differences_text
 from xknxeditor.app.plugins.recover.in_project import (
+    ProjectDevice,
     ProjectDevices,
     ProjectMatches,
     app_id_of,
@@ -168,19 +169,22 @@ class RecoverEntry:
     verification: Verification | None = None
     verify_error: str | None = None
     # True once this device has been written into a project, or was found in it (live
-    # auto-apply does not add it again). Whether that is the project open now:
-    # ``RecoverService.is_applied``.
+    # auto-apply does not add it again). Whether that is the project open now, and whether it
+    # still has the device: ``RecoverService.is_applied``.
     applied: bool = False
+    # Whether the project had it when it was last looked at (for ``is_applied``, while a
+    # background task holds the project).
+    there: bool = True
     # True once live auto-apply has tried this device: a failed one is not retried every
     # frame, only by an explicit add.
     auto_tried: bool = False
-    # Why it could not be read, why the last attempt to add it to a project failed, or why a
-    # search again did not replace it there, shown in its details.
+    # Why it could not be read, why the last attempt to add it to a project failed, or why its
+    # new result did not replace it there, shown in its details.
     error: str | None = None
     # Why ``recovered`` is still the earlier result after the device was read again, shown in
     # its details.
     kept_reason: str | None = None
-    # The device this recovery added to the project, which a search again replaces (unless it
+    # The device this recovery added to the project, which a new result replaces (unless it
     # holds a loaded KNX Secure key, or its settings were changed since).
     device_id: int | None = None
     # Each device it was added as in that project (an undo can bring an earlier one back) with
@@ -428,8 +432,9 @@ class RecoverService:
         self._search: Future[list[tuple[RecoverEntry, RecoveredDevice]]] | None = None
         # The product chosen for the device that search is for: taken with its result.
         self._chosen: CatalogCandidate | None = None
-        # The devices with a new result of it, still to be replaced in the project.
-        self._searched: list[RecoverEntry] = []
+        # The devices with a new result, of a search again or of reading them again, still to be
+        # replaced in the project. The bus thread appends to it.
+        self._new_results: list[RecoverEntry] = []
 
     def set_logger(self, log: Logger) -> None:
         self._log = log
@@ -680,17 +685,13 @@ class RecoverService:
             if held and not project.is_open:
                 self._project_devices = self._matches = None
                 return None
-            session = project.download_generation
-            if held:
-                key = (session, project.revision, id(project.devices))
-                if self._project_devices is None or self._project_devices_key != key:
-                    self._project_devices = devices_by_address(project)
-                    self._project_devices_key = key
-            elif (
-                self._project_devices is None or self._project_devices_key[0] != session
+            devices = self._read_project_devices() if held else self._project_devices
+            if (
+                devices is None
+                or self._project_devices_key[0] != project.download_generation
             ):
                 return {}
-        entries, devices = self.entries, self._project_devices
+        entries = self.entries
         if (
             self._matches is None
             or self._matches[0] is not entries
@@ -698,6 +699,20 @@ class RecoverService:
         ):
             self._matches = (entries, devices, project_matches(entries, devices))
         return self._matches[2]
+
+    def _read_project_devices(self) -> ProjectDevices:
+        """The devices of the open project by their address, read again only after a change. The
+        caller holds the project."""
+        project = self._api.project
+        key = (project.download_generation, project.revision, id(project.devices))
+        if self._project_devices is None or self._project_devices_key != key:
+            self._project_devices = devices_by_address(project)
+            self._project_devices_key = key
+        return self._project_devices
+
+    def _devices_at(self, address: str) -> tuple[ProjectDevice, ...]:
+        """The devices the open project has at ``address``. The caller holds the project."""
+        return self._read_project_devices().get(address, ())
 
     def _identify_catalog(
         self, entry: RecoverEntry, *, application_id: str | None = None
@@ -921,9 +936,12 @@ class RecoverService:
                         entry.hardware2program_ref_id
                     ),
                 )
+                again = entry.recovered is not None
                 _take_result(
                     entry, replace(recovered, observed_app_id=entry.app_id), origin
                 )
+                if again and entry.kept_reason is None:
+                    self._new_results.append(entry)
                 if self._log is not None:
                     self._log.info(
                         "device recovered",
@@ -1087,8 +1105,8 @@ class RecoverService:
 
     def poll(self) -> None:
         """Advance the phase when a pending bus operation or search has finished, and write what
-        was read into the open project: the new results of a search again, and newly read
-        devices (when ``auto_apply``)."""
+        was read into the open project: the new results of devices it has already, and newly
+        read devices (when ``auto_apply``)."""
         self.advance()
         self._finish_search()
         # The devices are being matched again: what is noted at them now would be lost.
@@ -1100,12 +1118,17 @@ class RecoverService:
         if not lock.acquire(blocking=False):
             return
         try:
-            self._replace_searched()
+            self._replace_added()
             # Live: as soon as a device has been read, add it to the open project so it
             # shows under Devices immediately (not only after an explicit apply).
             self._auto_apply()
         finally:
             lock.release()
+
+    @property
+    def has_new_results(self) -> bool:
+        """Whether :meth:`poll` still has to replace devices by their new results."""
+        return bool(self._new_results)
 
     def advance(self) -> None:
         """Advance the phase when a pending bus operation has finished (no project edits)."""
@@ -1156,7 +1179,7 @@ class RecoverService:
     def start_search_again(self) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them again, with ``effort``, in what was read: no bus. A device already added to
-        the open project is replaced when the search ends (see :meth:`_replace_searched`)."""
+        the open project is replaced when the search ends (see :meth:`_replace_added`)."""
         if self.busy or self._search is not None:
             return
         targets = [entry for entry in self.entries if _incomplete(entry)]
@@ -1254,22 +1277,27 @@ class RecoverService:
                     differing_objects=recovered.parameters.differing_objects,
                 )
             entry.origin = self._search_origin
-            self._searched.append(entry)
+            # A device whose product can be chosen is not in the project.
+            if chosen is None:
+                self._new_results.append(entry)
 
-    def _replace_searched(self) -> None:
+    def _replace_added(self) -> None:
         """Replace the devices this recovery added to the project open now by their new results
         (one undo step each), which keep what no search can find (see :meth:`_take_over`). One
         that was removed or whose settings were changed since, or that holds a loaded KNX Secure
-        key, is left alone."""
+        key, is left alone, and so is one found in the project: the entry says so."""
         from xknxeditor.app.plugins.recover.messages import S
 
-        entries, self._searched = self._searched, []
-        for entry in entries:
+        while self._new_results:
+            entry = self._new_results.pop(0)
             if (
                 entry.recovered is None
-                or entry.device_id is None
-                or not self.is_applied(entry)
+                or entry.session != self._api.project.download_generation
             ):
+                continue
+            if entry.device_id is None:
+                if self.is_applied(entry):
+                    entry.state = S.STATE_EXISTS
                 continue
             entry.device_id = self._added_device(entry)
             if entry.device_id is None:
@@ -1327,12 +1355,13 @@ class RecoverService:
         any more. The database gives the id of a removed device to the next one, so the address
         and the product have to be the same too."""
         project = self._api.project
-        device = project.find_device_by_address(entry.address)
-        if (
-            device is None
-            or entry.session != project.download_generation
-            or all(device.node_id != device_id for device_id, _settings in entry.added)
-        ):
+        if entry.session != project.download_generation:
+            return None
+        ids = {device_id for device_id, _settings in entry.added}
+        device = next(
+            (d for d in self._devices_at(entry.address) if d.node_id in ids), None
+        )
+        if device is None:
             return None
         info = project.get_device_info(device.node_id)
         if (
@@ -1560,7 +1589,7 @@ class RecoverService:
             generation == self._matched_generation
             or self.busy
             or self._search is not None
-            or self._searched
+            or self._new_results
         ):
             return
         # An import still at work: once it is done.
@@ -2048,8 +2077,20 @@ class RecoverService:
                     self._add_recovered(entry)
 
     def is_applied(self, entry: RecoverEntry) -> bool:
-        """Whether ``entry`` was added to the project open now, or found in it."""
-        return entry.applied and entry.session == self._api.project.download_generation
+        """Whether ``entry`` was added to the project open now, or found in it, and the project
+        still has it: not after the add was undone or the device deleted, until a redo."""
+        project = self._api.project
+        if not entry.applied or entry.session != project.download_generation:
+            return False
+        # While a background task holds the project it reads as empty: the last answer stays.
+        with project.reading() as held:
+            if held:
+                entry.there = (
+                    bool(self._devices_at(entry.address))
+                    if entry.device_id is None
+                    else self._added_device(entry) is not None
+                )
+        return entry.there
 
     def entry_state(self, entry: RecoverEntry) -> str:
         """The state of ``entry`` as shown: that it was found in a project says nothing about
@@ -2246,14 +2287,14 @@ class RecoverService:
             project.find_device_by_address(entry.address) if replace is None else None
         )
         if existing is not None and self._added_device(entry) == existing.node_id:
-            # The device this recovery added and a search again did not replace: say why again,
+            # The device this recovery added and a new result did not replace: say why again,
             # or replace it now that nothing speaks against it any more.
             if reason := self._why_kept(entry, existing.node_id):
                 entry.error = reason
                 return False
             replace, existing = existing.node_id, None
         if existing is not None:
-            entry.applied = True
+            entry.applied = entry.there = True
             if entry.session != project.download_generation:
                 entry.added = ()
             entry.session = project.download_generation
@@ -2460,7 +2501,7 @@ class RecoverService:
                         error=str(exc),
                     )
             return False
-        entry.applied = True
+        entry.applied = entry.there = True
         if entry.session != project.download_generation:
             entry.added = ()
         entry.session = project.download_generation

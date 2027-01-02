@@ -443,9 +443,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         verify_default_bytes and verify_runtime_bytes
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
-        are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project), error (why
-        reading or adding it failed, or why a search again did not replace it), kept_reason (after another
-        read-back that failed, or was incomplete where the earlier one was complete: why
+        are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project;
+        false again once the device was deleted there or its add undone: recover_add_to_project
+        adds it again, auto_apply does not), error (why reading or adding it failed, or why a new
+        result of recover_read_back or recover_search_again did not replace it there),
+        kept_reason (after another read-back that failed, or was incomplete where the earlier one was complete: why
         recovered is still the earlier result; else null), details}."""
         return state()
 
@@ -548,7 +550,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         DALI-2 gateways include cached discovery data alongside KNX parameters. No fresh
         DALI discovery is started. GTS layouts and VisuControl data come from parameter memory. Only reads from the devices.
         A device read before keeps its earlier result when reading it again fails, or gives an
-        incomplete result where the earlier one is complete (kept_reason says so). With auto_apply on and
+        incomplete result where the earlier one is complete (kept_reason says so). A device this
+        recovery already added to the open project is replaced there by its new result, with or
+        without auto_apply, or left as it is with the reason in the entry's error: one undoable
+        step each and the same rules as for recover_search_again. One that was in the project
+        before stays as it is (status exists). With auto_apply on and
         a project open, each device read with the same application version is added to it when
         recover_status or this tool sees it. Waits up to ``timeout`` s; returns the state as
         recover_status does."""
@@ -558,8 +564,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "no recoverable device selected; recover_scan, recover_select"
             )
         result = run_operation("the read-back", recover.start_recover, timeout)
-        if recover.auto_apply:
-            ctx.run_locked(recover.poll)
+        if recover.auto_apply or recover.has_new_results:
+            ctx.run_locked(recover.poll, timeout=_SLOW)
             result = state()
         return result
 
@@ -671,10 +677,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write", edits_project=True)
     def recover_add_to_project() -> dict[str, Any]:
         """Add every selected device read back and not yet added to the open project (Add to
-        Open Project), trying again the ones an earlier add could not add; each device is one
+        Open Project), trying again the ones an earlier add could not add, and adding again the
+        ones deleted there or whose add was undone; each device is one
         undoable step, on the line of its address (a line or segment it needs is created). A
-        result recover_search_again did not use because the device in the project holds a KNX
-        Secure key or was changed is refused as long as that is so and the device is there. A
+        result recover_read_back or recover_search_again did not use because the device in the
+        project holds a KNX Secure key or was changed is refused as long as that is so and the device is there. A
         device whose add fails changes nothing; its entry's error says why. One read only in
         part (status partly_read) is added without the rest: apply_warning and
         added_partly_read say so. Returns {added,

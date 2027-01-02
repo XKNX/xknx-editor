@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any
 
@@ -82,6 +83,24 @@ class Catalog:
 
     def get_application(self, app_id: str) -> Any:
         return SimpleNamespace(id=app_id)
+
+
+def project_with(*addresses: str) -> Any:
+    """An open project, as far as Recover looks at it, with a device at each address."""
+    return SimpleNamespace(
+        is_open=False,
+        download_generation=1,
+        revision=0,
+        io_lock=threading.RLock(),
+        reading=lambda: nullcontext(True),
+        devices=[
+            SimpleNamespace(
+                node_id=node_id, individual_address=address, display_name="", app=None
+            )
+            for node_id, address in enumerate(addresses, start=1)
+        ],
+        unloaded_devices=[],
+    )
 
 
 def identify(
