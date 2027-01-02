@@ -1665,6 +1665,12 @@ class ConnectionSession:
             except CommunicationError as err:
                 self.usb_domain_error = S.USB_DOMAIN_ADDRESS_FAILED.format(error=err)
                 raise ConnectionError(self.usb_domain_error) from err
+            # What the connection sends secured depends on it: the next refresh builds the
+            # Data Secure tables again.
+            self._api.connection.data_secure_rf_domain = int.from_bytes(
+                domain_address, "big"
+            )
+            self._data_secure_seen = None
             self._log.info(
                 "USB interface domain address set",
                 domain_address=rf_domain_address_text(domain_address),

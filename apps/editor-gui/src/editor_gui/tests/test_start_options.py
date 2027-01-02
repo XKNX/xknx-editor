@@ -269,7 +269,7 @@ def test_a_start_uses_what_was_understood(monkeypatch: pytest.MonkeyPatch) -> No
     calls: list[Any] = []
 
     class App:
-        def __init__(self, _catalog: Path) -> None:
+        def __init__(self, _catalog: Path, *, browser: bool) -> None:
             self.startup_file: str | None = None
             self.no_connect = False
             calls.append(self)

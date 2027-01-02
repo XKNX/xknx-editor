@@ -38,11 +38,11 @@ def test_derivations_match_the_hashes_ets_stores() -> None:
     assert password_hash("test1234") == base64.b64decode("hVH0H6qL7jwBo8nJHdnx7g==")
 
 
-def _writes(controls: list[object]) -> dict[int, tuple[int, bytes]]:
+def _writes(controls: list[object], start: int = 1) -> dict[int, tuple[int, bytes]]:
     return {
         c.prop_id: (c.count, c.inline_data or b"")
         for c in controls
-        if isinstance(c, LdCtrlWriteProp)
+        if isinstance(c, LdCtrlWriteProp) and c.start_element == start
     }
 
 
@@ -69,6 +69,33 @@ def test_password_hashes_and_tunnelling_users() -> None:
     assert table[16:32] != EMPTY_PASSWORD_HASH  # user 2 unset: no usable password
     assert table[32:48] == password_hash("user3")
     assert writes[97] == (1, bytes([3, 2]))
+
+
+def test_users_the_device_had_before_are_gone() -> None:
+    """Written from element 1 on, a shorter table leaves the last ones of the former one in the
+    device. Their number comes first, as ETS 6.4.1 writes it."""
+    controls = ip_secure_controls(
+        IpSecureConfig(
+            user_passwords={1: "mgmt", 2: "two"}, tunnelling_users=[(2, 1), (2, 2)]
+        )
+    )
+    written = [
+        (c.prop_id, c.start_element, c.count)
+        for c in controls
+        if isinstance(c, LdCtrlWriteProp) and c.prop_id in (93, 97)
+    ]
+    assert written == [(93, 0, 1), (93, 1, 2), (97, 0, 1), (97, 1, 2)]
+    assert _writes(controls, start=0) == {
+        93: (1, b"\x00\x02"),
+        97: (1, b"\x00\x02"),
+    }
+
+
+def test_without_tunnelling_users_those_in_the_device_stay() -> None:
+    """A project that knows only the management password says nothing about the tunnels."""
+    controls = ip_secure_controls(IpSecureConfig(user_passwords={1: "mgmt"}))
+    assert _writes(controls, start=0) == {}
+    assert _writes(controls)[93] == (1, password_hash("mgmt"))
 
 
 def test_empty_config_writes_only_defaults() -> None:
@@ -113,7 +140,7 @@ def test_a_partial_download_that_gets_the_settings_writes_them() -> None:
             secured_families={4: True},
         )
     )
-    assert len(controls) == 7
+    assert len(controls) == 9
     for scope in (
         DownloadScope.FULL,
         DownloadScope.APPLICATION,

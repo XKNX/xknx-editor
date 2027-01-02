@@ -13,8 +13,13 @@ _ROOT = Path(__file__).resolve().parents[3]
 _APP = _ROOT / "packages/editor-app/src/xknxeditor/app"
 _MCP = _ROOT / "apps/editor-mcp/src/editor_mcp"
 _HA = _ROOT / "packages/home-assistant/src/xknxeditor/home_assistant"
+_CONFIG = _ROOT / "packages/config-app-host/src/xknxeditor/config_app_host"
 _GIRA = _ROOT / "packages/gira-x1/src/xknxeditor/gira_x1"
-_INTEGRATIONS = ("xknxeditor.home_assistant", "xknxeditor.gira_x1")
+_INTEGRATIONS = (
+    "xknxeditor.home_assistant",
+    "xknxeditor.gira_x1",
+    "xknxeditor.config_app_host",
+)
 _GUI = _ROOT / "apps/editor-gui/src/editor_gui"
 _WEB = _GUI / "web"
 
@@ -59,6 +64,7 @@ def _blocked(name: str, prefixes: tuple[str, ...]) -> bool:
         (_APP, ("editor_gui", "editor_mcp", "imgui_bundle", *_INTEGRATIONS)),
         (_MCP, ("editor_gui", "imgui_bundle", *_INTEGRATIONS)),
         (_HA, ("editor_gui", "imgui_bundle")),
+        (_CONFIG, ("editor_gui", "imgui_bundle")),
         (_GIRA, ("editor_gui", "imgui_bundle")),
         (
             _WEB,
@@ -66,6 +72,7 @@ def _blocked(name: str, prefixes: tuple[str, ...]) -> bool:
                 *_INTEGRATIONS,
                 "editor_gui.plugins.home_assistant",
                 "editor_gui.plugins.gira_x1",
+                "editor_gui.plugins.config_app_host",
                 "editor_gui.app.integrations",
             ),
         ),
@@ -137,7 +144,7 @@ def test_core_imports() -> None:
         b"home_assistant",
     )
     for package in (_ROOT / "packages").glob("*/src/xknxeditor"):
-        if package in (_APP.parent, _HA.parent, _GIRA.parent):
+        if package in (_APP.parent, _HA.parent, _GIRA.parent, _CONFIG.parent):
             continue
         for path in package.parents[1].rglob("*.py"):
             source = path.read_bytes()

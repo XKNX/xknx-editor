@@ -26,7 +26,7 @@ from xknxeditor.app.plugins.project.group_address_files import (
 )
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service_mixins.project_file import LOSSY_GA_CSV
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.control_characters import CleanedText
@@ -137,9 +137,7 @@ class GaExportMixin(Declared):
         clicked = dialog_buttons(S.BTN_EXPORT, S.BTN_CANCEL)
         if clicked == 0:
             imgui.close_current_popup()
-            data = load_settings("app")
-            data["ga_export"] = dict(options)
-            save_settings("app", data)
+            change_settings("app", ga_export=dict(options))
             self._open_ga_export_save_dialog(session)
         elif clicked == 1:
             imgui.close_current_popup()

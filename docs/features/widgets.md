@@ -2,9 +2,9 @@
 
 ## Filter Fields
 
-**All search/filter fields** use the shared `editor_gui.widgets.filter_box` (input + clear button): Topology, Group Addresses, Buildings, Catalog (local+online), Parameters (label and shown value, then behind one line at the end of the page tree what only an option not chosen has, `option_pages`; `packages/editor-app/src/xknxeditor/app/parameter_search.py`, also used by the MCP tools), Group Objects, Group Monitor, Bus Monitor, Logs (Logs also has a level dropdown).
+**All search/filter fields** use the shared `editor_gui/widgets/filter_box.py` (input + clear button).
 
-**Filter widget location**: `editor_gui/widgets/filter_box.py`.
+The search in Parameters finds the label and the shown value, then behind one line at the end of the page tree what only an option not chosen has (`option_pages`; `packages/editor-app/src/xknxeditor/app/parameter_search.py`, also used by the MCP tools).
 
 ## Drop-Downs
 

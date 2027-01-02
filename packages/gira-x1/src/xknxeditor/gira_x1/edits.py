@@ -30,8 +30,9 @@ from xknxeditor.gira_x1.content import (
 )
 
 _BOM = b"\xef\xbb\xbf"
-# Entries that hold no references to records.
-_BINARY = re.compile(r"/(filecontainers|logicnodecollection)/")
+# Entries that hold no references to records: the libraries, and the copy of the whole project the
+# Project Assistant keeps of a commissioning.
+_BINARY = re.compile(r"/(filecontainers|logicnodecollection|projectzips)/")
 _LOGICAL_NUMBER = re.compile(r"^(.*-)(\d+)$")
 
 

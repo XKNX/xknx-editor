@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from imgui_bundle import imgui
-from xknx.telegram.address import GroupAddress
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
@@ -26,6 +25,7 @@ from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.device import address_order
 from xknxeditor.datasecure import KeyringSignatureError
+from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.keyring.service import KeyringService
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 class _GroupAddressLike(Protocol):
     """The subset of the project's group-address DTO this panel reads."""
 
-    address: str
+    raw: int
     data_secure: bool
 
 
@@ -84,6 +84,9 @@ class KeyringPanel:
         export_project: "Callable[[Path, str, int], bool] | None" = None,
         get_session: GetSession = one_session,
         refuse_export: Callable[[str], None] = lambda _path: None,
+        get_style: Callable[[], GroupAddressStyle] = lambda: (
+            GroupAddressStyle.THREE_LEVEL
+        ),
     ) -> None:
         self._service = service
         self._get_group_addresses = get_group_addresses
@@ -93,6 +96,7 @@ class KeyringPanel:
         self._get_session = get_session
         # Tells that nothing was exported to a path, as another project is open.
         self._refuse_export = refuse_export
+        self._get_style = get_style
         # import: file dialog -> password modal
         self._dialog: file_dialogs.OpenFileDialog | None = None
         self._pending_path: str | None = None
@@ -321,7 +325,8 @@ class KeyringPanel:
             S.KEYRING_GROUP_ADDRESSES.format(count=len(group_keys))
         ):
             return
-        secure = {g.address for g in self._get_group_addresses() if g.data_secure}
+        secure = {g.raw for g in self._get_group_addresses() if g.data_secure}
+        style = self._get_style()
         flags = (
             imgui.TableFlags_.borders_inner
             | imgui.TableFlags_.sizing_stretch_prop
@@ -333,14 +338,13 @@ class KeyringPanel:
                 imgui.table_setup_column(header)
             data_table_headers()
             for raw_address, key in sorted(group_keys.items()):
-                addr = str(GroupAddress(raw_address))
                 imgui.table_next_row()
                 imgui.table_set_column_index(0)
-                imgui.text(addr)
+                imgui.text(format_ga(raw_address, style))
                 imgui.table_set_column_index(1)
                 imgui.text_disabled(_key_preview(key))
                 imgui.table_set_column_index(2)
-                if addr in secure:
+                if raw_address in secure:
                     imgui.text("✓")
             imgui.end_table()
 

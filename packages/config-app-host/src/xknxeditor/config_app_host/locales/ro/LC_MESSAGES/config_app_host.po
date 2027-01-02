@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Aplică și închide"
+
+msgid "Cancel"
+msgstr "Revocare"
+
+msgid "Add App File…"
+msgstr "Adaugă fișierul aplicației…"
+
+msgid "Open in ETSApp…"
+msgstr "Deschide în ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Aprobă și deschide"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Funcție experimentală. Editorul nu oferă conexiune la magistrală."
+
+msgid "In the project"
+msgstr "În proiect"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Aplicația a modificat următoarele elemente în afara acestui dispozitiv. Aceste modificări nu vor fi aplicate."
+
+msgid "Discard"
+msgstr "Renunță"
+
+msgid "Apply"
+msgstr "Aplicare"
+
+msgid "Error"
+msgstr "Eroare"
+
+msgid "The app is open in its own window."
+msgstr "Aplicația este deschisă în propria fereastră."
+
+msgid "Starting the app…"
+msgstr "Se pornește aplicația…"
+
+msgid "Checking…"
+msgstr "Se verifică…"
+
+msgid "Changes"
+msgstr "Modificări"
+
+msgid "No changes"
+msgstr "Nicio modificare"
+
+msgid "Canceled"
+msgstr "Revocată"
+
+msgid "Blocked"
+msgstr "Blocat"
+
+msgid "Version unknown"
+msgstr "Versiune necunoscută"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "Module Instances"
+msgstr "Instanțe de module"
+
+msgid "Binary Data"
+msgstr "Date binare"
+
+msgid "Group Objects"
+msgstr "Obiecte de comunicare"
+
+msgid "Could not add the app file."
+msgstr "Nu s-a putut adăuga fișierul aplicației."
+
+msgid "MCP is controlling the app."
+msgstr "MCP controlează aplicația."
+
+msgid "Take Over"
+msgstr "Preia controlul"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "App added."
+msgstr "Aplicația a fost adăugată."
+
+msgid "From the app cache"
+msgstr "Din memoria cache a aplicațiilor"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Folosiți mai întâi fila {tab}. ETSApp este o alternativă."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Nu s-a putut deschide aplicația sau nu s-au putut aplica modificările."
+
+msgid "The project changed. Reopen the app."
+msgstr "Proiectul s-a modificat. Redeschideți aplicația."
+
+msgid "The result contains protected data."
+msgstr "Rezultatul conține date protejate."
+
+msgid "Product data is missing."
+msgstr "Lipsesc datele produsului."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Previzualizarea nu a putut reproduce modificările."
+
+msgid "Unsupported changes in {category}."
+msgstr "Modificări neacceptate în categoria {category}."
+
+msgid "BCU Key"
+msgstr "Cheie BCU"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Cheia BCU a dispozitivelor (8 cifre hexazecimale)"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "Fișier de ajutor"
+
+msgid "The app has no help."
+msgstr "Aplicația nu oferă ajutor."
+
+msgid "Exporting the project…"
+msgstr "Se exportă proiectul…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "„{name}” este o aplicație pentru întregul proiect, nu pentru configurarea unui dispozitiv. Nu poate fi deschisă aici."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "„{name}” nu indică niciun program de aplicație pe care îl configurează."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Fișierul nu este un fișier de aplicație valid (.etsapp)."

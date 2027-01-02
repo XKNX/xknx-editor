@@ -47,15 +47,16 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_DOWNLOAD
 from editor_gui.widgets.replace_file import replace_file_question
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from editor_gui.widgets.text_util import fit_text, human_size
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.x_button import (
     glyph_button,
     small_glyph_size,
     small_x_size,
     x_button,
 )
+from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import date_time_text
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings, save_settings
 
 if TYPE_CHECKING:
     from editor_gui.web.server import WebHub
@@ -138,10 +139,9 @@ def _last_folder(files: FileFolder) -> Path:
 
 
 def _remember_folder(files: FileFolder, folder: Path) -> None:
-    settings = load_settings("web")
     last = files.relative(folder)
-    if settings.get("last_folder", "") != last:
-        save_settings("web", {**settings, "last_folder": last})
+    if load_settings("web").get("last_folder", "") != last:
+        change_settings("web", last_folder=last)
 
 
 class _Item:
@@ -363,6 +363,7 @@ class WebDialog(_Item):
         filters: list[str] | None = None,
         *,
         multiselect: bool = False,
+        filter_index: int = 0,
     ) -> None:
         self.id = next(_ids)
         self._hub = hub
@@ -373,7 +374,7 @@ class WebDialog(_Item):
         self.default_name = safe_name(default_path) if default_path else ""
         self.filters = filter_pairs(filters) or [(S.FILE_DIALOG_ALL_FILES, ["*"])]
         self.multiselect = multiselect
-        self._filter = 0
+        self._filter = filter_index if 0 <= filter_index < len(self.filters) else 0
         self._name = self.default_name
         # The files chosen in the folder shown.
         self._selected: set[str] = set()
@@ -421,6 +422,10 @@ class WebDialog(_Item):
             "accept": self._accept_attribute(),
         }
 
+    @property
+    def filter_index(self) -> int:
+        return self._filter
+
     def _accept_attribute(self) -> str:
         patterns = self.filters[self._filter][1]
         suffixes = [p[1:] for p in patterns if p.startswith("*.") and "*" not in p[2:]]
@@ -430,6 +435,9 @@ class WebDialog(_Item):
         """The user's answer (from this dialog, or an upload from the page)."""
         if self._done.is_set():
             return
+        index = event.get("filter")
+        if isinstance(index, int) and 0 <= index < len(self.filters):
+            self._filter = index
         if event.get("ok") and not self._accept(event):
             return
         self._finish()
@@ -754,9 +762,11 @@ class WebSaveFile(WebDialog):
         *args: Any,
         ask_replace: bool = True,
         beside_project: bool = True,
+        offer_download: bool = True,
         **kwargs: Any,
     ) -> None:
         self._path = ""
+        self._offer_download = offer_download
         self._ask_replace = ask_replace
         self._start_beside_project = beside_project
         # The answer held back until the user confirms that its file is replaced, and that file.
@@ -775,7 +785,7 @@ class WebSaveFile(WebDialog):
         if typed is None:
             return None
         folder, name = typed[0], safe_name(typed[1])
-        chosen = int(event.get("filter", 0) or 0)
+        chosen = int(event.get("filter", self._filter) or 0)
         patterns = self.filters[chosen][1] if 0 <= chosen < len(self.filters) else []
         suffixes = _suffixes(patterns)
         if suffixes and not name.lower().endswith(tuple(x.lower() for x in suffixes)):
@@ -792,7 +802,9 @@ class WebSaveFile(WebDialog):
             return False
         self._path = str(path)
         _remember_folder(self._hub.files, path.parent)
-        self._hub.chosen(path, download=bool(event.get("download")))
+        self._hub.chosen(
+            path, download=self._offer_download and bool(event.get("download"))
+        )
         return True
 
     def result(self) -> str:
@@ -808,7 +820,8 @@ class WebSaveFile(WebDialog):
             imgui.text_wrapped(self._status)
         if clicked is not None:
             self._name = clicked.name
-        self._download_box()
+        if self._offer_download:
+            self._download_box()
         named = bool(self._name.strip())
         chosen = dialog_buttons(S.WEB_SAVE, S.BTN_CANCEL, enabled=[named, True])
         if named and (chosen == 0 or entered or double):
@@ -834,7 +847,7 @@ class WebSaveFile(WebDialog):
 
     def _save(self, event: dict[str, Any]) -> None:
         self.answer(event)
-        if self.ready():
+        if self.ready() and self._offer_download:
             _remember_download(self.title, self._download, self._download_default)
 
     def _replace_title(self) -> str:
@@ -1097,7 +1110,7 @@ class DialogHost:
         if item not in self._items:
             self._items.append(item)
             # (Without an imgui context, in tests, there is no frame to wait for.)
-            if cast("object | None", imgui.get_current_context()) is not None:
+            if imgui.get_current_context() is not None:
                 self._added[id(item)] = imgui.get_frame_count()
 
     @property

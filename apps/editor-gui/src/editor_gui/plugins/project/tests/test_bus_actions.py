@@ -118,6 +118,7 @@ def _plugin(
         main_thread=None,
         project=SimpleNamespace(
             generation=0,
+            download_generation=0,
             io_lock=threading.RLock(),
             require_unchanged=lambda: None,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
@@ -177,7 +178,7 @@ def test_a_master_reset_names_its_reset_and_is_recorded() -> None:
 def test_a_reset_that_ends_in_another_project_is_not_recorded() -> None:
     plugin, connection, recorded = _plugin()
     plugin._master_reset_device(SimpleNamespace(node_id=1), 5)
-    plugin._api.project.generation += 1
+    plugin._api.project.download_generation += 1
     connection.futures[0].set_result(_CONFIRMED)
     assert recorded == []
 

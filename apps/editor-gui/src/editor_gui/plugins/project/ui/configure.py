@@ -10,7 +10,9 @@ from imgui_bundle import imgui
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
-from editor_gui import web
+from editor_gui import host, web
+from editor_gui.imgui_context import current_context
+from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -163,12 +165,17 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
 )
 from xknxeditor.app.plugin_params import mapping_for_device
 from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
-from xknxeditor.app.settings import load_settings, number, save_settings
+from xknxeditor.app.settings import (
+    change_settings,
+    load_settings,
+    number,
+    save_settings,
+)
 
 _log = structlog.get_logger("configure")
 
 
-def _tool_tab_label(tab: ToolTab) -> str:
+def tool_tab_label(tab: ToolTab) -> str:
     match tab:
         case ToolTab.PLUGIN_CONFIG:
             return S.EDITOR_TAB_PLUGIN_PARAMS
@@ -319,7 +326,7 @@ def _same_line_if_fits_checkbox(label: str) -> None:
 def edit_being_stored() -> bool:
     """Whether a field that was edited lost the focus and reports it (to store the edit) in this
     frame or the next."""
-    data = imgui.get_current_context().deactivated_item_data
+    data = current_context().deactivated_item_data
     return (
         data.id_ != 0
         and data.has_been_edited_before
@@ -328,7 +335,7 @@ def edit_being_stored() -> bool:
 
 
 # A tab of an integration for a device: its label, a key no other tab has, and what it shows.
-type DeviceTab = tuple[str, str, Callable[[Device], None]]
+type DeviceTab = tuple[str, IntegrationPlugin]
 
 
 @dataclass(frozen=True, slots=True)
@@ -344,7 +351,7 @@ class _EditTargets:
 def leave_text_field() -> bool:
     """End the typing in a text field of the window being drawn, as clicking elsewhere does: the
     field reports its edit when it is drawn next, also in this frame. Whether there was one."""
-    context = imgui.get_current_context()
+    context = current_context()
     window = context.active_id_window
     # The bindings type both as non-optional, but they are None without an active text field.
     if (
@@ -464,7 +471,7 @@ class ConfigurePanel:
         on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
         | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
-        next_free_sub: Callable[[int, int], int] | None = None,
+        next_free_sub: Callable[[int, int], int | None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         object_drop: RowDrop | None = None,
@@ -853,7 +860,7 @@ class ConfigurePanel:
     def _field_in_use(self) -> bool:
         """Whether a field of the panel's windows has the focus. The same field of another device
         would take over the text in it."""
-        context = imgui.get_current_context()
+        context = current_context()
         window = context.active_id_window
         return (
             context.active_id != 0
@@ -1064,8 +1071,7 @@ class ConfigurePanel:
             self._render_program_confirm(device)
 
     def _render_plugin_notices(self, device: Device) -> None:
-        """Notes on the manufacturer's plugins the product data asks for and its configuration app in
-        the project, which cannot be run: what of them the editor covers, and in which tab."""
+        """Show the available tabs and the functions that need a separate tool."""
         plugins = device_plugins(device)
         overwrites = plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
         # A provider that supports the device shows the plugin's configuration and keeps its
@@ -1113,17 +1119,27 @@ class ConfigurePanel:
             if shown
         ]
         notices: list[str] = []
+        app_tab = False
+        for _, integration in self._integration_tabs(device):
+            if integration.name == "config_app_host":
+                app_tab = True
+            if notice := integration.device_tab_notice(device):
+                notices.append(notice)
+        standalone = bool(device.app and plugins.any and host.home_assistant())
+        if standalone and tool.coverage is not Coverage.FULL:
+            notices.append(S.APP_STANDALONE)
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
-        tab = _tool_tab_label(tool.tab) if tool.tab is not None else ""
+        tab = tool_tab_label(tool.tab) if tool.tab is not None else ""
         own_note = _own_note(tool.tab)
         if own_note is not None:
             notices.append(own_note.format(tab=tab))
         elif (
             covered
-            and plugins.configuration_app is None
+            and (plugins.configuration_app is None or app_tab or standalone)
             and (
-                plugins.download_required
+                plugins.configuration_app is not None
+                or plugins.download_required
                 or plugins.user_interface
                 or plugins.download
                 or plugins.data_handler
@@ -1137,7 +1153,12 @@ class ConfigurePanel:
             notices.append(template.format(tab=tab))
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
-        if plugins.configuration_app is not None and own_note is None:
+        if (
+            not app_tab
+            and not standalone
+            and plugins.configuration_app is not None
+            and own_note is None
+        ):
             template = {
                 Coverage.FULL: S.PLUGIN_CONFIGURATION_APP_FULL,
                 Coverage.PARTIAL: S.PLUGIN_CONFIGURATION_APP_PARTIAL,
@@ -1868,11 +1889,6 @@ class ConfigurePanel:
                 self._render_gira_dali(device)
                 imgui.end_tab_item()
 
-            for label, key, render in self._integration_tabs(device):
-                if imgui.begin_tab_item(f"{label}###editor_tab_integration_{key}")[0]:
-                    render(device)
-                    imgui.end_tab_item()
-
             if (
                 self._render_plugin_params is not None
                 and self._has_plugin_tab(device)
@@ -1884,6 +1900,13 @@ class ConfigurePanel:
             ):
                 self._render_plugin_params(device)
                 imgui.end_tab_item()
+
+            for label, integration in self._integration_tabs(device):
+                if imgui.begin_tab_item(
+                    f"{label}###editor_tab_integration_{integration.name}"
+                )[0]:
+                    integration.render_device_tab(device)
+                    imgui.end_tab_item()
 
             imgui.end_tab_bar()
 
@@ -2230,9 +2253,7 @@ class ConfigurePanel:
 
     def _save_help_height(self) -> None:
         key, _ = self._help_setting()
-        data = load_settings("app")
-        data[key] = round(self._help_pane_height() / px(1.0), 1)
-        save_settings("app", data)
+        change_settings("app", **{key: round(self._help_pane_height() / px(1.0), 1)})
 
     def _render_help_splitter(self) -> None:
         """The line above the help, which resizes the help when dragged."""

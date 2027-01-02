@@ -13,7 +13,8 @@ import pytest
 
 from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
-from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from editor_gui.tests.app_patch import NoDevices, patch_app_global, stub_app
+from xknxeditor.app import export_snapshot
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.proj import EtsExportError
 
@@ -35,7 +36,7 @@ def test_local_export_forwards_password(
         unloaded_devices=[],
         couplers_needing_download=frozenset,
     )
-    app = SimpleNamespace(
+    app = stub_app(
         _project_service=service,
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _myknx_thread=None,
@@ -73,7 +74,7 @@ def test_local_export_forwards_password(
     )
     if fails:
         signer.side_effect = EtsExportError(message)
-    patch_app_global(monkeypatch, "export_knxproj", stage)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", stage)
     patch_app_global(monkeypatch, "ets_local_sign", signer)
     dest = str(tmp_path / "export.knxproj")
 
@@ -101,7 +102,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
 ) -> None:
     with closing(sqlite3.connect(tmp_path / "project.xknx")) as connection:
         connection.execute("CREATE TABLE source (value TEXT)")
-    app = SimpleNamespace(
+    app = stub_app(
         _project_service=SimpleNamespace(
             copy_to=partial(shutil.copyfile, tmp_path / "project.xknx"),
             download_generation=1,
@@ -125,8 +126,8 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         _show_ets_result=Mock(),
         _show_export_failure=Mock(),
     )
-    patch_app_global(
-        monkeypatch,
+    monkeypatch.setattr(
+        export_snapshot,
         "export_knxproj",
         Mock(
             return_value=SimpleNamespace(

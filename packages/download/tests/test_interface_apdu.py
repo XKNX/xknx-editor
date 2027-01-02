@@ -178,15 +178,21 @@ async def test_preflight_retries_with_smaller_blocks_within_the_interface(
     monkeypatch.setattr(download_module, "_object_types", lambda *a: {})
     monkeypatch.setattr(download_module, "_authorize_levels", lambda *a: 0)
 
-    report = await preflight(
-        cast(Any, None),
-        "1.1.1",
-        cast(Any, None),
-        image=cast(Any, object()),
-        interface_max_apdu_length=55,
-    )
+    async def report(learned: int | None = None) -> object:
+        return await preflight(
+            cast(Any, None),
+            "1.1.1",
+            cast(Any, None),
+            image=cast(Any, object()),
+            memory_service_count=learned,
+            interface_max_apdu_length=55,
+        )
 
-    assert report == "report"
+    assert await report() == "report"
     assert [a["memory_service_count"] for a in _Runner.attempts] == [None, 15]
     assert all(a["max_apdu_length"] == 55 for a in _Runner.attempts)
     assert _Manager.closed == 2
+    # With the limit a download has found, no frame is lost first.
+    _Runner.attempts = []
+    assert await report(learned=15) == "report"
+    assert [a["memory_service_count"] for a in _Runner.attempts] == [15]

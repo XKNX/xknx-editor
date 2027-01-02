@@ -19,6 +19,7 @@ from xknx import XKNX
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests.abb_ibus_support import APP
 from editor_gui.plugins.project.ui import abb_ibus as tab
+from editor_gui.plugins.project.ui import tab_blocks
 from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
@@ -219,6 +220,8 @@ class Window(Editor):
     def __init__(self, folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         super().__init__(folder, monkeypatch)
         self.texts: list[str] = []
+        # What the fields for whole numbers hold.
+        self.numbers: list[str] = []
         self._items: list[tuple[tuple[str, ...], str, _Rect]] = []
         self._ids: list[str] = []
         self._record(monkeypatch)
@@ -243,6 +246,8 @@ class Window(Editor):
 
         def item(real: Any, label: str, *args: Any, **kwargs: Any) -> Any:
             result = real(label, *args, **kwargs)
+            if label == "##number":
+                self.numbers.append(args[0])
             low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
             self._items.append(
                 (tuple(self._ids), label, (low.x, low.y, high.x, high.y))
@@ -266,7 +271,7 @@ class Window(Editor):
             "begin_tab_item",
         ):
             wrap(name, item)
-        number_field = tab.number_field
+        number_field = tab_blocks.number_field
 
         def number(label: str, *args: Any) -> Any:
             result = number_field(label, *args)
@@ -275,14 +280,14 @@ class Window(Editor):
             self._items.append((tuple(self._ids), label, rect))
             return result
 
-        monkeypatch.setattr(tab, "number_field", number)
+        monkeypatch.setattr(tab_blocks, "number_field", number)
         for name in ("text", "text_wrapped"):
             wrap(name, text)
 
     def frame(self, count: int = 1) -> None:
         for _ in range(count):
             self.step()
-            self.texts, self._items = [], []
+            self.texts, self.numbers, self._items = [], [], []
             imgui.new_frame()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
             imgui.set_next_window_size(imgui.ImVec2(1000, 900))
