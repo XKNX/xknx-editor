@@ -1643,40 +1643,6 @@ class ConnectionService(ConnectionStateMonitor):
             )
         )
 
-    @_connects("assign_individual_address")
-    def assign_individual_address(
-        self,
-        address: str,
-        *,
-        security: DeviceSecurity | None = None,
-        project_serial_number: bytes | None = None,
-    ) -> Future[Any] | None:
-        """Write ``address`` to the device in programming mode. With ``security`` it has to be the
-        one with ``project_serial_number``: another one is refused."""
-        if self.writes_refused("assign_individual_address") or self.not_connected(
-            "assign_individual_address"
-        ):
-            return None
-        if self.local_device is not None:
-            # No broadcast reaches it: the interface's own device gets it as its address.
-            return self._write_local_device_address(address, address)
-        self._log.debug("Assigning individual address", address=address)
-        self._forget_coupler(address)
-        # Write the address to the device in programming mode without restarting it. xknx's
-        # nm_individual_address_write restarts the device here, which leaves it briefly unreachable
-        # and races a following download; program_individual_address writes directly and leaves the
-        # device running and in programming mode.
-        from xknxeditor.download.commissioning import program_individual_address
-
-        return self._run_with_led_off(
-            program_individual_address(
-                self._connected_xknx,
-                address,
-                security=security,
-                project_serial_number=project_serial_number,
-            )
-        )
-
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
         """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
         connection and a device descriptor read), also one that only acknowledges, over the open
@@ -1694,27 +1660,6 @@ class ConnectionService(ConnectionStateMonitor):
 
         self._log.debug("Checking individual address", address=address)
         return self.run_async(occupied())
-
-    def assign_individual_address_for_device(
-        self, device: Device, project_serial_number: bytes | None = None
-    ) -> Future[Any] | None:
-        if not device.individual_address:
-            self._refuse_no_address(device, "Device has no individual address assigned")
-            return None
-        security = None
-        if project_serial_number is not None:
-            security = self._security_for(device)
-            if (
-                security is None
-                and self._rf_domain_address(device) is None
-                and self._ip_domain_address(device)[0] is None
-            ):
-                security = self._factory_security(device)
-        return self.assign_individual_address(
-            device.individual_address,
-            security=security,
-            project_serial_number=project_serial_number,
-        )
 
     @_connects("restart_device")
     def restart_device(self, device: Device) -> Future[Any] | None:
