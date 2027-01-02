@@ -5,7 +5,7 @@ import functools
 import logging
 from collections import deque
 from collections.abc import Callable, Coroutine, Iterable, Mapping
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.canceled_operation import gira_lock_hint
@@ -52,6 +52,7 @@ from xknxeditor.app.plugins.project.program_queue import (
     TestView,
 )
 from xknxeditor.app.plugins.project.space_text import device_place
+from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
@@ -68,10 +69,9 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.app.programming_led import Led
     from xknxeditor.download.download import DownloadResult
-    from xknxeditor.download.errors import SerialNumberTakenOver
+    from xknxeditor.download.errors import PartialDownloadError, SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_secure import IpSecureConfig
-    from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.ui import UiButton
     from xknxeditor.proj.core.service import SpaceInfo
@@ -183,6 +183,20 @@ def _action_text(
             return S.MDT_PROGRAM_SYMBOLS if writes else S.MDT_COMPARE_SYMBOLS
         case _:
             return S.MEMORY_READ
+
+
+@dataclass(frozen=True)
+class StartedDownload:
+    """What a download was started with, for the record of what the device then holds: the project
+    may have changed by its end."""
+
+    # The value of its ``DownloadScope``.
+    scope: str
+    # Whether it loads the medium configuration as well.
+    medium_config: bool = False
+    tool_key: bytes | None = None
+    ip_secure: "IpSecureConfig | None" = None
+    filter_table: bytes | None = None
 
 
 class OperationsService:
@@ -1293,7 +1307,6 @@ class OperationsService:
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import AddressInUseError
         from xknxeditor.download.mask_check import IncompatibleMaskVersion
-        from xknxeditor.download.scope import DownloadScope
         from xknxeditor.download.timeouts import confirmation_timed_out
 
         if isinstance(error, DeviceCertificateRequired):
@@ -1541,9 +1554,8 @@ class OperationsService:
         )
 
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
-        """Start one queued programming via the normal single-device path (slot, progress, notice,
-        commissioning all handled by ``program_device`` + the commissioning callback). Returns the
-        Future, or None if it could not start (not connected / device gone)."""
+        """Start one queued operation, whatever its kind. Returns the Future, or None if it could
+        not start (not connected / device gone)."""
         if item.script is not None:
             return self._online_runner.start(item)
         if item.action is not None:
@@ -1564,7 +1576,6 @@ class OperationsService:
             return self._start_device_info(item, device)
         if item.scope is None:
             return None
-        from xknxeditor.download.scope import DownloadScope, PartialDownload
 
         if item.scope is DownloadScope.PARTIAL:
             parts = self._api.project.download_parts(item.node_id, item.scope)
@@ -1573,6 +1584,14 @@ class OperationsService:
                 item.read_serial = None
         if item.test:
             return self._start_test(item, device)
+        return self._start_download(item, device, item.scope)
+
+    def _start_download(
+        self, item: QueueItem, device: "Device", scope: "DownloadScope"
+    ) -> "Future[DownloadResult] | None":
+        """Start the download ``item`` of ``scope`` via the normal single-device path, which
+        handles the bus slot, the progress and the notice; :meth:`_download_ended` records its
+        end."""
         self._api.project.require_unchanged()
         if item.read_serial:
             item.serial_number = self.project_serial(item.node_id)
@@ -1588,7 +1607,7 @@ class OperationsService:
             item.message = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             return None
         item.without_key = item.without_key and tool_key is None
-        parts = PartialDownload(item.scope, item.medium_config)
+        parts = PartialDownload(scope, item.medium_config)
         ip_secure = self._api.project.download_ip_secure(
             device, parts, self._api.connection.keyring
         )
@@ -1629,34 +1648,7 @@ class OperationsService:
                 self.ask_certificate(device, item)
             return None
         if future is None:
-            from xknxeditor.app.device_plugins import (
-                PluginConfirmation,
-                download_needs_plugin_confirmation,
-                plugin_confirmation,
-            )
-
-            if (
-                download_needs_plugin_confirmation(device)
-                and not item.without_plugin
-                # Then that is the reason, and the connection tells it.
-                and not self._api.connection.writes_blocked()
-            ):
-                self._api.connection.take_refusal()  # said in more detail
-                item.message = {
-                    PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
-                    PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
-                    PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
-                }[plugin_confirmation(device)]
-            elif self._api.connection.xknx is None:
-                item.message = (
-                    self._api.connection.no_connection_reason()
-                    or S.SCRIPT_NOT_CONNECTED
-                )
-            self._api.log.debug(
-                "program: cannot start, not connected",
-                plugin="project",
-                device=item.address or item.name,
-            )
+            self._tell_why_not_started(item, device)
             return None
         # Record the address actually dispatched. It may have changed while waiting.
         item.address = device.individual_address or ""
@@ -1664,88 +1656,118 @@ class OperationsService:
             "program: started",
             plugin="project",
             device=item.address or item.name,
-            scope=getattr(item.scope, "value", "full"),
+            scope=scope.value,
         )
-        # On success, record what was loaded (per-device "loaded" ticks + last download) so the
-        # cockpit and a re-export reflect the device's commissioning state. ProgramQueue
-        # invokes this on the UI thread before releasing the slot or resolving the caller.
-        node_id = item.node_id
-        scope_value = getattr(item.scope, "value", "full")
-
-        def _on_done(f: "Future[DownloadResult]") -> None:
-            from xknxeditor.download.errors import (
-                PartialDownloadError,
-                SerialNumberTakenOver,
-            )
-            from xknxeditor.download.partial import (
-                GroupTablesNotLoaded,
-                ProgramNotLoaded,
-            )
-
-            error = None if f.cancelled() else f.exception()
-            # Canceled right after the answer: nothing was written, and nothing starts again.
-            if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
-                if (
-                    item.generation == self._api.project.download_generation
-                    and self._held_by_other(item, error)
-                ):
-                    item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
-                        device=self.serial_owner(item.node_id, error.serial_number)
-                    )
-                else:
-                    item.message = self._program_again_with(
-                        item,
-                        error.serial_number,
-                        has_address=error.has_address,
-                        key=error.key,
-                    )
-            if isinstance(error, PartialDownloadError):
-                self._record_interrupted(
-                    item,
-                    scope_value,
-                    tool_key=tool_key,
-                    tool_key_loaded=error.tool_key_loaded,
-                    tool_key_sent=error.tool_key_sent,
-                )
-            # Not for its base class DifferentProgramLoaded: the next partial download would
-            # overwrite another application.
-            if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
-                target = item.download_target
-                if target is not None and target.matches(self._api.project):
-                    self._api.project.record_application_not_loaded(item.node_id)
-            if f.cancelled() or error is not None:
-                self._drop_running_download(item)
-                self._api.log.debug(
-                    "program: finished without commissioning record",
-                    plugin="project",
-                    device=item.address or item.name,
-                    cancelled=f.cancelled(),
-                    error=str(error) if error else None,
-                )
-                return
-            self._api.log.debug(
-                "program: succeeded", plugin="project", device=item.address or item.name
-            )
-            self._record_commissioning(
-                node_id,
-                scope_value,
-                f.result(),
-                target=item.download_target,
-                tool_key=tool_key,
-                ip_secure=ip_secure,
-                medium_config=parts.medium_config,
-                # The one written: links may have changed during the download.
-                filter_table=communication.filter_table if communication else None,
-            )
-            # Last: when the end could not be recorded, the project learns on its next opening
-            # that what the device holds is not known.
-            self._drop_running_download(item)
-
-        item.finish_download = _on_done
+        started = StartedDownload(
+            scope=scope.value,
+            medium_config=parts.medium_config,
+            tool_key=tool_key,
+            ip_secure=ip_secure,
+            # The one written: links may change during the download.
+            filter_table=communication.filter_table if communication else None,
+        )
+        # ProgramQueue calls it on the UI thread before releasing the slot or resolving the caller.
+        item.finish_download = functools.partial(self._download_ended, item, started)
         self._api.project.note_running_download(
-            node_id, scope_value, medium_config=parts.medium_config
+            item.node_id, started.scope, medium_config=started.medium_config
         )
         return future
+
+    def _tell_why_not_started(self, item: QueueItem, device: "Device") -> None:
+        """Give ``item`` the reason the connection did not start its download, where it has not
+        told one itself."""
+        from xknxeditor.app.device_plugins import (
+            PluginConfirmation,
+            download_needs_plugin_confirmation,
+            plugin_confirmation,
+        )
+
+        if (
+            download_needs_plugin_confirmation(device)
+            and not item.without_plugin
+            # Then that is the reason, and the connection tells it.
+            and not self._api.connection.writes_blocked()
+        ):
+            self._api.connection.take_refusal()  # said in more detail
+            item.message = {
+                PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
+                PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+            }[plugin_confirmation(device)]
+        elif self._api.connection.xknx is None:
+            item.message = (
+                self._api.connection.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
+            )
+        self._api.log.debug(
+            "program: cannot start, not connected",
+            plugin="project",
+            device=item.address or item.name,
+        )
+
+    def _download_ended(
+        self,
+        item: QueueItem,
+        started: StartedDownload,
+        future: "Future[DownloadResult]",
+    ) -> None:
+        """Record how the download ``item`` ended, so the cockpit and a re-export reflect what the
+        device holds."""
+        error = None if future.cancelled() else future.exception()
+        if error is not None:
+            self._record_failed_download(item, started, error)
+        if future.cancelled() or error is not None:
+            self._drop_running_download(item)
+            self._api.log.debug(
+                "program: finished without commissioning record",
+                plugin="project",
+                device=item.address or item.name,
+                cancelled=future.cancelled(),
+                error=str(error) if error else None,
+            )
+            return
+        self._api.log.debug(
+            "program: succeeded", plugin="project", device=item.address or item.name
+        )
+        self._record_commissioning(item, started, future.result())
+        # Last: when the end could not be recorded, the project learns on its next opening
+        # that what the device holds is not known.
+        self._drop_running_download(item)
+
+    def _record_failed_download(
+        self, item: QueueItem, started: StartedDownload, error: BaseException
+    ) -> None:
+        """Record what the failed download ``item`` left in the device; one that found another
+        serial number the user takes over starts again."""
+        from xknxeditor.download.errors import (
+            PartialDownloadError,
+            SerialNumberTakenOver,
+        )
+        from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
+
+        # Canceled right after the answer: nothing was written, and nothing starts again.
+        if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
+            if (
+                item.generation == self._api.project.download_generation
+                and self._held_by_other(item, error)
+            ):
+                item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
+                    device=self.serial_owner(item.node_id, error.serial_number)
+                )
+            else:
+                item.message = self._program_again_with(
+                    item,
+                    error.serial_number,
+                    has_address=error.has_address,
+                    key=error.key,
+                )
+        if isinstance(error, PartialDownloadError):
+            self._record_interrupted(item, started, error)
+        # Not for its base class DifferentProgramLoaded: the next partial download would
+        # overwrite another application.
+        if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
+            target = item.download_target
+            if target is not None and target.matches(self._api.project):
+                self._api.project.record_application_not_loaded(item.node_id)
 
     def _resume_queue(self) -> None:
         """Wake the main thread when the bus becomes free or a download needs input."""
@@ -1769,51 +1791,44 @@ class OperationsService:
         return _unqueued(self._api.connection.busy_operation)
 
     def _record_commissioning(
-        self,
-        node_id: int,
-        scope_value: str,
-        result: "DownloadResult",
-        *,
-        target: DownloadTarget | None,
-        tool_key: bytes | None = None,
-        ip_secure: "IpSecureConfig | None" = None,
-        medium_config: bool = False,
-        filter_table: bytes | None = None,
+        self, item: QueueItem, started: StartedDownload, result: "DownloadResult"
     ) -> None:
+        """Record what the complete download ``item`` left in the device. Raises ``ValueError``
+        when the device is no longer the one it was started for."""
+        target, node_id = item.download_target, item.node_id
         if target is None or not target.matches(self._api.project):
             raise ValueError(S.DOWNLOAD_NOT_RECORDED)
         device = self._api.project.find_device_by_node_id(node_id)
         try:
             self._api.project.record_download(
                 node_id,
-                scope_value,
+                started.scope,
                 # Read from the device the address went to, also over another one stored for it.
                 result.serial_number,
                 result.mac_address,
-                medium_config=medium_config,
+                medium_config=started.medium_config,
                 result=result,
-                filter_table=filter_table,
+                filter_table=started.filter_table,
             )
         finally:
             # After it, as the keys go with the serial number it records. Also when it is refused
             # because another editor has changed the project: without the Tool Key it uses, the
             # device could not be reached any more.
             if device is not None:
-                self._api.project.record_secure_download(device, result, tool_key)
+                self._api.project.record_secure_download(
+                    device, result, started.tool_key
+                )
         # IP Secure settings are only written over a secured connection.
-        if device is not None and ip_secure is not None and result.secured:
-            self._api.project.record_ip_secure_download(device, ip_secure)
-        if scope_value not in ("unload", "unload_all"):
+        if device is not None and started.ip_secure is not None and result.secured:
+            self._api.project.record_ip_secure_download(device, started.ip_secure)
+        if started.scope not in ("unload", "unload_all"):
             self._find_ip_after_download(node_id)
 
     def _record_interrupted(
         self,
         item: QueueItem,
-        scope_value: str,
-        *,
-        tool_key: bytes | None = None,
-        tool_key_loaded: bool = False,
-        tool_key_sent: bool = False,
+        started: StartedDownload,
+        error: "PartialDownloadError",
     ) -> None:
         """Record that the download ``item`` ended after it had begun to write the device; not
         when the device is no longer the one it was started for."""
@@ -1822,11 +1837,11 @@ class OperationsService:
             return
         self._api.project.record_interrupted_download(
             item.node_id,
-            scope_value,
-            medium_config=item.medium_config,
-            tool_key=tool_key,
-            tool_key_loaded=tool_key_loaded,
-            tool_key_sent=tool_key_sent,
+            started.scope,
+            medium_config=started.medium_config,
+            tool_key=started.tool_key,
+            tool_key_loaded=error.tool_key_loaded,
+            tool_key_sent=error.tool_key_sent,
         )
 
     def _drop_running_download(self, item: QueueItem) -> None:
@@ -2006,7 +2021,6 @@ class OperationsService:
             TestedProject,
             project_tested_with,
         )
-        from xknxeditor.download.scope import PartialDownload
 
         if item.scope is None:
             return None
