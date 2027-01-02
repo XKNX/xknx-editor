@@ -3336,6 +3336,9 @@ msgstr "グループ範囲の最大数に達しました。"
 msgid "There is no group for the new group addresses."
 msgstr "新しいグループ・アドレス用のグループがありません。"
 
+msgid "Restored '{device}' from a backup."
+msgstr "バックアップから '{device}' を復元しました。"
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' を '{target}' にコピーしました。"
 
@@ -7277,3 +7280,9 @@ msgstr "ETSApp はスタンドアロン版のエディターで利用できま�
 
 msgid "Apply ETSApp changes"
 msgstr "ETSApp の変更を適用"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "グループは書き込まれませんでした。ゲートウェイでは、プロジェクトの次の安定器が別のショートアドレスになっています: {addresses}。先にショートアドレスを書き込んでください。"
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "グループは書き込まれませんでした。ゲートウェイはプロジェクトの次の安定器を認識していません: {addresses}。バスをスキャンしてプロジェクトに同期し、その後グループ、名前、個別機器を確認してください。"

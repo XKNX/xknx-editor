@@ -3360,6 +3360,9 @@ msgstr "Le nombre maximal de plages de groupes est atteint."
 msgid "There is no group for the new group addresses."
 msgstr "Il n'y a pas de groupe pour les nouvelles adresses de groupe."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' restauré à partir d'une sauvegarde."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' copié vers '{target}'."
 
@@ -7512,3 +7515,9 @@ msgstr "ETSApp est disponible dans l’éditeur autonome."
 
 msgid "Apply ETSApp changes"
 msgstr "Appliquer les modifications d’ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Groupes non écrits : la passerelle a ces ballasts du projet à d'autres adresses courtes : {addresses}. Programmez d'abord les adresses courtes."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Groupes non écrits : la passerelle ne connaît pas ces ballasts du projet : {addresses}. Scannez le bus et synchronisez-le avec le projet, puis vérifiez les groupes, les noms et les appareils individuels."

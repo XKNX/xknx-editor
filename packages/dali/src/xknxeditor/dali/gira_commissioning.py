@@ -21,6 +21,8 @@ from xknxeditor.dali.gira_codecs import (
     decode_long_addresses,
     decode_project_id,
     encode_project_id,
+    groups_with_ecg_of,
+    misplaced_ecgs,
 )
 from xknxeditor.dali.gira_model import (
     DEVICE_TYPES_ENTRY_BYTES,
@@ -365,8 +367,11 @@ _LOCK_LEFT = "gira_line_may_be_locked"
 
 def line_may_be_locked(error: BaseException) -> bool:
     """Whether ``error``, raised by a commissioning command, left the line possibly locked: the
-    lock could not be released, or not for certain. ``error`` is what ended the command first."""
-    return getattr(error, _LOCK_LEFT, False)
+    lock could not be released, or not for certain. ``error`` is what ended the command first, or
+    was raised from that."""
+    return getattr(error, _LOCK_LEFT, False) or (
+        error.__cause__ is not None and line_may_be_locked(error.__cause__)
+    )
 
 
 async def _finish(work: Coroutine[Any, Any, None], failed: str) -> None:
@@ -788,10 +793,24 @@ async def write_project_id(
     await write_table(programmer, odx, PID_PROJECT_DEVICE_ID, PROJECT_ID_LENGTH, raw)
 
 
+class GiraMisplacedEcgsError(DaliCommissioningError):
+    """Groups were not written, as the gateway would give them to other ECGs than the project:
+    it has the ECGs ``moved`` at other short addresses, and does not know the ECGs ``unknown``.
+    Both are the short addresses in the project."""
+
+    def __init__(self, moved: tuple[int, ...], unknown: tuple[int, ...]) -> None:
+        super().__init__(
+            f"ECGs at other short addresses in the gateway: {moved}, not known: {unknown}"
+        )
+        self.moved = moved
+        self.unknown = unknown
+
+
 async def program_group_assignments(
     programmer: GiraDaliProgrammer,
     groups_raw: bytes,
     *,
+    long_addresses_raw: bytes,
     line: int = 0,
     project_id: GiraProjectId | None = None,
     short_address: int | None = None,
@@ -799,17 +818,46 @@ async def program_group_assignments(
     timeout: float = 60.0,
     poll_interval: float = 0.2,
 ) -> GiraDaliBusLine:
-    """Write ``PID 211``, apply group assignments on the DALI bus, optionally stamp ``PID 212``, and rescan."""
-    object_index_for_line(line)
+    """Write ``PID 211``, apply group assignments on the DALI bus, optionally stamp ``PID 212``, and rescan.
+
+    The groups are by short address, so nothing is written (:class:`GiraMisplacedEcgsError`)
+    when the gateway has other ECGs there than ``long_addresses_raw``, which the groups were
+    made for. With ``short_address``,
+    the gateway keeps the groups of all other ECGs."""
+    odx = object_index_for_line(line)
     expected_groups = MAX_GROUPS_PER_LINE * GROUP_BITMAP_BYTES
     if len(groups_raw) != expected_groups:
         raise ValueError(
             f"Expected {expected_groups} bytes for EVG_GROUPASSIGNMENTS, got {len(groups_raw)}"
         )
+    expected_addrs = MAX_ECG_PER_LINE * LONG_ADDRESS_BYTES
+    if len(long_addresses_raw) != expected_addrs:
+        raise ValueError(
+            f"Expected {expected_addrs} bytes for EVG_ADDRESSES, got {len(long_addresses_raw)}"
+        )
     if short_address is not None:
         validate_short_address(short_address)
 
     async with commissioning_lock(programmer, line=line, poll_interval=poll_interval):
+        moved, unknown = misplaced_ecgs(
+            await read_table(
+                programmer, odx, PID_EVG_ADDRESSES, LONG_ADDRESS_BYTES, MAX_ECG_PER_LINE
+            ),
+            long_addresses_raw,
+            groups_raw,
+            short_address=short_address,
+        )
+        if moved or unknown:
+            raise GiraMisplacedEcgsError(moved, unknown)
+        if short_address is not None:
+            held = await read_table(
+                programmer,
+                odx,
+                PID_EVG_GROUP_ASSIGNMENTS,
+                GROUP_BITMAP_BYTES,
+                MAX_GROUPS_PER_LINE,
+            )
+            groups_raw = groups_with_ecg_of(held, groups_raw, short_address)
         await write_group_assignments(programmer, groups_raw, line=line)
         await update_group_assignments(
             programmer,

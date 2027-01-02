@@ -2696,6 +2696,7 @@ class ProjectPlugin(ParamEdits):
         appended to the programming queue (dedupe per device) and drained one at a time."""
         from xknxeditor.download.scope import DownloadScope
 
+        self._api.project.prepare_backbone_key()
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
         target = DownloadTarget.capture(self._api.project, device)

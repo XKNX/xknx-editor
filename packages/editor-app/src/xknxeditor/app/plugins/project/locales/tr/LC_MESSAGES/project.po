@@ -3349,6 +3349,9 @@ msgstr "Azami grup aralığı sayısına ulaşıldı."
 msgid "There is no group for the new group addresses."
 msgstr "Yeni grup adresleri için grup yok."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' bir yedekten geri yüklendi."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}', '{target}' konumuna kopyalandı."
 
@@ -7393,3 +7396,9 @@ msgstr "ETSApp bağımsız düzenleyicide kullanılabilir."
 
 msgid "Apply ETSApp changes"
 msgstr "ETSApp değişikliklerini uygula"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Gruplar yazılmadı: ağ geçidinde projedeki şu balastlar başka kısa adreslerde: {addresses}. Önce kısa adresleri programlayın."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Gruplar yazılmadı: ağ geçidi projedeki şu balastları tanımıyor: {addresses}. Hattı tarayıp projeye eşitleyin, ardından grupları, adları ve tekil cihazları kontrol edin."
