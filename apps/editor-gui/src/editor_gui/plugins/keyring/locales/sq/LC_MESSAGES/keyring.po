@@ -90,3 +90,9 @@ msgstr "Çelësi i veglës"
 
 msgid "{address}   key {key}"
 msgstr "{address}   çelësi {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Jo në keyring, pa adresë individuale: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunelet nuk janë në keyring, mungojnë të dhënat e produktit: {devices}"

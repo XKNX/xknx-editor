@@ -22,6 +22,7 @@ from xknxeditor.app.device import (
     ComObject,
     Device,
     UnloadedDevice,
+    device_label,
 )
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -32,6 +33,7 @@ from xknxeditor.app.plugins.project.service_mixins.downloads import (
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
     IpSecureInterface,
     IpSecureSettings,
+    KeyringExport,
     _app_bus_interfaces,
     _bus_interfaces,
     _int_or,
@@ -1099,13 +1101,14 @@ class SecurityMixin(Declared):
         with self._io_lock:
             return self._svc.group_address_security(self._pid, ga_id)
 
-    def export_keyring(self, path: Path, password: str) -> int:
+    def export_keyring(self, path: Path, password: str) -> KeyringExport:
         """Write the project's key material as a keyring (``.knxkeys``) to ``path``, encrypted and
         signed with ``password``: the backbone key, every device commissioned securely (with the
         Tool Key it holds, else the one it gets), the tunnels of the KNX IP Secure devices (with
         the group addresses assigned to them that are secured where the device is, and their
         senders there) and the key of every group address that has one. Returns how many
-        devices it holds."""
+        devices it holds and what it leaves out: devices without an individual address, and the
+        tunnels of devices whose product data, which tells their users, is missing."""
         from xknx.telegram import IndividualAddress
 
         from xknxeditor.datasecure import (
@@ -1123,13 +1126,23 @@ class SecurityMixin(Declared):
         tunnel_senders = self._tunnel_senders()
         devices: list[KeyringDevice] = []
         tunnels: list[KeyringTunnel] = []
-        for device in self.devices:
+        without_address: list[str] = []
+        without_tunnels: list[str] = []
+        for device in (*self.devices, *self.unloaded_devices):
             address = device.individual_address
             keys = self.device_keys(device)
             tool_key = (keys.loaded_tool_key or keys.tool_key) if keys else None
-            if not address or tool_key is None:
+            if tool_key is None:
                 continue
-            settings = self.ip_secure_settings(device)
+            if not address:
+                without_address.append(device_label(device))
+                continue
+            if isinstance(device, UnloadedDevice):
+                settings, tunnels_missing = self._unloaded_ip_secure_settings(device)
+                if tunnels_missing:
+                    without_tunnels.append(device_label(device))
+            else:
+                settings = self.ip_secure_settings(device)
             devices.append(
                 KeyringDevice(
                     address,
@@ -1193,8 +1206,33 @@ class SecurityMixin(Declared):
             group_keys=group_keys,
         )
         write_whole(path, serialize_keyring(keyring))
-        self._log.info("keyring exported", devices=len(devices), tunnels=len(tunnels))
-        return len(devices)
+        self._log.info(
+            "keyring exported",
+            devices=len(devices),
+            tunnels=len(tunnels),
+            without_address=without_address,
+            without_tunnels=without_tunnels,
+        )
+        return KeyringExport(len(devices), without_address, without_tunnels)
+
+    def _unloaded_ip_secure_settings(
+        self, device: UnloadedDevice
+    ) -> tuple[IpSecureSettings | None, bool]:
+        """What the project itself tells of the KNX IP Secure settings of a device without product
+        data (``None`` when it is not commissioned securely), and whether it holds passwords of
+        bus interfaces: which of them are tunnels, and their users, only the product data tells."""
+        if self._pid is None or not self._svc.secure_commissioning(
+            self._pid, device.node_id
+        ):
+            return None, False
+        secrets = self._svc.ip_secrets(self._pid, device.node_id)
+        settings = IpSecureSettings(
+            authentication_code=secrets.device_authentication_code or "",
+            commissioning_password=secrets.management_password or "",
+            secure_tunnelling=all(b.secure for b in secrets.bus_interfaces),
+            interfaces=[],
+        )
+        return settings, any(b.password for b in secrets.bus_interfaces)
 
     def _project_name_for_keyring(self) -> str:
         info = self.get_project_metadata()

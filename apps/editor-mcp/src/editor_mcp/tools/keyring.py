@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from editor_mcp.context import HostPath, McpContext, make_tool, writing
+from xknxeditor.app.plugins.keyring.service import group_keys_in_project
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -44,10 +45,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def keyring_status() -> dict[str, Any]:
-        """Return {loaded, path, project} for the in-memory keyring. path is its editor-host source
-        path or null; project is the project name stored in the keyring, or null."""
+        """Return {loaded, path, project, group_addresses} for the in-memory keyring. path is its
+        editor-host source path or null; project is the project name stored in the keyring, or null;
+        group_addresses are those it has a key for, as [{address, in_project}]: the address in the
+        open project's style (three-level without a project) and whether it is secured in that
+        project. Keys are never returned."""
+        # Without a keyring the project is not read: this also answers while it is busy.
+        return _status() if keyring.decrypted is None else ctx.run_locked(_status)
+
+    def _status() -> dict[str, Any]:
+        decrypted = keyring.decrypted
+        project = ctx.api.project
+        rows = (
+            group_keys_in_project(
+                decrypted, project.group_addresses, project.group_address_style
+            )
+            if decrypted is not None
+            else []
+        )
         return {
             "loaded": keyring.keyring is not None,
             "path": str(keyring.path) if keyring.path else None,
             "project": keyring.project_name or None,
+            "group_addresses": [
+                {"address": row.address, "in_project": row.in_project} for row in rows
+            ],
         }

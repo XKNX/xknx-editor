@@ -58,7 +58,19 @@ class KeyringPlugin:
         with project.io_lock:
             if project.download_generation != session:
                 return False
-            project.export_keyring(path, password)
+            exported = project.export_keyring(path, password)
+        if exported.without_address:
+            self._api.tell_refused(
+                S.KEYRING_WITHOUT_ADDRESS.format(
+                    devices=", ".join(exported.without_address)
+                )
+            )
+        if exported.without_tunnels:
+            self._api.tell_refused(
+                S.KEYRING_WITHOUT_TUNNELS.format(
+                    devices=", ".join(exported.without_tunnels)
+                )
+            )
         return True
 
     def _refuse_export(self, path: str) -> None:

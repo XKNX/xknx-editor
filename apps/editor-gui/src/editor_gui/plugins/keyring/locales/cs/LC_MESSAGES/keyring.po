@@ -90,3 +90,9 @@ msgstr "Klíč nástroje"
 
 msgid "{address}   key {key}"
 msgstr "{address}   klíč {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Není ve svazku klíčů, bez individuální adresy: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunely nejsou ve svazku klíčů, chybí produktová data: {devices}"

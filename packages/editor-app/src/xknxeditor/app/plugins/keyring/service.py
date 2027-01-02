@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 from xml.etree import ElementTree
 
 from xknx.exceptions import CouldNotParseAddress
@@ -24,9 +24,12 @@ from xknxeditor.datasecure import (
     serialize_keyring,
 )
 from xknxeditor.datasecure.files.knx_keyring import InterfaceType, Keyring
+from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.download.data_secure import DeviceSecurity
 
@@ -40,6 +43,39 @@ class KeyringIpSecrets:
     device_authentication_code: str | None
     management_password: str | None
     tunnels: list[tuple[int, str, str]]
+
+
+class SecuredAddress(Protocol):
+    """What is read of a group address of the project."""
+
+    @property
+    def raw(self) -> int: ...
+    @property
+    def data_secure(self) -> bool: ...
+
+
+@dataclass(frozen=True)
+class KeyringGroupKey:
+    """The key of a group address in a keyring: the address in the project's style, the key and
+    whether the address is secured in the project."""
+
+    address: str
+    key: bytes
+    in_project: bool
+
+
+def group_keys_in_project(
+    keyring: DecryptedKeyring,
+    group_addresses: Iterable[SecuredAddress],
+    style: GroupAddressStyle,
+) -> list[KeyringGroupKey]:
+    """The group keys of ``keyring`` by address, compared with the group addresses of the project.
+    The address is compared as a number: its text depends on the project's ``style``."""
+    secured = {ga.raw for ga in group_addresses if ga.data_secure}
+    return [
+        KeyringGroupKey(format_ga(raw, style), key, raw in secured)
+        for raw, key in sorted(keyring.group_keys.items())
+    ]
 
 
 class KeyringService:

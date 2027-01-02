@@ -28,6 +28,7 @@ __all__ = [
     "SENDING_FLAGS",
     "IpSecureInterface",
     "IpSecureSettings",
+    "KeyringExport",
     "_ProductSecurity",
     "_app_bus_interfaces",
     "_bus_interfaces",
@@ -78,6 +79,18 @@ class IpSecureInterface:
     user_id: int | None
     address: str | None
     password: str
+
+
+@dataclass(frozen=True)
+class KeyringExport:
+    """What an export of the project's keys as a keyring holds, and what it had to leave out."""
+
+    # How many devices are in the keyring.
+    devices: int
+    # The devices with a Tool Key that are not in it, as they have no individual address.
+    without_address: list[str]
+    # The devices in it whose tunnels are not, as their product data is missing.
+    without_tunnels: list[str]
 
 
 @dataclass(frozen=True)

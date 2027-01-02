@@ -161,6 +161,9 @@ from xknxeditor.app.plugins.project.service_mixins.security_rules import (
     IpSecureSettings as IpSecureSettings,
 )
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
+    KeyringExport as KeyringExport,
+)
+from xknxeditor.app.plugins.project.service_mixins.security_rules import (
     ip_secure_users as ip_secure_users,
 )
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (

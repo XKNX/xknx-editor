@@ -90,3 +90,9 @@ msgstr "Værktøjsnøgle"
 
 msgid "{address}   key {key}"
 msgstr "{address}   nøgle {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Ikke i nøgleringen, ingen individuel adresse: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunneler ikke i nøgleringen, produktdata mangler: {devices}"

@@ -90,3 +90,9 @@ msgstr "Ключ інструмента"
 
 msgid "{address}   key {key}"
 msgstr "{address}   ключ {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Немає у в'язці ключів, немає індивідуальної адреси: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Тунелів немає у в'язці ключів, відсутні дані продукту: {devices}"

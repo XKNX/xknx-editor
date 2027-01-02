@@ -307,6 +307,7 @@ def test_export_keyring(tmp_path: Path) -> None:
     from xknxeditor.app.plugins.project.service import (
         IpSecureInterface,
         IpSecureSettings,
+        KeyringExport,
         ProjectService,
     )
     from xknxeditor.datasecure import load_and_decrypt
@@ -332,6 +333,7 @@ def test_export_keyring(tmp_path: Path) -> None:
     service._io_lock = nullcontext()
     service._log = SimpleNamespace(info=lambda *a, **k: None)
     service.devices = [router, actuator, plain]
+    service.unloaded_devices = []
     service.device_keys = lambda d: (
         None if d is plain else DeviceKeys(tool_key=tool_key, loaded_tool_key=None)
     )
@@ -357,7 +359,9 @@ def test_export_keyring(tmp_path: Path) -> None:
         ip_backbone_key=lambda pid: backbone,
     )
     path = tmp_path / "haus.knxkeys"
-    assert ProjectService.export_keyring(service, path, "pw") == 2
+    assert ProjectService.export_keyring(service, path, "pw") == KeyringExport(
+        devices=2, without_address=[], without_tunnels=[]
+    )
     keyring = load_and_decrypt(path.read_bytes(), "pw")
     assert keyring.backbone_key == backbone
     assert keyring.group_keys == {0x0801: group_key, 0x0802: bytes(range(32, 48))}

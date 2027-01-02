@@ -90,3 +90,9 @@ msgstr "Ključ orodja"
 
 msgid "{address}   key {key}"
 msgstr "{address}   ključ {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Ni v zbirki ključev, ni fizičnega naslova: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunelov ni v zbirki ključev, ni podatkov izdelka: {devices}"

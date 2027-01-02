@@ -90,3 +90,9 @@ msgstr "Työkaluavain"
 
 msgid "{address}   key {key}"
 msgstr "{address}   avain {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Ei avainnipussa, ei yksilöllistä osoitetta: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunnelit eivät ole avainnipussa, tuotetiedot puuttuvat: {devices}"

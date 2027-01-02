@@ -90,3 +90,9 @@ msgstr "ツール・キー"
 
 msgid "{address}   key {key}"
 msgstr "{address}   キー {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "キーリングに含まれていません（個別アドレスなし）：{devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "トンネルがキーリングに含まれていません（製品データなし）：{devices}"

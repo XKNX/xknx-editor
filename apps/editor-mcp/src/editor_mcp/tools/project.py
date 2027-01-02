@@ -149,7 +149,11 @@ if TYPE_CHECKING:
         BuiltProjectModel,
         ProjectModelSnapshot,
     )
-    from xknxeditor.app.plugins.project.service import BusInterfaceInfo, ProjectService
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        KeyringExport,
+        ProjectService,
+    )
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
@@ -3070,7 +3074,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export the open project's key material as a keyring (``.knxkeys``) to ``dest``,
         encrypted with ``password``: the backbone key, the devices commissioned securely, the
         tunnels of the KNX IP Secure devices and the keys of the secured group addresses (e.g. for
-        a secure tunnel of another tool)."""
+        a secure tunnel of another tool). Returns {path, devices, without_address,
+        without_tunnels}: how many devices it holds, the devices left out as they have no
+        individual address, and the devices whose tunnels are left out as their product data is
+        missing."""
         require_project(ctx)
         if not password:
             raise ToolError("a keyring password is needed")
@@ -3078,12 +3085,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if target.suffix.lower() != ".knxkeys":
             target = target.with_suffix(".knxkeys")
 
-        def _export() -> int:
+        def _export() -> KeyringExport:
             with writing(target):
                 return project.export_keyring(target, password)
 
-        devices = ctx.run_locked(_export)
-        return {"path": str(target), "devices": devices}
+        exported = ctx.run_locked(_export)
+        return {
+            "path": str(target),
+            "devices": exported.devices,
+            "without_address": exported.without_address,
+            "without_tunnels": exported.without_tunnels,
+        }
 
     @tool("write")
     def project_close() -> dict[str, Any]:
