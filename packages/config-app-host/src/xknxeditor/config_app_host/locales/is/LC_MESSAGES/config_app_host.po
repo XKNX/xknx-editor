@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Virkja og loka"
+
+msgid "Cancel"
+msgstr "Hætta við"
+
+msgid "Add App File…"
+msgstr "Bæta við forritsskrá…"
+
+msgid "Open in ETSApp…"
+msgstr "Opna í ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Samþykkja og opna"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Tilraunaútgáfa. Ritillinn veitir enga tengingu við brautina."
+
+msgid "In the project"
+msgstr "Í verkefninu"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Forritið breytti eftirfarandi utan þessa tækis. Þessar breytingar verða ekki teknar með."
+
+msgid "Discard"
+msgstr "Henda"
+
+msgid "Apply"
+msgstr "Nota"
+
+msgid "Error"
+msgstr "Villa"
+
+msgid "The app is open in its own window."
+msgstr "Forritið er opið í eigin glugga."
+
+msgid "Starting the app…"
+msgstr "Ræsir forritið…"
+
+msgid "Checking…"
+msgstr "Athuga…"
+
+msgid "Changes"
+msgstr "Breytingar"
+
+msgid "No changes"
+msgstr "Engar breytingar"
+
+msgid "Canceled"
+msgstr "Hætt við"
+
+msgid "Blocked"
+msgstr "Lokað"
+
+msgid "Version unknown"
+msgstr "Óþekkt útgáfa"
+
+msgid "Device"
+msgstr "Tæki"
+
+msgid "Parameters"
+msgstr "Færibreytur"
+
+msgid "Module Instances"
+msgstr "Tilvik eininga"
+
+msgid "Binary Data"
+msgstr "Tvíundargögn"
+
+msgid "Group Objects"
+msgstr "Samskiptahlutir"
+
+msgid "Could not add the app file."
+msgstr "Ekki tókst að bæta við forritsskránni."
+
+msgid "MCP is controlling the app."
+msgstr "MCP stjórnar forritinu."
+
+msgid "Take Over"
+msgstr "Taka við stjórn"
+
+msgid "Done"
+msgstr "Lokið"
+
+msgid "App added."
+msgstr "Forriti bætt við."
+
+msgid "From the app cache"
+msgstr "Úr skyndiminni forrita"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Notaðu fyrst flipann {tab}. ETSApp er annar kostur."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Ekki tókst að opna forritið eða nota breytingar þess."
+
+msgid "The project changed. Reopen the app."
+msgstr "Verkefnið hefur breyst. Opnaðu forritið aftur."
+
+msgid "The result contains protected data."
+msgstr "Niðurstaðan inniheldur vernduð gögn."
+
+msgid "Product data is missing."
+msgstr "Vörugögn vantar."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Ekki tókst að endurskapa breytingarnar í forskoðun."
+
+msgid "Unsupported changes in {category}."
+msgstr "Óstuddar breytingar í flokknum {category}."
+
+msgid "BCU Key"
+msgstr "BCU-lykill"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "BCU-lykill tækjanna (8 sextándakerfisstafir)"
+
+msgid "OK"
+msgstr "Í lagi"
+
+msgid "Help File"
+msgstr "Hjálparskrá"
+
+msgid "The app has no help."
+msgstr "Engin hjálp er í boði fyrir forritið."
+
+msgid "Exporting the project…"
+msgstr "Flytur verkefnið út…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "„{name}“ er forrit fyrir allt verkefnið, ekki til að stilla tæki. Ekki er hægt að opna það hér."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "„{name}“ tilgreinir ekkert forrit tækis sem það stillir."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Skráin er ekki gild forritaskrá (.etsapp)."

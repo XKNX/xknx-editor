@@ -14,6 +14,7 @@ from itertools import accumulate
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.imgui_context import current_context
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.tables import row_selectable
@@ -182,7 +183,7 @@ class HistoryPanel:
         for entry_id in (self._focused, self._menu):
             if entry_id in layout.index:
                 rows.add(layout.index[entry_id])
-        context = imgui.get_current_context()
+        context = current_context()
         focused = context.nav_window
         if (
             context.nav_move_scoring_items

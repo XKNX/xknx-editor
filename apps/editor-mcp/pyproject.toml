@@ -5,12 +5,12 @@ license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
     "anyio",
-    "fastmcp>=4.2.6",
-    "httpx>=0.28.1",
+    "fastmcp>=4.2.12",
+    "httpx>=0.29.0",
     "mcp",
     "pydantic",
     "pypdf>=7.4.2",
-    "uvicorn>=0.54.0",
+    "uvicorn>=0.58.0",
     "xknx-editor-app",
     "xknx>=4.2.0,<5",
     "xknxeditor-catalog",

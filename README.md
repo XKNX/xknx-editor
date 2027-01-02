@@ -217,6 +217,13 @@ Still maturing — verify against your own installation.
 
 **ABB i-bus Tool devices**: for the ABB and Busch-Jaeger devices of ABB's i-bus Tool, the **ABB i-bus** tab and MCP read their state from the bus and run the tool's functions: DALI gateways and light controllers (DG/S, DGN/S, DLR, LR/S), switch, shutter and blind actuators (SA/S, SAH/S, JRA/S), dimmers (UD/S), analog inputs and outputs (AE/S, AA/A, AA/S), the weather station and time switch (WS/S, WZ/S), fan coil, heating and valve controllers (FCA/S, FCC/S, HCC/S, VC/S, BCI/S), energy meters (SE/S, EM/S), power supplies (SV/S), line couplers (LK/S) and gateways (EG/A, SUG/U). No i-bus Tool installation is needed; SA/S, SAH/S and the newer JRA/S x.x.x.2 read their device descriptions once from the i-bus Tool's installer (`.msi`) or DLLs. Not yet tested on real devices.
 
+**Manufacturer apps** (`.etsapp`, experimental) open in the
+[**ETSApp**](docs/features/config-app-host.md) tab in the browser UI and in a separate window on the
+desktop. Review the changes to the device before applying them. Windows x64, Linux x64, macOS (Apple
+Silicon) and both Docker images include the host. Windows ARM64 support depends on the release. Home
+Assistant does not include it. The host is based on [six-seven](https://github.com/shabunin/six-seven)
+(MIT) and needs no separate .NET installation.
+
 **Displays without parameters** — some devices, such as the Busch-Jaeger Triton, keep their
 configuration in a blob instead of classic parameters. Configure them in the **Plugin Config**
 tab, choose the display type, and load or export the display's LVS project (`.prj`). The settings are

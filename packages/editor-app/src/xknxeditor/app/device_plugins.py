@@ -1,13 +1,14 @@
-"""Manufacturer plugins a product's data asks for, which XKNX Editor cannot run."""
+"""Manufacturer plugins requested by a product."""
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import TYPE_CHECKING
 
@@ -19,7 +20,9 @@ if TYPE_CHECKING:
 
 
 # An application program id without its hash: manufacturer, number and version.
-_APPLICATION = re.compile(r"(M-[0-9A-F]{4}_A-[0-9A-F]{4}-[0-9A-F]{2})-[0-9A-F]{4}")
+_APPLICATION = re.compile(
+    r"(M-[0-9A-F]{4}_A-[0-9A-F]{4}-[0-9A-F]{2})-[0-9A-F]{4}(-O[0-9A-F]{4})?"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,11 +31,24 @@ class ConfigurationApp:
 
     app_id: str
     name: str
-    # Applications it configures: manufacturer, number and version; the manifest leaves out the hash.
     applications: tuple[str, ...]
+    version: str = ""
+    filename: str = ""
+    data: bytes = field(default=b"", repr=False)
+    manufacturer: str = ""
+    sha256: str = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "sha256", hashlib.sha256(self.data).hexdigest())
 
     def applies_to(self, application_id: str) -> bool:
-        return any(application_id.startswith(f"{a}-") for a in self.applications)
+        found = _APPLICATION.fullmatch(application_id)
+        return found is not None and any(
+            (wanted := _APPLICATION.fullmatch(request))
+            and wanted[1] == found[1]
+            and wanted[2] in (None, found[2])
+            for request in self.applications
+        )
 
 
 def configuration_apps(files: Mapping[str, bytes]) -> list[ConfigurationApp]:
@@ -43,23 +59,35 @@ def configuration_apps(files: Mapping[str, bytes]) -> list[ConfigurationApp]:
             continue
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as package:
-                root = ET.fromstring(package.read("AddInManifest.xml"))
-        except (zipfile.BadZipFile, KeyError, ET.ParseError):
+                manifests = [
+                    n for n in package.namelist() if n.casefold() == "addinmanifest.xml"
+                ]
+                if len(manifests) != 1:
+                    continue
+                root = ET.fromstring(package.read(manifests[0]))
+        except (zipfile.BadZipFile, KeyError, RuntimeError, ET.ParseError):
+            continue
+        declaration = root.find("{*}DeviceConfiguration")
+        if declaration is None:
             continue
         applications = tuple(
-            match.group(1)
-            for element in root.iter("ApplicationProgram")
+            match.group(0)
+            for element in declaration.findall("{*}ApplicationProgram")
             if (match := _APPLICATION.fullmatch(element.get("Id", "")))
         )
         if not applications:
             continue
-        display = root.find("DisplayNames/DisplayName")
+        display = root.find("{*}DisplayNames/{*}DisplayName")
         app_id = root.get("AppId", "")
         apps.append(
             ConfigurationApp(
                 app_id=app_id,
                 name=display.get("Name", app_id) if display is not None else app_id,
                 applications=applications,
+                filename=name,
+                data=data,
+                version=root.get("Version", ""),
+                manufacturer=root.get("Manufacturer", app_id.partition("-")[0]),
             )
         )
     return apps

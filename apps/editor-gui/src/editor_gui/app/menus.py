@@ -8,6 +8,7 @@ from editor_gui import host, web, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import _MCP_SETTINGS_PAGE  # pyright: ignore[reportPrivateUsage]
+from editor_gui.imgui_context import current_context
 from editor_gui.plugins.project.ui.refused_edit import refused_since
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S
@@ -110,7 +111,7 @@ def _bar_menu(label: str) -> bool:
 
     When hovering over this menu switched from another open menu, the first left-click on it
     keeps it open instead of closing it; the next click closes it as usual."""
-    context = imgui.get_current_context()
+    context = current_context()
     window = imgui.internal.get_current_window()
     menu_id = window.get_id(label)
     hover_key = window.get_id(f"##bar_menu_hover:{menu_id}")
@@ -161,6 +162,8 @@ def _bar_menu(label: str) -> bool:
 
 class MenusMixin(Declared):
     def _handle_shortcuts(self) -> None:
+        if web.active_hub is not None and web.active_hub.stage_keyboard:
+            return
         io = imgui.get_io()
         ctrl = io.key_ctrl or io.key_super
         working = self._progress_in_front()
@@ -283,7 +286,7 @@ class MenusMixin(Declared):
             *(
                 (label, plugin.render_menu)
                 for plugin in self._integrations
-                if (label := plugin.menu_label) is not None
+                if plugin.in_menu_bar and (label := plugin.menu_label) is not None
             ),
             (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
             (S.MENU_HELP, self._render_help_menu),

@@ -7,6 +7,7 @@ import math
 
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import close_from_tab
@@ -41,7 +42,7 @@ def render_section_menus() -> None:
         node_id: imgui.internal.dock_builder_get_node(node_id) for node_id in sections
     }
     # Tool windows docked together outside the sections have tab bars too.
-    for window in imgui.get_current_context().windows:
+    for window in current_context().windows:
         node = window.dock_node
         if node is not None:  # pyright: ignore[reportUnnecessaryComparison]
             nodes.setdefault(node.id_, node)
@@ -202,7 +203,7 @@ def _render_tab_closes(
     tab_bar = node.tab_bar
     bar, gap, side = _close_box()
     top = round(tab_bar.bar_rect.min.y)
-    context = imgui.get_current_context()
+    context = current_context()
     frame = imgui.get_frame_count()
     imgui.push_clip_rect(
         imgui.ImVec2(tab_bar.scrolling_rect_min_x, top),
@@ -235,7 +236,7 @@ def _render_tab_closes(
             tab.id_,
             ident,
         )
-        shown = tab.id_ == tab_bar.visible_tab_id or hovered
+        shown = tab.id_ == tab_bar.visible_tab_contents_id or hovered
         closed = _close_button(box, ident, shown=shown)
         # Closed with the middle mouse button too, as imgui does.
         closed |= (

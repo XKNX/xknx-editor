@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import styled_font
@@ -210,7 +211,7 @@ class RichTextEdit:
             self._unfocus()
             commit = commit or self.commit()
         if self._focused:
-            context = imgui.get_current_context()
+            context = current_context()
             context.want_text_input_next_frame = 1
         return commit
 
@@ -218,7 +219,7 @@ class RichTextEdit:
         active = imgui.internal.get_active_id()
         if active in (0, self._button_id):
             return False
-        return active == imgui.get_current_context().input_text_state.id_
+        return active == current_context().input_text_state.id_
 
     def _text_area(self) -> None:
         style = imgui.get_style()
@@ -436,7 +437,7 @@ class RichTextEdit:
                     text_color,
                     max(px(1.0), 1.0),
                 )
-            ime = imgui.get_current_context().platform_ime_data
+            ime = current_context().platform_ime_data
             ime.want_visible = True
             ime.want_text_input = True
             ime.input_pos = caret_top
