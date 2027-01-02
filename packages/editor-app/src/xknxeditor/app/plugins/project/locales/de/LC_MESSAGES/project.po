@@ -1297,11 +1297,11 @@ msgstr "Dieses Gerät wird zusätzlich mit separater Software des Herstellers ko
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Dieses Gerät enthält eine Hersteller-Konfigurations-App (“{name}”), die XKNX Editor nicht ausführen kann. Die Standard-Parameter des Geräts lassen sich weiterhin programmieren, nicht aber die Zusatzfunktionen dieser App."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor kann das Hersteller-Plugin nicht ausführen, ein Teil seiner Funktionen ist aber hier im Reiter {tab} verfügbar."
+msgid "The {tab} tab provides some functions."
+msgstr "Im Reiter „{tab}“ steht ein Teil der Funktionen zur Verfügung."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor kann das Hersteller-Plugin nicht ausführen. Die Daten werden hier nur angezeigt, im Reiter {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Im Reiter „{tab}“ können die Daten nur angezeigt werden."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Dieses Gerät enthält eine Hersteller-Konfigurations-App („{name}“), die sich in XKNX Editor nicht direkt ausführen lässt, ein Teil ihrer Funktionen ist aber hier im Reiter {tab} verfügbar."
@@ -2128,8 +2128,8 @@ msgstr "Öffnen Sie ein Projekt mit mindestens zwei Geräten zum Vergleichen."
 msgid "The manufacturer plugin is not available here:"
 msgstr "Das Hersteller-Plugin ist hier nicht verfügbar:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor kann das Hersteller-Plugin nicht ausführen, seine Funktionen sind aber hier im Reiter {tab} verfügbar."
+msgid "The {tab} tab provides all functions."
+msgstr "Im Reiter „{tab}“ stehen alle Funktionen zur Verfügung."
 
 msgid "Only it can program the device."
 msgstr "Nur das Plugin kann das Gerät programmieren."
@@ -7525,3 +7525,11 @@ msgid "Pasted without scene {numbers}, which does not exist here."
 msgid_plural "Pasted without scenes {numbers}, which do not exist here."
 msgstr[0] "Ohne Szene {numbers} eingefügt, die es hier nicht gibt."
 msgstr[1] "Ohne die Szenen {numbers} eingefügt, die es hier nicht gibt."
+msgid "Open the app in the {tab} tab."
+msgstr "Öffnen Sie das Programm im Reiter {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp ist im eigenständigen Editor verfügbar."
+
+msgid "Apply ETSApp changes"
+msgstr "Änderungen aus ETSApp übernehmen"
