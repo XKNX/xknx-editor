@@ -192,3 +192,12 @@ def test_unrelated_application_is_not_a_triton_display(app_id: str) -> None:
 @pytest.mark.parametrize("name", ["SmartTouch 6136", "163250", "263230", "6136UPgrade"])
 def test_unrelated_product_text_is_not_a_display(name: str) -> None:
     assert device_type_from_text(name) is None
+
+
+def test_only_a_6136up_can_have_the_object_controlled_backlight() -> None:
+    for device_type in DeviceType:
+        device = DisplayDevice(
+            device_type=device_type, backlight=BacklightMode.OBJECT_CONTROLLED
+        )
+        refused = "Backlight mode is not available on this device."
+        assert (refused in validate_device(device)) is device_type.is_triton

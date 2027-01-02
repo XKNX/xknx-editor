@@ -34,6 +34,7 @@ from xknxeditor.app.plugins.connection.busmonitor import (
     encode_tp1,
     rejection_reason,
 )
+from xknxeditor.app.plugins.connection.configured import ConfiguredConnection
 from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
 from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
@@ -85,6 +86,7 @@ class _Interface(_Network):
     def __init__(self) -> None:
         super().__init__()
         self.monitors: list[_Monitor] = []
+        self.paths: list[dict[str, Any]] = []
         self.refusal: Exception | None = None
         self.answer_start = asyncio.Event()
         self.answer_start.set()
@@ -95,7 +97,8 @@ class _Interface(_Network):
     def check_free(self) -> None:
         self.beside += self.open + ["monitor" for m in self.monitors if m.open]
 
-    def monitor(self, *_: Any, on_frame: Any, on_state: Any) -> _Monitor:
+    def monitor(self, *_: Any, on_frame: Any, on_state: Any, **path: Any) -> _Monitor:
+        self.paths.append(path)
         self.monitors.append(_Monitor(self, on_frame, on_state))
         return self.monitors[-1]
 
@@ -229,6 +232,33 @@ def test_the_normal_connection_is_closed_while_it_runs_and_back_after(
         RecordKind.STOP,
         RecordKind.START,
     ]
+
+
+@pytest.mark.parametrize(
+    ("transport", "nat"),
+    [
+        (ConnectionType.TUNNELING, False),
+        (ConnectionType.TUNNELING, True),
+        (ConnectionType.TUNNELING_TCP, False),
+        # NAT is for UDP only.
+        (ConnectionType.TUNNELING_TCP, True),
+    ],
+)
+def test_it_goes_the_way_of_the_normal_connection(
+    editor: _Editor, transport: ConnectionType, nat: bool
+) -> None:
+    editor.conn._configured = [ConfiguredConnection("Office", _IP, use_nat=nat)]
+    editor.conn._connection_type = transport
+    editor.connect()
+    normal = editor.interface.links[-1].config
+    editor.run()
+    assert normal.connection_type is transport
+    tcp = transport is ConnectionType.TUNNELING_TCP
+    assert editor.interface.paths == [{"tcp": tcp, "route_back": nat and not tcp}]
+    assert editor.interface.paths[0]["route_back"] == normal.route_back
+    link = editor.service.busmonitor_link
+    assert link is not None and link.protocol == ("Tcp" if tcp else "Udp")
+    editor.stop()
 
 
 _REFUSALS = {
@@ -605,6 +635,19 @@ async def test_the_tunnel_delivers_frames_and_sends_none(
     await tunnel.disconnect()
     assert not tunnel.connected and server.server.tunnels == []
     await tunnel.disconnect()  # nothing left to close
+
+
+@pytest.mark.parametrize("nat", [False, True])
+async def test_through_nat_the_interface_answers_to_where_the_request_came_from(
+    server: _Server, nat: bool
+) -> None:
+    received: list[bytes] = []
+    tunnel = _tunnel(server, on_frame=received.append, route_back=nat)
+    await tunnel.connect()
+    assert cast(Any, tunnel)._tunnel.local_hpai.route_back is nat
+    server.bus.receive(_FRAME)
+    await until(lambda: received == [_FRAME])
+    await tunnel.disconnect()
 
 
 async def test_the_tunnel_is_refused_by_a_used_interface(server: _Server) -> None:

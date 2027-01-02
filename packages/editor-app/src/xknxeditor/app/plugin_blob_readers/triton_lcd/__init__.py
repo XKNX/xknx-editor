@@ -136,11 +136,12 @@ def _bool_row(
     )
 
 
-def _backlight_choices(device_type: DeviceType) -> tuple[tuple[str, str], ...]:
-    return tuple(
-        (m.value, _BACKLIGHT_LABELS.get(m, m.value))
-        for m in backlight_modes(device_type)
-    )
+def _backlight_choices(device: DisplayDevice) -> tuple[tuple[str, str], ...]:
+    """The modes the device offers, and the one it has when a file set another."""
+    modes = backlight_modes(device.device_type)
+    if device.backlight not in modes:
+        modes = (*modes, device.backlight)
+    return tuple((m.value, _BACKLIGHT_LABELS.get(m, m.value)) for m in modes)
 
 
 def _data_type_choices(
@@ -190,7 +191,7 @@ def _device_rows(device: DisplayDevice, name: str) -> list[PluginParameter]:
             "Backlight",
             device.backlight.value,
             writable=True,
-            choices=_backlight_choices(dt),
+            choices=_backlight_choices(device),
             group=group,
             group_key=gkey,
         ),

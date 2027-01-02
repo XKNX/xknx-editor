@@ -153,7 +153,8 @@ def decode(data: bytes, data_type: int) -> int | float | None:
     if data_type == BIT1:
         return data[0] & 1
     if data_type == PERCENT:
-        return int(data[0] / 255 * 100)
+        # Rounded: ``encode`` cuts off, so 50 % is 7Fh, which is 49.8 %.
+        return round(data[0] / 255 * 100)
     if data_type == DPT9:
         # Stored low byte first.
         return _dpt9(data[1], data[0])

@@ -13,8 +13,11 @@ import json
 import pytest
 
 from xknxeditor.app.plugin_blob_readers.triton_lcd import BLOB_NAME, apply_edit, read
+from xknxeditor.app.plugin_params import PluginParameter
 from xknxeditor.vendor.triton.model import (
+    BacklightMode,
     DeviceType,
+    DisplayDevice,
     DisplayLine,
     LineDataType,
     NumberFormat,
@@ -228,3 +231,17 @@ def test_invalid_config_is_hidden_and_noop_does_not_bypass_validation() -> None:
     assert read(data) == []
     with pytest.raises(ValueError):
         apply_edit(data, f"triton_lcd:{BLOB_NAME}:device:name", "Flur")
+
+
+def test_a_backlight_mode_the_device_does_not_offer_is_shown_by_its_name() -> None:
+    def backlight(device: DisplayDevice) -> PluginParameter:
+        section = _section(to_json_bytes(device))
+        return next(p for p in section.parameters if p.label == "Backlight")
+
+    device = default_device(DeviceType.INTERFACE_6136UP, "Flur", "1.1.70")
+    offered = backlight(device).choices
+    assert [value for value, _ in offered] == ["always-off", "always-on", "on-receive"]
+    device.backlight = BacklightMode.OBJECT_CONTROLLED  # as read from a .prj file
+    row = backlight(device)
+    assert row.value == "object-controlled"
+    assert row.choices == (*offered, ("object-controlled", "Object controlled"))
