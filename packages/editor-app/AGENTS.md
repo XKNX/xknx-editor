@@ -15,6 +15,17 @@ The rules for the editor's services, which have no user interface. The design be
 - Copies of a device get its plug-in data (`packages/editor-app/src/xknxeditor/app/plugins/project/service_mixins/plugin_copy.py`). Data that holds what is one device's own (its address or id, devices found on its bus, group addresses) needs a rule there or in the provider's `data_for`; what a copy does not get is told through `on_lost`.
 - Validate native images before bus access, with no placeholder fallback. Keep preflight read-only and full programming enabled for valid, implemented profiles.
 
+## Calling the services
+
+For whoever calls them without being a window of the GUI, such as another user interface:
+
+- Never call the project and catalog services from two threads at once: their database sessions are not thread-safe. Hand the work to one thread, as with `MainThreadExecutor` (`xknxeditor.app.concurrency`).
+- Read and edit inside `with project.reading() as held`. When `held` is false, an import or a longer edit has the project: reads return empty placeholders, so show it as busy, not as empty, and do not edit.
+- `project.read_only_notice` tells why no edit can be saved (a write-protected file). Ask it before you offer an edit.
+- Set `raise_on_refusal` (`xknxeditor.app.concurrency`) around an edit and reset it afterwards. An edit refused because its device is being programmed then raises a `ValueError` to show, where it otherwise only tells the user and returns.
+- Put an edit of several service calls into one `project.one_undo_step(label, atomic=True)`: one undo step, and nothing stays when a call fails.
+- An edit checks by itself whether another program has changed the project, and raises a `ProjectWriteError`. Call `project.require_unchanged()` only before you write to a device without the program queue (`operations_service.py`), which does it itself.
+
 ## Integrations
 
 Give each integration a package under `packages/` like `packages/home-assistant` with the service, locales and MCP tools. Only the GUI depends on it. Use the same name for its Python module and GUI plugin under `editor_gui/plugins/`. Include the package in `test_import_layers.py`, `test_translations.py` and `test_text_properties.py` and match its `messages.py` to the plugin’s `strings.py`. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts. An integration without a menu returns no `menu_label`; one that belongs to a device adds a tab to the device editor (`device_tab`, `render_device_tab`).
