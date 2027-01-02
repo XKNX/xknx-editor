@@ -810,8 +810,8 @@ class RecoverService:
     def _result_depends_on_product(self, entry: RecoverEntry) -> bool:
         """Whether the parameters found in what was read off ``entry`` can differ between the
         products to choose from. Only the contents their properties leave the factory with
-        differ between products of one application program. A snapshot does not tell which
-        product it was read with, so all of them have to be alike."""
+        differ between products of one application program. The ones the result was found with
+        can be another product's (a snapshot's), so all of them have to be alike."""
         assert entry.recovered is not None
         if not entry.recovered.property_values:
             return False
@@ -820,7 +820,7 @@ class RecoverService:
             for candidate in entry.catalog_candidates
             if self.can_choose(entry, candidate)
         ]
-        return any(image != images[0] for image in images)
+        return any(image != entry.recovered.factory_image for image in images)
 
     def _change_product(
         self,
@@ -1542,8 +1542,10 @@ class RecoverService:
             device,
             parameters=replace(device.parameters, values=values),
             com_object_refs=refs,
-            # A search again compares the properties with the factory contents too.
-            factory_image=self._factory_image(entry.hardware2program_ref_id),
+            # A search again compares the properties with the factory contents too: those the
+            # device was read with, or the product's for a snapshot that does not hold them.
+            factory_image=device.factory_image
+            or self._factory_image(entry.hardware2program_ref_id),
         )
         entry.state = _recovered_state(entry.recovered)
 

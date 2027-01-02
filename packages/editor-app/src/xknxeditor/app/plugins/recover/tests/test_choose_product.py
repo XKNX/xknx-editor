@@ -70,6 +70,33 @@ def test_the_result_stays_when_the_products_do_not_differ() -> None:
     assert entry.verification is checked
 
 
+def test_search_again_uses_the_factory_image_of_the_snapshot() -> None:
+    # The catalog's product leaves the factory with another delay than the device read.
+    service, entry = _imported(_Products(a=_image(9)), factory=_image(7))
+    service.start_search_again()
+    _finish(service)
+    assert _result(entry) == ("P-a", True, S.STATE_RECOVERED)
+
+
+def test_an_older_snapshot_is_searched_with_the_factory_image_of_the_product() -> None:
+    service, entry = _imported(_Products(a=_image(7)))
+    service.start_search_again()
+    _finish(service)
+    assert _result(entry) == ("P-a", True, S.STATE_RECOVERED)
+
+
+def test_products_alike_are_worked_out_when_the_snapshot_was_read_with_another() -> (
+    None
+):
+    service, entry = _imported(
+        _Products(a=_image(9), b=_image(9)), delay=9, factory=_image(7)
+    )
+    assert _result(entry) == ("P-a", False, S.STATE_INCOMPLETE)
+    service.choose_candidate("1.1.5", 1)
+    _finish(service)
+    assert _result(entry) == ("P-b", True, S.STATE_RECOVERED)
+
+
 def test_the_product_stays_when_the_result_cannot_be_worked_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

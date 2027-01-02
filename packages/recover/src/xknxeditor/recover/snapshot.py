@@ -14,6 +14,15 @@ import json
 from dataclasses import asdict, fields
 from typing import TYPE_CHECKING, Any
 
+from xknxeditor.download.factory_image import (
+    FactoryImage,
+    FactoryLocation,
+    FactorySegment,
+    FactoryStamp,
+    ObjectStamp,
+    PropertyStamp,
+)
+
 from .differences import DifferingByte
 from .dossier import DeviceDossier
 from .identify import AppId
@@ -40,6 +49,92 @@ def _difference_of(record: dict[str, Any]) -> DifferingByte:
     known: dict[str, Any] = dict(record)
     known["parameters"] = tuple(str(name) for name in record.get("parameters", []))
     return DifferingByte(**known)
+
+
+def _hex(data: bytes | None) -> str | None:
+    return None if data is None else data.hex()
+
+
+def _bytes(text: str | None) -> bytes | None:
+    return None if text is None else bytes.fromhex(text)
+
+
+def _factory_record(image: FactoryImage) -> dict[str, Any]:
+    """The factory image of a device's product, as :func:`_factory_image_of` reads it."""
+    record: dict[str, Any] = {
+        "segments": [
+            {
+                "location": segment.location.value,
+                "object_ref": segment.object_ref,
+                "property_id": segment.property_id,
+                "address": segment.address,
+                "size": segment.size,
+                "data": _hex(segment.data),
+                "mask": _hex(segment.mask),
+            }
+            for segment in image.segments
+        ]
+    }
+    if image.stamp is not None:
+        record["stamp"] = {
+            "objects": [asdict(stamp) for stamp in image.stamp.objects],
+            "properties": [
+                {
+                    "location": stamp.location.value,
+                    "object_ref": stamp.object_ref,
+                    "property_id": stamp.property_id,
+                    "address": stamp.address,
+                    "data": stamp.data.hex(),
+                }
+                for stamp in image.stamp.properties
+            ],
+        }
+    return record
+
+
+def _factory_image_of(record: dict[str, Any]) -> FactoryImage:
+    """The factory image :func:`_factory_record` wrote."""
+    segments: list[dict[str, Any]] = record["segments"]
+    stamp: dict[str, Any] | None = record.get("stamp")
+    return FactoryImage(
+        segments=tuple(
+            FactorySegment(
+                location=FactoryLocation(segment["location"]),
+                object_ref=int(segment["object_ref"]),
+                property_id=int(segment["property_id"]),
+                address=int(segment["address"]),
+                size=int(segment["size"]),
+                data=_bytes(segment["data"]),
+                mask=_bytes(segment["mask"]),
+            )
+            for segment in segments
+        ),
+        stamp=None if stamp is None else _factory_stamp_of(stamp),
+    )
+
+
+def _factory_stamp_of(record: dict[str, Any]) -> FactoryStamp:
+    objects: list[dict[str, Any]] = record["objects"]
+    properties: list[dict[str, Any]] = record["properties"]
+    return FactoryStamp(
+        objects=tuple(
+            ObjectStamp(
+                int(entry["object_index"]),
+                tuple((bool(counts), int(crc)) for counts, crc in entry["segments"]),
+            )
+            for entry in objects
+        ),
+        properties=tuple(
+            PropertyStamp(
+                location=FactoryLocation(entry["location"]),
+                object_ref=int(entry["object_ref"]),
+                property_id=int(entry["property_id"]),
+                address=int(entry["address"]),
+                data=bytes.fromhex(entry["data"]),
+            )
+            for entry in properties
+        ),
+    )
 
 
 def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
@@ -85,6 +180,9 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
         "native_data": device.native_data.hex()
         if device.native_data is not None
         else None,
+        "factory_image": _factory_record(device.factory_image)
+        if device.factory_image is not None
+        else None,
         "raw_segments": {
             segment_id: data.hex()
             for segment_id, data in (device.parameter_segments or {}).items()
@@ -119,7 +217,8 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
     kept hold only properties of objects addressed by index (no type), and those written
     before the indices of the objects addressed by type were kept have none. Those written
     before the parts that could not be read were kept name none, and those written before the
-    places of the differing bytes were kept tell only their number.
+    places of the differing bytes were kept tell only their number. Those written before the
+    factory image was kept, and those of a device read without one, have none.
     """
     from .recover import RecoveredDevice
 
@@ -181,6 +280,9 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                     effort=RecoveryEffort(record.get("search_effort", "fast")),
                     native_data=bytes.fromhex(record["native_data"])
                     if record.get("native_data") is not None
+                    else None,
+                    factory_image=_factory_image_of(record["factory_image"])
+                    if record.get("factory_image") is not None
                     else None,
                     addin_data={
                         app_id: {
