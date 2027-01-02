@@ -3653,14 +3653,6 @@ class ProjectStrings:
         return _("Emergency Ident")
 
     @property
-    def GIRA_DALI_DIM_UP(self) -> str:
-        return _("Dim Up")
-
-    @property
-    def GIRA_DALI_DIM_DOWN(self) -> str:
-        return _("Dim Down")
-
-    @property
     def GIRA_DALI_COMPAT_MODE(self) -> str:
         return _("Compatibility mode")
 
@@ -5095,12 +5087,6 @@ class ProjectStrings:
     @property
     def GA_TITLE_GROUP_RANGES(self) -> str:
         return _("Add Group Ranges")
-
-    @property
-    def RANGE_ALLOWED(self) -> str:
-        # Why what was typed in the field named is refused: the first and the last number (or
-        # group address) it takes.
-        return _('Allowed for "{field}": {low} to {high}.')
 
     @property
     def NO_ROOM_FROM(self) -> str:

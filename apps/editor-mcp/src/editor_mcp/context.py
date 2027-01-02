@@ -27,7 +27,7 @@ from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import AfterValidator, Field
 
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.namespaces.xml_text import invalid_xml_character
@@ -279,18 +279,19 @@ class McpContext:
                     "project busy: an import, an open or a longer edit is in progress; retry "
                     "shortly"
                 )
-            token = raise_on_refusal.set(True)
             try:
-                if guard is not None:
-                    guard.check(self.api.project.project_revision)
-                with history_from("mcp"):
-                    result = fn()
-                return (
-                    result,
-                    self.api.project.project_revision if guard is not None else None,
-                )
+                with refusals_raised():
+                    if guard is not None:
+                        guard.check(self.api.project.project_revision)
+                    with history_from("mcp"):
+                        result = fn()
+                    return (
+                        result,
+                        self.api.project.project_revision
+                        if guard is not None
+                        else None,
+                    )
             finally:
-                raise_on_refusal.reset(token)
                 lock.release()
 
         # Keep the revision from inside the lock. Other clients can edit before we resume.

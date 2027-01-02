@@ -413,8 +413,8 @@ _ON_THE_GATEWAY: list[Any] = [
     ),
     ("groups", {}, M.DALI_SWITCH_ON, 0, [20, 0, 5, 1]),
     ("groups", {}, M.DALI_SWITCH_OFF, 0, [20, 0, 5, 0]),
-    ("groups", {}, S.GIRA_DALI_DIM_UP, 0, [24, 0, 5, 9]),
-    ("groups", {}, S.GIRA_DALI_DIM_DOWN, 0, [24, 0, 5, 1]),
+    ("groups", {}, M.GIRA_DALI_DIM_UP, 0, [24, 0, 5, 9]),
+    ("groups", {}, M.GIRA_DALI_DIM_DOWN, 0, [24, 0, 5, 1]),
     ("groups", {}, M.DALI_STOP, 0, [24, 0, 5, 8]),
     ("groups", {_BRIGHTNESS: 100}, f"{S.E64_APPLY}##ch_b_set", 0, [22, 0, 5, 100]),
     (
@@ -591,6 +591,9 @@ async def test_commissioning_asks_before_what_cannot_be_undone(
 ) -> None:
     _add_second_line(window)
     _set_line(window.values, {3: 0x333333}, {4: (3,)}, line=1)
+    line = read_project_line(window.device, 1)
+    assert line is not None
+    window.gateway._tables[12, PID_EVG_ADDRESSES] = (line.long_addresses_raw, 3)
     window.inputs[_LINE] = 1
     window.frame()
     if question:
@@ -610,8 +613,6 @@ async def test_commissioning_asks_before_what_cannot_be_undone(
     assert not window.gateway.writes
     await window.execute(writes=True)
     assert _commands(window) == commands
-    line = read_project_line(window.device, 1)
-    assert line is not None
     for pid, table in (
         (PID_EVG_ADDRESSES, line.long_addresses_raw),
         (PID_EVG_GROUP_ASSIGNMENTS, line.groups_raw),

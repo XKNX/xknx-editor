@@ -30,6 +30,7 @@ class KeyringPlugin:
         self._panel = KeyringPanel(
             service=self._service,
             get_group_addresses=lambda: api.project.group_addresses,
+            get_style=lambda: api.project.group_address_style,
             export_project=self._export_project,
             get_session=lambda: api.project.download_generation,
             refuse_export=self._refuse_export,

@@ -3373,6 +3373,9 @@ msgstr "Elérte a csoporttartományok maximális számát."
 msgid "There is no group for the new group addresses."
 msgstr "Nincs csoport az új csoportcímekhez."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' visszaállítva egy biztonsági mentésből."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "„{name}” átmásolva ide: „{target}”."
 
@@ -7423,3 +7426,9 @@ msgstr "Az ETSApp az önálló szerkesztőben érhető el."
 
 msgid "Apply ETSApp changes"
 msgstr "Az ETSApp módosításainak alkalmazása"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "A csoportok nem lettek kiírva: az átjáróban a projekt ezen előtétei más rövid címen vannak: {addresses}. Először programozza a rövid címeket."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "A csoportok nem lettek kiírva: az átjáró nem ismeri a projekt ezen előtéteit: {addresses}. Olvassa be a buszt, és szinkronizálja a projektbe, majd ellenőrizze a csoportokat, a neveket és az egyedi eszközöket."

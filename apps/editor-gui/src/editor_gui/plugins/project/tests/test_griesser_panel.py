@@ -9,7 +9,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests.smarttouch_panel_support import imgui_context
-from editor_gui.plugins.project.ui import griesser as ui
+from editor_gui.plugins.project.ui import tab_blocks as ui
 from editor_gui.plugins.project.ui.griesser import GriesserPanel
 from packages.vendor.tests.griesser_fixtures import synthetic
 from xknxeditor.app.plugins.project.griesser.strings import S

@@ -125,7 +125,11 @@ def _operation(
             id="coupler got another address",
         ),
         pytest.param(
-            _operation(lambda bus: bus.connection.assign_individual_address(COUPLER)),
+            _operation(
+                lambda bus: bus.connection.program_device(
+                    bus.device(COUPLER), DownloadScope.INDIVIDUAL_ADDRESS
+                )
+            ),
             id="another device got its address",
         ),
     ],

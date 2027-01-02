@@ -73,6 +73,10 @@ FUNCTION_POINTS: dict[str, tuple[tuple[str, str], ...]] = {
     "FT-10": (("SwitchOnOff", "DPST-1-1"), ("InfoOnOff", "DPST-1-1")),
 }
 
+# The datapoint type of a state, which no command has.
+STATE_TYPE = "DPST-1-11"
+_STATE_ROLE = "InfoOnOff"
+
 
 def _main_type(datapoint_type: str) -> str:
     """The main type of ``DPST-1-1`` or ``DPT-1``: ``1``; "" for anything else."""
@@ -86,8 +90,9 @@ def function_roles(
     """The role of each group address linked with a function of ``function_type``; ``links``
     are each one's stored role and its group address's datapoint type, in their order.
 
-    A stored role of the type stays. Every other link gets the first function point not taken
-    yet that carries its datapoint type, else one of the same main type; a group address
+    A stored role of the type stays. Then a state (1.011) gets the role of the on/off state, if
+    the type has one, and never that of a command. Every other link gets the first function
+    point not taken yet that carries its datapoint type, else one of the same main type; a group address
     without a datapoint type gets the first point not taken yet. "" when no point is left, and
     for a type without points (custom) or not known, the stored roles as they are."""
     points = FUNCTION_POINTS.get(function_type or "")
@@ -108,8 +113,16 @@ def function_roles(
             return name
         return ""
 
+    states = {
+        index
+        for index, (_role, dpt) in enumerate(links)
+        if not roles[index] and dpt == STATE_TYPE and _STATE_ROLE in names
+    }
+    if states and _STATE_ROLE not in taken:
+        roles[min(states)] = _STATE_ROLE
+        taken.add(_STATE_ROLE)
     for index, (_role, dpt) in enumerate(links):
-        if roles[index]:
+        if roles[index] or index in states:
             continue
         if dpt:
             main = _main_type(dpt)
@@ -120,11 +133,6 @@ def function_roles(
         if role:
             taken.add(role)
     return roles
-
-
-# The datapoint type of a state, which no command has.
-_STATE_TYPE = "DPST-1-11"
-_STATE_ROLE = "InfoOnOff"
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,7 +164,7 @@ def _fit(
         fit = _Fit(every, exact=False, sure=False)
     elif same := frozenset(name for name, point_dpt in points if point_dpt == dpt):
         fit = _Fit(same, exact=True, sure=True)
-    elif dpt == _STATE_TYPE and _STATE_ROLE in every:
+    elif dpt == STATE_TYPE and _STATE_ROLE in every:
         fit = _Fit(frozenset({_STATE_ROLE}), exact=True, sure=True)
     else:
         # Another subtype can be anything of the main type, or nothing of the function.

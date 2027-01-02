@@ -107,7 +107,7 @@ XKNX-Editor.exe --password-file=C:\Users\Me\xknx-password.txt C:\Projekte\Haus.x
 | `--new-instance` | Start another editor without offering to switch to one that runs already |
 | `--no-bus-writes` | Read from the bus only: Settings > Connection > Block Bus Writes stays on until the editor ends (downloads, address changes, restarts and group writes are refused, also for MCP clients) |
 | `--no-connect` | Connect to no KNX interface at start, whatever Settings > Connection > Connect at Startup says |
-| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). The log can then contain keys and passwords, so do not post it publicly |
+| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). KNX Secure keys, access keys and authentication codes are shown as zeros; the rest stays readable, such as group values, addresses and device settings |
 | `--interface=NAME` | Use an installed user interface for this start only, overriding Settings > General (default `classic`) |
 | `--profile` | Print where the time went when the editor ends (for developers) |
 | `-h`, `--help` | List all options and end |
@@ -472,7 +472,7 @@ uv run ruff check              # Lint
 uv run pyright                 # Type check
 ```
 
-See `AGENTS.md` and `apps/editor-gui/AGENTS.md` for architecture notes and conventions.
+See `AGENTS.md` for architecture notes and conventions; it names the files with the rules for the GUI, the services and the MCP server.
 
 To test unreleased `xknx` changes, clone it as a sibling and add a `[tool.uv.sources]` override in
 `apps/editor-gui/pyproject.toml` (`xknx = { path = "../../../xknx", editable = true }`), then

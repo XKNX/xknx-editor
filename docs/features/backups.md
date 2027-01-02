@@ -21,6 +21,14 @@ Keys of devices the backup lacks and certificates left out raise `KeysLost`, whi
 
 A damaged open project cannot be saved first (`ProjectDamaged`): `restore_over_damaged` keeps its file under another name instead, and carries over what can still be read from it.
 
+## Restore One Device
+
+`BackupService.unpacked` gives the project of a backup in a temporary file for `devices_in` and `restore_device`, without a window so far (MCP `backup_list_devices`, `backup_restore_device`). `service_mixins/device_restore.py` makes the one undo step, core `proj.core.device_restore` reads the device and finds the same one in the open project: by its id while that tells (`reused_ids`, the same origin), else by its address and product. A backup of a newer version (`is_newer`) is refused, as what this version does not know would be missing in the device.
+
+- A device the project has keeps what belongs to the physical one: address, KNX Secure keys, serial number, IP settings. Only the parts something changed in count as not loaded.
+- One it has no more gets the keys and the serial number both projects know of it (`carry_keys`, as a whole restore does), as the device may hold a key loaded after the backup. All of it counts as not loaded.
+- Nothing is created for it but the device: links to missing group addresses are left out and told, without its line it is refused.
+
 ## Errors, Settings and MCP
 
 What fails while the editor ends (a backup, the write back to a network drive) is noted (`packages/editor-app/src/xknxeditor/app/exit_notes.py`) and told at the next start.

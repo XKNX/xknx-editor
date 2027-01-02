@@ -3372,6 +3372,9 @@ msgstr "Hámarksfjölda hópasviða hefur verið náð."
 msgid "There is no group for the new group addresses."
 msgstr "Enginn hópur er til fyrir nýju hópvistföngin."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' endurheimt úr öryggisafriti."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' afritað í '{target}'."
 
@@ -7421,3 +7424,9 @@ msgstr "ETSApp er í boði í sjálfstæða ritlinum."
 
 msgid "Apply ETSApp changes"
 msgstr "Nota breytingar úr ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Hópar ekki skrifaðir: gáttin er með þessa straumfesta verkefnisins á öðrum stuttum vistföngum: {addresses}. Forritaðu stuttu vistföngin fyrst."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Hópar ekki skrifaðir: gáttin þekkir ekki þessa straumfesta verkefnisins: {addresses}. Skannaðu brautina og samstilltu hana við verkefnið, athugaðu síðan hópa, heiti og stök tæki."
