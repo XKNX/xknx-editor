@@ -2367,3 +2367,6 @@ msgstr "Сохранить импортированный проект как"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ничего не открыто. Для импорта нужно указать расположение нового файла проекта."
+
+msgid "The {name} integration is unavailable."
+msgstr "Интеграция {name} недоступна."

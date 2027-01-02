@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
+from xknxeditor.app.integrations.discovery import InsideHomeAssistant, Registration
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.home_assistant.messages import S as ha_strings
 from xknxeditor.home_assistant.service import HomeAssistantService
@@ -59,3 +62,21 @@ def register_tools(mcp: FastMCP, ctx: McpContext) -> None:
     from xknxeditor.home_assistant.mcp_tools import register
 
     register(mcp, ctx)
+
+
+@dataclass(frozen=True)
+class HomeAssistantHost(InsideHomeAssistant):
+    """The host connection may change while the editor runs."""
+
+    link: Callable[[], HostLink | None]
+
+
+def integration(host: object | None) -> Registration | None:
+    if not isinstance(host, HomeAssistantHost):
+        return None
+    return Registration(
+        HomeAssistantService.name,
+        partial(build_home_assistant, host_link=host.link),
+        register_tools,
+        order=-1,
+    )

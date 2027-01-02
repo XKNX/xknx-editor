@@ -2332,3 +2332,6 @@ msgstr "Talleta tuotu projekti nimellä"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integraatio {name} ei ole käytettävissä."

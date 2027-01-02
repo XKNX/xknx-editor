@@ -1,5 +1,6 @@
 """Build the editor services without loading panels."""
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +10,9 @@ from xknxeditor.app.cache import product_cache_dir
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.dpt_formats import shown_master_names
 from xknxeditor.app.integrations import BuildIntegration, Integration
+from xknxeditor.app.integrations.discovery import Registration
 from xknxeditor.app.master_data import MasterDataInfo, MasterDataLoader, load_master
+from xknxeditor.app.messages import S
 from xknxeditor.app.plugins.backups.service import BackupService
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.base.api import CountedWork
@@ -34,13 +37,15 @@ from xknxeditor.app.settings import config_dir
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
 
+_LOG = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True)
 class RuntimeOptions:
     """Launcher settings that affect the editor services."""
 
     connect_unasked: bool = False
-    integrations: tuple[BuildIntegration, ...] = ()
+    integrations: tuple[BuildIntegration | Registration, ...] = ()
 
 
 @dataclass
@@ -100,6 +105,7 @@ class Runtime:
     monitor_log: ProjectLog
     integrations: tuple[Integration, ...]
     backups: BackupService
+    registrations: tuple[Registration, ...] = ()
     stop_clients: Callable[[], None] = lambda: None
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
@@ -181,6 +187,7 @@ def build_runtime(
     keyring = KeyringService()
     keyring.set_logger(Logger(log, "keyring"))
     use_project_lookups(connection, project, keyring)
+    warn = hooks.warn or logger.warning
     api = PluginAPI(
         api_version=API_VERSION,
         project=project,
@@ -188,7 +195,7 @@ def build_runtime(
         connection=connection,
         log=log,
         notify=hooks.notify or logger.info,
-        warn=hooks.warn or logger.warning,
+        warn=warn,
         not_saved=hooks.not_saved,
         main_thread=executor,
         run_background=hooks.run_background,
@@ -214,7 +221,26 @@ def build_runtime(
     recover.set_logger(Logger(log, "recover"))
     backups = BackupService(project, catalog.io_lock, Logger(log, "backups"))
     monitor, monitor_log = build_monitor(api)
-    integrations = tuple(build(api, monitor) for build in options.integrations)
+    services: list[Integration] = []
+    registrations: list[Registration] = []
+    for item in options.integrations:
+        if not isinstance(item, Registration):
+            services.append(item(api, monitor))
+            continue
+        send, available = monitor.send_elsewhere, monitor.elsewhere_available
+        try:
+            with project.adding_listeners():
+                service = item.build(api, monitor)
+                if not isinstance(service, Integration) or service.name != item.name:  # pyright: ignore[reportUnnecessaryIsInstance]
+                    raise ValueError("expected an Integration with the registered name")
+        except (Exception, SystemExit):
+            monitor.send_elsewhere, monitor.elsewhere_available = send, available
+            _LOG.warning("Cannot start integration %s", item.name, exc_info=True)
+            warn(S.INTEGRATION_UNAVAILABLE.format(name=item.name))
+            continue
+        services.append(service)
+        registrations.append(item)
+    integrations = tuple(services)
     project.integrations = integrations
     health = HealthService(project)
     use_health_senders(health, monitor, integrations)
@@ -235,6 +261,7 @@ def build_runtime(
         monitor=monitor,
         monitor_log=monitor_log,
         integrations=integrations,
+        registrations=tuple(registrations),
     )
     if master is not None:
         connection.master = master

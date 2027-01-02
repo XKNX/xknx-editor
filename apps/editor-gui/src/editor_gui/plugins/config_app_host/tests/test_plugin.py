@@ -7,13 +7,13 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.app import integrations
 from editor_gui.plugins.config_app_host import plugin
 from editor_gui.plugins.config_app_host.strings import S
 from xknxeditor.app.device_plugins import ConfigurationApp
 from xknxeditor.app.plugins.project.manufacturer_tool import Coverage, ManufacturerTool
-from xknxeditor.config_app_host import service
+from xknxeditor.config_app_host import service, wiring
 from xknxeditor.config_app_host.cache import Refused
+from xknxeditor.home_assistant.wiring import HomeAssistantHost
 
 
 @pytest.fixture
@@ -46,16 +46,14 @@ def panel(
 
 
 def test_host_availability(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(integrations.host, "home_assistant", lambda: False)
     monkeypatch.setattr(web, "active_hub", None)
-    monkeypatch.setattr(integrations, "binary", lambda: None)
-    assert not integrations.config_app_enabled()
-    monkeypatch.setattr(integrations, "binary", lambda: tmp_path / "host")
-    assert integrations.config_app_enabled()
+    monkeypatch.setattr(wiring, "binary", lambda: None)
+    assert wiring.integration(None) is None
+    monkeypatch.setattr(wiring, "binary", lambda: tmp_path / "host")
+    assert wiring.integration(None) is not None
     monkeypatch.setattr(web, "active_hub", object())
-    assert integrations.config_app_enabled()
-    monkeypatch.setattr(integrations.host, "home_assistant", lambda: True)
-    assert not integrations.config_app_enabled()
+    assert wiring.integration(None) is not None
+    assert wiring.integration(HomeAssistantHost(lambda: None)) is None
 
 
 def test_plugin_device_can_choose_without_package(

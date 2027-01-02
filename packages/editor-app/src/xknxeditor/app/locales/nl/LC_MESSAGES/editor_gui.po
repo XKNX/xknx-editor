@@ -2386,3 +2386,6 @@ msgstr "Geïmporteerd project opslaan als"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Er is niets geopend. Voor het importeren is een locatie voor het nieuwe projectbestand nodig."
+
+msgid "The {name} integration is unavailable."
+msgstr "De integratie {name} is niet beschikbaar."

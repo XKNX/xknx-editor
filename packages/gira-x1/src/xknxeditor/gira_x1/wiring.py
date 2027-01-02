@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from xknxeditor.app.integrations.discovery import Registration
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.gira_x1.service import GiraX1Service
 
@@ -28,3 +29,7 @@ def register_tools(mcp: FastMCP, ctx: McpContext) -> None:
     from xknxeditor.gira_x1.mcp_tools import register
 
     register(mcp, ctx)
+
+
+def integration(_host: object | None) -> Registration:
+    return Registration(GiraX1Service.name, build_gira_x1, register_tools)

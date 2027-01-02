@@ -12,6 +12,9 @@ dependencies = [
     "xknxeditor-proj",
 ]
 
+[project.entry-points."xknx_editor.integrations"]
+home_assistant = "xknxeditor.home_assistant.wiring:integration"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

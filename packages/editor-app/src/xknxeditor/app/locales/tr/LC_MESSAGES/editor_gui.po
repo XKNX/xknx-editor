@@ -2332,3 +2332,6 @@ msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."
+
+msgid "The {name} integration is unavailable."
+msgstr "{name} entegrasyonu kullanılamıyor."

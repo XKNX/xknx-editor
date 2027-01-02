@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import Mock
 
 import pytest
 
@@ -55,7 +56,10 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
         tmp_path / "c.xknxcatalog", RuntimeHooks(), master=MasterData(None)
     )
     config = McpSettings(managed_endpoint=("127.0.0.1", 0))
-    mcp = plugin.McpServerPlugin.attach(rt, config)
+    interface_tools = Mock()
+    mcp = plugin.McpServerPlugin.attach(
+        rt, config, integration_tools=(interface_tools,)
+    )
 
     def started() -> bool:
         server = mcp._server  # pyright: ignore[reportPrivateUsage]
@@ -64,8 +68,10 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
     try:
         assert not mcp.is_running
         assert mcp._context().integrations == ()
+        interface_tools.assert_not_called()
         mcp.start(config.host, int(config.port), config.token)
         wait_until(started)
+        interface_tools.assert_called_once()
         assert mcp.is_running
     finally:
         rt.close()

@@ -154,7 +154,11 @@ class McpServerPlugin:
         integration_tools: tuple[RegisterTools, ...] = (),
         browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> McpServerPlugin:
-        """Share the runtime's services and stop the server before they close."""
+        """Share the runtime's services and stop the server before they close.
+
+        Register the runtime integrations' tools first, then any additional
+        tools the interface passes in ``integration_tools``, when the server starts.
+        """
         server = cls(
             runtime.api,
             runtime.executor.run,
@@ -166,7 +170,8 @@ class McpServerPlugin:
             browser_files=browser_files,
             recover=runtime.recover,
             integrations=runtime.integrations,
-            integration_tools=integration_tools,
+            integration_tools=tuple(i.register_tools for i in runtime.registrations)
+            + integration_tools,
             tool_discovery=lambda: config.discovery,
             read_only=lambda: config.read_only,
         )

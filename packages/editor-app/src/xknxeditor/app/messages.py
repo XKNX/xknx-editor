@@ -22,6 +22,10 @@ class EditorMessages:
         return _("The user interface will change the next time you start the editor.")
 
     @property
+    def INTEGRATION_UNAVAILABLE(self) -> str:
+        return _("The {name} integration is unavailable.")
+
+    @property
     def PARAM_OFF(self) -> str:
         return _("Off")
 

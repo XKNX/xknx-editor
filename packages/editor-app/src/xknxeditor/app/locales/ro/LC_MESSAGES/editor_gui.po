@@ -2436,3 +2436,6 @@ msgstr "Salvare proiect importat ca"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nu s-a deschis nimic. Importul are nevoie de o locație pentru noul fișier de proiect."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integrarea {name} nu este disponibilă."
