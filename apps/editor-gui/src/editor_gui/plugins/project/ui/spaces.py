@@ -2,6 +2,7 @@
 devices placed in each space and the functions assigned to it."""
 
 from collections.abc import Callable, Collection, Iterator, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
@@ -46,6 +47,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
+from editor_gui.plugins.project.ui.selection_items import render_selection_items
 from editor_gui.plugins.project.ui.topology import render_read_device_item
 from editor_gui.plugins.project.ui.tree_branches import Branches, TreeBranches
 from editor_gui.plugins.project.ui.tree_drag import (
@@ -82,6 +84,7 @@ from editor_gui.widgets.project_session import (
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
+    ctrl_space_here,
     keyboard_moved_here,
     leaf_rows,
     node_label,
@@ -120,6 +123,10 @@ if TYPE_CHECKING:
         SpaceInfo,
         TradeInfo,
     )
+
+
+# The row of a device: its id, and the space or the trade it is shown in.
+_Place = tuple[int, int | None, int | None]
 
 
 def _join_path(*parts: str) -> str:
@@ -226,6 +233,9 @@ class SpacesPanel:
         on_show_links: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         get_selected_node_id: Callable[[], int | None] | None = None,
+        on_select_devices: Callable[[int, list[int]], None] | None = None,
+        get_selected_node_ids: Callable[[], Collection[int]] = tuple,
+        can_select_device: Callable[[int], bool] = lambda _n: True,
         on_create_trade: Callable[[int | None, str], object] | None = None,
         on_move_trade: Callable[[int, int | None], None] | None = None,
         on_remove_trade: Callable[[int], None] | None = None,
@@ -270,7 +280,11 @@ class SpacesPanel:
         Group Objects…". ``take_requested`` gives, once, the
         building part ("space"), function or trade another view asked to show here (kind, id).
         ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree.
-        ``description_first``: whether a device's row shows its description before its name."""
+        ``description_first``: whether a device's row shows its description before its name.
+        ``on_select_devices`` selects several devices (the one whose details show, and all),
+        ``get_selected_node_ids`` gives them (without it a click always selects one);
+        ``can_select_device``: whether a device (by id) can be one of them, as one without its
+        product data cannot."""
         self._description_first = description_first
         self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
@@ -289,17 +303,29 @@ class SpacesPanel:
         self._on_create_ga_in = on_create_ga_in
         self._get_selected_element = get_selected_element
         self._on_add_devices = on_add_devices
-        # Where the device selected in this tree was clicked, as it can also be in trades: its id,
-        # its space and its trade. The keyboard acts on that row.
-        self._device_place: tuple[int, int | None, int | None] | None = None
+        # Where the device selected in this tree was clicked, as it can also be in trades. The
+        # keyboard acts on that row.
+        self._device_place: _Place | None = None
+        self._on_select_devices = on_select_devices
+        self._get_selected_node_ids = get_selected_node_ids
+        self._can_select_device = can_select_device
+        # The row chosen last without Shift, where a Shift range starts.
+        self._range_start: _Place | None = None
+        # The device rows shown, in tree order: in this frame so far, and in the last one.
+        self._drawn_places: list[_Place] = []
+        self._places: list[_Place] = []
+        # The devices highlighted in this frame, and those of them the filter lets through (also
+        # in closed branches): what an action on one of several takes.
+        self._selected_ids: set[int] = set()
+        self._marked: tuple[int, ...] = ()
         # The group address link (of a function) selected in this tree.
         self._selected_link: int | None = None
         self._one_undo_step = one_undo_step
         self._paste_dialog = paste_dialog
         self._on_delete_device = on_delete_device
         self._get_loaded_key_ids = get_loaded_key_ids
-        # The device the "Delete Device" confirmation asks about: its id and name.
-        self._delete_device: tuple[int, str] | None = None
+        # The devices the "Delete Device" confirmation asks about: their ids and names.
+        self._delete_targets: list[tuple[int, str]] = []
         self._open_delete_device = False
         self._on_create_trade = on_create_trade
         self._on_move_trade = on_move_trade
@@ -396,11 +422,14 @@ class SpacesPanel:
         if self._paste_dialog is not None:
             self._paste_dialog.cancel()
         self._pending_popup_id = None
-        self._delete_device = None
+        self._delete_targets = []
         self._open_delete_device = False
         self._shortcut_row = None
         self._rows = TreeRows()
         self._device_place = None
+        self._range_start = None
+        self._places = []
+        self._marked = ()
         self._reveal = None
         self._clear_selection()
 
@@ -492,7 +521,12 @@ class SpacesPanel:
         self._rows.begin()
         self._branches.begin(self._all_branches, filtering=found is not None)
         self._forget_deleted()
+        self._selected_ids = self._selected_devices()
+        self._marked = self._marked_devices(found)
+        self._drawn_places = []
         self._render_tree(self._view.spaces, found)
+        if self._frame_is_real:
+            self._places = self._drawn_places
         self._rows.end(real=self._frame_is_real)
         self._branches.end()
         if self._paste_dialog is not None:
@@ -658,17 +692,34 @@ class SpacesPanel:
                 drop.dragged.kind, list(drop.dragged.ids), PasteTarget("space", target)
             )
             return
+        if drop.dragged.kind == "device":
+            self._put_into_space(drop.dragged.ids, target)
+            return
         with self._one_undo_step():
             for ident in drop.dragged.ids:
                 if drop.dragged.kind == "space":
                     assert self._on_move_space is not None
                     self._report(self._on_move_space(ident, target))
-                elif drop.dragged.kind == "function":
+                else:
                     assert self._on_move_function is not None and target is not None
                     self._on_move_function(ident, target)
-                else:
-                    assert self._on_set_device_space is not None
-                    self._report(self._on_set_device_space(ident, target))
+
+    def _step_for(self, device_ids: Sequence[int]) -> AbstractContextManager[None]:
+        """One undo step for an edit of all the devices; that of one is a step by itself, which
+        does not read all devices again."""
+        return self._one_undo_step() if len(device_ids) > 1 else nullcontext()
+
+    def _put_into_space(self, device_ids: Sequence[int], space_id: int | None) -> None:
+        """Put the devices into the space (None: into none), as one undo step. A reason they
+        are refused is told once."""
+        assert self._on_set_device_space is not None
+        with self._step_for(device_ids):
+            reasons = [
+                self._on_set_device_space(device_id, space_id)
+                for device_id in device_ids
+            ]
+        for reason in dict.fromkeys(reasons):
+            self._report(reason)
 
     def _space_copy_target(
         self, space: "SpaceInfo | None", copied: Dragged
@@ -1064,14 +1115,14 @@ class SpacesPanel:
 
     def _render_move_device_menu(
         self,
-        device_id: int,
-        space_id: int | None,
+        device_ids: Sequence[int],
         trade_id: int | None,
         before: Callable[[], object],
     ) -> None:
-        """ "Move to" of a device: from a trade into another trade, else (from a building part
-        or "Without space") into a building part that holds devices; the others show grayed
-        out, for the tree around them. ``before`` runs right before it shows."""
+        """ "Move to" of devices (one undo step): from a trade into another trade, else (from a
+        building part or "Without space") into a building part that holds devices; the others
+        show grayed out, for the tree around them, as does the one all of them are in.
+        ``before`` runs right before it shows."""
         if trade_id is not None:
             if self._on_add_trade_device is None:
                 return
@@ -1084,19 +1135,26 @@ class SpacesPanel:
                     walk(trade.children, depth + 1)
 
             walk(self._view.trades, 0)
-            chosen_trade = render_move_menu(trades, trade_id, before=before)
+            own = self._devices_of_trade(trade_id).issuperset(device_ids)
+            chosen_trade = render_move_menu(
+                trades, trade_id if own else None, before=before
+            )
             if chosen_trade is not None:
-                self._on_add_trade_device(chosen_trade[0], device_id)
+                with self._step_for(device_ids):
+                    for device_id in device_ids:
+                        self._on_add_trade_device(chosen_trade[0], device_id)
             return
         if self._on_set_device_space is None:
             return
         spaces = self._all_spaces()
+        space_of = self._spaces_of_devices()
+        places = {space_of.get(device_id) for device_id in device_ids}
         chosen = render_move_menu(
             [
                 (f"{'  ' * depth}{space_label(space)}##mvdev{space.id}", space.id)
                 for space, depth in spaces
             ],
-            space_id,
+            places.pop() if len(places) == 1 else None,
             {
                 space.id
                 for space, _depth in spaces
@@ -1105,43 +1163,88 @@ class SpacesPanel:
             before=before,
         )
         if chosen is not None:
-            self._report(self._on_set_device_space(device_id, chosen[0]))
+            self._put_into_space(device_ids, chosen[0])
+
+    def _spaces_of_devices(self) -> dict[int, int]:
+        """The space each device that is in one is in."""
+        return {
+            device.id: space.id
+            for space, _depth in self._all_spaces()
+            for device in space.devices
+        }
+
+    def _devices_of_trade(self, trade_id: int) -> set[int]:
+        trade = _find_node(self._view.trades, trade_id)
+        return {link.device.id for link in trade.devices} if trade else set()
 
     def _all_spaces(self) -> "list[tuple[SpaceInfo, int]]":
         """Every space with its depth, in tree order."""
         return list(_with_depth(self._view.spaces, 0))
 
     def _ask_delete_device(self, device: "SpaceDeviceInfo") -> None:
-        """Ask before ``device`` is deleted from the project."""
-        self._delete_device = (device.id, self._device_label(device))
-        self._open_delete_device = True
+        """Ask before ``device``, or all marked devices when it is one of several, are deleted
+        from the project."""
+        ids = self.marked_with(device.id)
+        by_id = (
+            {d.id: d for d in self._get_space_devices()}
+            if len(ids) > 1
+            else {device.id: device}
+        )
+        self._delete_targets = [
+            (ident, self._device_label(by_id[ident])) for ident in ids if ident in by_id
+        ]
+        self._open_delete_device = bool(self._delete_targets)
+
+    def _delete_dialog_title(self) -> str:
+        """ "Delete Device", or "Delete Devices" for several (one dialog id for both)."""
+        several = len(self._delete_targets) > 1
+        title = S.DEVICE_DELETE_TITLE_SEVERAL if several else S.DEVICE_DELETE_TITLE
+        return f"{title}###spaces_delete_devices"
 
     def _render_delete_device_confirm(self) -> None:
-        """ "Delete Device": asks before a device is deleted from the project."""
+        """ "Delete Device": asks before devices are deleted from the project (one undo step)."""
+        if self._delete_targets:
+            # Not those deleted elsewhere (over MCP) while the question was open.
+            with self._reading() as real:
+                if real:
+                    existing = {device.id for device in self._get_space_devices()}
+                    self._delete_targets = [
+                        target
+                        for target in self._delete_targets
+                        if target[0] in existing
+                    ]
         if self._open_delete_device:
-            imgui.open_popup(S.DEVICE_DELETE_TITLE)
+            imgui.open_popup(self._delete_dialog_title())
             self._open_delete_device = False
-        if not begin_dialog(S.DEVICE_DELETE_TITLE, width=QUESTION_WIDTH):
+        if not begin_dialog(self._delete_dialog_title(), width=QUESTION_WIDTH):
             return
-        device = self._delete_device
-        if device is None or not self._device_exists(device[0]):
-            # Deleted elsewhere (over MCP) while the question was open.
-            self._delete_device = None
+        devices = self._delete_targets
+        if not devices:
             imgui.close_current_popup()
             end_dialog()
             return
-        imgui.text_wrapped(S.DEVICE_DELETE_CONFIRM.format(name=device[1]))
-        if text := loaded_key_text([device[0]], self._get_loaded_key_ids()):
+        count = len(devices)
+        if count == 1:
+            text = S.DEVICE_DELETE_CONFIRM.format(name=devices[0][1])
+        else:
+            text = S.DEVICE_DELETE_CONFIRM_SEVERAL(count).format(count=count)
+        imgui.text_wrapped(text)
+        ids = [ident for ident, _name in devices]
+        if text := loaded_key_text(ids, self._get_loaded_key_ids()):
             imgui.spacing()
             imgui.text_wrapped(text)
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
-        if clicked == 0:
-            if self._on_delete_device is not None:
-                self._on_delete_device(device[0])
-            self._delete_device = None
-            imgui.close_current_popup()
-        elif clicked == 1:
-            self._delete_device = None
+        if clicked == 0 and self._on_delete_device is not None:
+            label = (
+                S.HISTORY_EV_REMOVE_DEVICES(count).format(count=count)
+                if count > 1
+                else None
+            )
+            with self._one_undo_step(label):
+                for ident in ids:
+                    self._on_delete_device(ident)
+        if clicked in (0, 1):
+            self._delete_targets = []
             imgui.close_current_popup()
         end_dialog()
 
@@ -1203,6 +1306,105 @@ class SpacesPanel:
         name = device.name or device.product_name or device.hardware_name or "?"
         return address, name
 
+    # -- selecting devices ------------------------------------------------------------------
+
+    def _selected_devices(self) -> set[int]:
+        """The devices selected in the project: none while a building part, trade, function or
+        another element selected after them has the highlight (the device stays the one the
+        editor shows)."""
+        if self._other_selected():
+            return set()
+        ids = set(self._get_selected_node_ids())
+        if self._get_selected_node_id is not None:
+            shown = self._get_selected_node_id()
+            if shown is not None:
+                ids.add(shown)
+        return ids
+
+    def _marked_devices(self, found: Found | None) -> tuple[int, ...]:
+        """The selected devices that are not hidden by the filter."""
+        ids = self._selected_ids
+        if found is not None and len(ids) > 1:
+            shown = set(found.devices)
+            for space, _depth in self._all_spaces():
+                if space.id in found.spaces:
+                    shown.update(device.id for device in space.devices)
+            for trade_id in found.trades:
+                shown |= self._devices_of_trade(trade_id)
+            ids = ids & shown
+        return tuple(sorted(ids))
+
+    def marked_with(self, device_id: int) -> tuple[int, ...]:
+        """The devices an action on the device ``device_id`` takes: all marked ones when it is
+        one of several, else only itself."""
+        if device_id in self._marked and len(self._marked) > 1:
+            return self._marked
+        return (device_id,)
+
+    def _handle_device_click(self, place: _Place) -> None:
+        """Selection as in the Topology tree: a click selects one device, Ctrl adds it or takes
+        it out, Shift selects a range (with Ctrl in addition). A row is chosen when the button
+        comes up, so a press on one of several selected devices can drag them all."""
+        io = imgui.get_io()
+        ctrl = io.key_ctrl or io.key_super
+        if self._on_select_devices is None or not (ctrl or io.key_shift):
+            self._select_device(place)
+        elif not self._can_select_device(place[0]):
+            return
+        elif io.key_shift:
+            self._select_up_to(place, add=ctrl)
+        else:
+            self._toggle_device(place)
+
+    def _select_device(self, place: _Place) -> None:
+        """Select only the device of the row ``place``."""
+        self._clear_selection()
+        self._device_place = self._range_start = place
+        if self._on_select_devices is None or not self._can_select_device(place[0]):
+            self._on_select_device_id(place[0])
+        else:
+            self._on_select_devices(place[0], [place[0]])
+
+    def _select_devices(self, place: _Place, device_ids: set[int]) -> None:
+        """Select ``device_ids`` and show the device of the row ``place``."""
+        assert self._on_select_devices is not None
+        self._clear_selection()
+        self._device_place = place
+        self._on_select_devices(place[0], sorted(device_ids))
+
+    def _toggle_device(self, place: _Place) -> None:
+        """Add the device of the row ``place`` to the selection, or take it out."""
+        self._range_start = place
+        self._select_devices(place, self._selected_devices() ^ {place[0]})
+
+    def _select_up_to(self, place: _Place, *, add: bool = False) -> None:
+        """Select the devices of the rows shown from the one chosen last without Shift to
+        ``place``, in addition to what is selected with ``add``; when that row is not shown,
+        as a click on ``place`` alone (or with Ctrl)."""
+        if self._range_start not in self._places or place not in self._places:
+            if add:
+                self._toggle_device(place)
+            else:
+                self._select_device(place)
+            return
+        ends = sorted(
+            (self._places.index(self._range_start), self._places.index(place))
+        )
+        found = {
+            row[0]
+            for row in self._places[ends[0] : ends[1] + 1]
+            if self._can_select_device(row[0])
+        }
+        if add:
+            found |= self._selected_devices()
+        self._select_devices(place, found)
+
+    def _show_again(self, place: _Place) -> None:
+        """Show the details of the device of the row ``place``, with what is selected
+        unchanged: another of the selected devices may be the one shown."""
+        if self._on_select_devices is not None and len(self._selected_ids) > 1:
+            self._select_devices(place, self._selected_ids | {place[0]})
+
     def _render_device(
         self,
         device: "SpaceDeviceInfo",
@@ -1212,13 +1414,7 @@ class SpacesPanel:
     ) -> None:
         detail: str | None = device.description
         leaf = self._device_label(device)
-        # A building part, trade, function or another element selected after the device takes
-        # the highlight (the device stays the one the editor shows).
-        selected = (
-            self._get_selected_node_id is not None
-            and self._get_selected_node_id() == device.id
-            and not self._other_selected()
-        )
+        selected = device.id in self._selected_ids
         # The same device can be in a space and in trades: the ids stay apart per place.
         where = f"t{trade_id}" if trade_id is not None else ""
         ident = f"spdev{where}{device.id}"
@@ -1227,7 +1423,8 @@ class SpacesPanel:
             address, name = self._device_texts(device)
             label = described_row_label(address, detail, name, ident)
             _shown, detail = leading_description(detail)
-        place = (device.id, space_id, trade_id)
+        place: _Place = (device.id, space_id, trade_id)
+        self._drawn_places.append(place)
         named = selected and (self._shortcut_row is None or self._device_place == place)
         row = ("device", *place)
         if named:
@@ -1237,22 +1434,32 @@ class SpacesPanel:
             keep=takes_keyboard or selected or device.id in dragged_ids("device")
         ):
             return
+        dragged = Dragged("device", self.marked_with(device.id))
         if named:
             self._shortcut_row = ShortcutRow(
-                Dragged("device", (device.id,)),
+                dragged,
                 lambda c: self._beside_device_target(space_id, trade_id, c),
                 on_delete=(
                     (lambda: self._ask_delete_device(device))
                     if self._on_delete_device is not None
                     else None
                 ),
+                on_rename=lambda: self._show_again(place),
             )
-        if row_selectable(label, selected)[0] or keyboard_moved_here():
-            self._clear_selection()
-            self._device_place = place
-            self._on_select_device_id(device.id)
+        if (
+            row_selectable(label, selected)[0]
+            or keyboard_moved_here()
+            or ctrl_space_here()
+        ):
+            self._handle_device_click(place)
         hovered = row_details_wanted()  # capture before the context menu below
-        drag_source(Dragged("device", (device.id,)), leaf)
+        several = len(dragged.ids) > 1
+        drag_source(
+            dragged,
+            M.DRAG_DEVICES(len(dragged.ids)).format(count=len(dragged.ids))
+            if several
+            else leaf,
+        )
         has_menu = (
             bool(device.individual_address)
             or (space_id is not None and self._on_set_device_space is not None)
@@ -1262,22 +1469,24 @@ class SpacesPanel:
             or self._on_show_links is not None
             or self._paste_dialog is not None
             or self._on_delete_device is not None
+            or self._on_select_devices is not None
             or bool(device.name)
             or bool(path)
         )
         if has_menu and context_menu(f"##spdev_ctx_{where}{device.id}"):
             # As in the Topology tree: its configuration; where it is and its address; reading,
-            # comparing and unlinking; then Copy / Cut / Paste and "Delete".
-            if render_copy_name_path_items(
+            # comparing and unlinking; selecting several; then Copy / Cut / Paste and "Delete".
+            # On one of several selected devices only what acts on all of them.
+            if not several and render_copy_name_path_items(
                 device.name or "", _join_path(path, device.name or leaf)
             ):
                 imgui.separator()
             groups = MenuGroups()
             if self._on_copy_config is not None and groups.show():
                 config_label = self._device_label(device)
-                if imgui.menu_item(S.CONTEXT_DUPLICATE, "", False)[0]:
+                if not several and imgui.menu_item(S.CONTEXT_DUPLICATE, "", False)[0]:
                     self._config_dialog.open(device.id, config_label, "duplicate")
-                if imgui.menu_item(S.CONTEXT_COPY_CONFIG, "", False)[0]:
+                if not several and imgui.menu_item(S.CONTEXT_COPY_CONFIG, "", False)[0]:
                     self._on_copy_config(device.id)
                 if imgui.menu_item(
                     S.CONTEXT_PASTE_CONFIG,
@@ -1288,48 +1497,50 @@ class SpacesPanel:
                     else False,
                 )[0]:
                     self._config_dialog.open(device.id, config_label, "paste")
-            if self._get_parameter_reset is not None and groups.show():
+            if not several and self._get_parameter_reset is not None and groups.show():
                 render_reset_item(
                     device.id, self._get_parameter_reset, self._on_reset_parameters
                 )
             groups.next()
-            self._render_move_device_menu(device.id, space_id, trade_id, groups.show)
-            render_copy_device_address_item(device.individual_address, groups.show)
+            self._render_move_device_menu(dragged.ids, trade_id, groups.show)
+            if not several:
+                render_copy_device_address_item(device.individual_address, groups.show)
             groups.next()
-            if self._on_device_info is not None and groups.show():
+            if not several and self._on_device_info is not None and groups.show():
                 render_read_device_item(
                     device.id, bool(device.individual_address), self._on_device_info
                 )
             if (
-                self._on_compare is not None
+                not several
+                and self._on_compare is not None
                 and groups.show()
                 and imgui.menu_item(S.CONTEXT_COMPARE_DEVICE, "", False)[0]
             ):
                 self._on_compare(device.id)
             if (
-                self._on_show_links is not None
+                not several
+                and self._on_show_links is not None
                 and groups.show()
                 and imgui.menu_item(S.CONTEXT_SHOW_IN_BUS_DIAGRAM, "", False)[0]
             ):
                 self._on_show_links(device.id)
-            # "Unlink" takes the device out of the trade or the building part it shows in.
+            self._render_unlink_item(dragged.ids, trade_id, groups.show)
+            groups.next()
             if (
-                trade_id is not None
-                and self._on_remove_trade_device is not None
+                self._on_select_devices is not None
+                and self._can_select_device(device.id)
                 and groups.show()
-                and imgui.menu_item(S.TRADES_REMOVE_DEVICE, "", False)[0]
             ):
-                self._on_remove_trade_device(trade_id, device.id)
-            if (
-                space_id is not None
-                and self._on_set_device_space is not None
-                and groups.show()
-                and imgui.menu_item(S.SPACES_UNASSIGN, "", False)[0]
-            ):
-                self._report(self._on_set_device_space(device.id, None))
+                render_selection_items(
+                    selected=device.id in self._marked,
+                    can_remove=len(self._marked) > 1,
+                    can_extend=self._range_start in self._places,
+                    toggle=lambda: self._toggle_device(place),
+                    extend=lambda: self._select_up_to(place),
+                )
             groups.next()
             if self._paste_dialog is not None and groups.show():
-                self._paste_dialog.render_copy_item(Dragged("device", (device.id,)))
+                self._paste_dialog.render_copy_item(dragged)
                 # What is pasted on a device goes where the device is.
                 self._paste_dialog.render_paste_items(
                     lambda c: self._beside_device_target(space_id, trade_id, c)
@@ -1361,6 +1572,33 @@ class SpacesPanel:
                 parts.append(f"V{version}")
             if parts:
                 imgui.set_tooltip("\n".join(parts))
+
+    def _render_unlink_item(
+        self,
+        device_ids: Sequence[int],
+        trade_id: int | None,
+        before: Callable[[], bool],
+    ) -> None:
+        """ "Unlink" takes devices out of the trade (those of them in it) or the building part
+        they show in, as one undo step. ``before`` runs right before the item shows."""
+        if trade_id is not None:
+            if (
+                self._on_remove_trade_device is not None
+                and before()
+                and imgui.menu_item(S.TRADES_REMOVE_DEVICE, "", False)[0]
+            ):
+                in_trade = self._devices_of_trade(trade_id)
+                inside = [ident for ident in device_ids if ident in in_trade]
+                with self._step_for(inside):
+                    for device_id in inside:
+                        self._on_remove_trade_device(trade_id, device_id)
+            return
+        if self._on_set_device_space is None:
+            return
+        space_of = self._spaces_of_devices()
+        placed = [device_id for device_id in device_ids if device_id in space_of]
+        if placed and before() and imgui.menu_item(S.SPACES_UNASSIGN, "", False)[0]:
+            self._put_into_space(placed, None)
 
     # -- trades -----------------------------------------------------------------------------
 

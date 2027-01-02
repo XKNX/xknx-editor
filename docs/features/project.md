@@ -3,7 +3,7 @@
 **Project** (`project/`): the service in `packages/editor-app/src/xknxeditor/app/plugins/project/` (one mixin per topic in `service_mixins/`), the window in `apps/editor-gui/src/editor_gui/plugins/project/` (`ui/topology.py`, `ui/spaces.py`, `ui/group_addresses.py`).
 
 - The General setting "Show the description of a device before its name" for the device rows of Topology and Buildings (`widgets/description.py::described_row_label`).
-- Several devices selected with Ctrl/Shift+click, Ctrl+Space or, for touch, the items of their menu (`ui/selection_items.py`, shared with Group Addresses and its linked objects).
+- Several devices selected in Topology and Buildings with Ctrl/Shift+click, Ctrl+Space or, for touch, the items of their menu (`ui/selection_items.py`, shared with Group Addresses and its linked objects). A Shift range in Buildings takes the rows shown, as a device can be in a room and in a trade.
 
 ## Building Functions
 

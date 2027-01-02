@@ -198,7 +198,10 @@ def test_an_unexpected_error_names_the_action_and_is_in_the_log(
     elif action == "paste configuration":
         monkeypatch.setattr(project, "paste_device_config", fails)
         plugin._device_config_clipboard = SimpleNamespace()
-        plugin._on_paste_config_alone(1, True, True)
+        monkeypatch.setattr(
+            plugin, "_paste_config_targets_in_buildings", lambda node: [node]
+        )
+        plugin._on_paste_config_in_buildings(1, True, True)
     elif action == "duplicate":
         monkeypatch.setattr(project, "clone_device", fails)
         plugin._on_duplicate_config(1, True, True)
