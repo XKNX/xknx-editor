@@ -37,6 +37,12 @@ _ROCKER_STATUS = {
     (1, 1): 6,
     (0, 0): 7,
 }
+# What an analog value transmitter sends.
+_ANALOG_KINDS = (
+    "Temperaturwertgeber, EIS 5",
+    "Helligkeitswertgeber (EIS 5)",
+    "Wertgeber, Eis10",
+)
 _SCENE_UNIT = "Lichtszenen-Funktion"
 _OUTPUTS = 12
 _SCENES = 8
@@ -405,6 +411,50 @@ def _key_value(ctx: Context, data: View, rec: Rec, name: str, parent: int) -> No
     _object(ctx, data, 6, parent, name, "Dimmwertgeber", 9, -600)
 
 
+def _key_analog_value(
+    ctx: Context, data: View, rec: Rec, name: str, parent: int
+) -> None:
+    rec[0x2C] = _led(ctx, data, name, range(4))
+    kind = ctx.pick(
+        name,
+        data.bits(1, 4, 3),
+        {3: 0, 2: 1, 5: 2},
+        0,
+        "Funktion als",
+        _ANALOG_KINDS[0],
+    )
+    rec[0x28] = kind
+    long_press = data.bits(1, 7, 1)
+    rec[0x24] = long_press
+    if long_press:
+        # The compiler writes 0.5 s and 3 s as the same two bits.
+        rec[0x30] = ctx.pick(
+            name,
+            data.bits(2, 4, 2),
+            {0: 0, 2: 1, 3: 2},
+            0,
+            "Zeit zwischen zwei Telegrammen",
+            "0,5 s",
+        )
+        if kind == 2:
+            rec[0x44] = ctx.pick(
+                name,
+                data.bits(2, 0, 4),
+                _same(range(12)),
+                0,
+                Text("Steps", "Schrittweite"),
+                "1",
+            )
+    rec[(0x40, 0x38, 0x48)[kind]] = data.byte(3) << 8 | data.byte(4)
+    # Unlike with the other functions, the numbers of the objects start at byte 7.
+    for offset, text, function, position in (
+        (7, _ANALOG_KINDS[kind], 0x13, -600),
+        (0xB, "Status", 0x20, -100),
+    ):
+        if data.word(offset) != NO_OBJECT:
+            _object(ctx, data, offset, parent, name, text, function, position)
+
+
 def _key_controller(ctx: Context, data: View, rec: Rec, name: str, parent: int) -> None:
     rec[0x24] = _led(ctx, data, name, (0, 1, 4, 5, 6))
     rec[0x2C] = ctx.pick(
@@ -425,6 +475,7 @@ _KEY_FUNCTIONS: dict[int, tuple[int, RecordType, str, _Function]] = {
     0x03: (3, RecordType.BUTTON_BLIND, "Jalousie", _key_blind),
     0x04: (4, RecordType.BUTTON_SCENE_EXTENSION, "Lichtszenennebenstelle", _key_scene),
     0x05: (5, RecordType.BUTTON_VALUE, "Wertgeber", _key_value),
+    0x06: (6, RecordType.BUTTON_ANALOG_VALUE, "Analogwertgeber", _key_analog_value),
     0x08: (
         7,
         RecordType.BUTTON_CONTROLLER,
@@ -496,6 +547,8 @@ _ROCKER_FUNCTIONS: dict[int, tuple[int, RecordType, str, _Function | None]] = {
     0x01: (1, RecordType.ROCKER_SWITCH, "Schalten", _rocker_switch),
     0x02: (2, RecordType.ROCKER_DIM, "Dimmen", _rocker_dim),
     0x03: (3, RecordType.ROCKER_BLIND, "Jalousie", _rocker_blind),
+    # Its only command is 0, which the function record has anyway.
+    0x08: (4, RecordType.ROCKER_CONTROLLER, "Betriebsmodus-Umschaltung", None),
 }
 
 
@@ -510,8 +563,9 @@ def _rocker_status(ctx: Context, data: View, name: str, parent: int) -> None:
         "Linke und rechte Status-LED",
     )
     rec[0x24] = status
-    # The LEDs that are always on or always off show no object.
-    if status not in (6, 7):
+    # The LEDs that are always on or always off show no object, and a rocker for the
+    # controller has none: its descriptor holds 0 there.
+    if status not in (6, 7) and data.byte(0) != 0x08:
         _object(ctx, data, 0xC, rec.handle, name, "Status", 0x20, -100)
 
 
