@@ -52,6 +52,10 @@ def _validate_rgbw(red: int, green: int, blue: int, white: int) -> None:
             raise ValueError(f"Colour channel {name} must be in 0..255, got {val}")
 
 
+def _sent_white(colour_type: GiraColourType, white: int) -> int:
+    return white if colour_type == GiraColourType.RGBW else 0
+
+
 def _validate_scene(scene: int) -> None:
     if not 1 <= scene <= 64:
         raise ValueError(f"KNX scene must be in 1..64, got {scene}")
@@ -421,7 +425,10 @@ async def set_evg_colour(
     colour_type: GiraColourType = GiraColourType.RGBW,
     line: int = 0,
 ) -> None:
-    """Set one EVG's RGB/RGBW colour and brightness via ``PID 213`` function ``17``."""
+    """Set one EVG's RGB/RGBW colour and brightness via ``PID 213`` function ``17``.
+
+    With ``GiraColourType.RGB``, ``white`` is not used: 0 is sent for it.
+    """
     odx = object_index_for_line(line)
     evg_no = validate_short_address(short_address)
     ct = GiraColourType(colour_type)
@@ -431,7 +438,7 @@ async def set_evg_colour(
         programmer,
         odx,
         GiraTestFunction.SET_EVG_COLOUR_BRIGHTNESS,
-        bytes((evg_no, int(ct), red, green, blue, white, brightness)),
+        bytes((evg_no, int(ct), red, green, blue, _sent_white(ct, white), brightness)),
     )
 
 
@@ -633,7 +640,10 @@ async def set_channel_colour(
     colour_type: GiraColourType = GiraColourType.RGBW,
     line: int = 0,
 ) -> None:
-    """Set RGB/RGBW colour on a DALI group or single-device channel."""
+    """Set RGB/RGBW colour on a DALI group or single-device channel.
+
+    With ``GiraColourType.RGB``, ``white`` is not used: 0 is sent for it.
+    """
     odx = object_index_for_line(line)
     ct = _validate_channel(channel_type, channel_no)
     col_t = GiraColourType(colour_type)
@@ -642,7 +652,17 @@ async def set_channel_colour(
         programmer,
         odx,
         GiraTestFunction.SET_CHANNEL_COLOUR,
-        bytes((int(ct), channel_no, int(col_t), red, green, blue, white)),
+        bytes(
+            (
+                int(ct),
+                channel_no,
+                int(col_t),
+                red,
+                green,
+                blue,
+                _sent_white(col_t, white),
+            )
+        ),
     )
 
 

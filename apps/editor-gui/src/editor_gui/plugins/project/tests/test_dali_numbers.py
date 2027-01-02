@@ -180,8 +180,8 @@ def _channel(kind: GiraChannelType) -> dict[str, Send]:
     return {
         M.DALI_SWITCH_ON: _switch(kind, True),
         M.DALI_SWITCH_OFF: _switch(kind, False),
-        S.GIRA_DALI_DIM_UP: _dim(kind, GiraDimmDirection.UP, True),
-        S.GIRA_DALI_DIM_DOWN: _dim(kind, GiraDimmDirection.DOWN, True),
+        M.GIRA_DALI_DIM_UP: _dim(kind, GiraDimmDirection.UP, True),
+        M.GIRA_DALI_DIM_DOWN: _dim(kind, GiraDimmDirection.DOWN, True),
         M.DALI_STOP: _dim(kind, GiraDimmDirection.UP, False),
     }
 

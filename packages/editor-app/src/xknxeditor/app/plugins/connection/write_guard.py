@@ -376,8 +376,28 @@ def protected_reason(group_address: str | int | GroupAddress) -> str:
 def protected_allows(cemi: CEMIFrame) -> str:
     """Why ``cemi`` may not go out (a frame to a protected group address), "" when it may."""
     data = cemi.data
-    if not isinstance(data, CEMILData) or not isinstance(data.dst_addr, GroupAddress):
+    if not isinstance(data, CEMILData):
+        return _forwarded_allows(cemi)
+    if not isinstance(data.dst_addr, GroupAddress):
         return ""
     if _is_broadcast(data.dst_addr, data.payload) or _is_secured_broadcast(data):
         return ""
     return protected_reason(data.dst_addr)
+
+
+def _forwarded_allows(cemi: CEMIFrame) -> str:
+    """As :func:`protected_allows`, for a frame that is no :class:`CEMILData`: the KNXnet/IP server
+    passes the frames of other programs on as their octets, also those xknx cannot read."""
+    from xknxeditor.app.plugins.connection.xknx_server.raw_cemi import LDataFrame
+
+    raw = cemi.to_knx()
+    frame = LDataFrame.parse(raw)
+    if frame is None or not isinstance(frame.destination, GroupAddress):
+        return ""
+    try:
+        parsed = CEMIFrame.from_knx(raw)
+    except XKNXException:
+        return protected_reason(frame.destination)
+    if not isinstance(parsed.data, CEMILData):
+        return protected_reason(frame.destination)
+    return protected_allows(parsed)

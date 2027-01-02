@@ -558,6 +558,7 @@ def _test_plugin(
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda _n: device,
             group_communication_for=lambda _d: None,
+            prepare_backbone_key=lambda: None,
             download_parts=lambda _n, scope: PartialDownload(scope),
             download_ip_config=lambda _d, _parts: None,
         ),
@@ -913,6 +914,7 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
             download_generation=1,
             require_unchanged=lambda: None,
             get_device_info=lambda n: None,
+            prepare_backbone_key=lambda: None,
             download_parts=lambda _n, _scope: PartialDownload(
                 DownloadScope.GROUP_COMMUNICATION, medium_config=True
             ),
@@ -1233,6 +1235,7 @@ def test_partial_download_during_project_io(
         )
     )
     project.get_device_info = lambda n: ProjectService.get_device_info(project, n)
+    project.prepare_backbone_key = lambda: None
     project.download_parts = lambda n, s: ProjectService.download_parts(project, n, s)
     project.couplers_needing_download = frozenset
     project.download_tool_key = lambda d: None
