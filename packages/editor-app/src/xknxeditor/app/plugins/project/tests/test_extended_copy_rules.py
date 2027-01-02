@@ -172,6 +172,7 @@ def test_prefix_and_suffix() -> None:
 def test_names_are_cut_to_255_characters() -> None:
     renamer = Renamer(RenameOptions(extension=Extension.SUFFIX, text="x" * 10))
     assert len(renamer.name("a" * 250)) == 255
+    assert renamer.description("a" * 250) == "a" * 250 + "x" * 10
 
 
 def test_options_round_trip_and_defaults() -> None:

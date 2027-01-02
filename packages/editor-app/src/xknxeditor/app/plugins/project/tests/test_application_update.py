@@ -92,6 +92,8 @@ def _row(
         datapoint_type_override="DPST-1-1",
         description_override="Hall",
         text_override="kept text",
+        function_text_override=None,
+        acknowledges="GA-6",
         **fields,
     )
 
@@ -126,7 +128,8 @@ def test_group_objects_keep_settings_when_number_and_size_match() -> None:
     assert first["fields"]["priority"] == "High"
     assert first["fields"]["datapoint_type_override"] == "DPST-1-1"
     assert first["fields"]["write_flag_override"] is True
-    assert "text_override" not in first["fields"]
+    assert first["fields"]["acknowledges"] == "GA-6"
+    assert not {"text_override", "function_text_override"} & set(first["fields"])
     assert module["links"] == [[7, True]]
     assert resized is None and inactive is None
     assert (carried.kept, carried.dropped) == (2, 1)

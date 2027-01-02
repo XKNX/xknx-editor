@@ -53,12 +53,12 @@ it: copies are never put together into one area or line (their devices' numbers 
 
 Names (:class:`Renamer`): text replaced (plainly or by a regular expression), then a prefix or
 suffix (a text, or a counter that advances once per renamed element in address order and starts
-over in every group), cut to 255 characters.
+over in every group). A name is cut to 255 characters, a description is not.
 
 Names of the copies (``copy_names``, one per copy): before all that, each takes the place of the
 text ``copy_names_find`` in every name its copy gets, also in the device descriptions and in the
 names the pages leave as they are. A main or middle group that several copies share keeps its
-name. A name that gets too long refuses the copy.
+name. A name that gets too long refuses the copy; a description can have any length.
 
 Each copy gets its own new group addresses whenever new ones are made, also when its groups are
 kept, when central ones are kept and when they are made for the copied functions alone: no new
@@ -695,8 +695,12 @@ class Renamer:
 
     def name(self, name: str, index: int = 0) -> str:
         """``name`` renamed, as the ``index``-th renamed element (from 0) of its counter."""
+        return self.description(name, index)[:MAX_NAME]
+
+    def description(self, description: str, index: int = 0) -> str:
+        """As :meth:`name`, for a text that may be longer than a name."""
         options = self._options
-        new = self.replaced(name)
+        new = self.replaced(description)
         if options.extension is not Extension.NONE:
             extra = (
                 counter_text(options.numbering, options.start_value, index)
@@ -704,7 +708,7 @@ class Renamer:
                 else options.text
             )
             new = extra + new if options.extension is Extension.PREFIX else new + extra
-        return new[:MAX_NAME]
+        return new
 
 
 # -- address strategies --------------------------------------------------------------------------
@@ -1377,13 +1381,19 @@ class _Planner:
 
     def _named(self, copy: int, name: str) -> str:
         """``name`` with the name of copy ``copy`` in place of the text to find."""
-        options = self._options
-        if not options.copy_names:
-            return name
-        new = name.replace(options.copy_names_find, options.copy_names[copy - 1])
+        new = self._described(copy, name)
         if len(new) > max(MAX_NAME, len(name)):
             raise CopyOptionsError("name_too_long", new, {"name": new})
         return new
+
+    def _described(self, copy: int, description: str) -> str:
+        """As :meth:`_named`, for a text that may be longer than a name."""
+        options = self._options
+        if not options.copy_names:
+            return description
+        return description.replace(
+            options.copy_names_find, options.copy_names[copy - 1]
+        )
 
     # -- what is copied --------------------------------------------------------------------
 
@@ -1754,7 +1764,7 @@ class _Planner:
                             None,
                             "",
                             self._named(copy, source.name),
-                            self._named(copy, source.description),
+                            self._described(copy, source.description),
                             lost="product_data",
                         )
                     )
@@ -1767,7 +1777,7 @@ class _Planner:
                     None,
                     "",
                     self._named(copy, source.name),
-                    self._named(copy, source.description),
+                    self._described(copy, source.description),
                     space=self._device_space(copy, source),
                     trade=self._device_trade(copy, source),
                 )
@@ -1858,7 +1868,7 @@ class _Planner:
         def apply(device: PlannedDevice, index: int) -> None:
             device.name = renamer.name(device.name, index)
             if device.description:
-                device.description = renamer.name(device.description, index)
+                device.description = renamer.description(device.description, index)
 
         return apply
 

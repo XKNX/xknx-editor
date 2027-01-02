@@ -436,8 +436,15 @@ def test_a_gateway_that_cannot_be_read_is_not_copied(
 def test_only_the_assignments_are_left_out(project: ProjectService) -> None:
     source = _source(project)
     excluded = mapping_parameter_ref_ids(_device(project, source))
+    row = project._device_row(source)
+    assert row is not None
+    for parameter in row.parameters:
+        parameter.customized_text = f"Text of {parameter.ref_id}"
     copied = project.parameters_to_copy(source)
     assert copied is not None and copied.dali_devices
+    assert copied.labels == {
+        ref: {"customized_text": f"Text of {ref}"} for ref, _ in copied.values
+    }
     assert list(copied.values) == [
         (ref, value) for ref, value in _stored(project, source) if ref not in excluded
     ]

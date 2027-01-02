@@ -21,6 +21,14 @@ from xknxeditor.app.device import ComObject, com_object_display_name
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
 )
+from xknxeditor.app.plugins.project.extended_copy import (
+    ExtendedCopyOptions,
+    Extension,
+    General,
+    PageOptions,
+    RenameOptions,
+    SourceKind,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service import ProjectService
@@ -30,6 +38,7 @@ from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
     _secure_pair,
 )
 from xknxeditor.proj.core.paste import PasteOptions
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.proj.models import ComObjectLink
 from xknxeditor.proj.models import Device as DeviceRow
@@ -749,3 +758,108 @@ def test_links_of_objects_not_shown_and_point_to_point_links_are_named(
             M.TOOLS_REPLACE_P2P_LINKS,
         ],
     )
+
+
+def _label_parameters(proj: ProjectService, node_id: int) -> dict[str, Any]:
+    """Give two parameters with a value what an import brings along: a text of their own, and that
+    the customer may change one of them."""
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None and device.app is not None
+    for function in _FUNCTIONS:
+        proj.set_param(device, f"{device.app.program.id}{function}", "5")
+    row = _row(proj, node_id)
+    first, second = (p for p in row.parameters if p.ref_id.endswith(_FUNCTIONS))
+    first.customized_text = "Ceiling light"
+    second.customized_text = "Blind"
+    second.grant_use_by_customer = "true"
+    return _labels(proj, node_id)
+
+
+def _labels(proj: ProjectService, node_id: int) -> dict[str, Any]:
+    return {
+        p.ref_id: (p.value, p.customized_text, p.grant_use_by_customer)
+        for p in _row(proj, node_id).parameters
+        if p.customized_text or p.grant_use_by_customer
+    }
+
+
+@pytest.mark.parametrize("way", ["duplicate", "paste special", "extended copy"])
+def test_copies_have_the_texts_of_the_parameters(
+    setup: tuple[ProjectService, int, int], way: str
+) -> None:
+    proj, source, other = setup
+    wanted = _label_parameters(proj, source)
+    assert sorted(wanted.values(), key=str) == [
+        ("5", "Blind", "true"),
+        ("5", "Ceiling light", None),
+    ]
+    steps = len(proj.history())
+    if way == "duplicate":
+        copies = proj.clone_device(source, 2)
+    elif way == "paste special":
+        target = PasteTarget("segment", proj.device_segments()[source])
+        copies = proj.paste("device", [source], target, PasteOptions(count=2))
+    else:
+        options = ExtendedCopyOptions(source=SourceKind.DEVICES, count=2)
+        copies = proj.extended_copy([source], options)
+
+    assert len(copies) == 2
+    assert [_labels(proj, copy) for copy in copies] == [wanted] * 2
+    assert _labels(proj, other) == {}
+
+    assert len(proj.history()) == steps + 1
+    assert proj.undo()
+    assert {d.node_id for d in proj.devices} == {source, other}
+    assert _labels(proj, source) == wanted
+    assert proj.redo()
+    assert [_labels(proj, copy) for copy in copies] == [wanted] * 2
+
+
+def test_copies_without_the_values_and_replacements_have_no_texts_of_parameters(
+    setup: tuple[ProjectService, int, int],
+) -> None:
+    proj, source, other = setup
+    _label_parameters(proj, source)
+    (copy,) = proj.clone_device(source, include_params=False)
+    assert _labels(proj, copy) == {}
+    # The texts name what the template is used for, not the device replaced by one like it.
+    _plugin(proj).tools_replace_device(other, source)
+    assert _labels(proj, _new_device(proj, source, copy)) == {}
+
+
+_LONG = "Beside the door, " * 30
+
+
+@pytest.mark.parametrize(
+    ("values", "description"),
+    [
+        ({}, _LONG),
+        (
+            {
+                "devices": PageOptions(
+                    General.CREATE,
+                    rename=RenameOptions(extension=Extension.PREFIX, text="New "),
+                )
+            },
+            f"New {_LONG}",
+        ),
+        (
+            {"copy_names_find": "door", "copy_names": ("kitchen window",)},
+            _LONG.replace("door", "kitchen window"),
+        ),
+    ],
+)
+def test_an_extended_copy_keeps_the_whole_description(
+    setup: tuple[ProjectService, int, int], values: dict[str, Any], description: str
+) -> None:
+    proj, source, _other = setup
+    proj.set_device_description(source, "", _LONG)
+    proj.set_device_name(source, "Old", "N" * MAX_NAME)
+    steps = len(proj.history())
+    options = ExtendedCopyOptions(source=SourceKind.DEVICES, **values)
+    (planned,) = proj.extended_copy_preview([source], options)["devices"]
+    assert planned["description"] == description
+    (copy,) = proj.extended_copy([source], options)
+    assert _row(proj, copy).description == description
+    assert len(_row(proj, copy).name) == MAX_NAME
+    assert len(proj.history()) == steps + 1
