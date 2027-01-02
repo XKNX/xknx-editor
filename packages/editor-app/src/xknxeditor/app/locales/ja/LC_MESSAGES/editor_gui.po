@@ -2297,3 +2297,7 @@ msgstr "インポートしたプロジェクトに名前を付けて保存"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "何も開かれませんでした。インポートには新しいプロジェクトファイルの保存先が必要です。"
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "これらの製品ファイルは破損しているため、エクスポートには何も取り込まれませんでした。破損していないコピーからカタログにもう一度インポートしてください："

@@ -7385,6 +7385,8 @@ msgstr "{needed} από {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Το τοπικό αντίγραφο του επεξεργαστή για το {home} είναι κατεστραμμένο, γι’ αυτό δεν γράφτηκε στη μονάδα δικτύου. Το κατεστραμμένο αντίγραφο είναι το {path}. Ανοίξτε ξανά το έργο για να χρησιμοποιήσετε το αρχείο στη μονάδα δικτύου ή επαναφέρετε ένα αντίγραφο ασφαλείας, αν το αρχείο αυτό δεν υπάρχει πια."
 msgid "Open the app in the {tab} tab."
 msgstr "Ανοίξτε την εφαρμογή στην καρτέλα {tab}."
 

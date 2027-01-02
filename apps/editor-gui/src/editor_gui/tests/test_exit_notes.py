@@ -37,6 +37,7 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins import project_file
+from xknxeditor.app.plugins.project.tests._damage import damaged_page
 
 # pyright: reportPrivateUsage=false
 
@@ -220,6 +221,28 @@ def test_a_failed_write_back_is_told_once_before_a_project_opens(
     later = start()
     later._start_session()
     assert screen.frames(later) == []
+
+
+def test_a_damaged_local_copy_is_told_with_its_place(
+    start: Callable[[], _App], screen: _Screen, net: Path
+) -> None:
+    app = start()
+    project = app._project_service
+    home = net / "house.xknx"
+    project.new(home)
+    _edit(app)
+    copy = project.working_path
+    assert copy is not None and copy != home
+    damaged_page(copy)
+    home.unlink(missing_ok=True)
+    app.shutdown()
+    assert not home.exists()
+
+    later = start()
+    later._start_session()
+    assert screen.frames(later) == [
+        PROJECT_S.LOCAL_COPY_DAMAGED_NOT_WRITTEN.format(home=home, path=copy)
+    ]
 
 
 def test_a_file_changed_elsewhere_is_told_too(

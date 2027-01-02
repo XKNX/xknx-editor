@@ -124,6 +124,7 @@ class Declared:
         _export_summary_incompat_rows: list[tuple[int, str]]
         _export_summary_leave_out: list[str]
         _export_summary_left_out: list[tuple[int, str]]
+        _export_summary_damaged: list[str]
         _export_summary_path: str
         _export_summary_requested: bool
         _export_summary_schema: str

@@ -262,6 +262,7 @@ class Declared:
         keyring: KeyringService | None
         last_write_back: WriteBack | None
         last_write_back_error: str
+        damaged_copy: Path | None
         product_import_progress: Callable[[int, int], None] | None
         product_import_share: Callable[[float], None] | None
         ui_busy: Callable[[], bool]

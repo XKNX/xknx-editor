@@ -2401,3 +2401,8 @@ msgstr "Vista innflutt verkefni sem"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ekkert var opnað. Innflutningur þarf staðsetningu fyrir nýju verkefnaskrána."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Þessi vöruskrá er skemmd og því var ekkert tekið úr henni fyrir útflutninginn. Flyttu hana aftur inn í vörulistann úr óskemmdu afriti:"
+msgstr[1] "Þessar vöruskrár eru skemmdar og því var ekkert tekið úr þeim fyrir útflutninginn. Flyttu þær aftur inn í vörulistann úr óskemmdum afritum:"

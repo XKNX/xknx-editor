@@ -2386,3 +2386,8 @@ msgstr "Geïmporteerd project opslaan als"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Er is niets geopend. Voor het importeren is een locatie voor het nieuwe projectbestand nodig."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Dit productbestand is beschadigd. Daarom is er niets uit overgenomen voor de export. Importeer het opnieuw in de catalogus vanuit een onbeschadigde kopie:"
+msgstr[1] "Deze productbestanden zijn beschadigd. Daarom is er niets uit overgenomen voor de export. Importeer ze opnieuw in de catalogus vanuit onbeschadigde kopieën:"

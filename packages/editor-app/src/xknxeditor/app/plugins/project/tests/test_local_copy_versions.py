@@ -982,6 +982,105 @@ def test_a_damaged_copy_opened_while_the_drive_was_away_does_not_replace_the_fil
     assert _open_names(a) == ["first"]
 
 
+def test_a_damaged_copy_does_not_take_the_place_of_a_deleted_file(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    _create(computer("A"), home)
+    a = computer("A")
+    a.open(home)
+    _add(a, "A")
+    copy = _copy_of(tmp_path, "A")
+    damaged_page(copy)
+    home.unlink()
+    a.close()
+    assert a.last_write_back == "failed"
+    assert not home.exists()
+    assert copy.exists()
+    assert a.damaged_copy == copy
+    assert a.take_notices() == [
+        ("error", S.LOCAL_COPY_DAMAGED_NOT_WRITTEN.format(home=home, path=copy))
+    ]
+
+
+# --- a crash while the file on the drive was written --------------------------------
+
+
+def _torn_on_the_drive(computer: Computer, home: Path) -> list[str]:
+    """A project another program was writing on the drive when it crashed; the names in its last
+    complete state."""
+    a = computer("A")
+    a.new(home)
+    for main in range(1, 4):
+        a.create_group_address(address=f"{main}/0/1", name=f"{main} " + "x" * 5000)
+    a.close()
+    expected = _names(home)
+    _tear(home)
+    return expected
+
+
+@pytest.mark.parametrize("name", ["A", "B"])  # with a local copy, and without one
+def test_a_file_half_written_on_the_drive_opens_in_its_last_complete_state(
+    computer: Computer, home: Path, tmp_path: Path, name: str
+) -> None:
+    expected = _torn_on_the_drive(computer, home)
+    journal = Path(f"{home}-journal")
+    before = home.read_bytes(), journal.read_bytes()
+    project = computer(name)
+    project.open(home)
+    assert _open_names(project) == expected
+    assert check_project_file(_copy_of(tmp_path, name)) is None
+    project.close()
+    assert project.last_write_back == "unchanged"
+    # Opening it changed nothing there.
+    assert (home.read_bytes(), journal.read_bytes()) == before
+    project.open(home)
+    assert _open_names(project) == expected
+    assert project.take_notices() == []
+    _add(project, "new")
+    project.close()
+    assert project.last_write_back == "written"
+    assert not journal.exists()
+    assert _names(home) == sorted([*expected, "new"])
+    assert _others(home) == []
+    assert not list((tmp_path / name / "mirrors").glob("*.tmp*"))
+
+
+def test_a_changed_copy_is_written_over_a_half_written_file(
+    computer: Computer, home: Path
+) -> None:
+    """The complete state there is the one the copy came from: nothing to ask."""
+    expected = _torn_on_the_drive(computer, home)
+    _crash(computer, home)
+    a = computer("A")
+    a.open(home)
+    assert _open_names(a) == sorted([*expected, "A"])
+    a.close()
+    assert a.last_write_back == "written"
+    assert _names(home) == sorted([*expected, "A"])
+    assert _others(home) == []
+
+
+def test_a_half_written_file_is_not_taken_without_its_journal(
+    computer: Computer, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    expected = _torn_on_the_drive(computer, home)
+    copy = shutil.copyfile
+
+    def refuse(src: Path | str, dst: Path) -> Any:
+        if str(src).endswith("-journal"):
+            raise PermissionError("no access")
+        return copy(src, dst)
+
+    monkeypatch.setattr(shutil, "copyfile", refuse)
+    a = computer("A")
+    a.open(home)  # from its local copy
+    assert _open_names(a) == expected
+    a.close()
+    with pytest.raises(OSError, match="no access"):
+        computer("B").open(home)
+    assert not list((tmp_path / "B" / "mirrors").iterdir())
+
+
 # --- replacing the project at a place --------------------------------------------
 
 

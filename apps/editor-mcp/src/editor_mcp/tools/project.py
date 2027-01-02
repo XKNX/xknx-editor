@@ -3274,6 +3274,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         has no product file with it (e.g. another color of a device it has); ``product_name`` and
         ``order_number`` are what the project knows, "" for nothing. Tell the user: import the
         product again, then export again.
+        ``damaged_product_files`` (only when not empty) lists the paths of product files of the
+        catalog that are damaged: nothing was taken from them. Tell the user: import them into the
+        catalog again from undamaged copies, then export again.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
         not be determined for: the archive is complete, but ETS may reject its signature.
@@ -3405,6 +3408,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
         if without_product:
             out["missing_products"] = without_product
+        if prepared.damaged_products:
+            out["damaged_product_files"] = prepared.damaged_products
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
@@ -3449,7 +3454,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project/20 for version 5, with the same project history entry as project_export_knxproj.
         Returns {status, dest, certificate, validation, license,
         devices, ets_result as in project_export_knxproj} and, only when not empty,
-        cleaned_texts and missing_products as in project_export_knxproj.
+        cleaned_texts, missing_products and damaged_product_files as in project_export_knxproj.
 
         ``add_to_ets=True`` (ETS 6 only, ``dest`` is ignored) puts the project into the project
         store of the installed ETS 6 instead of writing a file, after the same licence check; ETS
@@ -3460,7 +3465,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         state, and what was changed in ETS since is lost, also the keys of KNX Secure devices
         programmed there; another project with the ID still stops it. Returns {status:
         "added_to_ets", project_id, project_path, license, devices, replaced} plus notes,
-        cleaned_texts and missing_products as above."""
+        cleaned_texts, missing_products and damaged_product_files as above."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3532,6 +3537,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "the catalog, so ETS would reject it: "
                         + ", ".join(staged_export.missing_references)
                         + ". Add these products to the catalog and export again."
+                        + (
+                            " These product files of the catalog are damaged, import them again "
+                            "from undamaged copies: "
+                            + ", ".join(prepared.damaged_products)
+                            if prepared.damaged_products
+                            else ""
+                        )
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 cleaned_texts.extend(cleaned_data(staged_export.cleaned_texts))
@@ -3579,6 +3591,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 result["notes"] = list(outcome.notes)
             if without_product:
                 result["missing_products"] = without_product
+            if prepared.damaged_products:
+                result["damaged_product_files"] = prepared.damaged_products
             if cleaned_texts:
                 result["cleaned_texts"] = cleaned_texts
             return result
@@ -3597,6 +3611,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["notes"] = list(sign.notes)
         if without_product:
             result["missing_products"] = without_product
+        if prepared.damaged_products:
+            result["damaged_product_files"] = prepared.damaged_products
         if cleaned_texts:
             result["cleaned_texts"] = cleaned_texts
         if not (sign.certificate_written and sign.validation_ok):

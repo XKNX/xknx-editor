@@ -7499,6 +7499,8 @@ msgstr "{needed} de {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (corriente de la fuente de alimentación desconocida)"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "La copia local del editor de {home} está dañada, por lo que no se ha escrito en la unidad de red. La copia dañada es {path}. Abra el proyecto de nuevo para usar el archivo de la unidad de red o restaure una copia de seguridad si ese archivo ya no existe."
 msgid "Open the app in the {tab} tab."
 msgstr "Abra la aplicación en la pestaña {tab}."
 

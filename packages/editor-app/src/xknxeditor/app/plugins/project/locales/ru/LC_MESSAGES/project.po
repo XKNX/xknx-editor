@@ -7495,6 +7495,8 @@ msgstr "{needed} из {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (ток блока питания неизвестен)"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Локальная копия редактора для {home} повреждена, поэтому она не записана на сетевой диск. Повреждённая копия: {path}. Откройте проект снова, чтобы использовать файл на сетевом диске, или восстановите резервную копию, если этого файла больше нет."
 msgid "Open the app in the {tab} tab."
 msgstr "Откройте приложение на вкладке «{tab}»."
 

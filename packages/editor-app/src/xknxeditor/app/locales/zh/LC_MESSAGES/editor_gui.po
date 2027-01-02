@@ -2297,3 +2297,7 @@ msgstr "将导入的项目另存为"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "这些产品文件已损坏，因此导出时未从中获取任何内容。请从未损坏的副本重新导入到目录中："

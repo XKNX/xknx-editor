@@ -67,6 +67,14 @@ class LocalCopyConflict(ValueError):
         )
 
 
+class DamagedCopy(OSError):
+    """The local copy ``file`` is damaged, so it was not written to the drive."""
+
+    def __init__(self, file: Path) -> None:
+        super().__init__("the local copy is damaged")
+        self.file = file
+
+
 class _HomeChanged(Exception):
     """The file on the drive is not the one the copy came from."""
 
@@ -121,6 +129,35 @@ def project_digest(path: Path) -> str | None:
     except (sqlite3.Error, UnicodeDecodeError):
         return None
     return result.hexdigest()
+
+
+def copy_whole(source: Path, dest: Path) -> None:
+    """Copy the project file ``source``, which is on a network drive, to ``dest`` on the local disk
+    in its last complete state: a crash can leave it half written, and then only the journal beside
+    it restores it. ``source`` and its journal stay as they are. Raises ``OSError`` when the file
+    or its journal cannot be read, or the state cannot be restored for now."""
+    shutil.copyfile(source, dest)
+    journal = Path(f"{dest}-journal")
+    try:
+        try:
+            # SQLite keeps it beside the file itself, and ``source`` may be a link to it.
+            shutil.copyfile(f"{source.resolve()}-journal", journal)
+        except FileNotFoundError:
+            return
+        try:
+            _restore(dest)
+        except (sqlite3.Error, UnicodeDecodeError) as e:
+            if not tells_damage(e):
+                raise OSError(f"{source} cannot be restored from its journal") from e
+    finally:
+        journal.unlink(missing_ok=True)
+
+
+def _restore(path: Path) -> None:
+    """Bring the project file at ``path`` back to its last complete state from the journal a crash
+    left beside it, if there is one: reading it with write access does that."""
+    with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=rw", uri=True)) as db:
+        db.execute("SELECT count(*) FROM sqlite_master").fetchone()
 
 
 def copy_atomic(
@@ -298,12 +335,33 @@ class LocalCopy:
             common.network and not self._is_network(self.home)
         )
 
-    def _home_digest(self) -> str | None:
-        """The digest of the file on the drive, None when it is missing or cannot be read."""
-        try:
+    def _whole_digest(self) -> str | None:
+        """The digest of the file on the drive, None without one: of its last complete state when a
+        crash left a journal beside it, as :meth:`fetch` notes it. Raises ``OSError`` when it
+        cannot be read."""
+        if not os.path.exists(f"{self.home.resolve()}-journal"):
             return digest(self.home)
+        file = self._incoming_file()
+        try:
+            copy_whole(self.home, file)
+            return digest(file)
+        except FileNotFoundError:
+            return None
+        finally:
+            file.unlink(missing_ok=True)
+
+    def _home_digest(self) -> str | None:
+        """As :meth:`_whole_digest`, None also when the file cannot be read."""
+        try:
+            return self._whole_digest()
         except OSError:
             return None
+
+    def _incoming_file(self) -> Path:
+        """A new name beside the copy for what is read from the drive."""
+        return self.file.with_name(
+            f"{self.file.name}.incoming-{secrets.token_hex(8)}.tmp"
+        )
 
     # --- opening ------------------------------------------------------------------
 
@@ -313,13 +371,11 @@ class LocalCopy:
         ``Incoming.file`` is removed. Raises :class:`LocalCopyConflict` when both changed and
         there is no ``choice``, and ``FileNotFoundError`` when the file on the drive is chosen but
         cannot be read."""
-        file = self.file.with_name(
-            f"{self.file.name}.incoming-{secrets.token_hex(8)}.tmp"
-        )
+        file = self._incoming_file()
         incoming: Incoming | None = None
         try:
             try:
-                shutil.copyfile(self.home, file)
+                copy_whole(self.home, file)
             except OSError as e:
                 if choice == "network":
                     raise FileNotFoundError(f"{self.home} cannot be read: {e}") from e
@@ -384,15 +440,9 @@ class LocalCopy:
     def _keep(self, source: Path, label: str) -> Path:
         """Copy ``source`` to a new file beside the project, or in the folder of the local copies
         when that is not possible."""
-        # After a crash while SQLite was writing, only the journal beside the file restores it:
-        # reading it with write access does that.
-        with (
-            contextlib.suppress(sqlite3.Error, UnicodeDecodeError),
-            closing(
-                sqlite3.connect(f"{source.resolve().as_uri()}?mode=rw", uri=True)
-            ) as db,
-        ):
-            db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        # After a crash while SQLite was writing, only the journal beside the file restores it.
+        with contextlib.suppress(sqlite3.Error, UnicodeDecodeError):
+            _restore(source)
         name = f"{self.home.stem} ({label} {_now()})"
         folders = [self.file.parent]
         if not self._drive_away(self._read_record()):
@@ -416,21 +466,21 @@ class LocalCopy:
     def write_back(self) -> WriteBack:
         """Write a changed copy to the drive, unless the file there changed too ("conflict"): then
         both stay as they are, and :meth:`fetch` asks for a choice. Raises ``OSError`` when the
-        drive cannot be reached or written, or a damaged copy would replace the file there:
-        :meth:`fetch` settles that."""
+        drive cannot be reached or written, and :class:`DamagedCopy` when the copy is damaged, also
+        when there is no file on the drive any more."""
         common = self._read_record()
         away = self._drive_away(common)
         if (away or os.path.exists(self.home)) and not self._changed(common):
             return "unchanged"
         if away:
             raise FileNotFoundError(f"{self.home.parent} is not available")
-        if os.path.exists(self.home) and is_damaged(self.file):
-            raise OSError("the local copy is damaged")
+        if is_damaged(self.file):
+            raise DamagedCopy(self.file)
 
         ours = digest(self.file)
 
         def check() -> None:
-            if digest(self.home) not in (None, common.digest, ours):
+            if self._whole_digest() not in (None, common.digest, ours):
                 raise _HomeChanged
 
         try:

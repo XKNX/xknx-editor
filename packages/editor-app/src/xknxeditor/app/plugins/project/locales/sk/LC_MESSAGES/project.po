@@ -7521,6 +7521,8 @@ msgstr "{needed} z {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (prúd napájacieho zdroja neznámy)"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Lokálna kópia editora pre {home} je poškodená, preto nebola zapísaná na sieťovú jednotku. Poškodená kópia je {path}. Otvorte projekt znova, aby ste použili súbor na sieťovej jednotke, alebo obnovte zálohu, ak tento súbor už neexistuje."
 msgid "Open the app in the {tab} tab."
 msgstr "Otvorte aplikáciu na karte {tab}."
 

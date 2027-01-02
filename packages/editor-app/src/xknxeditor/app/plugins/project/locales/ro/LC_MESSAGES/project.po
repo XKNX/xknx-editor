@@ -7521,6 +7521,8 @@ msgstr "{needed} din {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (curentul sursei de alimentare necunoscut)"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Copia locală a editorului pentru {home} este deteriorată, așa că nu a fost scrisă pe unitatea de rețea. Copia deteriorată este {path}. Deschideți din nou proiectul pentru a folosi fișierul de pe unitatea de rețea sau restaurați o copie de rezervă dacă acel fișier nu mai există."
 msgid "Open the app in the {tab} tab."
 msgstr "Deschideți aplicația în fila {tab}."
 

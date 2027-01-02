@@ -396,6 +396,8 @@ class ProjectService(
         self.last_write_back: WriteBack | None = None
         # Why, when that failed.
         self.last_write_back_error = ""
+        # The local copy that was not written back because it is damaged.
+        self.damaged_copy: Path | None = None
         self._app_cache: dict[str, Application] = {}
         # Whether a download of the application writes a filter table, by its id.
         self._filter_table_writers: dict[str, bool] = {}

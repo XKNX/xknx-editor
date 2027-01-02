@@ -436,6 +436,8 @@ class WiringMixin(Declared):
         self._export_summary_target = ExportTarget.ETS6
         # The devices missing in the file, and the manufacturers to leave out of the next one.
         self._export_summary_left_out: list[tuple[int, str]] = []
+        # The damaged product files that export took nothing from.
+        self._export_summary_damaged: list[str] = []
         self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
@@ -793,7 +795,7 @@ class WiringMixin(Declared):
                 [self._project_service.path, self._project_service.working_path],
             )
             web.active_hub.project_file = lambda: self._project_service.path
-            web.active_hub.copy_project = self._project_service.copy_to
+            web.active_hub.copy_project = self._copy_for_download
         # Apply a previously extracted/saved signing key so exports are signed with it.
         if signing_key_store.apply_cached_key():
             self._log.info("signing key loaded")
@@ -809,6 +811,16 @@ class WiringMixin(Declared):
         # With other editors running, the user is asked first (_render_running_editors_modal).
         if not self.running_editors:
             self._start_session()
+
+    def _copy_for_download(self, dest: Path) -> None:
+        """Write the open project as it is now to ``dest``, with the text of a field still being
+        typed in. Called from the web server's threads: the field is read on the UI thread, which
+        another thread's hold on the project would keep from storing it, so that is waited for."""
+        project = self._project_service
+        while not self._ui_executor.run(project.store_open_edits):
+            with project.io_lock:  # until the other thread is done
+                pass
+        project.copy_to(dest)
 
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
@@ -873,9 +885,12 @@ class WiringMixin(Declared):
         result = self._project_service.last_write_back
         if result not in ("failed", "conflict"):
             return
+        damaged = self._project_service.damaged_copy
         kind = "conflict" if result == "conflict" else "not_written"
+        if damaged is not None:
+            kind = "damaged"
         error = self._project_service.last_write_back_error
-        if not exit_notes.add(kind, path, error):
+        if not exit_notes.add(kind, path, error, damaged):
             self._log.warning(
                 "that the project was not written back cannot be noted for the next start",
                 project=str(path),

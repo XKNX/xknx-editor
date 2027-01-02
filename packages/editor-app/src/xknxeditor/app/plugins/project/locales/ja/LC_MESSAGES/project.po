@@ -7266,6 +7266,8 @@ msgstr "{needed} / {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（電源の電流は不明）"
 
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "{home}のエディターのローカル・コピーが破損しているため、ネットワーク・ドライブに書き込みませんでした。破損したコピーは{path}です。ネットワーク・ドライブ上のファイルを使用するにはプロジェクトをもう一度開いてください。そのファイルがない場合は、バックアップを復元してください。"
 msgid "Open the app in the {tab} tab."
 msgstr "「{tab}」タブでアプリを開いてください。"
 

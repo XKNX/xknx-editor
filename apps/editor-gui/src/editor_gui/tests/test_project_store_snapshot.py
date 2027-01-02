@@ -99,6 +99,7 @@ def test_store_export_uses_snapshot_during_live_edit(
         _project_service=SimpleNamespace(
             copy_to=partial(shutil.copyfile, source),
             download_generation=1,
+            store_open_edits=lambda: None,
             program_refs=lambda: {},
             product_refs=set,
             capture_model_snapshot=NoDevices,
@@ -120,7 +121,7 @@ def test_store_export_uses_snapshot_during_live_edit(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers(), damaged_files=[]),
     )
     snapshot_paths = []
 
@@ -306,6 +307,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         "collect_manufacturer_bundle",
         lambda *_: SimpleNamespace(
             extra_files=PackedMembers(),
+            damaged_files=[],
             master_xml=None,
             resolved_manufacturers=(),
             skipped_refs=(),
@@ -512,6 +514,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         _project_service=SimpleNamespace(
             copy_to=partial(shutil.copyfile, source),
             download_generation=1,
+            store_open_edits=lambda: None,
             program_refs=lambda: set(),
             product_refs=set,
             capture_model_snapshot=NoDevices,
@@ -542,7 +545,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers(), damaged_files=[]),
     )
     write = Mock(wraps=main.write_project_store)
     patch_app_global(monkeypatch, "write_project_store", write)

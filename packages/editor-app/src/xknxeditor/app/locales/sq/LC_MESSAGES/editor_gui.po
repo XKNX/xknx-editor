@@ -2332,3 +2332,8 @@ msgstr "Ruaj projektin e importuar si"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Ky skedar produkti është i dëmtuar, prandaj asgjë nuk u mor prej tij për eksportin. Importojeni përsëri në katalog nga një kopje e padëmtuar:"
+msgstr[1] "Këta skedarë produktesh janë të dëmtuar, prandaj asgjë nuk u mor prej tyre për eksportin. Importojini përsëri në katalog nga kopje të padëmtuara:"
