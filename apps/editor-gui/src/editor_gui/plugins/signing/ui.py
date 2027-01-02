@@ -7,8 +7,8 @@ save it (persisted per-user + applied to the signer), or revert to the built-in 
 
 from __future__ import annotations
 
-import threading
 from collections.abc import Callable
+from concurrent.futures import Future
 
 from imgui_bundle import imgui
 
@@ -16,11 +16,10 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.signing.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
-from xknxeditor.app import signing_key
+from xknxeditor.app import running_tasks, signing_key
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.proj import (
     DLL_NAME,
-    KeyExtractionError,
     current_signing_key,
     default_dll_path,
     extract_converter_key,
@@ -67,10 +66,7 @@ class SigningPanel:
         self._dialog: file_dialogs.OpenFileDialog | None = None
         self._error: str | None = None
         self._status: str | None = None
-        self._extracting = False
-        # Written by the extraction thread, consumed on the UI thread.
-        self._result: tuple[int, int, int] | None = None
-        self._result_error: str | None = None
+        self._extraction: Future[tuple[int, int, int]] | None = None
 
     def _load_from_signer(self) -> None:
         self._loaded = True
@@ -104,37 +100,26 @@ class SigningPanel:
                 self._start_extraction(result[0])
 
     def _start_extraction(self, dll_path: str) -> None:
-        self._extracting = True
         self._error = None
         self._status = None
-        self._result = None
-        self._result_error = None
-
-        def _work() -> None:
-            try:
-                self._result = extract_converter_key(
-                    dll_path, build_dir=helper_build_dir()
-                )
-            except (KeyExtractionError, Exception) as exc:
-                self._result_error = f"{type(exc).__name__}: {exc}"
-
-        threading.Thread(target=_work, daemon=True).start()
+        self._extraction = running_tasks.start_result(
+            lambda: extract_converter_key(dll_path, build_dir=helper_build_dir()),
+            name="signing-key",
+        )
 
     def _apply_extraction_result(self) -> None:
-        if not self._extracting:
+        if self._extraction is None or not self._extraction.done():
             return
-        if self._result is not None:
-            n, d, e = self._result
-            self._modulus = f"{n:x}"
-            self._private_exponent = f"{d:x}"
-            self._public_exponent = f"{e:x}"
-            self._extracting = False
-            self._result = None
-            self._status = S.SAVED if self._save() else None
-        elif self._result_error is not None:
-            self._error = self._result_error
-            self._extracting = False
-            self._result_error = None
+        extraction, self._extraction = self._extraction, None
+        try:
+            n, d, e = extraction.result()
+        except Exception as exc:
+            self._error = f"{type(exc).__name__}: {exc}"
+            return
+        self._modulus = f"{n:x}"
+        self._private_exponent = f"{d:x}"
+        self._public_exponent = f"{e:x}"
+        self._status = S.SAVED if self._save() else None
 
     # --- save / reset --------------------------------------------------------------------
 
@@ -191,7 +176,7 @@ class SigningPanel:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(S.NO_BACKEND)
             imgui.pop_style_color()
-        if self._extracting:
+        if self._extraction is not None:
             imgui.text_disabled(S.EXTRACTING)
         else:
             imgui.begin_disabled(backend is None)

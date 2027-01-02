@@ -7,8 +7,8 @@ own ``Knx.Ets.Common.dll`` (top-of-panel button) unlocks the comments; until the
 
 from __future__ import annotations
 
-import threading
 from collections.abc import Callable
+from concurrent.futures import Future
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -23,14 +23,13 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from xknxeditor.app import trace_key
+from xknxeditor.app import running_tasks, trace_key
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.logger.service import one_line
 from xknxeditor.proj import (
     TRACE_DLL_NAME,
-    KeyExtractionError,
     default_trace_dll_path,
     extract_trace_key,
     extraction_backend,
@@ -62,10 +61,8 @@ class ProjectLogPanel:
         self._sort_desc = True
         # Key extraction (background thread; the .NET call takes a moment).
         self._dialog: file_dialogs.OpenFileDialog | None = None
-        self._extracting = False
+        self._extraction: Future[tuple[bytes, bytes, str]] | None = None
         self._error: str | None = None
-        self._result: tuple[bytes, bytes, str] | None = None
-        self._result_error: str | None = None
         # The tool that extracts the key (see extraction_backend), once looked up.
         self._backend: str | None = _UNKNOWN
         # The rows shown: the log, filter and sorting they were made for, and the rows.
@@ -156,7 +153,7 @@ class ProjectLogPanel:
         backend = self._backend
         if backend is None:
             imgui.text_colored(status_color("error"), S.PROJECT_LOG_NO_BACKEND)
-        if self._extracting:
+        if self._extraction is not None:
             imgui.align_text_to_frame_padding()
             imgui.text_disabled(S.PROJECT_LOG_EXTRACTING)
         else:
@@ -196,34 +193,26 @@ class ProjectLogPanel:
                 self._start_extraction(_trace_assembly(result))
 
     def _start_extraction(self, dll_path: str) -> None:
-        self._extracting = True
         self._error = None
-        self._result = None
-        self._result_error = None
-
-        def _work() -> None:
-            try:
-                self._result = extract_trace_key(dll_path, build_dir=helper_build_dir())
-            except (KeyExtractionError, Exception) as exc:
-                if _LOG4NET in str(exc):
-                    # The assembly could not load its dependency next to it.
-                    self._result_error = S.PROJECT_LOG_NEEDS_LOG4NET
-                else:
-                    self._result_error = error_text(exc)
-
-        threading.Thread(target=_work, daemon=True).start()
+        self._extraction = running_tasks.start_result(
+            lambda: extract_trace_key(dll_path, build_dir=helper_build_dir()),
+            name="trace-key",
+        )
 
     def _apply_extraction_result(self) -> None:
-        if not self._extracting:
+        if self._extraction is None or not self._extraction.done():
             return
-        if self._result is not None:
-            trace_key.save_key(*self._result)
-            self._extracting = False
-            self._result = None
-        elif self._result_error is not None:
-            self._error = self._result_error
-            self._extracting = False
-            self._result_error = None
+        extraction, self._extraction = self._extraction, None
+        try:
+            key = extraction.result()
+        except Exception as exc:
+            if _LOG4NET in str(exc):
+                # The assembly could not load its dependency next to it.
+                self._error = S.PROJECT_LOG_NEEDS_LOG4NET
+            else:
+                self._error = error_text(exc)
+            return
+        trace_key.save_key(*key)
 
     # --- table helpers -------------------------------------------------------------------
 

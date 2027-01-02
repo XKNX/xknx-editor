@@ -174,21 +174,10 @@ class AlternativeCatalogPanel:
         if self._future is None and not self._stop.is_set():
             self._action = action
             self._message = ""
-            future: Future[Any] = Future()
-            self._future = future
-
-            def work() -> None:
-                if not future.set_running_or_notify_cancel():
-                    return
-                try:
-                    future.set_result(fn())
-                except Exception as exc:
-                    future.set_exception(exc)
-
-            running_tasks.start(
-                AppS.URL_DOWNLOADING,
-                work,
+            self._future = running_tasks.start_result(
+                fn,
                 name="alternative-catalog",
+                label=AppS.URL_DOWNLOADING,
                 asks=action == "download",
                 # Ends the conversion of a product database; the panel is not used again.
                 cancel=self._stop.set,

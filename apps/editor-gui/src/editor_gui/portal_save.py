@@ -13,10 +13,11 @@ import contextlib
 import os
 import secrets
 import sys
-import threading
 from pathlib import Path
 from typing import cast
 from urllib.parse import unquote, urlparse
+
+from xknxeditor.app import running_tasks
 
 _BUS = "org.freedesktop.DBus"
 _PORTAL = "org.freedesktop.portal.Desktop"
@@ -84,41 +85,32 @@ class PortalSaveDialog:
     ) -> None:
         self.title = title
         self.default_name = default_name
-        self._filters = filters
-        self._current = current
-        self._path = ""
-        self._selected_filter = ""
-        self._error = ""
-        self._done = threading.Event()
-        threading.Thread(target=self._run, name="portal-save", daemon=True).start()
+        self._choice = running_tasks.start_result(
+            lambda: asyncio.run(_save(title, default_name, filters, current)),
+            name="portal-save",
+        )
+
+    def _chosen(self) -> tuple[str, str]:
+        """The path and the type confirmed, empty without an answer."""
+        if not self.ready() or self.error:
+            return "", ""
+        return self._choice.result() or ("", "")
 
     @property
     def selected_filter(self) -> str:
-        return self._selected_filter
+        return self._chosen()[1]
 
     @property
     def error(self) -> str:
-        return self._error
+        exc = self._choice.exception() if self.ready() else None
+        return f"{type(exc).__name__}: {exc}" if exc is not None else ""
 
     def ready(self, timeout: int = 20) -> bool:
         del timeout  # the UI polls; blocking here would freeze the frame
-        return self._done.is_set()
+        return self._choice.done()
 
     def result(self) -> str:
-        return self._path
-
-    def _run(self) -> None:
-        try:
-            choice = asyncio.run(
-                _save(self.title, self.default_name, self._filters, self._current)
-            )
-        except Exception as exc:
-            self._error = f"{type(exc).__name__}: {exc}"
-        else:
-            if choice is not None:
-                self._path, self._selected_filter = choice
-        finally:
-            self._done.set()
+        return self._chosen()[0]
 
 
 async def _save(
