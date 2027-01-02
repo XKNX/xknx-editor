@@ -84,6 +84,7 @@ _SECRET_ARG_MARKERS = (
 # substring marker would over-redact (e.g. ``code`` is a device FDSK here but a language code in
 # catalog_set_online_language). Keyed by tool name -> set of secret argument names.
 _SECRET_ARGS_BY_TOOL: dict[str, frozenset[str]] = {
+    "config_app_use": frozenset({"actions", "read"}),
     "project_add_device_certificate": frozenset({"code"}),
     "catalog_alternative_verify_registration": frozenset({"verification_code"}),
 }

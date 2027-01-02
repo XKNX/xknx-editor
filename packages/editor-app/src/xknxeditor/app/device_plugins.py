@@ -1,13 +1,15 @@
-"""Manufacturer plugins a product's data asks for, which XKNX Editor cannot run."""
+"""Manufacturer plugins requested by a product."""
 
 from __future__ import annotations
 
+import hashlib
 import io
+import logging
 import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import TYPE_CHECKING
 
@@ -17,9 +19,14 @@ if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugin_providers import PluginCapabilities
 
+logger = logging.getLogger(__name__)
+
+_MAX_ASSEMBLY_BYTES = 64 << 20
 
 # An application program id without its hash: manufacturer, number and version.
-_APPLICATION = re.compile(r"(M-[0-9A-F]{4}_A-[0-9A-F]{4}-[0-9A-F]{2})-[0-9A-F]{4}")
+_APPLICATION = re.compile(
+    r"(M-[0-9A-F]{4}_A-[0-9A-F]{4}-[0-9A-F]{2})-[0-9A-F]{4}(-O[0-9A-F]{4})?"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,11 +35,92 @@ class ConfigurationApp:
 
     app_id: str
     name: str
-    # Applications it configures: manufacturer, number and version; the manifest leaves out the hash.
     applications: tuple[str, ...]
+    version: str = ""
+    filename: str = ""
+    data: bytes = field(default=b"", repr=False)
+    manufacturer: str = ""
+    sha256: str = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "sha256", hashlib.sha256(self.data).hexdigest())
 
     def applies_to(self, application_id: str) -> bool:
-        return any(application_id.startswith(f"{a}-") for a in self.applications)
+        found = _APPLICATION.fullmatch(application_id)
+        return found is not None and any(
+            (wanted := _APPLICATION.fullmatch(request))
+            and wanted[1] == found[1]
+            and wanted[2] in (None, found[2])
+            for request in self.applications
+        )
+
+
+def _ser_string(blob: bytes, at: int) -> tuple[str, int]:
+    """A string of an attribute blob at ``at``, and the position after it."""
+    first = blob[at]
+    if first == 0xFF:
+        return "", at + 1
+    if first < 0x80:
+        size, at = first, at + 1
+    elif first < 0xC0:
+        size, at = (first & 0x3F) << 8 | blob[at + 1], at + 2
+    else:
+        size, at = int.from_bytes(bytes([first & 0x1F]) + blob[at + 1 : at + 4]), at + 4
+    if at + size > len(blob):
+        raise ValueError("String beyond the attribute blob")
+    return blob[at : at + size].decode(), at + size
+
+
+def _named_strings(blob: bytes) -> dict[str, str]:
+    """The named string arguments of an attribute with one string argument."""
+    if blob[:2] != b"\x01\x00":
+        raise ValueError("No attribute blob")
+    _, at = _ser_string(blob, 2)
+    values: dict[str, str] = {}
+    count, at = int.from_bytes(blob[at : at + 2], "little"), at + 2
+    for _ in range(count):
+        if blob[at : at + 2] not in (b"\x53\x0e", b"\x54\x0e"):
+            raise ValueError("Named argument that is not a string")
+        name, at = _ser_string(blob, at + 2)
+        values[name], at = _ser_string(blob, at)
+    return values
+
+
+def _add_in(package: zipfile.ZipFile, root: ET.Element) -> dict[str, str]:
+    """The ``AddIn`` attribute of the app's main assembly: its ``Version`` and ``Publisher``,
+    which the manifest does not declare."""
+    assembly = root.get("AddInAssembly", "")
+    wanted = assembly.replace("\\", "/").casefold()
+    found = [i for i in package.infolist() if i.filename.casefold() == wanted]
+    if len(found) != 1 or found[0].file_size > _MAX_ASSEMBLY_BYTES:
+        logger.warning("The app %s has no single main assembly", root.get("AppId"))
+        return {}
+    import dnfile  # Only app packages need it.
+
+    try:
+        image = dnfile.dnPE(
+            data=package.read(found[0]), fast_load=True, clr_lazy_load=True
+        )
+        image.parse_data_directories(directories=[14])  # pyright: ignore[reportUnknownMemberType]
+        tables = image.net.mdtables if image.net else None
+        for row in (
+            tables.CustomAttribute.rows if tables and tables.CustomAttribute else []
+        ):
+            constructor = row.Type.row
+            owner = getattr(getattr(constructor, "Class", None), "row", None)
+            if (
+                getattr(owner, "TypeNamespace", None) == "System.AddIn"
+                and getattr(owner, "TypeName", None) == "AddInAttribute"
+            ):
+                # A heap item at run time, whatever the annotation says.
+                return _named_strings(bytes(getattr(row.Value, "value", row.Value)))
+    except Exception:
+        logger.warning(
+            "Could not read the AddIn attribute of %s", assembly, exc_info=True
+        )
+        return {}
+    logger.warning("%s has no AddIn attribute", assembly)
+    return {}
 
 
 def configuration_apps(files: Mapping[str, bytes]) -> list[ConfigurationApp]:
@@ -43,23 +131,36 @@ def configuration_apps(files: Mapping[str, bytes]) -> list[ConfigurationApp]:
             continue
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as package:
-                root = ET.fromstring(package.read("AddInManifest.xml"))
-        except (zipfile.BadZipFile, KeyError, ET.ParseError):
+                manifests = [
+                    n for n in package.namelist() if n.casefold() == "addinmanifest.xml"
+                ]
+                if len(manifests) != 1:
+                    continue
+                root = ET.fromstring(package.read(manifests[0]))
+                declaration = root.find("{*}DeviceConfiguration")
+                if declaration is None:
+                    continue
+                applications = tuple(
+                    match.group(0)
+                    for element in declaration.findall("{*}ApplicationProgram")
+                    if (match := _APPLICATION.fullmatch(element.get("Id", "")))
+                )
+                if not applications:
+                    continue
+                add_in = _add_in(package, root)
+        except (zipfile.BadZipFile, KeyError, RuntimeError, ET.ParseError):
             continue
-        applications = tuple(
-            match.group(1)
-            for element in root.iter("ApplicationProgram")
-            if (match := _APPLICATION.fullmatch(element.get("Id", "")))
-        )
-        if not applications:
-            continue
-        display = root.find("DisplayNames/DisplayName")
+        display = root.find("{*}DisplayNames/{*}DisplayName")
         app_id = root.get("AppId", "")
         apps.append(
             ConfigurationApp(
                 app_id=app_id,
                 name=display.get("Name", app_id) if display is not None else app_id,
                 applications=applications,
+                filename=name,
+                data=data,
+                version=add_in.get("Version", ""),
+                manufacturer=add_in.get("Publisher") or app_id.partition("-")[0],
             )
         )
     return apps

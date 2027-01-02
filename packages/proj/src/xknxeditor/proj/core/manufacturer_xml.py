@@ -312,6 +312,13 @@ def _hardware_index(
     return products, programs, names
 
 
+def referenced_applications(
+    members: Mapping[str, bytes], programs: Iterable[str]
+) -> set[str]:
+    _, index, _ = _hardware_index(members)
+    return {ref for program in programs for ref in index.get(program, ())}
+
+
 def missing_product_devices(
     devices: Iterable[DeviceProduct], *sources: Mapping[str, bytes]
 ) -> list[DeviceProduct]:

@@ -11,7 +11,7 @@ from collections.abc import Iterable, MutableMapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import cached_property
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import structlog
 
@@ -20,6 +20,9 @@ from xknxeditor.app.error_text import without_credentials
 from xknxeditor.app.local_time import RecentText
 from xknxeditor.app.log_file import TIME_FORMAT, PlainTextFile, keep_more, session_log
 from xknxeditor.download.log_text import without_keys
+
+if TYPE_CHECKING:
+    from xknxeditor.app.frame_log import FrameLogKeys
 
 _MAX_RECORDS = 10_000
 
@@ -76,7 +79,8 @@ _BRIDGED_LOGGERS: tuple[tuple[str, int], ...] = (
 # so many seconds; the further ones are counted.
 _SAME_WARNINGS = 10
 _REPEAT_SECONDS = 60.0
-# Every frame sent to and received from the KNX interface, raw (``--log-frames``).
+# Every frame sent to and received from the KNX interface, raw but
+# without the octets of keys (``--log-frames``).
 _FRAME_LOGGER = "xknx.raw_socket"
 
 
@@ -229,6 +233,7 @@ class LogService:
         self._new = 0
         # The entries logged with ``told``, each with that text, until its toast is shown.
         self._told: deque[tuple[str, LogRecord]] = deque(maxlen=_MAX_TOLD)
+        self._frame_keys: FrameLogKeys | None = None
         self._configure_structlog()
         self._install_stdlib_bridge()
 
@@ -329,8 +334,12 @@ class LogService:
 
     def log_frames(self) -> None:
         """Log every frame sent to and received from the KNX interface too, raw, as it is
-        exchanged (for error reports: it can be a lot)."""
+        exchanged, but without the keys in it (for error reports: it can be a lot)."""
+        # Imported here: the monitor and the connection package import this module.
+        from xknxeditor.app.frame_log import FrameLogKeys
+
         keep_more()
+        self._frame_keys = FrameLogKeys()
         self._bridge_logger(logging.getLogger(_FRAME_LOGGER), logging.DEBUG)
 
     def _bridge_logger(self, logger: logging.Logger, level: int) -> None:
@@ -403,6 +412,8 @@ class LogService:
             payload["repeats"] = "further ones are counted for a minute"
         level = record.levelname.lower()
         event = record.getMessage()
+        if record.name == _FRAME_LOGGER and self._frame_keys is not None:
+            event = self._frame_keys.without_keys(event)
         trace = ""
         if record.exc_info and record.exc_info[1] is not None:
             error = record.exc_info[1]
