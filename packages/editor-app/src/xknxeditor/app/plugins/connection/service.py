@@ -2750,7 +2750,8 @@ class ConnectionService(ConnectionStateMonitor):
                 else None
             )
             security = (
-                self._security_for(device)
+                # Without a warning about a missing key: the operation is not for the coupler.
+                self._known_security(device)
                 if isinstance(device, ProjectDevice)
                 else None
             )

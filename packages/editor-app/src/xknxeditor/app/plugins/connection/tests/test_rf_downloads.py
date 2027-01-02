@@ -292,7 +292,7 @@ def test_the_projects_couplers_reach_the_connection(
     ]
     coupler = _Coupler()
     service.project_device = lambda address: coupler if address == "1.6.0" else None
-    monkeypatch.setattr(service, "_security_for", lambda device: f"keys of {device}")
+    monkeypatch.setattr(service, "_known_security", lambda device: f"keys of {device}")
     service.project_access_key = lambda: 0x01020304
     installation = service._installation()  # pyright: ignore[reportPrivateUsage]
     media = installation.couplers[IndividualAddress("1.2.0")]

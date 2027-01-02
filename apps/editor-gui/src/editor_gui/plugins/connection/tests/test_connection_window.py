@@ -3193,3 +3193,171 @@ async def test_a_connect_canceled_while_the_interface_is_silent_ends_completely(
         assert window.logged("error") == ""
     finally:
         server.close()
+
+
+# --- settings changed while another connection is in use ---------------------------------------
+
+_OTHER_USB = replace(_DEVICE, path=b"usb-2", serial_number="00C501053FB3")
+
+
+def _setting(window: _Window, key: str) -> Any:
+    return next(s for s in window.plugin.settings() if s.key == key)
+
+
+def _choose(window: _Window, choice: str) -> None:
+    """Change the settings as in the Settings window, which shows the new choice at once."""
+    setting = _setting(window, "connection_type")
+    name = "usb" if choice == "other usb" else choice
+    assert name in [key for key, _ in setting.choices()]
+    assert not setting.read_only()
+    setting.set(name)
+    assert setting.get() == name
+    interface = _setting(window, "usb_interface")
+    assert interface.shown() is (name == "usb")
+    assert _setting(window, "gateway_ip").shown() is (name != "usb")
+    if choice == "other usb":
+        key = UsbTarget.of(_OTHER_USB).key
+        assert key in [known for known, _ in interface.choices()]
+        assert not interface.read_only()
+        interface.set(key)
+        assert interface.get() == key
+
+
+def _assert_saved(choice: str) -> None:
+    saved = _saved()
+    assert saved["controller_ip"] == _B
+    if choice in ("usb", "other usb"):
+        device = _OTHER_USB if choice == "other usb" else _DEVICE
+        assert saved["usb_interface"]["serial_number"] == device.serial_number
+    else:
+        assert saved["usb_interface"] is None
+        kind = controller.parse_connection_type(choice)
+        assert kind is not None and saved["connection_type"] == kind.value
+
+
+def _assert_connected(window: _Window, choice: str) -> None:
+    link = window.network.links[-1]
+    if choice in ("usb", "other usb"):
+        assert window.network.open == [_USB_NAME]
+        device = _OTHER_USB if choice == "other usb" else _DEVICE
+        assert window.conn.usb_target == UsbTarget.of(device)
+    else:
+        target = "224.0.23.12" if choice == "routing" else _B
+        assert window.network.open == [target]
+        kind = controller.parse_connection_type(choice)
+        assert link.config.connection_type is kind
+
+
+_CHOICES = ["tunneling", "routing", "usb", "other usb"]
+
+
+@pytest.mark.parametrize("choice", _CHOICES)
+async def test_a_choice_while_the_projects_connection_is_in_use_is_for_afterwards(
+    window: _Window, tmp_path: Path, choice: str
+) -> None:
+    project = await _with_the_projects_connection(window, tmp_path)
+    window.network.usb = [_DEVICE, _OTHER_USB]
+    window.conn.scan()
+    await until(lambda: not window.conn.scanning)
+    links = len(window.network.links)
+    _choose(window, choice)
+    _assert_saved(choice)
+    window.conn.tick()
+    await window.frames()
+    # The open connection is the project's as before.
+    assert window.network.open == [_A] and len(window.network.links) == links
+    assert window.conn.controller_ip == _A and not window.conn.is_usb
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open not in ([], [_A]))
+    await window.settled()
+    _assert_connected(window, choice)
+    _assert_saved(choice)
+
+
+@pytest.mark.parametrize("through", ["gateway", "usb"])
+@pytest.mark.parametrize("choice", _CHOICES)
+async def test_a_choice_while_a_connection_for_an_operation_is_open_is_for_afterwards(
+    window: _Window, choice: str, through: str
+) -> None:
+    window.conn.set_controller_ip(_B)
+    window.conn.set_connection_type_name("tunneling_tcp")
+    window.network.usb = [_DEVICE, _OTHER_USB]
+    await window.open_menu()
+    operation = _Operation(window)
+    if through == "gateway":
+        window.conn.connect_for_operation(_A, _A, None)
+    else:
+        window.conn.connect_usb_for_operation("USB", _OTHER_USB)
+    await window.frames_until(lambda: operation.started)
+    opened = [_A] if through == "gateway" else [_USB_NAME]
+    _choose(window, choice)
+    _assert_saved(choice)
+    await window.frames()
+    assert window.network.open == opened and len(window.network.links) == 1
+    await operation.end()
+    _assert_only(window, None)
+    _assert_saved(choice)
+    _start_as_set(window)
+    await window.settled()
+    _assert_connected(window, choice)
+
+
+def _start_as_set(window: _Window) -> None:
+    """Connect through the interface set."""
+    usb = window.conn.usb_target
+    if usb is not None:
+        window.conn.connect_to_usb(usb)
+    else:
+        window.conn.connect()
+
+
+async def test_a_gateway_chosen_while_the_projects_replaces_the_own_usb_interface(
+    window: _Window, tmp_path: Path
+) -> None:
+    project = window.ctx.api.project
+    _project_with_connection(window, tmp_path, _A)
+    window.network.usb = [_DEVICE]
+    window.conn.set_controller_ip(_B)
+    await window.open_menu()
+    window.conn.connect_to_usb(_DEVICE)
+    await window.settled()
+    assert _setting(window, "connection_type").read_only()
+    window.conn.set_use_project_bus(True)
+    window.conn.tick()
+    await until(lambda: window.network.open == [_A])
+    await window.settled()
+    assert _setting(window, "connection_type").get() == "usb"
+    _choose(window, "tunneling_tcp")
+    _assert_saved("tunneling_tcp")
+    assert window.network.open == [_A]
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_B])
+    await window.settled()
+    _assert_connected(window, "tunneling_tcp")
+
+
+async def test_closing_a_project_leaves_the_connection_the_user_chose(
+    window: _Window, tmp_path: Path
+) -> None:
+    project = await _with_the_projects_connection(window, tmp_path)
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    await window.open_menu()
+    await window.connect(_C)
+    links = len(window.network.links)
+    project.close()
+    window.conn.tick()
+    await window.frames()
+    assert window.network.open == [_C] and len(window.network.links) == links
+    assert window.conn.state is ConnectionState.CONNECTED
+    # Opened again, the project's connection is used as before.
+    project.open(tmp_path / "site.xknx")
+    window.conn.tick()
+    await until(lambda: window.network.open == [_A])
+    await window.settled()
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_C])
+    await window.settled()

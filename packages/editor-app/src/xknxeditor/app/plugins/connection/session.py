@@ -45,6 +45,7 @@ from xknxeditor.app.plugins.connection.connect_errors import connect_failure_rea
 from xknxeditor.app.plugins.connection.controller import (
     TUNNEL_TYPES,
     ConnectionController,
+    connection_type_name,
     parse_connection_type,
 )
 from xknxeditor.app.plugins.connection.discovery import (
@@ -486,12 +487,17 @@ class ConnectionSession:
         "usb": the stored KNX USB interface, else the first one found). An open gateway connection
         opens anew with it (see ``_reopen_with_settings``); the USB interface takes effect on the
         next connect. Nothing changes while the connection is open through another kind of
-        interface."""
+        interface. While the project's Bus Connection or a connection opened for operations is in
+        use, the choice is kept for afterwards."""
         name = str(value).strip().lower()
+        kept = self._kept_settings
         if name == "usb":
-            if self._usb_target is not None or self._connection_open:
+            if self.usb_target_setting is not None or not self._usb_devices:
                 return
-            if not self._usb_devices:
+            if kept is not None:
+                self._keep_usb_target(kept, UsbTarget.of(self._usb_devices[0]))
+                return
+            if self._connection_open:
                 return
             self._take_back_chosen_settings()
             self._usb_target = UsbTarget.of(self._usb_devices[0])
@@ -499,6 +505,14 @@ class ConnectionSession:
             return
         connection_type = parse_connection_type(name)
         if connection_type is None:
+            return
+        if kept is not None:
+            if name != self.connection_type_setting:
+                self._replace_kept_settings(
+                    (kept[0], connection_type, *kept[2:4], None)
+                )
+                self._change_chosen_type(connection_type)
+                self.save_settings()
             return
         if self._usb_target is not None:
             if self._connection_open:
@@ -514,8 +528,9 @@ class ConnectionSession:
         """The KNX USB interfaces the USB Interface setting offers: the stored one, then those the
         last scan found."""
         targets: list[UsbTarget] = []
-        if self._usb_target is not None:
-            targets.append(self._usb_target)
+        stored = self.usb_target_setting
+        if stored is not None:
+            targets.append(stored)
         for device in self._usb_devices:
             target = UsbTarget.of(device)
             if all(target.key != known.key for known in targets):
@@ -524,17 +539,24 @@ class ConnectionSession:
 
     def set_usb_interface_key(self, value: object) -> None:
         """Store the KNX USB interface with the key ``value`` (see ``UsbTarget.key``) for the
-        next connect; nothing changes while a connection is open."""
-        if self._connection_open:
+        next connect; nothing changes while a connection is open, except that while the project's
+        Bus Connection or a connection opened for operations is in use, it is kept for
+        afterwards."""
+        kept = self._kept_settings
+        if kept is None and self._connection_open:
             return
         key = str(value).strip()
         target = next(
             (t for t in self.usb_interface_targets() if t.key == key),
             None,
         )
-        if target is not None and target != self._usb_target:
-            self._usb_target = target
-            self.save_settings()
+        if target is None or target == self.usb_target_setting:
+            return
+        if kept is not None:
+            self._keep_usb_target(kept, target)
+            return
+        self._usb_target = target
+        self.save_settings()
 
     def set_usb_local_device_setting(self, value: object) -> None:
         """Store the choice of local device access for the next connect; nothing changes while
@@ -544,10 +566,52 @@ class ConnectionSession:
         self._usb_local_device = bool(value)
         self.save_settings()
 
+    @property
+    def _kept_settings(self) -> _KeptSettings | None:
+        """The settings chosen here while the project's Bus Connection or a connection opened for
+        operations is in use in their place; None when they are the ones in use."""
+        return self._project_restore or self._operation_restore
+
+    def _replace_kept_settings(self, changed: _KeptSettings) -> None:
+        """Change the settings that return after the connection in use (``_kept_settings``)."""
+        if self._project_restore is not None:
+            self._project_restore = changed
+        else:
+            self._operation_restore = changed
+
+    def _keep_usb_target(self, kept: _KeptSettings, target: UsbTarget) -> None:
+        """Save the USB interface ``target`` for after the connection in use, with the gateway
+        the user chose, not one the start took in its place."""
+        chosen, self._start_restore = self._start_restore or kept, None
+        self._replace_kept_settings((*chosen[:4], target))
+        self.save_settings()
+
+    @property
+    def settings_kept(self) -> bool:
+        """Whether the connection in use is not the one set here, whose settings can be changed
+        for afterwards without touching it."""
+        return self._kept_settings is not None
+
+    @property
+    def connection_type_setting(self) -> str:
+        """The connection type as set here, by its MCP name (see ``gateway_ip_setting``)."""
+        if self.usb_target_setting is not None:
+            return "usb"
+        kept = self._kept_settings
+        return connection_type_name(
+            kept[1] if kept is not None else self._connection_type
+        )
+
+    @property
+    def usb_target_setting(self) -> UsbTarget | None:
+        """The KNX USB interface as set here, None for a gateway (see ``gateway_ip_setting``)."""
+        kept = self._kept_settings
+        return kept[4] if kept is not None else self._usb_target
+
     def gateway_ip_setting(self) -> str:
         """The gateway's address as set here (not the one of the project's Bus Connection or of a
         connection opened for operations, in use for a while)."""
-        kept = self._project_restore or self._operation_restore
+        kept = self._kept_settings
         return kept[0] if kept is not None else self._controller_ip
 
     def set_controller_ip(self, value: object) -> None:
@@ -558,13 +622,9 @@ class ConnectionSession:
         if not address or address == self.gateway_ip_setting():
             return
         self._discovery_session += 1
-        kept = self._project_restore or self._operation_restore
+        kept = self._kept_settings
         if kept is not None:
-            changed = (address, *kept[1:])
-            if self._project_restore is not None:
-                self._project_restore = changed
-            else:
-                self._operation_restore = changed
+            self._replace_kept_settings((address, *kept[1:]))
             self._note_chosen(address, kept[1])
             self.save_settings()
             return
@@ -3425,9 +3485,12 @@ class ConnectionSession:
             return
         self._project_bus_seen = seen
         wanted = self._wanted_project_bus()
-        if wanted == self._project_bus and (
-            wanted is not None or self._project_restore is None
-        ):
+        if wanted is None and self._project_restore is None:
+            # The connection is the one set here, or the user chose it after the project was
+            # opened: it stays as it is.
+            self._project_bus = None
+            return
+        if wanted is not None and wanted == self._project_bus:
             return
         if wanted is not None and self._chosen_during_startup:
             # As if chosen after the project was opened: kept until its connection changes.
@@ -3523,6 +3586,9 @@ class ConnectionSession:
         """Use ``connection_type``, also for the interface chosen last while the start has taken
         another one."""
         self._connection_type = connection_type
+        self._change_chosen_type(connection_type)
+
+    def _change_chosen_type(self, connection_type: ConnectionType) -> None:
         kept = self._start_restore
         if kept is not None:
             self._start_restore = (kept[0], connection_type, *kept[2:])

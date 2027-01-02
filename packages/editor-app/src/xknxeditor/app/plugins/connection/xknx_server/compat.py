@@ -32,9 +32,10 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING, Any, Final, cast
 
+from xknx.cemi import cemi_handler
 from xknx.cemi.cemi_frame import CEMIFrame as _CEMIFrame
 from xknx.cemi.cemi_frame import CEMIInfo as _CEMIInfo
-from xknx.cemi.cemi_handler import REQUEST_TO_CONFIRMATION_TIMEOUT, CEMIHandler
+from xknx.cemi.cemi_handler import CEMIHandler
 from xknx.cemi.const import CEMIMessageCode
 from xknx.exceptions import (
     ConfirmationError,
@@ -137,7 +138,10 @@ class CEMIHandlerWithHooks(CEMIHandler):
             self._raw_confirmation = confirmation
             try:
                 await self.xknx.knxip_interface.send_cemi(cemi)
-                async with asyncio.timeout(REQUEST_TO_CONFIRMATION_TIMEOUT):
+                # read at every send: set_bus_timeouts() changes it while the server runs
+                async with asyncio.timeout(
+                    cemi_handler.REQUEST_TO_CONFIRMATION_TIMEOUT
+                ):
                     return await confirmation
             except TimeoutError:
                 raise ConfirmationError(
