@@ -1702,6 +1702,14 @@ class ProjectMessages:
         return _("Identify")
 
     @property
+    def GIRA_DALI_DIM_UP(self) -> str:
+        return _("Dim Up")
+
+    @property
+    def GIRA_DALI_DIM_DOWN(self) -> str:
+        return _("Dim Down")
+
+    @property
     def GIRA_DALI_LEARN_SCENE(self) -> str:
         return _("Learn Scene")
 

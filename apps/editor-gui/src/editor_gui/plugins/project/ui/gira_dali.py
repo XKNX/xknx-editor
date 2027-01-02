@@ -2546,7 +2546,7 @@ class GiraDaliPanel:
                     ),
                 ),
                 (
-                    S.GIRA_DALI_DIM_UP,
+                    M.GIRA_DALI_DIM_UP,
                     lambda prog: dimm_channel(
                         prog,
                         channel_type,
@@ -2557,7 +2557,7 @@ class GiraDaliPanel:
                     ),
                 ),
                 (
-                    S.GIRA_DALI_DIM_DOWN,
+                    M.GIRA_DALI_DIM_DOWN,
                     lambda prog: dimm_channel(
                         prog,
                         channel_type,
