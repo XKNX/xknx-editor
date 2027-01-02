@@ -72,13 +72,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.project_session import (
-    GetSession,
-    Reading,
-    SessionWatch,
-    never_busy,
-    one_session,
-)
+from editor_gui.widgets.project_session import Reading, never_busy
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -107,6 +101,7 @@ from xknxeditor.app.plugins.project.space_text import (
     space_label,
     trade_label,
 )
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 

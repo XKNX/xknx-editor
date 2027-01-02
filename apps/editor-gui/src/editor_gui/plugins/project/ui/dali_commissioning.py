@@ -72,6 +72,7 @@ from xknxeditor.app.programming_dali import (
     reading_gateway_tables,
     saved_dali_backup,
 )
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.dali import DaliBusState, MdtDaliCommissioner
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -316,7 +317,6 @@ class DaliCommissioningPanel:
     _persist: DaliPersist | None = None
     _channel_count: DaliChannelCount | None = None
     _generation: Callable[[], int] = lambda: 0
-    _project_generation: int | None = None
     _ui: dict[tuple[tuple[int, str], int], _DeviceUi] = field(
         default_factory=dict[tuple[tuple[int, str], int], _DeviceUi]
     )
@@ -326,6 +326,9 @@ class DaliCommissioningPanel:
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _project: ProjectService | None = None
     _own_lamps: LampNumbers = field(default_factory=LampNumbers)
+
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(self._generation)
 
     @property
     def _lamps(self) -> LampNumbers:
@@ -341,13 +344,10 @@ class DaliCommissioningPanel:
         )
 
     def _key(self, device: Device) -> tuple[int, str]:
-        generation = self._generation()
-        if generation != self._project_generation:
+        if self._watch.switched():
             with self._lock:
-                if self._project_generation is not None:
-                    self._ui.clear()
-                    self._active_channel.clear()
-                self._project_generation = generation
+                self._ui.clear()
+                self._active_channel.clear()
         return device.node_id, device.app.id if device.app else ""
 
     def _channels(self, device: Device) -> int:
@@ -551,7 +551,7 @@ class DaliCommissioningPanel:
         channels = self._channels(device)
         channel = min(self._current_channel(key), channels - 1)
         self._active_channel[key] = channel
-        imgui.push_id(f"dali_{self._project_generation}_{key}_{channel}")
+        imgui.push_id(f"dali_{self._generation()}_{key}_{channel}")
         try:
             self._render(device, connected, key, channels, channel)
         finally:
@@ -873,7 +873,7 @@ class DaliCommissioningPanel:
     def _render_confirm(self, device: Device, key: tuple[int, str]) -> None:
         channel = self._current_channel(key)
         state = self._state(key, channel)
-        title = f"{S.DALI_CONFIRM_TITLE}###dali_confirm_{self._project_generation}_{key}_{channel}"
+        title = f"{S.DALI_CONFIRM_TITLE}###dali_confirm_{self._generation()}_{key}_{channel}"
         if closed_by_error(title):
             state.pending = ""
         if state.pending:

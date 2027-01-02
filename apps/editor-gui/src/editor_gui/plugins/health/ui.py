@@ -24,7 +24,6 @@ from editor_gui.widgets.dialog import close_dialogs_here
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.csv_file import write_csv
 from xknxeditor.app.plugins.health.service import (
@@ -40,6 +39,7 @@ from xknxeditor.app.plugins.health.service import (
     check_name,
     group_findings,
 )
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 
 # The status color (see ``status_color``) of each severity.
 SEVERITY_KIND: dict[Severity, str] = {

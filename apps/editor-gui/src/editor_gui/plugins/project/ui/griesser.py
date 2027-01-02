@@ -23,13 +23,14 @@ _WEIGHTS = {"description": 1.0, "product": 2.0, "motor": 1.5}
 
 
 class GriesserPanel:
-    def __init__(self) -> None:
-        self.sessions = GriesserSessions()
+    def __init__(self, project: ProjectService) -> None:
+        self._project = project
+        self.sessions = GriesserSessions(project)
 
-    def render(self, device: Device, project: ProjectService) -> None:
-        session = self.sessions.of(project, device.node_id)
+    def render(self, device: Device) -> None:
+        session = self.sessions.of(device.node_id)
         view = session.view()
-        imgui.push_id(f"griesser_{project.generation}_{device.node_id}")
+        imgui.push_id(f"griesser_{self._project.generation}_{device.node_id}")
         try:
             draw_notices(view.notices, dim_hints=False)
             drawer = _drawer(session)

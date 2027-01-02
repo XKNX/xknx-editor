@@ -42,7 +42,6 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.limited_text import limited_input
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import node_label, tree_node
@@ -68,6 +67,7 @@ from xknxeditor.app.plugins.project.mass_linking import (
 )
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.object_linking import shared_group_addresses
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.proj.core.addressing import (
     format_ga,
     free_block,

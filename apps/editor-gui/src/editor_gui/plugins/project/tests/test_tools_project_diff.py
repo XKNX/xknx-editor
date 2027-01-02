@@ -22,6 +22,7 @@ from xknxeditor.app.plugins.project.project_diff import (
     DiffResult,
     FieldChange,
 )
+from xknxeditor.app.project_session import SessionWatch, one_session
 
 
 @pytest.fixture
@@ -36,8 +37,7 @@ def context() -> Iterator[None]:
 
 def _panel() -> ToolsPanel:
     panel = object.__new__(ToolsPanel)
-    panel._get_project_generation = lambda: 0  # pyright: ignore[reportPrivateUsage]
-    panel._project_generation = 0  # pyright: ignore[reportPrivateUsage]
+    panel._watch = SessionWatch(one_session)  # pyright: ignore[reportPrivateUsage]
     panel._diff_other_name = "old.xknx"  # pyright: ignore[reportPrivateUsage]
     panel.show_backups = None
     return panel

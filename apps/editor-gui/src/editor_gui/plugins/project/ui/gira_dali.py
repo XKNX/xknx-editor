@@ -72,6 +72,7 @@ from xknxeditor.app.gira_dali import (
 from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.dali.gira import (
     GiraChannelState,
     GiraChannelType,
@@ -333,7 +334,6 @@ class GiraDaliPanel:
 
     _run: GiraDaliRunner
     _project: ProjectService
-    _project_generation: int | None = None
     _ui: dict[tuple[int, str, str], _DeviceUi] = field(
         default_factory=dict[tuple[int, str, str], _DeviceUi]
     )
@@ -343,15 +343,15 @@ class GiraDaliPanel:
     _lock: threading.RLock = field(default_factory=threading.RLock)
     _gira_gateway: GiraGatewayPanel | None = None
 
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(lambda: self._project.generation)
+
     def _forget_other_project(self) -> None:
         """Drop what belongs to a project that is not open any more."""
-        generation = self._project.generation
         with self._lock:
-            if generation != self._project_generation:
-                if self._project_generation is not None:
-                    self._ui.clear()
-                    self._rendered_keys.clear()
-                self._project_generation = generation
+            if self._watch.switched():
+                self._ui.clear()
+                self._rendered_keys.clear()
 
     @staticmethod
     def _device_key(device: Device) -> tuple[int, str, str]:
@@ -1432,7 +1432,7 @@ class GiraDaliPanel:
         project_id_mismatch = diff is not None and not diff.project_id_matches
 
         open_confirm = False
-        imgui.push_id(f"gira_dali_{self._project_generation}_{device.node_id}")
+        imgui.push_id(f"gira_dali_{self._project.generation}_{device.node_id}")
         try:
             imgui.begin_disabled(bool(busy))
             if lines > 1:

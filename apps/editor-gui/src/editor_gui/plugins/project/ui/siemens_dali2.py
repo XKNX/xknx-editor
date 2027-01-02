@@ -41,6 +41,7 @@ from xknxeditor.app.programming_siemens_dali2 import (
     prepare_operation,
     with_lamp_numbers,
 )
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.app.siemens_dali2_assignments import (
     AssignmentAction,
     EcgAssignment,
@@ -133,7 +134,6 @@ class SiemensDali2Panel:
 
     _run: Runner
     _generation: Callable[[], int] = lambda: 0
-    _project_generation: int | None = None
     _identification: IdentificationControl = field(
         default_factory=IdentificationControl
     )
@@ -144,15 +144,16 @@ class SiemensDali2Panel:
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _own_lamps: LampNumbers = field(default_factory=LampNumbers)
 
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(self._generation)
+
     @property
     def _lamps(self) -> LampNumbers:
         return self._own_lamps if self._project is None else self._project.dali_lamps
 
     def _state(self, device: Device) -> _State:
-        generation = self._generation()
-        if generation != self._project_generation:
+        if self._watch.switched():
             self._states.clear()
-            self._project_generation = generation
         return self._states.setdefault(
             (
                 device.node_id,
@@ -417,7 +418,7 @@ class SiemensDali2Panel:
             self._drop_outdated(device, state)
             busy, error = state.busy, state.error
         shown = (state.line, state.sensors)
-        imgui.push_id(f"siemens_dali2_{self._project_generation}_{device.node_id}")
+        imgui.push_id(f"siemens_dali2_{self._generation()}_{device.node_id}")
         try:
             imgui.begin_disabled(busy)
             if count > 1:

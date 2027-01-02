@@ -123,6 +123,22 @@ def test_download_session_continues_only_through_save_as(tmp_path: Path) -> None
     proj.close()
 
 
+def test_the_generation_changes_with_every_opened_file(tmp_path: Path) -> None:
+    """Unlike the session, also after Save As."""
+    proj = _project(tmp_path)
+    original = tmp_path / "original.xknx"
+    seen = [proj.generation]
+    for switch in (
+        lambda: proj.new(original),
+        lambda: proj.save_as(tmp_path / "copy.xknx"),
+        lambda: proj.open(original),
+        proj.close,
+    ):
+        switch()
+        seen.append(proj.generation)
+    assert seen == sorted(set(seen))
+
+
 def test_a_dot_in_the_name_is_no_extension(tmp_path: Path) -> None:
     proj = _project(tmp_path)
     proj.new(tmp_path / "Haus 2.0")

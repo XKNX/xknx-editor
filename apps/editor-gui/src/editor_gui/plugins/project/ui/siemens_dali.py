@@ -19,6 +19,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import line_count
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import not_done
 from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.dali.connection import Programmer
 from xknxeditor.dali.siemens import (
     DaliDeviceType,
@@ -78,19 +79,18 @@ class SiemensDaliPanel:
 
     _run: SiemensDaliRunner
     _generation: Callable[[], int] = lambda: 0
-    _project_generation: int | None = None
     _ui: dict[tuple[int, str], _DeviceUi] = field(
         default_factory=dict[tuple[int, str], _DeviceUi]
     )
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(self._generation)
+
     def _key(self, device: Device) -> tuple[int, str]:
-        generation = self._generation()
-        if generation != self._project_generation:
+        if self._watch.switched():
             with self._lock:
-                if self._project_generation is not None:
-                    self._ui.clear()
-                self._project_generation = generation
+                self._ui.clear()
         return device.node_id, device.app.id if device.app else ""
 
     def _state(self, key: tuple[int, str]) -> _DeviceUi:
@@ -151,7 +151,7 @@ class SiemensDaliPanel:
 
     def render(self, device: Device, connected: bool) -> None:
         key = self._key(device)
-        imgui.push_id(f"siemens_dali_{self._project_generation}_{key}")
+        imgui.push_id(f"siemens_dali_{self._generation()}_{key}")
         try:
             self._render(device, connected, key)
         finally:

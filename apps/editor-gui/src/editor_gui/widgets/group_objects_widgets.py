@@ -40,7 +40,6 @@ from editor_gui.widgets.flow import (
 )
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.object_jump import ObjectJump
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -84,6 +83,7 @@ from xknxeditor.app.dpt_formats import (
     translated_name,
     type_name,
 )
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.app.word_search import (
     Words,
     has_words,

@@ -28,6 +28,7 @@ from xknxeditor.app.programming_abb_ibus import (
     report_text,
     with_lamp_numbers,
 )
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.app.settings import config_dir
 from xknxeditor.vendor.ibus import missing_descriptions, read_descriptions
 from xknxeditor.vendor.ibus.bus import Programmer
@@ -584,17 +585,19 @@ class AbbIbusSession:
 
 @dataclass
 class AbbIbusSessions:
-    """The sessions of one user interface, one per device, until another project opens."""
+    """The sessions of one user interface, one per device, until another project opens or Save As."""
 
     run: Runner
     project: ProjectService
     connection_open: Callable[[], bool]
     clock: Callable[[], float] = time.monotonic
-    _for: int | None = None
     _sessions: dict[tuple[int, str, str], AbbIbusSession] = field(
         default_factory=dict[tuple[int, str, str], AbbIbusSession]
     )
     _numbers: Iterator[int] = field(default_factory=lambda: itertools.count(1))
+
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(lambda: self.project.generation)
 
     def number(self) -> int:
         """A number that none of the sessions had before."""
@@ -610,10 +613,8 @@ class AbbIbusSessions:
     def of(self, device: Device) -> AbbIbusSession:
         """The session of ``device``; a new one after its application or address changed, also
         when it gets back what it had: the consent was given for the device that was there."""
-        generation = self.project.generation
-        if generation != self._for:
+        if self._watch.switched():
             self._sessions.clear()
-            self._for = generation
         key = (
             device.node_id,
             device.app.id if device.app else "",
