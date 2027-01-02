@@ -17,6 +17,7 @@ from xknx.telegram import IndividualAddress
 from xknxeditor.app import programming, settings
 from xknxeditor.app.plugins.connection.service import ConnectionService, LinkInfo
 from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.preflight import PreflightReport
 from xknxeditor.download.scope import DownloadScope
 
 
@@ -36,6 +37,7 @@ class _Editor:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, link: LinkInfo | None) -> None:
         self.started: int | None = None
+        self.tested: int | None = None
         self.fails = False
         # Whether the path to line 1.1 loses long frames.
         self.disturbed = True
@@ -50,6 +52,10 @@ class _Editor:
                 return DownloadResult(memory_service_count=15, longest_frame=18)
             return DownloadResult(longest_frame=239)
 
+        async def test(*_args: object, **options: Any) -> PreflightReport:
+            self.tested = options["memory_service_count"]
+            return PreflightReport(segments=(), properties=())
+
         def run_now(coro: Coroutine[Any, Any, Any]) -> Future[Any]:
             future: Future[Any] = Future()
             try:
@@ -59,6 +65,7 @@ class _Editor:
             return future
 
         monkeypatch.setattr(programming, "download_device", download)
+        monkeypatch.setattr(programming, "eval_device", test)
         self.service = ConnectionService()
         self.service._xknx = MagicMock(current_address=IndividualAddress("1.0.100"))  # pyright: ignore[reportPrivateUsage]
         self.service.link_info = link
@@ -68,6 +75,10 @@ class _Editor:
     def starts_with(self, address: str) -> int | None:
         self.service.program_device(cast(Any, _device(address)), DownloadScope.FULL)
         return self.started
+
+    def tests_with(self, address: str) -> int | None:
+        self.service.evaluate_device(cast(Any, _device(address)), DownloadScope.FULL)
+        return self.tested
 
 
 @pytest.fixture(autouse=True)
@@ -89,6 +100,16 @@ def test_what_a_path_passes_is_learned_for_that_path(
     assert editor.starts_with("1.2.5") is None
     editor.service.link_info = _tunnel("192.0.2.2")
     assert editor.starts_with("1.1.5") is None
+
+
+def test_a_test_starts_as_the_download_does_and_learns_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = _Editor(monkeypatch, _tunnel("192.0.2.1"))
+    for learned in (None, None, 15):
+        assert editor.tests_with("1.1.5") == learned
+        assert editor.starts_with("1.1.5") == learned
+    assert editor.tests_with("1.2.5") is None
 
 
 def test_couplers_and_the_line_of_the_interface_belong_to_the_path(
