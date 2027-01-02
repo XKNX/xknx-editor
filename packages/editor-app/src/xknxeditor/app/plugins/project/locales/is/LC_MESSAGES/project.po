@@ -7425,3 +7425,6 @@ msgstr "Hópar ekki skrifaðir: gáttin er með þessa straumfesta verkefnisins 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Hópar ekki skrifaðir: gáttin þekkir ekki þessa straumfesta verkefnisins: {addresses}. Skannaðu brautina og samstilltu hana við verkefnið, athugaðu síðan hópa, heiti og stök tæki."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Gáttin gæti verið með aðra hópa núna. Skannaðu brautina áður en þú samstillir hana við verkefnið."

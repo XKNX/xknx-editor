@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 
@@ -474,6 +474,51 @@ def with_new_ecgs(
         device_types_raw=types,
         device_subinfo_raw=subinfo,
     )
+
+
+def with_groups_after_programming(
+    scan: GiraDaliProjectLine,
+    sent: GiraDaliLineData,
+    now: GiraDaliLineData,
+    *,
+    written: bool,
+) -> GiraDaliProjectLine:
+    """``scan`` with the groups for the project after short addresses were programmed from its
+    line ``sent``; ``written``: the groups were written too.
+
+    An ECG whose groups were not written, or changed in the project since (``now``), keeps those
+    of the project, also at a new short address. All others have those the gateway tells."""
+    gateway = decode_long_addresses(scan.long_addresses_raw)
+    told = _groups_by_short_address(decode_group_assignments(scan.groups_raw))
+
+    def groups_in(line: GiraDaliLineData) -> Callable[[int], list[int] | None]:
+        addresses = decode_long_addresses(line.long_addresses_raw)
+        groups = _groups_by_short_address(decode_group_assignments(line.groups_raw))
+
+        def of(sa: int) -> list[int] | None:
+            """Those of what the gateway has at ``sa``; None when the line does not know it."""
+            if gateway[sa] != UNASSIGNED_LONG_ADDRESS and gateway[sa] in addresses:
+                return groups.get(addresses.index(gateway[sa]), [])
+            # Groups can be given to a short address before its ECG is known.
+            return (
+                groups.get(sa, []) if addresses[sa] == UNASSIGNED_LONG_ADDRESS else None
+            )
+
+        return of
+
+    before, after = groups_in(sent), groups_in(now)
+    members: dict[int, list[int]] = {}
+    for sa in range(MAX_ECG_PER_LINE):
+        groups = after(sa)
+        if not written:
+            # The gateway may still have the groups of the ECGs at their old short addresses.
+            if groups is None and gateway[sa] != UNASSIGNED_LONG_ADDRESS:
+                groups = before(sa)
+        elif groups is None or groups == before(sa):
+            groups = told.get(sa)
+        for group in groups or ():
+            members.setdefault(group, []).append(sa)
+    return _rebuild_project_line(scan, groups_raw=encode_group_assignments(members))
 
 
 def misplaced_ecgs(

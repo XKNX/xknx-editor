@@ -865,6 +865,10 @@ class DownloadsMixin(Declared):
             else None,
             **flags,
         )
+        if flags.get("parameters_loaded"):
+            self.dali_lamps.downloaded(node_id)
+        elif "parameters_loaded" in flags:
+            self.dali_lamps.tables_written(node_id)
 
     def record_interrupted_download(
         self,
@@ -909,6 +913,8 @@ class DownloadsMixin(Declared):
             medium_config_loaded=False if "medium_config_loaded" in parts else None,
             parameters_loaded=False if "parameters_loaded" in parts else None,
         )
+        if "parameters_loaded" in parts:
+            self.dali_lamps.tables_written(node_id)
 
     def record_application_not_loaded(self, node_id: int) -> None:
         """Record that a partial download wrote nothing, as the device told that its application

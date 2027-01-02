@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Coroutine, Mapping
+from concurrent.futures import Future
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
@@ -320,6 +322,29 @@ def _prepare_bus_device(
     return device, sensors_supported
 
 
+def _gateway_of(ctx: McpContext, device: Device) -> Callable[[], Device]:
+    """Finds ``device`` again before it is programmed with what was prepared, and to save what was
+    read from it. Raises when another project is open by then, where its node id stands for
+    another device, or when it was changed."""
+    project = ctx.api.project
+    generation = project.generation
+    app_id = device.app.id if device.app else None
+    address = device.individual_address
+
+    def current() -> Device:
+        found = project.find_device_by_node_id(device.node_id)
+        if (
+            found is None
+            or project.generation != generation
+            or found.individual_address != address
+            or (found.app.id if found.app else None) != app_id
+        ):
+            raise ToolError(f"Device {device.node_id} disappeared or changed meanwhile")
+        return found
+
+    return current
+
+
 def _run_bus_op[T](
     ctx: McpContext,
     device: Device,
@@ -328,6 +353,7 @@ def _run_bus_op[T](
     timeout: float,
     writes: bool,
     execute: Callable[[Any], Coroutine[Any, Any, T]],
+    check: Callable[[], object] = lambda: None,
 ) -> T:
     service = ctx.api.connection
     if not service.can_reach_bus():
@@ -337,15 +363,19 @@ def _run_bus_op[T](
         device.node_id,
         "gira_dali",
         timeout,
+        check=check,
         op=execute,
         text=text,
         writes=writes,
     )
     if ended is not None:
         return cast(T, ended.result)
-    future = ctx.run_locked(
-        lambda: service.run_gira_dali(device, execute, writes=writes)
-    )
+
+    def start() -> Future[T] | None:
+        check()
+        return service.run_gira_dali(device, execute, writes=writes)
+
+    future = ctx.run_locked(start)
     if future is None:
         raise not_started(service, text)
     try:
@@ -879,9 +909,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(ctx, node_id, device_address, line)
-        )
+        def prepare() -> tuple[Device, bool, Callable[[], Device]]:
+            dev, sensors_sup = _prepare_bus_device(ctx, node_id, device_address, line)
+            return dev, sensors_sup, _gateway_of(ctx, dev)
+
+        device, sensors_supported, gateway = ctx.run_locked(prepare)
         sensors_enabled = include_sensors and sensors_supported
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
@@ -893,6 +925,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx,
             device,
             text=S.SIEMENS_DALI_SCAN_BUS,
+            check=gateway,
             timeout=timeout,
             writes=False,
             execute=_execute,
@@ -905,9 +938,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
-                raise ToolError(f"Device {device.node_id} disappeared")
+            current = gateway()
             count, kept = sync_bus_to_project(
                 ctx.api.project,
                 current,
@@ -1436,25 +1467,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        def prepare() -> tuple[Device, bool, bool, bool]:
+        def prepare() -> tuple[Device, bool, Callable[[], Device], bool, bool]:
             dev, sensors_sup = _prepare_bus_device(
-                ctx,
-                node_id,
-                device_address,
-                line,
-                require_sensors=sensors,
+                ctx, node_id, device_address, line, require_sensors=sensors
             )
             saved = read_line_config(dev, line)
             return (
                 dev,
                 sensors_sup,
+                _gateway_of(ctx, dev),
                 saved.compatibility_mode if compatibility is None else compatibility,
                 saved.adapt_brightness
                 if adapt_brightness is None
                 else adapt_brightness,
             )
 
-        device, sensors_supported, compatible, adapt = ctx.run_locked(prepare)
+        device, sensors_supported, gateway, compatible, adapt = ctx.run_locked(prepare)
 
         async def _execute(
             programmer: Any,
@@ -1490,6 +1518,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx,
             device,
             text=text,
+            check=gateway,
             timeout=timeout,
             writes=True,
             execute=ctx.api.project.dali_lamps.renumbering(
@@ -1504,10 +1533,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
+            try:
+                current = gateway()
+            except ToolError:
                 if sync_to_project:
-                    raise ToolError(f"Device {device.node_id} disappeared")
+                    raise
                 return None, (), {}, {}, {}
             updated_params: int | None = None
             kept: tuple[int, ...] = ()
@@ -1563,7 +1593,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project: then use ``mode='all'``, or ``connection_gira_dali_sync`` when it does not
         know an ECG at all. ``mode='short_addresses'`` writes EVG
         short addresses; ``mode='all'`` writes both. Optionally stamps ``PID 212`` ProjectID
-        and syncs the post-programming scan back into the project. The gateway does not move the
+        and syncs the post-programming scan back into the project, which keeps groups not written
+        or changed there meanwhile: ``diff`` tells what differs then. The gateway does not move the
         types of the ECGs along with their short addresses: the project keeps them, and
         ``download_for_types`` lists the short addresses at which the gateway has other ones
         until the parameters are downloaded (connection_program_device).
@@ -1584,7 +1615,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "short_address filter is only supported when mode='groups'"
                 )
 
-        def prepare() -> tuple[Device, bool, GiraDaliProjectLine, bool]:
+        def prepare() -> tuple[
+            Device, bool, GiraDaliProjectLine, Callable[[], Device], bool
+        ]:
             dev, sensors_sup = _prepare_bus_device(ctx, node_id, device_address, line)
             proj_line = read_project_line(dev, line)
             if proj_line is None:
@@ -1596,9 +1629,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if compatibility is None
                 else compatibility
             )
-            return dev, sensors_sup, proj_line, compatible
+            return dev, sensors_sup, proj_line, _gateway_of(ctx, dev), compatible
 
-        device, sensors_supported, project_line, compatible = ctx.run_locked(prepare)
+        device, sensors_supported, project_line, gateway, compatible = ctx.run_locked(
+            prepare
+        )
         project_id = generate_project_id() if update_project_id else None
         lamps = ctx.api.project.dali_lamps
         planned = lamps.version(device.node_id, line)
@@ -1612,6 +1647,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     short_address=short_address,
                     include_sensors=sensors_supported,
                     timeout=timeout,
+                    on_write=functools.partial(
+                        lamps.tables_written, device.node_id, line
+                    ),
                 )
             groups_raw = project_line.groups_raw if mode == "all" else None
             return await program_short_addresses(
@@ -1626,7 +1664,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
 
         programmed = GiraProgrammed(
-            project_line, addresses=mode != "groups", short_address=short_address
+            project_line,
+            addresses=mode != "groups",
+            groups=mode != "short_addresses",
+            short_address=short_address,
         )
         text = (
             S.DALI_PROGRAM_GROUPS.removesuffix("\u2026")
@@ -1637,6 +1678,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx,
             device,
             text=text,
+            check=gateway,
             timeout=timeout,
             writes=True,
             # The groups are written by short address.
@@ -1653,9 +1695,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
-                raise ToolError(f"Device {device.node_id} disappeared")
+            current = gateway()
             updated_params: int | None = None
             if sync_to_project:
                 updated_params, kept_types = sync_bus_to_project(
@@ -1714,15 +1754,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(
+        def prepare() -> tuple[Device, bool, Callable[[], Device]]:
+            dev, sensors_sup = _prepare_bus_device(
                 ctx,
                 node_id,
                 device_address,
                 line,
                 require_sensors=target == "control_devices",
             )
-        )
+            return dev, sensors_sup, _gateway_of(ctx, dev)
+
+        device, sensors_supported, gateway = ctx.run_locked(prepare)
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if target == "groups":
@@ -1740,15 +1782,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "evgs": S.GIRA_DALI_RESET_EVGS.removesuffix("\u2026"),
             "control_devices": S.GIRA_DALI_RESET_SENSORS.removesuffix("\u2026"),
         }[target]
+        lamps = ctx.api.project.dali_lamps
         scan = _run_bus_op(
             ctx,
             device,
             text=text,
+            check=gateway,
             timeout=timeout,
             writes=True,
-            execute=_execute
+            execute=lamps.writing_tables(device.node_id, line, _execute)
             if target == "groups"
-            else ctx.api.project.dali_lamps.renumbering(device.node_id, line, _execute),
+            else lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _names() -> tuple[dict[int, str], dict[int, str], dict[int, str]]:

@@ -14,6 +14,8 @@ from xknxeditor.app.device import Device
 from xknxeditor.app.gira_dali import (
     edit_ecg_groups,
     move_or_swap_project_ecg,
+    read_ecg_names,
+    read_line_config,
     read_project_line,
     remove_project_ecg,
     save_project_line,
@@ -142,6 +144,12 @@ class Gira:
         line = read_project_line(self._device(), 0)
         assert line is not None
         return line
+
+    def belongings(self) -> tuple[dict[int, str], int | None]:
+        """The names of the project's ECGs, and the short address of the first single device."""
+        device = self._device()
+        single = read_line_config(device, 0).single_devices[0]
+        return read_ecg_names(device, 0), single.short_address
 
     def lamps(self) -> dict[int, tuple[int, tuple[int, ...]]]:
         """The project's ECGs: their short addresses and groups."""
