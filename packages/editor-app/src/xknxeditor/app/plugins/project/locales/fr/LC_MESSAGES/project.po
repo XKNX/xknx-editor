@@ -3357,6 +3357,9 @@ msgstr "Le nombre maximal de plages de groupes est atteint."
 msgid "There is no group for the new group addresses."
 msgstr "Il n'y a pas de groupe pour les nouvelles adresses de groupe."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' restauré à partir d'une sauvegarde."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' copié vers '{target}'."
 

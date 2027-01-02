@@ -3357,6 +3357,9 @@ msgstr "Bylo dosaženo maximálního počtu rozsahů skupin."
 msgid "There is no group for the new group addresses."
 msgstr "Pro nové skupinové adresy neexistuje žádná skupina."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' obnoveno ze zálohy."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' zkopírováno do '{target}'."
 
