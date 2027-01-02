@@ -372,6 +372,20 @@ def test_a_device_deleted_elsewhere_is_not_deleted_again(user: TreeUser) -> None
     assert user.marked() == {"Kitchen"}
 
 
+def test_a_building_part_deleted_elsewhere_is_not_asked_about_any_more(
+    user: TreeUser,
+) -> None:
+    user.menu("Kitchen", S.SPACES_DELETE)
+    assert S.SPACES_DELETE_CONFIRM in user.texts
+    user.project.remove_space(_space(user, "Kitchen").id)
+    steps = user.steps()
+    user.frames(3)
+    assert S.SPACES_DELETE_CONFIRM not in user.texts and user.steps() == steps
+    # No dialog takes the clicks.
+    user.press("Hall")
+    assert user.marked() == {"Hall"}
+
+
 @pytest.mark.parametrize(
     ("row", "remove", "ident", "to"),
     [

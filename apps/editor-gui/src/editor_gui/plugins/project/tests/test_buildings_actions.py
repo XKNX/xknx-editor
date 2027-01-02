@@ -17,6 +17,7 @@ from editor_gui.plugins.project.tests.buildings_actions_support import _device
 from editor_gui.plugins.project.ui import add_dialog, assign_devices, spaces
 from editor_gui.plugins.project.ui.add_dialog import AddRow
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
+from editor_gui.widgets import question
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -50,7 +51,7 @@ def context() -> Iterator[None]:
 
 @pytest.fixture
 def clicks(monkeypatch: pytest.MonkeyPatch, context: None) -> Clicks:
-    return Clicks(monkeypatch, spaces, add_dialog, assign_devices)
+    return Clicks(monkeypatch, spaces, add_dialog, assign_devices, question)
 
 
 def _rows(panel: SpacesPanel) -> list[AddRow]:

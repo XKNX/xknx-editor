@@ -64,6 +64,7 @@ class Screen:
         for name, position in (
             ("text", 0),
             ("text_unformatted", 0),
+            ("text_wrapped", 0),
             ("text_disabled", 0),
             ("text_colored", 1),
         ):

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable
 from dataclasses import dataclass, field
-from weakref import WeakKeyDictionary
+from weakref import WeakKeyDictionary, ref
 
 from imgui_bundle import imgui
 
@@ -29,6 +29,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.question import PlainQuestion
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.abb_ibus.session import (
@@ -64,7 +65,9 @@ class _Shown:
 
     # What is typed into the number fields that hold no number in their range.
     typed_numbers: dict[Hashable, str] = field(default_factory=dict[Hashable, str])
-    asking_changes: bool = False
+    consent: PlainQuestion = field(
+        default_factory=lambda: PlainQuestion("abb_ibus_allow")
+    )
     saving: _Saving = field(default_factory=_Saving)
 
 
@@ -102,13 +105,13 @@ class AbbIbusPanel:
             changed, allow = checkbox(S.ALLOW_CHANGES_OPTION, tab.allow_changes)
             if changed:
                 if allow:
-                    self.shown(session).asking_changes = True
+                    self._ask_consent(session)
                 else:
                     session.allow(False)
             imgui.end_disabled()
             draw_notices(tab.notices)
             self._save_report(session)
-            self._ask_changes(session)
+            self.shown(session).consent.render()
             self._confirm(session)
             if len(tab.pages) == 1:
                 self._page(session, tab.pages[0][0], connected)
@@ -127,6 +130,21 @@ class AbbIbusPanel:
             )
         finally:
             imgui.pop_id()
+
+    def _ask_consent(self, session: AbbIbusSession) -> None:
+        # The question is kept as long as the session, so it must not keep the session itself.
+        asked = ref(session)
+
+        def allow() -> None:
+            if (session := asked()) is not None:
+                session.allow(True)
+
+        self.shown(session).consent.ask(
+            S.ALLOW_CHANGES,
+            S.ALLOW_CHANGES_WARNING,
+            (S.CONTINUE, S.CANCEL),
+            allow,
+        )
 
     def _load_descriptions(self) -> None:
         """Load the device descriptions of the file chosen."""
@@ -183,20 +201,6 @@ class AbbIbusPanel:
             saving.text = ""
         if saving.message:
             colored(saving.message, status_color("error" if saving.failed else "info"))
-
-    def _ask_changes(self, session: AbbIbusSession) -> None:
-        title = f"{S.ALLOW_CHANGES}###abb_ibus_allow"
-        shown = self.shown(session)
-        if shown.asking_changes:
-            imgui.open_popup(title)
-            shown.asking_changes = False
-        if begin_dialog(title, width=QUESTION_WIDTH):
-            imgui.text_wrapped(S.ALLOW_CHANGES_WARNING)
-            clicked = dialog_buttons(S.CONTINUE, S.CANCEL)
-            if clicked is not None:
-                session.allow(clicked == 0)
-                imgui.close_current_popup()
-            end_dialog()
 
     def _confirm(self, session: AbbIbusSession) -> None:
         title = f"{S.CONFIRM_TITLE}###abb_ibus_confirm"

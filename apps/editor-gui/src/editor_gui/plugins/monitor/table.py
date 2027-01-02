@@ -35,7 +35,6 @@ from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
 from editor_gui.widgets.dialog import (
-    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     end_dialog,
@@ -45,6 +44,7 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.fonts import text_font_files
 from editor_gui.widgets.icon_button import ICON_INFO
+from editor_gui.widgets.question import PlainQuestion
 from editor_gui.widgets.tables import (
     begin_data_table,
     columns_width,
@@ -170,14 +170,6 @@ _SIMPLE_COLUMNS = {
 }
 
 
-@dataclass
-class _Question:
-    title: str
-    text: str
-    on_yes: Callable[[], None]
-    opened: bool = False
-
-
 @dataclass(frozen=True)
 class _Place:
     """Where the table is: a telegram, and how many rows below the top edge it is."""
@@ -281,7 +273,7 @@ class TelegramView:
         self._menu_record: MonitorRecord | None = None
         self._open_menu = False
         self._show_entries: ShowEntries | None = None
-        self._question: _Question | None = None
+        self._question = PlainQuestion(f"mon_question_{kind.value}")
         self._scope_action: str | None = None
         self._scope_choice = 0
         self._scope_opened = False
@@ -500,7 +492,7 @@ class TelegramView:
         self._finish_clicks()
         self._render_menu(index)
         self._handle_copy_shortcut()
-        self._render_question()
+        self._question.render()
         self._render_scope()
         self._poll_dialogs()
 
@@ -1233,11 +1225,14 @@ class TelegramView:
                 self._connection.busmonitor_unsupported_error()
             )
             return
-        self._question = _Question(
+        self._ask(
             S.BUSMON_CONFIRM_TITLE,
             S.BUSMON_CONFIRM_TEXT,
             lambda: self._service.start(MonitorKind.BUS),
         )
+
+    def _ask(self, title: str, text: str, on_yes: Callable[[], None]) -> None:
+        self._question.ask(title, text, (S.BTN_YES, S.BTN_NO), on_yes)
 
     def _loses_saved(self) -> bool:
         """Whether telegrams saved with the project go when the log is emptied or replaced."""
@@ -1249,13 +1244,9 @@ class TelegramView:
 
     def _ask_clear(self) -> None:
         if self._loses_saved():
-            self._question = _Question(
-                S.MONITOR_CLEAR, S.QUESTION_CLEAR_SAVED, self._clear
-            )
+            self._ask(S.MONITOR_CLEAR, S.QUESTION_CLEAR_SAVED, self._clear)
         elif self._channel.log.has_unsaved:
-            self._question = _Question(
-                S.QUESTION_TITLE, S.QUESTION_CLEAR_UNSAVED, self._clear
-            )
+            self._ask(S.QUESTION_TITLE, S.QUESTION_CLEAR_UNSAVED, self._clear)
         else:
             self._clear()
 
@@ -1267,17 +1258,11 @@ class TelegramView:
 
     def _ask_import(self) -> None:
         if self._loses_saved():
-            self._question = _Question(
-                S.TOOL_IMPORT, S.QUESTION_IMPORT_SAVED, self._open_import
-            )
+            self._ask(S.TOOL_IMPORT, S.QUESTION_IMPORT_SAVED, self._open_import)
         elif self._channel.log.has_unsaved:
-            self._question = _Question(
-                S.QUESTION_TITLE, S.QUESTION_IMPORT_UNSAVED, self._open_import
-            )
+            self._ask(S.QUESTION_TITLE, S.QUESTION_IMPORT_UNSAVED, self._open_import)
         elif self._channel.session or self._channel.recording:
-            self._question = _Question(
-                S.TOOL_IMPORT, S.QUESTION_IMPORT, self._open_import
-            )
+            self._ask(S.TOOL_IMPORT, S.QUESTION_IMPORT, self._open_import)
         else:
             self._open_import()
 
@@ -1395,30 +1380,6 @@ class TelegramView:
         self._message = (text, False)
 
     # --- dialogs ---------------------------------------------------------
-
-    def _render_question(self) -> None:
-        question = self._question
-        if question is None:
-            return
-        popup = f"{question.title}###mon_question_{self.kind.value}"
-        if not question.opened:
-            imgui.open_popup(popup)
-            question.opened = True
-        if not begin_dialog(popup, width=QUESTION_WIDTH):
-            self._question = None
-            return
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_unformatted(question.text)
-        imgui.pop_text_wrap_pos()
-        clicked = dialog_buttons(S.BTN_YES, S.BTN_NO)
-        yes = clicked == 0
-        no = clicked == 1
-        if yes or no:
-            self._question = None
-            imgui.close_current_popup()
-            if yes:
-                question.on_yes()
-        end_dialog()
 
     def _render_scope(self) -> None:
         action = self._scope_action
