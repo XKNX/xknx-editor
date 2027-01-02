@@ -13,6 +13,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.reader import (
     parse_ref_id,
 )
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.namespaces.xml_text import invalid_xml_character, readable_xml
 from xknxeditor.prod.inflate import inflate
 
 if TYPE_CHECKING:
@@ -52,10 +53,17 @@ def apply_edit(blob: bytes, ref_id: str, new_value: str) -> bytes:
         raise EditError(f"locator did not resolve: {locator}")
     if leaf.get("Value") is None:
         raise EditError(f"target has no Value attribute: {locator}")
+    _check_text(new_value)
     old_value = leaf.get("Value", "")
     leaf.set("Value", new_value)
     _propagate_edit(blob_root, locator, old_value, new_value)
     return _encode(root)
+
+
+def _check_text(value: str) -> None:
+    """Refuse a text XML cannot hold: the configuration could not be read any more."""
+    if invalid_xml_character(value) is not None:
+        raise EditError("Text that XML cannot hold", S.TEXT_NOT_SAVABLE)
 
 
 _GROUP_FIELDS = {
@@ -259,6 +267,7 @@ def add_item(
     spec = collection_for(binding.container_tag)
     if spec is None:
         raise EditError(f"unknown collection: {binding.container_tag}")
+    _check_text(name)
     root, blob_root = _decode(blob)
     container = _resolve_locator(blob_root, binding.container_locator)
     if container is None:
@@ -498,7 +507,7 @@ def _decode(blob: bytes) -> tuple[ET.Element, ET.Element]:
     ET.register_namespace("n141_21_ImExport", _IMEXPORT_NS)
     ET.register_namespace("n141", _N141_NS)
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(readable_xml(xml_text))
     except ET.ParseError as exc:
         raise EditError(f"blob xml parse failed: {exc}") from exc
     blob_root = _find_blob(root)

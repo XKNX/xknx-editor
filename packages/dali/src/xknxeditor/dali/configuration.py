@@ -18,6 +18,7 @@ from xknxeditor.dali.model import (
     Template,
     TemplateCommand,
 )
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 FUNCTIONS = {
     name: number
@@ -305,7 +306,7 @@ class Configuration:
 def configuration_root(data: bytes) -> ET.Element:
     """Read the saved configuration before opening a gateway connection."""
     try:
-        return ET.fromstring(data)
+        return ET.fromstring(readable_utf16(data))
     except (ET.ParseError, ValueError, OverflowError) as exc:
         raise DaliCommissioningError(f"invalid DALI configuration: {exc}") from exc
 

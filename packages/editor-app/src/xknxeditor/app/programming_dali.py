@@ -38,6 +38,7 @@ from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apd
 # Reuse the download package's own connection builders (plain or Tool-Key secured) so a DALI session
 # gets the same secure handling as a normal download. Repo-internal; intentional cross-module use.
 from xknxeditor.download.session import apdu_overhead, management_session
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -659,7 +660,11 @@ def prepare_dali_replacement(
         raise ValueError(S.E64_INCOMPLETE_CONFIGURATION)
     root = None
     if expected is not None:
-        root = ET.fromstring(expected) if profile.gc16 else e64pro.document(expected)
+        root = (
+            ET.fromstring(readable_utf16(expected))
+            if profile.gc16
+            else e64pro.document(expected)
+        )
     if root is not None and (
         root.tag != "device"
         or root.get("type") != ("gc16" if profile.gc16 else "e64pro")

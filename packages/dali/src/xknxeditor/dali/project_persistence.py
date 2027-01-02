@@ -49,6 +49,7 @@ from xknxeditor.dali.model import (
     Template,
     TemplateCommand,
 )
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 
 def _color_csv(color: bytes) -> str:
@@ -236,7 +237,7 @@ def patch_assignments_in_blob(
     (its ``short-address`` is the physical slot). Optional ``scene_levels`` use the same
     document and preserve scene settings apart from the addressed levels.
     """
-    root = ET.fromstring(existing.decode("utf-16-le"))
+    root = ET.fromstring(readable_utf16(existing).decode("utf-16-le"))
     patch_assignments(root, assignments)
     if scene_levels:
         _patch_scene_levels(root, scene_levels)
@@ -328,7 +329,7 @@ def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
     """
     if not scenes:
         return existing
-    root = ET.fromstring(existing.decode("utf-16-le"))
+    root = ET.fromstring(readable_utf16(existing).decode("utf-16-le"))
     _patch_scene_levels(root, scenes)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
         "utf-16-le"

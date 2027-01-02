@@ -7385,6 +7385,18 @@ msgstr "{needed} av {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (strømforsyningens strøm er ukjent)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Denne teksten har et tegn som ikke kan lagres. Ingenting ble endret."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Limt inn uten kanal {numbers}, som ikke finnes her."
+msgstr[1] "Limt inn uten kanalene {numbers}, som ikke finnes her."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Limt inn uten scene {numbers}, som ikke finnes her."
+msgstr[1] "Limt inn uten scenene {numbers}, som ikke finnes her."
 msgid "Open the app in the {tab} tab."
 msgstr "Åpne appen på fanen {tab}."
 

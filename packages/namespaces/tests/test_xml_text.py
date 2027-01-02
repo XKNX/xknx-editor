@@ -11,6 +11,7 @@ from xknxeditor.namespaces.xml_text import (
     clean_xml_text,
     encode_xml,
     invalid_xml_character,
+    readable_utf16,
 )
 
 # Every character up to U+FFFF that could matter, with the ones beside each range.
@@ -63,3 +64,18 @@ def test_a_document_with_one_is_not_written() -> None:
         checked_xml("<a>\x0b</a>")
     with pytest.raises(ValueError, match=r"U\+0001"):
         serialize_xml(Knx(created_by="a\x01"), "23")
+
+
+@pytest.mark.parametrize("bom", ["", "\ufeff"])
+def test_a_damaged_utf16_document_is_read_without_the_character(bom: str) -> None:
+    good = f'{bom}<a name="Hall"/>'.encode("utf-16-le")
+    damaged = f'{bom}<a name="Ha\x01ll\x02"/>'.encode("utf-16-le")
+    assert readable_utf16(good) is good
+    with pytest.raises(ET.ParseError):
+        ET.fromstring(damaged)
+    assert ET.fromstring(readable_utf16(damaged)).get("name") == "Ha ll"
+
+
+def test_data_in_another_encoding_is_left_alone() -> None:
+    for data in (b"", b"<a/>", b"<a name='\x01'/>", b"\x01\x02\x03"):
+        assert readable_utf16(data) is data

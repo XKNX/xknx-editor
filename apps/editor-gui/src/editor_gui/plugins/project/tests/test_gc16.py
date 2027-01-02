@@ -5,8 +5,10 @@ the read-only group parameter of the gateway's application, with two groups and 
 first channel and one ECG on the second.
 """
 
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -26,12 +28,17 @@ from xknxeditor.app.plugin_blob_readers.dali_backup import (
     apply_edit,
     gc16,
     parse_device,
+    read,
 )
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.programming_dali import (
     GatewayTables,
     persist_dali_backup,
     prepare_dali_replacement,
 )
+from xknxeditor.dali.backup_copy import for_another_gateway
+from xknxeditor.dali.backup_store import load_backup_store
+from xknxeditor.dali.configuration import configuration_root
 from xknxeditor.dali.model import (
     DaliBusState,
     EcgAssignment,
@@ -745,3 +752,78 @@ def test_a_scan_keeps_what_was_planned_before_it(new_gateway):
     )
     lamp = _row(project, node, NAME, "ecgs/ECG[@index='1']")
     assert (lamp.get("short-address"), lamp.get("groupindex")) == ("3", "0")
+
+
+def _damaged(blob: bytes = BLOB) -> bytes:
+    """A blob as an earlier version saved it after a name with a control character."""
+    damaged = blob.replace("Hall".encode("utf-16-le"), "Ha\x01ll".encode("utf-16-le"))
+    assert damaged != blob
+    return damaged
+
+
+@pytest.mark.parametrize("character", ["\x01", "\x0b", "\x1f", "\ud800", "\ufffe"])
+def test_a_name_xml_cannot_hold_is_refused_and_changes_nothing(gateway, character):
+    project, node = gateway
+    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=project, log=Mock(), tell_refused=Mock())  # pyright: ignore[reportAttributeAccessIssue]
+    cursor = project.cursor
+    name = f"Kit{character}chen"
+    device = project.find_device_by_node_id(node)
+    group = _ref(device, 1, 2, "DCA1-Description")
+    lamp = _ref(device, 2, 1, "DCE1-Description")
+    for row in ("groups:1", "ecgs:0", "scenes:0", "templates:0"):
+        with pytest.raises(ValueError, match=re.escape(S.TEXT_NOT_SAVABLE)):
+            plugin.handle_param_change(
+                project.find_device_by_node_id(node),
+                f"dali_backup:{NAME}:{row}:description",
+                name,
+                raise_on_error=True,
+            )
+    # The parameter with a copy of the name, which an edit over MCP can set.
+    for ref in (group, lamp):
+        with pytest.raises(ValueError, match=re.escape(S.TEXT_NOT_SAVABLE)):
+            project.edit_params(project.find_device_by_node_id(node), [(ref, name)])
+    assert project.cursor == cursor
+    device = project.find_device_by_node_id(node)
+    assert project.device_binary_data(device, NAME) == BLOB
+    assert device.get_param_value(group) == device.get_param_value(lamp) == ""
+
+
+def test_data_damaged_by_such_a_name_is_shown_and_can_be_corrected(gateway):
+    project, node = gateway
+    damaged = _damaged()
+    device = project.find_device_by_node_id(node)
+    project.persist_device_blob(device, NAME, damaged)
+    device = project.find_device_by_node_id(node)
+    assert read(damaged, NAME)
+    assert _row(project, node, NAME, "groups/Group[@index='1']").get("description") == (
+        "Ha ll"
+    )
+    assert load_backup_store(damaged).groups[1].description == "Ha ll"
+    assert configuration_root(damaged).tag == "device"
+    assert for_another_gateway(damaged, individual_address="1.1.9", project="P")[0]
+
+    project.edit_dali_backup(
+        device, NAME, damaged, f"dali_backup:{NAME}:groups:1:description", "Hall"
+    )
+    device = project.find_device_by_node_id(node)
+    corrected = project.device_binary_data(device, NAME)
+    root = ET.fromstring(corrected.decode("utf-16-le"))
+    group = root.find("groups/Group[@index='1']")
+    assert group is not None and group.get("description") == "Hall"
+    assert device.get_param_value(_ref(device, 1, 2, "DCA1-Description")) == "Hall"
+
+
+def test_a_parameter_with_such_a_name_does_not_damage_the_first_data(
+    new_gateway, monkeypatch
+):
+    project, node = new_gateway
+    device = project.find_device_by_node_id(node)
+    ref = _ref(device, 1, 2, "DCA1-Description")
+    project.edit_params(device, [(ref, "Ha\x01ll")])
+    device = project.find_device_by_node_id(node)
+    root = parse_device(gc16.new_backup(device, 0, "P", "4.0.0.0"))
+    ET.fromstring(gc16.new_backup(device, 0, "P", "4.0.0.0").decode("utf-16-le"))
+    assert root is not None
+    group = root.find("groups/Group[@index='1']")
+    assert group is not None and group.get("description") == "Ha ll"

@@ -497,3 +497,11 @@ def test_a_replacement_names_the_configuration_of_a_beg_gateway(
     gateways.store(old, BEG, BEG_DATA)
     _, errors = _plugin(gateways.project).tools_replace_device(old, template)
     assert errors == [S.BEG_SAVED_DATA]
+
+
+def test_a_name_xml_cannot_hold_does_not_stop_the_update(gateways: Gateways) -> None:
+    gateways.versions(SCHNEIDER)
+    node = gateways.add(first=FIRST_DATA)
+    gateways.set(node, {LAMP_NAME: "Ha\x01ll"})
+    gateways.update(node)
+    assert _field(gateways.data(node)[NAME], "ecgs/ECG", "description") == "Ha ll"

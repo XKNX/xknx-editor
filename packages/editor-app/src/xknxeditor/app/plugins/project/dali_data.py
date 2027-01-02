@@ -20,6 +20,7 @@ from xknxeditor.dali.profiles import (
     backup_blob_name,
     profile_for,
 )
+from xknxeditor.namespaces.xml_text import clean_xml_text
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -108,6 +109,8 @@ def kept_by_update(
     }
     if is_blob_read_only(old):
         updated.binary_data = list(kept.values())
-        for name, data in gc16.sync_parameters(updated, chosen).items():
+        # A name given before such characters were refused must not stop the update.
+        texts = {ref: clean_xml_text(value) for ref, value in chosen.items()}
+        for name, data in gc16.sync_parameters(updated, texts).items():
             kept[name] = replace(kept[name], data=data)
     return kept

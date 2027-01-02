@@ -7385,6 +7385,18 @@ msgstr "{needed} / {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (virtalähteen virta tuntematon)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Tekstissä on merkki, jota ei voi tallentaa. Mitään ei muutettu."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Liitetty ilman kanavaa {numbers}, jota ei ole täällä."
+msgstr[1] "Liitetty ilman kanavia {numbers}, joita ei ole täällä."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Liitetty ilman tilannetta {numbers}, jota ei ole täällä."
+msgstr[1] "Liitetty ilman tilanteita {numbers}, joita ei ole täällä."
 msgid "Open the app in the {tab} tab."
 msgstr "Avaa sovellus välilehdellä {tab}."
 

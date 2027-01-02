@@ -7413,6 +7413,18 @@ msgstr "{needed} / {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (a tápegység árama ismeretlen)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Ez a szöveg olyan karaktert tartalmaz, amely nem menthető. Semmi sem változott."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Beillesztve a következő csatorna nélkül, mert itt nem létezik: {numbers}."
+msgstr[1] "Beillesztve a következő csatornák nélkül, mert itt nem léteznek: {numbers}."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Beillesztve a következő jelenet nélkül, mert itt nem létezik: {numbers}."
+msgstr[1] "Beillesztve a következő jelenetek nélkül, mert itt nem léteznek: {numbers}."
 msgid "Open the app in the {tab} tab."
 msgstr "Nyissa meg az alkalmazást a(z) {tab} lapon."
 

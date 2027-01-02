@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from copy import copy
 from dataclasses import dataclass, replace
@@ -69,6 +70,7 @@ from xknxeditor.dali.gira_gateway_model import (
     SCENE_FEEDBACK,
     SCENE_NAME,
     GiraGatewayEffectStep,
+    GiraGatewayLeftOut,
     GiraGatewaySceneValue,
     bounded,
     calculated_parameters,
@@ -82,8 +84,10 @@ from xknxeditor.dali.gira_gateway_model import (
     effect_parameter,
     emergency_detection,
     exchange_ecg,
+    existing_members,
     individual_emergency_type,
     initialized_items,
+    paste_scene,
     read_ecgs,
     read_effect,
     read_scene,
@@ -386,8 +390,11 @@ def tree_action(
     step: int = 1,
     name: str = "",
     group: int | None = None,
+    on_left_out: Callable[[GiraGatewayLeftOut], None] | None = None,
 ) -> int:
-    """Edit a channel, gear, scene, effect or step from the shared tree clipboard."""
+    """Edit a channel, gear, scene, effect or step from the shared tree clipboard. A pasted scene,
+    effect or step gets only the channels and scenes the gateway has; ``on_left_out`` is told the
+    others once the item is saved."""
     from xknxeditor.app.plugins.project.messages import S
 
     current = project.find_device_by_node_id(device.node_id)
@@ -493,6 +500,7 @@ def tree_action(
         )
         return 0
     updates: dict[int, str] = {}
+    left_out = GiraGatewayLeftOut()
     if action == "paste":
         item = clipboard(project)
         if item is None or item.kind != ("ecg" if kind == "members" else kind):
@@ -550,22 +558,29 @@ def tree_action(
         if kind == "channel":
             updates.update(copy_channel(item.values, item.number, number))
         elif kind == "scene":
-            updates.update(copy_scene(item.values, item.number, number))
+            updates, left_out = paste_scene(
+                item.values,
+                values,
+                item.number,
+                number,
+                profile=device_profile(device),
+            )
         elif kind == "effect":
-            updates.update(
-                copy_effect(
-                    item.values,
-                    values,
-                    item.number,
-                    number,
-                    profile=device_profile(device),
-                )
+            updates, left_out = copy_effect(
+                item.values,
+                values,
+                item.number,
+                number,
+                profile=device_profile(device),
             )
         elif kind == "step":
             steps = list(read_effect(values, number, profile=device_profile(device)))
-            steps[step - 1] = read_effect(
+            source_steps = read_effect(
                 item.values, item.number, profile=device_profile(device)
-            )[item.step - 1]
+            )
+            (steps[step - 1],), left_out = existing_members(
+                values, [source_steps[item.step - 1]]
+            )
             updates.update(
                 set_effect(values, number, steps, profile=device_profile(device))
             )
@@ -709,7 +724,10 @@ def tree_action(
         return changed
     else:
         raise ValueError("Unknown tree action")
-    return save_configuration(project, device, updates)
+    changed = save_configuration(project, device, updates)
+    if left_out and on_left_out is not None:
+        on_left_out(left_out)
+    return changed
 
 
 def selection_test(
@@ -1791,6 +1809,18 @@ def edit_configuration(
                 if steps is not None
                 else read_effect(values, number, profile=device_profile(device))
             )
+            # One that is there already, such as from a paste of an earlier version, can stay:
+            # otherwise several could not be taken out one after the other.
+            saved = read_effect(values, number, profile=device_profile(device))
+            saved_channels = Counter(v.channel for s in saved for v in s.values)
+            saved_scenes = Counter(n for s in saved for n in s.scenes)
+            _, missing = existing_members(values, entries)
+            new_channels = Counter(v.channel for s in entries for v in s.values)
+            new_scenes = Counter(n for s in entries for n in s.scenes)
+            if any(new_channels[n] > saved_channels[n] for n in missing.channels):
+                raise ValueError("Create effect channels first")
+            if any(new_scenes[n] > saved_scenes[n] for n in missing.scenes):
+                raise ValueError("Create effect scenes first")
             for step in entries:
                 if not device_profile(device).tunable_white and any(
                     v.kelvin != 2700 for v in step.values
@@ -1799,17 +1829,6 @@ def edit_configuration(
                         "This gateway does not support colour temperature "
                         "(option 'steps.values.kelvin')"
                     )
-                if any(
-                    values.get(channel_parameter(v.channel, CHANNEL_ENABLED), "0")
-                    != "1"
-                    for v in step.values
-                ):
-                    raise ValueError("Create effect channels first")
-                if any(
-                    values.get(s * 1000 + SCENE_ENABLED, "0") != "1"
-                    for s in step.scenes
-                ):
-                    raise ValueError("Create effect scenes first")
             updates.update(
                 set_effect(values, number, entries, profile=device_profile(device))
             )
