@@ -172,6 +172,34 @@ def test_name_is_undoable_and_password_is_not(tmp_path: Path) -> None:
     svc.close(pid)
 
 
+_LIKE_A_SECRET = 'Router Password="R&D2024"'
+
+
+def test_texts_that_look_like_a_secret_stay_as_they_are(tmp_path: Path) -> None:
+    path = _project(tmp_path, None)
+    svc = ProjectService()
+    pid = svc.open(path)
+    (group_address,) = svc.group_addresses(pid)
+    svc.set_group_description(pid, "group_address", group_address.id, _LIKE_A_SECRET)
+    svc.set_project_password(pid, "geheim")
+
+    def description() -> str:
+        return svc.group_addresses(pid)[0].description
+
+    assert description() == _LIKE_A_SECRET
+    svc.undo(pid)
+    svc.redo(pid)
+    assert description() == _LIKE_A_SECRET
+    svc.close(pid)
+
+    out, again = tmp_path / "out.knxproj", tmp_path / "again.xknx"
+    export_knxproj(path, out, schema="23", password="geheim")
+    import_knxproj(out, again, password="geheim")
+    pid = svc.open(again, "geheim")
+    assert description() == _LIKE_A_SECRET
+    svc.close(pid)
+
+
 def test_open_needs_the_password(tmp_path: Path) -> None:
     path = _project(tmp_path, "geheim")
     svc = ProjectService()
