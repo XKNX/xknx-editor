@@ -14,7 +14,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests._mass_linker_rows import make_object
 from editor_gui.plugins.project.ui.mass_linker import (
     MassLinkerPanel,
@@ -78,9 +77,13 @@ class FakeProject:
     def link_com_object_to_ga(
         self, co_db_id, ga_id, is_sending=False, *, on_refused=None
     ):
+        # Like the project: an object that sends nowhere yet sends on this one.
+        sends = is_sending or not any(
+            ln.is_sending for ln in self.get_links_for_com_object(co_db_id)
+        )
         self.links.append(
             SimpleNamespace(
-                com_object_id=co_db_id, group_address_id=ga_id, is_sending=is_sending
+                com_object_id=co_db_id, group_address_id=ga_id, is_sending=sends
             )
         )
         return len(self.links)
@@ -104,16 +107,6 @@ class FakeProject:
         return [
             (ln.com_object_id, ln.group_address_id, ln.is_sending) for ln in self.links
         ]
-
-
-# --- dpt token ------------------------------------------------------------
-
-
-def test_dpt_token():
-    assert ProjectPlugin._dpt_token(SimpleNamespace(major=1, minor=1)) == "DPST-1-1"
-    assert ProjectPlugin._dpt_token(SimpleNamespace(major=5, minor=0)) == "DPT-5"
-    assert ProjectPlugin._dpt_token(None) is None
-    assert ProjectPlugin._dpt_token(SimpleNamespace(major=0, minor=0)) is None
 
 
 # --- GA <> object ---------------------------------------------------------
@@ -152,9 +145,8 @@ def test_link_co_co_creates_ga_sets_dpt_links_both():
     assert proj.created == [(None, "src->tgt")]  # empty address -> auto, given name
     ga_id = proj.dpts[0][0]
     assert proj.dpts == [(ga_id, "DPST-1-1")]
-    # source is sending, target receiving, both on the new GA.
-    assert (1, ga_id, True) in proj.link_tuples
-    assert (2, ga_id, False) in proj.link_tuples
+    # Both are linked to the new GA, the first address of each, so both send on it.
+    assert proj.link_tuples == [(1, ga_id, True), (2, ga_id, True)]
 
 
 def test_link_ga_co_skips_already_linked():

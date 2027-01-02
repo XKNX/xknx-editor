@@ -4,6 +4,7 @@ device without a serial number, and a tool that sets a device's name and descrip
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -26,6 +27,7 @@ from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
 )
 from xknxeditor.app.plugins.project.tests.sending_address_support import _TableLimits
 from xknxeditor.proj.core.fdsk import Fdsk
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 from .bulk_undo_support import _reserve
 from .bulk_undo_support import proj as proj
@@ -141,6 +143,43 @@ def test_a_refused_address_leaves_nothing_behind(
     assert reason is not None and told == [reason]
     assert _state(proj) == before
     _assert_undone_step_kept(proj)
+
+
+def test_without_a_free_address_nothing_is_left_behind(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin, told = _telling(proj)
+    _with_undone_step(proj)
+    before = _state(proj)
+    monkeypatch.setattr(
+        proj._svc,  # pyright: ignore[reportPrivateUsage]
+        "used_group_addresses",
+        lambda *_: set(range(1, 0x10000)),
+    )
+    reason = "no free group address available"
+    assert _create(plugin)(_device(proj), _objects(proj)[0], "", "Blind") == reason
+    assert told == [reason]
+    assert _state(proj) == before
+    _assert_undone_step_kept(proj)
+
+
+def test_an_object_the_project_does_not_have_gets_no_address(
+    proj: ProjectService,
+) -> None:
+    plugin, told = _telling(proj)
+    before = _state(proj)
+    co = replace(_objects(proj)[0], db_id=None)
+    assert _create(plugin)(_device(proj), co, "1/1/4", "Blind") is None
+    assert told == []
+    assert _state(proj) == before
+
+
+def test_create_and_link_cuts_a_name_that_is_too_long(proj: ProjectService) -> None:
+    plugin, told = _telling(proj)
+    device, co = _device(proj), _objects(proj)[0]
+    assert _create(plugin)(device, co, "1/1/4", "x" * (MAX_NAME + 1)) is None
+    assert told == []
+    assert [ga.name for ga in proj.group_addresses] == ["x" * MAX_NAME]
 
 
 def test_a_certificate_with_its_serial_number_is_one_step(proj: ProjectService) -> None:

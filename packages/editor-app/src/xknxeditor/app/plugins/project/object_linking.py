@@ -40,8 +40,43 @@ def not_as_one(_reason: str) -> None:
     raise NotAsOneEvent
 
 
-class _PairRejected(Exception):
-    """The project rejected a step in creating a group address for a pair."""
+class NotLinked(Exception):
+    """A group address was not created and linked, with the reason to tell the user (empty when
+    the project gave none)."""
+
+
+def create_linked_group_address(
+    project: "ProjectService",
+    address: str | None,
+    name: str,
+    datapoint_type: str | None,
+    object_ids: Iterable[int],
+    *,
+    as_one: bool = False,
+) -> int:
+    """Create the group address ``address`` (None: the next free one) with ``datapoint_type``
+    (None: linking gives it that of the objects), link the group objects to it in this order and
+    return its id. An object that sends nowhere yet sends on it.
+
+    When it is refused, nothing is created. ``NotLinked`` has the reason for an invalid address
+    and a refused link, and the errors of ``create_group_address`` and ``link_com_object_to_ga``
+    are passed on. ``as_one``, inside ``as_one_event``: a refused link raises ``NotAsOneEvent``
+    instead, before anything tells it."""
+    with project.rollback_on_error(group=True):
+        ga_id = project.create_group_address(address, name)
+        if ga_id is None:
+            raise NotLinked(S.GA_RENUMBER_FAILED)
+        if datapoint_type is not None:
+            project.set_group_address_dpt(ga_id, datapoint_type)
+        reasons: list[str] = []
+        on_refused = not_as_one if as_one else reasons.append
+        for object_id in object_ids:
+            link_id = project.link_com_object_to_ga(
+                object_id, ga_id, on_refused=on_refused
+            )
+            if link_id is None:
+                raise NotLinked(" ".join(reasons))
+    return ga_id
 
 
 def link_object_pairs(
@@ -71,38 +106,21 @@ def link_object_pairs(
         if src.db_id == tgt.db_id:
             refuse(index, src.name, "cannot link an object to itself")
             continue
-        addr = address.strip() or None
         name = name.strip() or (src.name or "GA")
         try:
-            with project.rollback_on_error(group=True):
-                ga_id = project.create_group_address(addr, name)
-                if ga_id is None:
-                    raise _PairRejected(S.GA_RENUMBER_FAILED)
-                token = src.dpt.token
-                if token is not None:
-                    project.set_group_address_dpt(ga_id, token)
-                src_existing = project.get_links_for_com_object(src.db_id)
-                reasons: list[str] = []
-                note = not_as_one if as_one else reasons.append
-                src_link = project.link_com_object_to_ga(
-                    src.db_id,
-                    ga_id,
-                    is_sending=not any(link.is_sending for link in src_existing),
-                    on_refused=note,
-                )
-                if (
-                    src_link is None
-                    or project.link_com_object_to_ga(
-                        tgt.db_id, ga_id, is_sending=False, on_refused=note
-                    )
-                    is None
-                ):
-                    raise _PairRejected(" ".join(reasons) or "link failed, rolled back")
+            create_linked_group_address(
+                project,
+                address.strip() or None,
+                name,
+                src.dpt.token,
+                [src.db_id, tgt.db_id],
+                as_one=as_one,
+            )
         except GroupAddressInUseError as exc:
             refuse(index, name, group_address_in_use_text(exc))
             continue
-        except _PairRejected as exc:
-            refuse(index, name, str(exc))
+        except NotLinked as exc:
+            refuse(index, name, str(exc) or "link failed, rolled back")
             continue
         count += 1
     return count, errors
