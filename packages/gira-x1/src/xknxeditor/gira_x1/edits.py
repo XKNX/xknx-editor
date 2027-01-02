@@ -34,6 +34,8 @@ _BOM = b"\xef\xbb\xbf"
 # Project Assistant keeps of a commissioning.
 _BINARY = re.compile(r"/(filecontainers|logicnodecollection|projectzips)/")
 _LOGICAL_NUMBER = re.compile(r"^(.*-)(\d+)$")
+# What XML cannot hold, and tabs and line breaks, which are no part of a name.
+_NOT_IN_A_NAME = re.compile("[\x00-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 class EditError(ValueError):
@@ -169,8 +171,9 @@ def _xml_safe(value: str) -> str:
     value = value.strip()
     if not value:
         raise EditError("the name is empty")
-    if any(ord(c) < 32 or ord(c) >= 0xFFFE for c in value):
-        raise EditError("the name holds characters that cannot be stored")
+    if _NOT_IN_A_NAME.search(value):
+        # Quoted with escapes, as the characters themselves cannot be seen.
+        raise EditError(f"the name {value!r} holds characters that cannot be stored")
     return value
 
 

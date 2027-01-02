@@ -11,10 +11,12 @@ import re
 import threading
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.integrations import Integration
@@ -53,6 +55,8 @@ class _Upstream:
     """The parts of the copy the editor uses but it leaves untyped."""
 
     server: ModuleType
+    x1: ModuleType
+    livepage: ModuleType
     handlers: Mapping[str, Handler]
     schemas: list[dict[str, Any]]
     ga_table: Callable[[Project], list[dict[str, Any]]]
@@ -71,6 +75,7 @@ def _upstream() -> _Upstream:
         project,
         server,
         validate,
+        x1,
     )
 
     # The copy masks what it shows by its own list of names. It also takes the editor's, so
@@ -82,6 +87,8 @@ def _upstream() -> _Upstream:
     masks.append(gpa_content.SECRET_PATH)
     return _Upstream(
         server,
+        x1,
+        livepage,
         server.HANDLERS,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
         server.TOOLS,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
         knx.ga_table,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
@@ -113,6 +120,11 @@ def is_gira_x1(app_id: str) -> bool:
     return app_id.startswith(_APPLICATION)
 
 
+def _from_x1(source: object) -> bool:
+    """Whether a load names the X1 itself instead of a file, as the copy tells it."""
+    return isinstance(source, str) and source.strip().lower() == "x1"
+
+
 def is_protected(path: str) -> bool:
     """Whether the .gpa at ``path`` is protected by a password (its entries are encrypted)."""
     try:
@@ -120,6 +132,59 @@ def is_protected(path: str) -> bool:
             return any(info.flag_bits & 0x1 for info in archive.infolist())
     except (OSError, zipfile.BadZipFile):
         return False
+
+
+# The first characters of a record: its first tag, in UTF-8.
+_RECORD = re.compile(rb"(?:\xef\xbb\xbf)?\s*<[?A-Za-z][\w:.-]{3}")
+# What reading an entry raises when its bytes make no sense.
+_UNREADABLE = (EOFError, zlib.error, zipfile.BadZipFile)
+
+
+def _read(source: zipfile.ZipFile, info: zipfile.ZipInfo, password: bytes) -> bytes:
+    """An entry; raises ``RuntimeError`` if the password is wrong.
+
+    The archive checks a password by one byte per entry, so one in 256 wrong ones passes and the
+    entry is unreadable only then, as a damaged one is.
+    """
+    with source.open(info, pwd=password) as entry:
+        try:
+            return entry.read()
+        except _UNREADABLE as exc:
+            if info.flag_bits & 0x1 and not _opens(source, password):
+                raise RuntimeError("Bad password") from exc
+            raise
+
+
+def _opens(source: zipfile.ZipFile, password: bytes) -> bool:
+    """Whether ``password`` is right, though an entry cannot be read with it: it decrypts another
+    entry, or the start of a damaged one."""
+    for info in source.infolist():
+        if not info.flag_bits & 0x1 or not info.file_size:
+            continue
+        try:
+            with source.open(info, pwd=password) as entry:
+                entry.read()
+            return True
+        except RuntimeError:
+            return False
+        except _UNREADABLE:
+            if _RECORD.match(_start(source, info, password)):
+                return True
+    return False
+
+
+def _start(source: zipfile.ZipFile, info: zipfile.ZipInfo, password: bytes) -> bytes:
+    """What can be read of a damaged entry, at most its first bytes."""
+    start = b""
+    try:
+        with source.open(info, pwd=password) as entry:
+            # Byte by byte, or the damage further on would hide the start.
+            cast(zipfile.ZipExtFile, entry).MIN_READ_SIZE = 1
+            while len(start) < 16 and (byte := entry.read(1)):
+                start += byte
+    except _UNREADABLE:
+        pass
+    return start
 
 
 def _decrypted(path: str, password: str) -> bytes:
@@ -132,7 +197,7 @@ def _decrypted(path: str, password: str) -> bytes:
         ):
             target.comment = source.comment
             for info in source.infolist():
-                data = source.read(info, pwd=password.encode())
+                data = _read(source, info, password.encode())
                 plain = zipfile.ZipInfo(info.filename, info.date_time)
                 plain.compress_type = zipfile.ZIP_DEFLATED
                 target.writestr(plain, data)
@@ -142,7 +207,7 @@ def _decrypted(path: str, password: str) -> bytes:
         ) from exc
     except RuntimeError as exc:
         raise GiraLogicError("the password is wrong") from exc
-    except (OSError, zipfile.BadZipFile) as exc:
+    except (OSError, EOFError, zlib.error, zipfile.BadZipFile) as exc:
         raise GiraLogicError(f"the file cannot be read: {exc}") from exc
     return buffer.getvalue()
 
@@ -357,6 +422,14 @@ class GiraX1Service(Integration):
         handler = upstream.handlers[tool]
         if tool in _ON_THEIR_OWN:
             return self._run(tool, handler, arguments)
+        if tool == "load_project" and _from_x1(arguments.get("source")):
+            return self._load_from_x1(arguments)
+        if tool == "x1_logic_verify":
+            return self._verify(arguments)
+        return self._call(tool, handler, arguments)
+
+    def _call(self, tool: str, handler: Handler, arguments: Mapping[str, Any]) -> str:
+        upstream = _upstream()
         with _CALLS:
             vars(upstream.server)["_state"] = self._state
             try:
@@ -367,6 +440,83 @@ class GiraX1Service(Integration):
                 if tool in _CHANGING:
                     self._refresh()
             return text
+
+    def _load_from_x1(
+        self, arguments: Mapping[str, Any], seen: LogicProject | None = None
+    ) -> str:
+        """Load the X1's own export. The X1 may take minutes to send it: nothing waits for it
+        meanwhile, and it is not kept if the logic it would replace is another one by then."""
+        upstream = _upstream()
+        with _CALLS:
+            generation = self._generation
+            self._still_wanted(generation, seen)
+            editor = cast("LogicEditor | None", self._state["editor"])
+            changes = dict(editor.changes) if editor is not None else {}
+        try:
+            data = cast(bytes, upstream.x1.fetch_export())
+        except Exception as exc:
+            raise GiraLogicError(f"{type(exc).__name__}: {exc}") from exc
+        server = vars(upstream.server)
+        with _CALLS:
+            self._still_wanted(generation, None)
+            now = cast("LogicEditor | None", self._state["editor"])
+            if now is not editor or (
+                # Edits made since are not those the caller agreed to lose.
+                now is not None
+                and arguments.get("discard_changes")
+                and now.changes
+                and now.changes != changes
+            ):
+                raise GiraLogicError(
+                    "the logic changed while the X1 sent its project; load it again"
+                )
+            # The copy's tool does the rest, and gets what was fetched as its download. Only
+            # this tool downloads (the upload is left out), and only under the lock.
+            server["x1"] = SimpleNamespace(fetch_export=lambda: data)
+            try:
+                text = self._call(
+                    "load_project", upstream.handlers["load_project"], arguments
+                )
+            finally:
+                server["x1"] = upstream.x1
+            self._protected = None
+        return text
+
+    def _verify(self, arguments: Mapping[str, Any]) -> str:
+        """Compare the loaded logic with what the X1 runs, as the copy's ``x1_logic_verify``;
+        nothing waits while the X1 is asked."""
+        upstream = _upstream()
+        server = vars(upstream.server)
+        with _CALLS:
+            generation = self._generation
+            prj = self._state["prj"]
+            if prj is None:
+                # The copy's tool refuses before it asks the X1.
+                tool = "x1_logic_verify"
+                return self._call(tool, upstream.handlers[tool], arguments)
+            secrets = _parameters(prj)
+        try:
+            live = upstream.livepage.parse(server["_x1_content"]())
+            with _CALLS:
+                closed = generation != self._generation
+                text = (
+                    ""
+                    if closed
+                    else server["_cap"](
+                        _without_secrets(
+                            upstream.livepage.compare(live, prj, arguments.get("page")),
+                            secrets,
+                        )
+                    )
+                )
+        except Exception as exc:
+            reason = _without_secrets(f"{type(exc).__name__}: {exc}", secrets)
+            raise GiraLogicError(reason) from exc
+        if closed:
+            raise GiraLogicError(
+                "the KNX project closed while the logic was compared with the X1"
+            )
+        return text
 
     def _run(self, tool: str, handler: Handler, arguments: Mapping[str, Any]) -> str:
         # An added node can be changed or deleted again by a later operation of the same call.
@@ -434,7 +584,11 @@ class GiraX1Service(Integration):
         """
         generation = self._generation
         if password is None:
-            if source.strip().lower() != "x1" and is_protected(source):
+            if _from_x1(source):
+                return self._load_from_x1(
+                    {"source": source, "discard_changes": discard_changes}, seen
+                )
+            if is_protected(source):
                 raise GiraLogicError(
                     "the file is protected by a password; open it in the Gira X1 tab of the "
                     "device editor"
