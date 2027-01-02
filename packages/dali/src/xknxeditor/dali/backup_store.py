@@ -313,8 +313,15 @@ def dump_backup_store(store: BackupStore) -> bytes:
     no BOM). Attribute order matches MDT's writer and content-free elements are kept open
     (``<Members></Members>``) rather than self-closed, so a round-trip stays byte-identical.
     """
-    inner_xml = ET.tostring(backup_store_element(store), encoding="unicode")
-    return inner_xml.encode("utf-16-le")
+    return encode_backup(backup_store_element(store))
+
+
+def encode_backup(root: ET.Element) -> bytes:
+    """Encode a DCA document as the apps save it: UTF-16LE without XML declaration and BOM.
+
+    ``ET.tostring`` with that encoding would put a declaration in front.
+    """
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
 
 
 def backup_store_element(store: BackupStore) -> ET.Element:

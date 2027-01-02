@@ -889,6 +889,9 @@ def test_template_mode_sync_is_one_undo_step(description_project, path):
         project.finish_script_changes(node, set())
     current = project.find_device_by_node_id(node)
     assert current.get_param_value(ref) == "2"
+    assert project.device_binary_data(current, NAME).startswith(
+        "<device ".encode("utf-16-le")
+    )
     assert (
         e64pro.document(project.device_binary_data(current, NAME))
         .find("templates/Tpl")

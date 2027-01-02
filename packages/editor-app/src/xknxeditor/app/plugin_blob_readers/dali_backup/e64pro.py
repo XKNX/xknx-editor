@@ -23,7 +23,7 @@ from xknxeditor.app.plugin_blob_readers.dali_backup import (
     parse_device,
     set_gc16_name,
 )
-from xknxeditor.dali.backup_store import BACKUP_STORE_BASE_NAME
+from xknxeditor.dali.backup_store import BACKUP_STORE_BASE_NAME, encode_backup
 from xknxeditor.dali.profiles import backup_blob_name, profile_for
 
 if TYPE_CHECKING:
@@ -463,7 +463,7 @@ def sync_parameters(device: Device, values: dict[str, str]) -> bytes | None:
             _xml_text(value)
             row.set("description", value)
             changed = True
-    return ET.tostring(root, encoding="utf-16le") if changed else None
+    return encode_backup(root) if changed else None
 
 
 def ecg_names(device: Device) -> dict[int, str]:

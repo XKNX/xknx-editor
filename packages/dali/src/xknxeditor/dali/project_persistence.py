@@ -527,7 +527,8 @@ def _apply_scene_edits(
         if src is None:
             continue
         row.fade_time = src.fade_time
-        if src.knx_scene:
+        # Without a scene map in the gateway, number 0 only says that none was read.
+        if src.knx_mapping_available:
             row.knx_scene = src.knx_scene
         row.is_dirty = True
         row.items = [_scene_item_from_live(v, color_types) for v in src.values]

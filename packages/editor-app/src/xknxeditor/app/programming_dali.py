@@ -25,6 +25,7 @@ from xknx.telegram import IndividualAddress
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
 from xknxeditor.app.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
+from xknxeditor.dali.backup_store import encode_backup
 from xknxeditor.dali.connection import Programmer
 from xknxeditor.dali.gira_model import (
     is_gira_dali,
@@ -574,7 +575,7 @@ def complete_dali_configuration(
     project.persist_dali_backup(
         current,
         name,
-        ET.tostring(root, encoding="utf-16le"),
+        encode_backup(root),
         label=S.DALI_PERSIST_LABEL,
     )
 
@@ -710,7 +711,7 @@ def prepare_dali_replacement(
                     "gtin", str(int.from_bytes(gtins[index * 6 : index * 6 + 6], "big"))
                 )
         if root is None:
-            return scan, ET.tostring(fresh, encoding="utf-16le")
+            return scan, encode_backup(fresh)
         updated = deepcopy(root)
         target = updated.find("devecgs")
         assert target is not None
@@ -723,7 +724,7 @@ def prepare_dali_replacement(
                 for attribute in ("min-ctemp", "max-ctemp"):
                     previous.attrib.pop(attribute, None)
                 previous.attrib.update(item.attrib)
-        return scan, ET.tostring(updated, encoding="utf-16le")
+        return scan, encode_backup(updated)
 
     return PreparedDaliReplacement(expected, name, channel, execute)
 
@@ -950,7 +951,7 @@ def prepare_workspace_operation(
             for part in ("scenes", "effects", "templates"):
                 for slot in updated.findall(part + "/*"):
                     slot.set("isDirty", "False")
-            data = ET.tostring(updated, encoding="utf-16le")
+            data = encode_backup(updated)
         elif action == "read":
             if section == "scenes":
                 rows = await commissioner.read_scenes()
@@ -986,7 +987,7 @@ def prepare_workspace_operation(
                 updated = deepcopy(root)
                 for slot in updated.findall(section + "/*"):
                     slot.set("isDirty", "False")
-                data = ET.tostring(updated, encoding="utf-16le")
+                data = encode_backup(updated)
         elif action == "test":
             if section == "scenes":
                 await commissioner.test_scene(index)
@@ -1022,7 +1023,7 @@ def prepare_workspace_operation(
                         controller.set(
                             attribute + suffix, str(result[prefix + "_" + key])
                         )
-                data = ET.tostring(updated, encoding="utf-16le")
+                data = encode_backup(updated)
             if action == "read_names":
                 updated = deepcopy(root)
                 for i, name in enumerate(result["names"]):
@@ -1031,7 +1032,7 @@ def prepare_workspace_operation(
                         for e in updated.findall(section + "/*")
                         if e.get("index") == str(i)
                     ).set("description", name)
-                data = ET.tostring(updated, encoding="utf-16le")
+                data = encode_backup(updated)
         if data is not None and not read_only:
             result["configuration"] = data
         return result

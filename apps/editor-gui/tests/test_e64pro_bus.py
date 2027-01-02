@@ -372,6 +372,7 @@ def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(
     prepared = prepare_dali_configuration(target)
     complete_dali_configuration(project, target, prepared, 1)
     parser.assert_called_once_with(data)
+    assert saved[0].startswith("<device ".encode("utf-16-le"))
     actual = ET.fromstring(saved[0])
     assert actual.find("ecgs/ECG[@index='9']").get("flags") == ("1" if remove else "4")
     assert actual.find("devecgs/DevECG[@index='3']").get("short-address") == (

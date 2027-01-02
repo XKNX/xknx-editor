@@ -554,3 +554,34 @@ def test_a_gateway_without_a_scene_map_keeps_the_default_scene_numbers() -> None
     )
     scenes = compile_configuration(blob).scenes
     assert [scene.knx_scene for scene in scenes] == list(range(1, 17))
+
+
+@pytest.mark.parametrize(
+    ("scene", "expected"),
+    [
+        (Scene(4, knx_scene=0), "0"),  # taken from its KNX scene
+        (Scene(4, knx_scene=30), "30"),
+        # Read from a gateway without a scene map: number 0 says nothing.
+        (Scene(4, knx_scene=0, knx_mapping_available=False), "15"),
+    ],
+)
+def test_a_scene_edit_sets_the_knx_scene(scene: Scene, expected: str) -> None:
+    from xknxeditor.dali.project_persistence import merge_commissioning_blob
+
+    existing = build_backup_store_xml(
+        state=_empty_state(),
+        scenes=[_gateway_scene(4, 128), _gateway_scene(5, 128)],
+        individual_address="1.1.5",
+    )
+    root = _parse(
+        merge_commissioning_blob(
+            existing=existing,
+            state=_empty_state(),
+            assignments=[],
+            scenes=[scene],
+            individual_address="1.1.5",
+        )
+    )
+    edited, other = (root.find(f"scenes/Scene[@index='{i}']") for i in (4, 5))
+    assert edited is not None and edited.get("knxScene") == expected
+    assert other is not None and other.get("knxScene") == "16"
