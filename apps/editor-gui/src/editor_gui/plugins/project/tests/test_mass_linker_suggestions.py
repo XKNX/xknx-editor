@@ -11,6 +11,7 @@ from editor_gui.plugins.project.tests.mass_linker_suggestions_support import (
     _panel,
 )
 from editor_gui.plugins.project.ui import mass_linker
+from xknxeditor.app.plugins.project import mass_linking
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
@@ -24,7 +25,7 @@ def test_draft_changes_invalidate_suggestions() -> None:
     other = mass_linker._Row("Device", _object("Other"), target_co=_object("Target"))
     panel._rows2.extend([row, other])
     with patch.object(
-        mass_linker, "first_free_values", wraps=mass_linker.first_free_values
+        mass_linking, "first_free_values", wraps=mass_linking.first_free_values
     ) as find:
         assert panel._co_suggestions()[0] == ("0/0/1", "First")
         assert panel._co_suggestions()[1] == ("0/0/2", "Other")
@@ -149,6 +150,25 @@ def test_incomplete_template_falls_back_while_typing() -> None:
         assert panel._co_suggestions() == {0: ("0/0/1", "Light")}
     panel._name_template = "{target} {n}"
     assert panel._co_suggestions() == {0: ("0/0/1", "Target 1")}
+
+
+def test_a_linked_pair_gets_no_suggestion_and_keeps_its_number() -> None:
+    panel = _panel([])
+    panel._rows2.extend(_paired(3))
+    panel._name_template = "{source} {n}"
+    linked = panel._rows2[1]
+    # Its typed address and name are not in the way of the others either.
+    linked.ga_addr, linked.ga_name = "0/0/2", "O2 3"
+    with patch.object(panel, "_is_done", lambda row: row is linked):
+        assert panel._co_suggestions() == {0: ("0/0/1", "O0 1"), 2: ("0/0/2", "O2 3")}
+
+
+def test_a_target_that_cannot_be_read_yet_is_to_be_checked() -> None:
+    panel = _panel([])
+    panel._rows1.append(mass_linker._Row("Device", _object("Light"), target_ga=2))
+    panel._fill_new_rows(panel._rows1)
+    row = panel._rows1[0]
+    assert (row.target_ga, row.status) == (2, "ambiguous")
 
 
 def test_suggested_names_respect_edits_on_later_pairs() -> None:

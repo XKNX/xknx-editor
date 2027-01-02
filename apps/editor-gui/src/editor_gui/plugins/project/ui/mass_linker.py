@@ -11,18 +11,17 @@ per row, so the order of rows never matters:
   shares a group address already is left out, unless another address is typed for it.
 - **Log**: chronological record of every mass operation.
 
-The panel is imgui-only glue: the assignment logic is the pure :func:`sequential_targets` /
-:func:`match_by_name`, and the create/link work is injected callbacks (implemented on the project
-plugin over ``ProjectService``), so the logic is testable without a UI.
+The panel is imgui-only glue: the rules (which address fits, what is suggested) are in
+``xknxeditor.app.plugins.project.mass_linking``, and the create/link work is injected callbacks
+(implemented on the project plugin over ``ProjectService``).
 """
 
 from __future__ import annotations
 
-import contextlib
 import itertools
-import re
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -48,25 +47,45 @@ from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import node_label, tree_node
 from editor_gui.widgets.x_button import x_button
-from xknxeditor.app.device import address_order, device_label, object_size_text
+from xknxeditor.app.device import device_label
 from xknxeditor.app.local_time import time_text
 from xknxeditor.app.plugins.project.group_address_text import group_address_allowed
+from xknxeditor.app.plugins.project.mass_linking import (
+    LinkAddress,
+    LinkStatus,
+    ObjectPair,
+    all_objects,
+    dpt_label,
+    iter_group_addresses,
+    link_addresses,
+    link_status,
+    object_text,
+    sequential_targets,
+    start_value,
+    suggest_links,
+    suggest_pairs,
+    typed_values,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.object_linking import shared_group_addresses
+from xknxeditor.proj.core.addressing import (
+    format_ga,
+    free_block,
+    group_capacity,
+    in_same_group,
+    parse_ga,
+)
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import ComObject, Device
     from xknxeditor.app.plugins.project.service import Assignment
     from xknxeditor.proj.core.addressing import GroupAddressStyle
-    from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
+    from xknxeditor.proj.core.service import GroupRangeInfo
 
+# What the suggested addresses and names follow from, see ``suggest_pairs``.
 type _SuggestionInputs = tuple[
-    GroupAddressStyle,
-    str,
-    str,
-    tuple[tuple[bool, str, str, str, str | None], ...],
-    tuple[tuple[int, str], ...],
+    tuple[ObjectPair, ...], tuple[tuple[int, str], ...], str, str, GroupAddressStyle
 ]
 
 LinkResult = tuple[int, list[str]]  # (linked count, error messages)
@@ -74,276 +93,22 @@ LinkResult = tuple[int, list[str]]  # (linked count, error messages)
 _NOTE_SECONDS = 4.0
 
 
-def _iter_group_addresses(
-    nodes: list[GroupRangeInfo],
-) -> Iterator[GroupAddressInfo]:
-    for node in nodes:
-        yield from _iter_group_addresses(node.children)
-        yield from node.group_addresses
-
-
-def _dpt_label(co: ComObject) -> str:
-    """Compact datapoint-type label for the table, e.g. '1.1' (or '-' when unset)."""
-    major = _obj_major(co)
-    if major is None:
-        return "-"
-    minor = _obj_minor(co)
-    return f"{major}.{minor}" if minor is not None else str(major)
-
-
-def _obj_major(co: ComObject) -> int | None:
-    """The com-object's datapoint-type major number (for DPT compatibility), or None."""
-    return getattr(getattr(co, "dpt", None), "major", None) or None
-
-
-def _obj_minor(co: ComObject) -> int | None:
-    """The com-object's datapoint subtype ('1.011' -> 11), or None when it has none."""
-    dpt = getattr(co, "dpt", None)
-    minor = getattr(dpt, "minor", None)
-    return minor if getattr(dpt, "has_subtype", bool(minor)) else None
-
-
-def _match_text(co: ComObject) -> str:
-    """What an object is matched by: its name and its function ('B: Kanal B' 'Schalten'), as its
-    row shows them, so the objects of one channel are told apart."""
-    function = getattr(co, "function_text", "") or ""
-    if function and function != co.name:
-        return f"{co.name} {function}"
-    return co.name
-
-
-def _words(text: str) -> str:
-    """``text`` in lower case with every run of punctuation and spaces one space, so
-    'B: Kanal B-Schalten' and 'b kanal b schalten' compare equal."""
-    return " ".join(re.findall(r"[^\W_]+", text.lower()))
-
-
-def object_text(co: ComObject) -> str:
-    """Distinguishable com-object label: number, name, function, DPT and size — so objects that
-    share a channel name (e.g. several 'G: Schlafzimmer') can still be told apart by their function
-    ('Switch', 'Status', ...) in lists/combos."""
-    parts = [f"#{co.number}", co.name or "?"]
-    function = getattr(co, "function_text", "")
-    if function and function != co.name:
-        parts.append(function)
-    dpt = _dpt_label(co)
-    if dpt != "-":
-        parts.append(dpt)
-    if getattr(co, "object_size", ""):
-        parts.append(object_size_text(co.object_size))
-    return "  ".join(parts)
-
-
-def all_objects(devices: Iterable[Device]) -> list[tuple[str, int, ComObject]]:
-    """The visible objects of the ``devices`` with the device's address and name and its id,
-    devices in address order and objects by number."""
-    out: list[tuple[str, int, ComObject]] = []
-    for device in sorted(devices, key=lambda d: address_order(d.individual_address)):
-        label = device_label(device)
-        for co in sorted(device.get_visible_com_objects(), key=lambda c: c.number):
-            if co.db_id is not None:
-                out.append((label, device.node_id, co))
-    return out
-
-
 # The status color (see ``status_color``, None: dimmed) and glyph of each row status.
-_STATUS_STYLE: dict[str, tuple[str | None, str]] = {
-    "ready": ("success", "OK"),
-    "ambiguous": ("warning", "!"),
-    "incompatible": ("error", "x"),
-    "unmatched": (None, "-"),
+_STATUS_STYLE: dict[LinkStatus, tuple[str | None, str]] = {
+    LinkStatus.READY: ("success", "OK"),
+    LinkStatus.AMBIGUOUS: ("warning", "!"),
+    LinkStatus.INCOMPATIBLE: ("error", "x"),
+    LinkStatus.UNMATCHED: (None, "-"),
 }
 
 
-def _status_glyph(status: str) -> None:
+def _status_glyph(status: LinkStatus) -> None:
     """The glyph of a row's ``status`` in its color."""
-    kind, glyph = _STATUS_STYLE.get(status, _STATUS_STYLE["unmatched"])
+    kind, glyph = _STATUS_STYLE[status]
     if kind is None:
         imgui.text_disabled(glyph)
     else:
         imgui.text_colored(status_color(kind), glyph)
-
-
-def _status_of(
-    target_ga: int | None,
-    obj_major: int | None,
-    ga_major: int | None,
-    obj_minor: int | None = None,
-    ga_minor: int | None = None,
-) -> str:
-    """Status of a chosen target: unmatched (no target), incompatible (DPT major differs),
-    ambiguous (a DPT major is unknown, or both have a subtype and they differ, as a status
-    1.011 on a switching address 1.001), or ready (majors match)."""
-    if target_ga is None:
-        return "unmatched"
-    if obj_major is None or ga_major is None:
-        return "ambiguous"
-    if obj_major != ga_major:
-        return "incompatible"
-    if obj_minor is not None and ga_minor is not None and obj_minor != ga_minor:
-        return "ambiguous"
-    return "ready"
-
-
-def _dpt_label_from_token(token: str | None) -> str:
-    """Compact label of a group-address DPT token ('DPST-10-1' -> '10.1', 'DPT-1' -> '1'), as the
-    objects' DPT column shows it; empty when unknown."""
-    if not token:
-        return ""
-    parts = token.replace("DPST-", "").replace("DPT-", "").split("-")
-    return ".".join(parts) if all(part.isdigit() for part in parts) else ""
-
-
-def _dpt_major_from_token(token: str | None) -> int | None:
-    """Major number from a group-address DPT token ('DPST-1-1'/'DPT-1' -> 1); None if unknown."""
-    if not token:
-        return None
-    parts = token.replace("DPST-", "").replace("DPT-", "").split("-")
-    return int(parts[0]) if parts and parts[0].isdigit() else None
-
-
-def _dpt_minor_from_token(token: str | None) -> int | None:
-    """Subtype from a group-address DPT token ('DPST-1-11' -> 11); None without one."""
-    if not token or not token.startswith("DPST-"):
-        return None
-    parts = token.removeprefix("DPST-").split("-")
-    if len(parts) != 2 or not parts[1].isdigit():
-        return None
-    return int(parts[1])
-
-
-def _named_addresses(
-    gas: list[tuple[int, str, int | None]],
-) -> list[tuple[int, str, int | None]]:
-    """``gas`` with the words of each name instead of the name, without those that have none."""
-    return [(gid, words, gmaj) for gid, name, gmaj in gas if (words := _words(name))]
-
-
-def _named_in(name: str, text: str) -> bool:
-    """Whether the words ``text`` hold the address name ``name``, a short one as whole words."""
-    return name in text if len(name) >= 3 else f" {name} " in f" {text} "
-
-
-def autopair(
-    obj_name: str,
-    obj_major: int | None,
-    gas: list[tuple[int, str, int | None]],
-    *,
-    obj_minor: int | None = None,
-    ga_minors: dict[int, int | None] | None = None,
-) -> tuple[int | None, str]:
-    """Best existing group address for one object by name, constrained by DPT major.
-
-    ``gas`` is ``(ga_id, ga_name, ga_major)``, ``ga_minors`` their subtypes. Names compare by
-    their words (case, punctuation and spacing aside). Returns ``(ga_id, status)`` where status
-    is: ``ready`` (name match + compatible/known-equal DPT), ``ambiguous`` (matched but DPT
-    unknown on a side, or only a match of another subtype, as a status object 1.011 for a
-    switching address 1.001), ``incompatible`` (only wrong-major matches exist — not assigned,
-    must be fixed), or ``unmatched`` (no name match). Exact name wins over substring; among
-    compatible matches the object's own subtype wins; first match in order wins.
-    """
-    return _pair(obj_name, obj_major, obj_minor, _named_addresses(gas), ga_minors or {})
-
-
-def _pair(
-    obj_name: str,
-    obj_major: int | None,
-    obj_minor: int | None,
-    named: list[tuple[int, str, int | None]],
-    minors: dict[int, int | None],
-) -> tuple[int | None, str]:
-    """:func:`autopair` with the addresses of :func:`_named_addresses`, which many objects can
-    share."""
-    key = _words(obj_name)
-    if not key:
-        return None, "unmatched"
-    exact = [(gid, gmaj) for gid, low, gmaj in named if low == key]
-    # Substring matching only for names long enough to be meaningful (avoids "on"/"1" matching
-    # half the project); a shorter address name ("WC") has to be a word of the object's.
-    contains = (
-        [(gid, gmaj) for gid, low, gmaj in named if key in low or _named_in(low, key)]
-        if len(key) >= 3
-        else []
-    )
-    candidates = exact or contains
-    if not candidates:
-        return None, "unmatched"
-    if obj_major is None:
-        return candidates[0][0], "ambiguous"  # can't verify DPT
-    compatible = [gid for gid, gmaj in candidates if gmaj == obj_major]
-    if compatible and obj_minor is not None:
-        same = [gid for gid in compatible if minors.get(gid) == obj_minor]
-        unknown_minor = [gid for gid in compatible if minors.get(gid) is None]
-        if not same and not unknown_minor:
-            return compatible[
-                0
-            ], "ambiguous"  # only another subtype -> the user decides
-        compatible = same or unknown_minor
-    if len(compatible) == 1:
-        return compatible[0], "ready"
-    if len(compatible) > 1:
-        return compatible[0], "ambiguous"  # several equally valid targets -> confirm
-    unknown = [gid for gid, gmaj in candidates if gmaj is None]
-    if unknown:
-        return unknown[0], "ambiguous"
-    return None, "incompatible"  # only different-major matches -> block
-
-
-def sequential_targets(
-    existing: list[tuple[int, int]], start_value: int, count: int
-) -> list[int | None]:
-    """Assign the first ``count`` existing group addresses with value >= ``start_value``.
-
-    ``existing`` is ``(raw_value, ga_id)`` pairs (any order). Returns a list of ``count`` ga-ids
-    (``None`` once the existing addresses run out), taken in ascending raw-value order — so N
-    objects link to the next N existing addresses from a chosen start, no manual ordering needed.
-    """
-    ordered = sorted(v for v in existing if v[0] >= start_value)
-    ids = [ga_id for _value, ga_id in ordered]
-    return [ids[i] if i < len(ids) else None for i in range(count)]
-
-
-GA_MAX_VALUE = 65535  # a KNX group address is a 16-bit value; 0 (0/0/0) is reserved.
-
-
-def first_free_values(
-    used: set[int], start: int, count: int, *, limit: int = GA_MAX_VALUE
-) -> list[int]:
-    """The next ``count`` group-address raw values >= ``max(start, 1)``, skipping ``used`` and 0.
-
-    Mirrors the bulk linker's suggestion for object<->object links ("first available"
-    address). ``used`` is not mutated; already-suggested values are skipped so a batch never
-    proposes the same address twice. Never returns a value above ``limit`` (the 16-bit maximum):
-    if the address space is exhausted, fewer than ``count`` values are returned.
-    """
-    taken = set(used)
-    out: list[int] = []
-    value = max(start, 1)
-    while len(out) < count and value <= limit:
-        if value not in taken:
-            out.append(value)
-            taken.add(value)
-        value += 1
-    return out
-
-
-def match_by_name(name: str, existing: list[tuple[int, str]]) -> int | None:
-    """Pick the existing group address whose name best matches ``name`` (or ``None``).
-
-    Prefers a case-insensitive exact match, then a two-way substring containment. ``existing`` is
-    ``(ga_id, ga_name)`` pairs; the first best match in list order wins.
-    """
-    key = name.strip().lower()
-    if not key:
-        return None
-    contains: int | None = None
-    for ga_id, ga_name in existing:
-        low = ga_name.strip().lower()
-        if low == key:
-            return ga_id
-        if contains is None and (key in low or low in key):
-            contains = ga_id
-    return contains
 
 
 def _hint(text: str) -> None:
@@ -367,7 +132,7 @@ class _Row:
     co: ComObject
     target_ga: int | None = None
     target_co: ComObject | None = None
-    status: str = "unmatched"  # unmatched | ready | ambiguous | incompatible
+    status: LinkStatus = LinkStatus.UNMATCHED
     multiple_matches: bool = False
     ga_addr: str = (
         ""  # object<->object: per-pair GA address override (empty = suggested)
@@ -410,17 +175,6 @@ class _Row:
 class _LogEntry:
     time: str
     text: str
-
-
-@dataclass
-class _FlatGa:
-    ga_id: int
-    value: int
-    text: str
-    name: str
-    major: int | None = None
-    dpt: str = ""  # compact DPT label ('10.1'), empty when the address has none
-    minor: int | None = None  # its DPT subtype, None without one
 
 
 class MassLinkerPanel:
@@ -470,7 +224,8 @@ class MassLinkerPanel:
         self._range_note: tuple[dict[int, tuple[str, str]], str, bool] | None = None
         # The range tree last read, and the group addresses _flat_gas listed from it.
         self._flat_cache: (
-            tuple[list[GroupRangeInfo], list[_FlatGa], dict[int, _FlatGa]] | None
+            tuple[list[GroupRangeInfo], list[LinkAddress], dict[int, LinkAddress]]
+            | None
         ) = None
 
         # The objects of a row's device by their database id, with the list they come from.
@@ -614,16 +369,14 @@ class MassLinkerPanel:
         )  # keep statuses fresh + drop targets deleted meanwhile
 
         # Exception-first summary: the table is a confirmation, so surface the problem counts.
-        counts = {"ready": 0, "ambiguous": 0, "incompatible": 0, "unmatched": 0}
-        for r in self._rows1:
-            counts[r.status] = counts.get(r.status, 0) + 1
+        counts = Counter(row.status for row in self._rows1)
         if self._rows1:
             imgui.text_disabled(
                 S.ML_SUMMARY.format(
-                    ready=counts["ready"],
-                    amb=counts["ambiguous"],
-                    bad=counts["incompatible"],
-                    none=counts["unmatched"],
+                    ready=counts[LinkStatus.READY],
+                    amb=counts[LinkStatus.AMBIGUOUS],
+                    bad=counts[LinkStatus.INCOMPATIBLE],
+                    none=counts[LinkStatus.UNMATCHED],
                 )
             )
             _continue_row(_checkbox_width(S.ML_SHOW_PROBLEMS))
@@ -664,14 +417,16 @@ class MassLinkerPanel:
         linkable = [
             r
             for r in self._rows1
-            if r.target_ga in by_id and r.status != "incompatible"
+            if r.target_ga in by_id and r.status is not LinkStatus.INCOMPATIBLE
         ]
         imgui.begin_disabled(not linkable)
         if imgui.button(S.ML_LINK_ALL.format(count=len(linkable)), imgui.ImVec2(-1, 0)):
             self._do_link_ga_co(linkable)
         imgui.end_disabled()
 
-    def _render_ga_table(self, flat: list[_FlatGa], by_id: dict[int, _FlatGa]) -> None:
+    def _render_ga_table(
+        self, flat: list[LinkAddress], by_id: dict[int, LinkAddress]
+    ) -> None:
         if not self._rows1:
             _hint(S.ML_TABLE_EMPTY)
             return
@@ -699,7 +454,7 @@ class MassLinkerPanel:
         imgui.table_setup_column("##rm", imgui.TableColumnFlags_.width_fixed, px(26.0))
         data_table_headers()
         for i, row in enumerate(self._rows1):
-            if self._problems_only and row.status == "ready":
+            if self._problems_only and row.status is LinkStatus.READY:
                 continue
             imgui.table_next_row()
             imgui.table_set_column_index(0)
@@ -711,7 +466,7 @@ class MassLinkerPanel:
             imgui.table_set_column_index(2)
             imgui.text_unformatted(object_text(row.co))
             imgui.table_set_column_index(3)
-            imgui.text_disabled(_dpt_label(row.co))
+            imgui.text_disabled(dpt_label(row.co.dpt) or "-")
             imgui.table_set_column_index(4)
             self._target_ga_combo(row, flat, by_id)
             imgui.table_set_column_index(5)
@@ -720,7 +475,7 @@ class MassLinkerPanel:
         imgui.end_table()
 
     def _target_ga_combo(
-        self, row: _Row, flat: list[_FlatGa], by_id: dict[int, _FlatGa]
+        self, row: _Row, flat: list[LinkAddress], by_id: dict[int, LinkAddress]
     ) -> None:
         cur = by_id.get(row.target_ga) if row.target_ga is not None else None
         label = f"{cur.text}  {cur.name}" if cur else S.ML_TARGET_NONE
@@ -735,15 +490,15 @@ class MassLinkerPanel:
             flt = self._tgt_filter.strip().lower()
             if imgui.selectable(S.ML_TARGET_NONE, row.target_ga is None)[0]:
                 self._set_target(row, None, by_id, by_hand=True)
-            obj_major = _obj_major(row.co)
+            obj_major = row.co.dpt.major
             for g in flat:
                 if self._dpt_only:
                     # Same main type; an address without one takes the object's when linked.
-                    if None not in (obj_major, g.major) and g.major != obj_major:
+                    if obj_major and g.dpt.major and g.dpt.major != obj_major:
                         continue
                     text = f"{g.text}  {g.name}"
                 else:
-                    text = f"{g.text}  {g.name}  ({g.dpt or S.ML_GA_NO_DPT})"
+                    text = f"{g.text}  {g.name}  ({dpt_label(g.dpt) or S.ML_GA_NO_DPT})"
                 if flt and flt not in text.lower():
                     continue
                 if imgui.selectable(f"{text}##g{g.ga_id}", g.ga_id == row.target_ga)[0]:
@@ -754,7 +509,7 @@ class MassLinkerPanel:
     def _set_target(
         row: _Row,
         ga_id: int | None,
-        by_id: dict[int, _FlatGa],
+        by_id: dict[int, LinkAddress],
         *,
         by_hand: bool = False,
     ) -> None:
@@ -764,21 +519,14 @@ class MassLinkerPanel:
         MassLinkerPanel._refresh_target(row, by_id)
 
     @staticmethod
-    def _refresh_target(row: _Row, by_id: dict[int, _FlatGa]) -> None:
-        ga_id = row.target_ga
-        ga = by_id.get(ga_id) if ga_id is not None else None
-        row.status = _status_of(
-            ga_id,
-            _obj_major(row.co),
-            ga.major if ga is not None else None,
-            _obj_minor(row.co),
-            ga.minor if ga is not None else None,
-        )
+    def _refresh_target(row: _Row, by_id: dict[int, LinkAddress]) -> None:
+        ga = by_id.get(row.target_ga) if row.target_ga is not None else None
+        row.status = link_status(row.co, ga)
+        unread = ga is None and row.target_ga is not None  # the project is busy
+        if unread or (row.multiple_matches and row.status is LinkStatus.READY):
+            row.status = LinkStatus.AMBIGUOUS
 
-        if row.multiple_matches and row.status == "ready":
-            row.status = "ambiguous"
-
-    def _refresh_statuses(self, by_id: dict[int, _FlatGa]) -> None:
+    def _refresh_statuses(self, by_id: dict[int, LinkAddress]) -> None:
         """Recompute the status of assigned rows from the current tree; a target that was deleted
         meanwhile is cleared so it can't be linked to a dead id. Unassigned rows keep their status
         (unmatched/incompatible) from the last pairing until the user re-pairs.
@@ -797,33 +545,27 @@ class MassLinkerPanel:
             else:
                 self._refresh_target(row, by_id)
 
-    def _autopair_rows(self, flat: list[_FlatGa], *, only_empty: bool) -> None:
+    def _autopair_rows(self, flat: list[LinkAddress], *, only_empty: bool) -> None:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
         only rows without a target are (re)assigned unless ``only_empty`` is False, and of these not
         the ones the user chose no address for."""
-        # Split into words once for all rows, and only when a row is matched by name.
-        named: list[tuple[int, str, int | None]] | None = None
-        minors = {g.ga_id: g.minor for g in flat}
         by_id = {g.ga_id: g for g in flat}
+        rows: list[_Row] = []
         for row in self._rows1:
             if only_empty and (row.target_ga is not None or row.by_hand):
                 self._refresh_target(row, by_id)  # refresh status only
-                continue
-            if named is None:
-                named = _named_addresses([(g.ga_id, g.name, g.major) for g in flat])
-            ga_id, status = _pair(
-                _match_text(row.co),
-                _obj_major(row.co),
-                _obj_minor(row.co),
-                named,
-                minors,
-            )
-            self._set_target(row, ga_id, by_id)
+            else:
+                rows.append(row)
+        found = suggest_links([row.co for row in rows], flat)
+        for row, (address, status) in zip(rows, found, strict=True):
+            self._set_target(row, address.ga_id if address else None, by_id)
             # A compatible target can still be one of several equally good matches.
-            row.multiple_matches = status == "ambiguous" and row.status == "ready"
+            row.multiple_matches = (
+                status is LinkStatus.AMBIGUOUS and row.status is LinkStatus.READY
+            )
             row.status = status
 
-    def _match_all(self, flat: list[_FlatGa]) -> None:
+    def _match_all(self, flat: list[LinkAddress]) -> None:
         self._autopair_rows(flat, only_empty=False)
 
     def _sequential_start(self) -> int | None:
@@ -834,17 +576,10 @@ class MassLinkerPanel:
     def _typed_start(self, text: str, lowest: int) -> int | None:
         """The start address in ``text`` (``lowest`` when none is given), or None while it is no
         group address."""
-        from xknxeditor.proj.core.addressing import parse_ga
-
-        if not text.strip():
-            return lowest
-        try:
-            return parse_ga(text, self._group_style())
-        except ValueError:
-            return None
+        return start_value(text, lowest, self._group_style())
 
     def _assign_sequential(
-        self, flat: list[_FlatGa], by_id: dict[int, _FlatGa], start: int
+        self, flat: list[LinkAddress], by_id: dict[int, LinkAddress], start: int
     ) -> None:
         targets = sequential_targets(
             [(g.value, g.ga_id) for g in flat], start, len(self._rows1)
@@ -948,20 +683,13 @@ class MassLinkerPanel:
     def _find_free_range(self) -> None:
         """Put the start of the next gap with room for all rows that need an address into the
         start address, or tell why there is none."""
-        from xknxeditor.proj.core.addressing import (
-            format_ga,
-            free_block,
-            group_capacity,
-            in_same_group,
-        )
-
         style = self._group_style()
         start = self._typed_start(self._co_start, 1)
         if start is None:
             return
-        done = [self._is_done(row) for row in self._rows2]
-        count = len(self._rows_to_address(done))
-        used = {ga.value for ga in self._flat_gas()[0]} | self._typed_values(done)
+        pairs = self._pairs()
+        count = sum(pair.needs_address for pair in pairs)
+        used = {ga.value for ga in self._flat_gas()[0]} | typed_values(pairs, style)
         note = ""
         found = None
         if count > (limit := group_capacity(style)):
@@ -978,26 +706,18 @@ class MassLinkerPanel:
             (self._co_suggestions(), note, found is None) if note else None
         )
 
-    def _rows_to_address(self, done: list[bool]) -> list[int]:
-        """The rows that get a new group address and have none typed. ``done`` tells for each row
-        whether it is linked already."""
-        return [
-            i
-            for i, row in enumerate(self._rows2)
-            if row.target_co is not None and not done[i] and not row.ga_addr.strip()
-        ]
-
-    def _typed_values(self, done: list[bool]) -> set[int]:
-        """The group addresses typed in the rows that are not linked already."""
-        from xknxeditor.proj.core.addressing import parse_ga
-
-        style = self._group_style()
-        values: set[int] = set()
-        for row, is_done in zip(self._rows2, done, strict=True):
-            if not is_done and (typed := row.ga_addr.strip()):
-                with contextlib.suppress(ValueError, IndexError):
-                    values.add(parse_ga(typed, style))
-        return values
+    def _pairs(self) -> tuple[ObjectPair, ...]:
+        """The rows as the rules for their group addresses and names see them."""
+        return tuple(
+            ObjectPair(
+                source=row.co.name,
+                target=row.target_co.name if row.target_co is not None else None,
+                address=row.ga_addr,
+                name=row.ga_name,
+                linked=self._is_done(row),
+            )
+            for row in self._rows2
+        )
 
     def _shared(self, row: _Row) -> list[int]:
         """The ids of the group addresses both objects of the row are linked to. While the project
@@ -1021,9 +741,6 @@ class MassLinkerPanel:
         typed = row.ga_addr.strip()
         if typed in ("", row.linked_addr):
             return True
-
-        from xknxeditor.proj.core.addressing import parse_ga
-
         try:
             value = parse_ga(typed, self._group_style())
         except (ValueError, IndexError):
@@ -1057,87 +774,22 @@ class MassLinkerPanel:
         index, without the pairs that are linked already. Address = first free value from the
         (optional) start, none while that is no group address; name = the template. These are
         shown as editable defaults; a non-empty per-row override wins over the suggestion."""
-        from xknxeditor.proj.core.addressing import format_ga
-
-        style = self._group_style()
-        done = [self._is_done(row) for row in self._rows2]
-        rows = tuple(
-            (
-                is_done,
-                row.ga_addr,
-                row.ga_name,
-                row.co.name,
-                row.target_co.name if row.target_co is not None else None,
-            )
-            for row, is_done in zip(self._rows2, done, strict=True)
-        )
         # The tree read can temporarily return an empty list while the project is busy.
         # Compare the inputs actually read each frame, including in-place tree edits.
         addresses = tuple(
-            (ga.address, ga.name)
-            for ga in _iter_group_addresses(self._get_range_tree())
+            (ga.address, ga.name) for ga in iter_group_addresses(self._get_range_tree())
         )
-        inputs = (style, self._co_start, self._name_template, rows, addresses)
+        inputs = (
+            self._pairs(),
+            addresses,
+            self._co_start,
+            self._name_template,
+            self._group_style(),
+        )
         if self._suggestion_cache is not None and self._suggestion_cache[0] == inputs:
             return self._suggestion_cache[1]
 
-        # Manual overrides are reserved before suggesting values for any row.
-        used = {value for value, _ in addresses} | self._typed_values(done)
-        # Count existing GA names so generated names stay unique across the whole project (and the
-        # batch): a repeated base name gets a "(2)", "(3)", ... suffix.
-        name_counts: dict[str, int] = {}
-        for _, name in addresses:
-            key = name.strip().lower()
-            if key:
-                name_counts[key] = name_counts.get(key, 0) + 1
-        for row, is_done in zip(self._rows2, done, strict=True):
-            if is_done:
-                continue
-            if row.target_co is not None and (name := row.ga_name.strip()):
-                name_counts[name.lower()] = 1
-        # Not from the first address because of a typing error.
-        start = self._typed_start(self._co_start, 1)
-        paired = [i for i, r in enumerate(self._rows2) if r.target_co is not None]
-        # Only rows without a typed address need a suggested one; skipping the others means a
-        # typed override never "wastes" a free value and leaves a gap for the remaining rows.
-        need_addr = self._rows_to_address(done)
-        values = (
-            first_free_values(used, start, len(need_addr)) if start is not None else []
-        )
-        addr_by_row = {
-            i: format_ga(values[k], style)
-            for k, i in enumerate(need_addr)
-            if k < len(values)
-        }
-        out: dict[int, tuple[str, str]] = {}
-        for slot, i in enumerate(paired):
-            if done[i]:
-                continue  # keeps its number, so the others keep theirs
-            row = self._rows2[i]
-            assert row.target_co is not None
-            if row.ga_name.strip():
-                out[i] = (addr_by_row.get(i, ""), "")
-                continue
-            try:
-                base = (self._name_template or "{source}").format(
-                    source=row.co.name, target=row.target_co.name, n=slot + 1
-                )
-            except (KeyError, IndexError, ValueError, AttributeError, TypeError):
-                base = row.co.name or f"GA {slot + 1}"
-            base = base[:MAX_NAME]
-            # Make the name unique vs existing GAs AND earlier batch rows: suffix "(2)", "(3)",
-            # ... and skip any suffix that is itself already taken (e.g. an existing "Foo (2)").
-            if base.strip().lower() not in name_counts:
-                name = base
-            else:
-                n = 2
-                while _numbered(base, n).strip().lower() in name_counts:
-                    n += 1
-                name = _numbered(base, n)
-            name_counts[name.strip().lower()] = (
-                1  # reserve the chosen name for later rows
-            )
-            out[i] = (addr_by_row.get(i, ""), name)
+        out = suggest_pairs(*inputs)
         self._suggestion_cache = (inputs, out)
         return out
 
@@ -1179,7 +831,7 @@ class MassLinkerPanel:
             imgui.table_set_column_index(0)
             imgui.text_unformatted(row.label)
             imgui.table_set_column_index(1)
-            imgui.text_disabled(_dpt_label(row.co))
+            imgui.text_disabled(dpt_label(row.co.dpt) or "-")
             imgui.table_set_column_index(2)
             self._target_co_combo(row, candidates)
             sugg_addr, sugg_name = suggestions.get(i, ("", ""))
@@ -1257,7 +909,7 @@ class MassLinkerPanel:
         if imgui.is_item_hovered():
             imgui.set_tooltip(S.ML_MATCHING_DPT_OBJECT_TIP)
         flt = self._tgt_filter.strip().lower()
-        obj_major = _obj_major(row.co)
+        obj_major = row.co.dpt.major
         # One entry per line: a device header (no object) or an object under the last header, with
         # the device's name and id.
         entries: list[tuple[str, ComObject | None, str, int]] = []
@@ -1265,12 +917,8 @@ class MassLinkerPanel:
         for dev_label, node_id, co in candidates:
             if co.db_id == row.co.db_id:
                 continue  # can't link an object to itself
-            co_major = _obj_major(co)
-            if (
-                self._dpt_only
-                and None not in (obj_major, co_major)
-                and co_major != obj_major
-            ):
+            co_major = co.dpt.major
+            if self._dpt_only and obj_major and co_major and co_major != obj_major:
                 continue
             text = object_text(co)
             if flt and flt not in dev_label.lower() and flt not in text.lower():
@@ -1389,25 +1037,13 @@ class MassLinkerPanel:
         sending = next((a for a in links if a.is_sending), None)
         return (sending or links[0]).group_address_id
 
-    def _flat_gas(self) -> tuple[list[_FlatGa], dict[int, _FlatGa]]:
+    def _flat_gas(self) -> tuple[list[LinkAddress], dict[int, LinkAddress]]:
         """Every group address by its value, and by its id. Listed again only for another tree:
         the project makes a new one after each change and never edits the one it returned."""
         tree = self._get_range_tree()
         if self._flat_cache is not None and self._flat_cache[0] is tree:
             return self._flat_cache[1:]
-        out = [
-            _FlatGa(
-                ga.id,
-                ga.address,
-                ga.text,
-                ga.name,
-                _dpt_major_from_token(ga.datapoint_type),
-                _dpt_label_from_token(ga.datapoint_type),
-                _dpt_minor_from_token(ga.datapoint_type),
-            )
-            for ga in _iter_group_addresses(tree)
-        ]
-        out.sort(key=lambda g: g.value)
+        out = link_addresses(tree)
         by_id = {g.ga_id: g for g in out}
         self._flat_cache = (tree, out, by_id)
         return out, by_id
@@ -1554,13 +1190,14 @@ def _desc(text: str) -> None:
     imgui.spacing()
 
 
-def _status_tip(status: str) -> str:
+def _status_tip(status: LinkStatus) -> str:
     """What a row's status mark means."""
     return {
-        "ready": S.ML_STATUS_READY,
-        "ambiguous": S.ML_STATUS_AMBIGUOUS,
-        "incompatible": S.ML_STATUS_INCOMPATIBLE,
-    }.get(status, S.ML_STATUS_UNMATCHED)
+        LinkStatus.READY: S.ML_STATUS_READY,
+        LinkStatus.AMBIGUOUS: S.ML_STATUS_AMBIGUOUS,
+        LinkStatus.INCOMPATIBLE: S.ML_STATUS_INCOMPATIBLE,
+        LinkStatus.UNMATCHED: S.ML_STATUS_UNMATCHED,
+    }[status]
 
 
 def _remove_button(str_id: str) -> bool:
@@ -1628,12 +1265,6 @@ def _guide(intro: str, steps: list[str]) -> None:
         imgui.text_wrapped(step)
     imgui.pop_style_color()
     imgui.spacing()
-
-
-def _numbered(name: str, number: int) -> str:
-    """``name`` with a number to tell it from others, no longer than a name may be."""
-    suffix = f" ({number})"
-    return name[: MAX_NAME - len(suffix)] + suffix
 
 
 def _button_names() -> dict[str, str]:
