@@ -47,11 +47,13 @@ def _frame(
     selection: TextSelection,
     text: str = _TEXT,
     before: Callable[[], None] = lambda: None,
+    *,
+    width: float = 260,
 ) -> None:
     before()
     imgui.new_frame()
     imgui.set_next_window_pos(imgui.ImVec2(0, 0))
-    imgui.set_next_window_size(imgui.ImVec2(260, 400))
+    imgui.set_next_window_size(imgui.ImVec2(width, 400))
     imgui.begin("Help", None, imgui.WindowFlags_.no_saved_settings)
     render_markdown(text, selection=selection)
     imgui.end()
@@ -227,6 +229,38 @@ def test_ctrl_c_copies_the_selection_of_the_focused_pane(clipboard: list[str]) -
     _frame(selection, before=chord(imgui.Key.c, False))
     assert clipboard == [selection.selected_text()]
     assert clipboard[0].startswith("Title\nA paragraph")
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("width", [90.0, 160.0, 700.0])
+def test_another_width_keeps_a_selection_within_the_lines(width: float) -> None:
+    """Every part selected, then the text wrapped into other lines: drawn and copied without an
+    error, and nothing but the text."""
+    text = "Extraordinarily long words alternate with a few so so short ones in here."
+    selection = TextSelection("help")
+    _frame(selection, text)
+    places = [
+        (number, char)
+        for number, line in enumerate(_lines(selection))
+        for char in range(0, len(line.text) + 1, 3)
+    ]
+    assert places[-1][0] > 0
+    for start in places:
+        for stop in places:
+            selection._anchor, selection._focus = start, stop  # pyright: ignore[reportPrivateUsage]
+            _frame(selection, text, width=width)
+            assert selection.selected_text() in text
+
+
+@pytest.mark.usefixtures("context")
+def test_a_selection_over_everything_stays_when_the_lines_become_fewer() -> None:
+    text = "A paragraph long enough to wrap over more than one line of the pane."
+    selection = TextSelection("help")
+    _frame(selection, text, width=90)
+    selection.select_all()
+    _frame(selection, text, width=700)
+    assert len(_lines(selection)) == 1
+    assert selection.selected_text() == text
 
 
 @pytest.mark.usefixtures("context")

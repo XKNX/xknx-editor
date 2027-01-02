@@ -9,6 +9,7 @@ is drawn (:meth:`TextSelection.line`) and draws the selection behind it.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Hashable
 from dataclasses import dataclass, field
 
@@ -160,13 +161,18 @@ class TextSelection:
             self._focus = (len(self._lines) - 1, len(self._lines[-1].text))
 
     def _range(self) -> tuple[_Pos, _Pos] | None:
-        if self._anchor is None or self._focus is None or self._anchor == self._focus:
+        if self._anchor is None or self._focus is None or not self._lines:
             return None
-        start, stop = sorted((self._anchor, self._focus))
-        if start[0] >= len(self._lines):
-            return None
-        last = min(stop[0], len(self._lines) - 1)
-        return start, (last, min(stop[1], len(self._lines[last].text)))
+        # Another width wraps the text into other lines: both ends stay within those.
+        start, stop = sorted((self._within(self._anchor), self._within(self._focus)))
+        return (start, stop) if start != stop else None
+
+    def _within(self, pos: _Pos) -> _Pos:
+        """``pos``, or the nearest place before it that the lines drawn now have."""
+        number, char = pos
+        if number >= len(self._lines):
+            number, char = len(self._lines) - 1, sys.maxsize
+        return number, min(char, len(self._lines[number].text))
 
     def selected_text(self) -> str:
         """The text selected, its wrapped lines joined as the text was before it was wrapped."""
