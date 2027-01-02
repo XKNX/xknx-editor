@@ -349,17 +349,21 @@ class HealthService:
         """Current health findings, recomputed only when the project or the language changed; with
         ``late`` after an edit only once ``may_follow`` says so, for a view.
 
-        While a background task holds the project (opening it, a language switch rebuilding the
-        devices) its reads are empty placeholders, so the last findings stay until it is done. The
-        lock is held for all reads, so that no task starts between two of them: what is wrong
-        would be missing from the list until the next edit."""
+        While a background task holds the project (a language switch rebuilding the devices) its
+        reads are empty placeholders, so its last findings stay until it is done; none of them are
+        shown for another project that is being opened. The lock is held for all reads, so that no
+        task starts between two of them: what is wrong would be missing from the list until the
+        next edit."""
         lock = self._project.io_lock
         if not lock.acquire(blocking=False):
+            generation = getattr(self._project, "generation", None)
+            if self._cache_of is None or self._cache_of[0] != generation:
+                return []
             return self._cache or []
         try:
             key = (
                 self._project.revision,
-                id(self._project.devices),
+                getattr(self._project, "generation", None),
                 get_locale(),
                 self.external_senders(),
                 self.bus_writers()[0],

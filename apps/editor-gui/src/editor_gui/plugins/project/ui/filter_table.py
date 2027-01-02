@@ -48,7 +48,9 @@ class FilterTableDialog:
         self._dpt_names = dpt_names
         self._pending: int | None = None
         self._table: CouplerFilterTable | None = None
+        # The file dialog of an export, and the table it is for.
         self._save: file_dialogs.SaveFileDialog | None = None
+        self._save_table: CouplerFilterTable | None = None
         self._error = ""
 
     def open(self, node_id: int) -> None:
@@ -90,6 +92,7 @@ class FilterTableDialog:
             imgui.pop_text_wrap_pos()
         clicked = dialog_buttons(S.FILTER_TABLE_EXPORT, S.BTN_CLOSE)
         if clicked == 0:
+            self._save_table = table
             self._save = file_dialogs.save_file(
                 S.FILTER_TABLE_EXPORT,
                 default_path=f"filter-table-{table.device_address}.csv",
@@ -134,11 +137,11 @@ class FilterTableDialog:
         if self._save is None or not self._save.ready():
             return
         path = self._save.result()
-        self._save = None
-        if path and self._table is not None:
+        table, self._save, self._save_table = self._save_table, None, None
+        if path and table is not None:
             path = file_dialogs.with_extension(path, ".csv")
             try:
-                write_csv(path, _csv(self._table))
+                write_csv(path, _csv(table))
                 file_dialogs.saved(path)
                 self._error = ""
             except OSError as exc:

@@ -266,6 +266,7 @@ class ProjectPlugin(ParamEdits):
             read_memory=self.operations.queue_memory_read,
             generation=lambda: api.project.generation,
             tables=api.project.preview_tables,
+            get_session=lambda: api.project.download_generation,
         )
         self._preflight_result = PreflightResultWindow()
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
@@ -274,8 +275,10 @@ class ProjectPlugin(ParamEdits):
         # The device a certificate is asked for, while the dialog is open.
         self._certificate_device: Device | None = None
         self._certificate_target: DownloadTarget | None = None
+        # The project the dialog is open for.
+        self._certificate_session = api.project.download_generation
         self._certificate_dialog = DeviceCertificateDialog(
-            self._add_certificate, api.project.remove_device_certificate
+            self._add_certificate, self._remove_certificate
         )
         api.ask_device_certificate = self._ask_certificate_on_add
         self._secure_commissioning_dialog = SecureCommissioningDialog()
@@ -576,6 +579,7 @@ class ProjectPlugin(ParamEdits):
         self._group_address_import = GroupAddressImportDialog(
             api.project.import_group_addresses,
             api.project.import_group_addresses_again,
+            get_session=lambda: api.project.download_generation,
         )
         self._group_addresses_panel = GroupAddressesPanel(
             get_range_tree=api.project.get_group_range_tree,
@@ -805,6 +809,7 @@ class ProjectPlugin(ParamEdits):
             get_entries=self._get_history_entries,
             get_cursor=lambda: api.project.cursor,
             on_jump_to=self._handle_jump_to,
+            get_session=lambda: api.project.download_generation,
         )
 
         self._mass_linker_panel = MassLinkerPanel(
@@ -2774,9 +2779,11 @@ class ProjectPlugin(ParamEdits):
     ) -> None:
         """The certificate dialog for ``device``, with the certificate the project holds for it."""
         # The certificate is only stored for this device of this project.
-        self._certificate_target = target or DownloadTarget.capture(
-            self._api.project, device
-        )
+        target = target or DownloadTarget.capture(self._api.project, device)
+        self._certificate_session = self._api.project.download_generation
+        if target.generation != self._certificate_session:
+            return  # asked for when a download failed, and another project opened meanwhile
+        self._certificate_target = target
         self._certificate_device = device
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         serial, key_in_use = self._api.project.device_certificate_state(device)
@@ -2810,7 +2817,8 @@ class ProjectPlugin(ParamEdits):
 
     def _add_project_certificate(self) -> None:
         """ "Add Device Certificate…" from the project's certificate list (no device chosen)."""
-        self._certificate_device = None
+        self._certificate_device = self._certificate_target = None
+        self._certificate_session = self._api.project.download_generation
         self._certificate_dialog.open(S.PROJECT_CERTIFICATES_TITLE)
 
     def _ask_certificate_for(self, device: "Device") -> None:
@@ -2988,12 +2996,22 @@ class ProjectPlugin(ParamEdits):
             for ref_id, ga_id in assignments
         ]
 
+    def _remove_certificate(self, serial: bytes) -> bool:
+        """Remove the certificate the dialog shows, only from the project it was opened for."""
+        project = self._api.project
+        if self._certificate_session != project.download_generation:
+            self._api.tell_refused(S.PROJECT_CHANGED_MEANWHILE)
+            return False
+        return project.remove_device_certificate(serial)
+
     def _add_certificate(self, code: str) -> str | None:
         """Store the entered FDSK for the device it was asked for; an error message otherwise.
         A device without a serial number takes the one of the certificate."""
         from xknxeditor.proj import ProjectPasswordRequired
         from xknxeditor.proj.core.fdsk import InvalidFdskError, parse_fdsk
 
+        if self._certificate_session != self._api.project.download_generation:
+            return S.PROJECT_CHANGED_MEANWHILE
         device = self._certificate_device
         try:
             fdsk = parse_fdsk(code)
@@ -3310,6 +3328,9 @@ class ProjectPlugin(ParamEdits):
             self._update_loss_dialog.cancel()
             self._update_results_dialog.cancel()
             self._parameter_reset_dialog.cancel()
+            self._read_device_dialog.cancel()
+            self._certificate_dialog.cancel()
+            self._secure_commissioning_dialog.cancel()
         self._group_address_import.render()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()

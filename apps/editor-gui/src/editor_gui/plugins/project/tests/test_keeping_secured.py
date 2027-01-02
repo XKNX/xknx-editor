@@ -629,6 +629,7 @@ def certificates(proj: ProjectService) -> Any:
     operations: Any = OperationsService.__new__(OperationsService)
     operations._api = plugin._api
     plugin.operations = operations
+    plugin._certificate_session = plugin._api.project.download_generation
     plugin._certificate_device = proj.devices[0]
     plugin._certificate_target = None
     return plugin
@@ -677,6 +678,7 @@ def test_the_certificate_of_another_device_is_refused(
     assert certificates._add_certificate(_FDSK.label) is None
     cursor, serials = proj.cursor, _serials(proj)
     # The second device has no serial number: it does not get that of the first one.
+    certificates._certificate_session = certificates._api.project.download_generation
     certificates._certificate_device = second
     owner = f"{first.individual_address} {first.name}"
     assert certificates._add_certificate(
@@ -732,6 +734,9 @@ def test_a_certificate_added_twice_is_there_once(
     assert certificates._add_certificate(_FDSK.label) is None
     replaced = Fdsk(_SERIAL, bytes(16))
     for code, key in ((_FDSK, _FDSK.key), (replaced, bytes(16))):
+        certificates._certificate_session = (
+            certificates._api.project.download_generation
+        )
         certificates._certificate_device = device
         assert certificates._add_certificate(code.label) is None
         assert len(proj.device_certificate_list()) == 1

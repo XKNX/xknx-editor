@@ -5748,6 +5748,9 @@ msgstr "Зміна видалить ці зв’язки групових адр
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Панель тим часом змінилася. Спробуйте ще раз."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Проєкт тим часом змінився. Спробуйте ще раз."
+
 msgid "There was nothing to repair."
 msgstr "Не було чого виправляти."
 

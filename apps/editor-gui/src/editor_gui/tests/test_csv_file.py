@@ -115,7 +115,7 @@ def _health(names: list[str], path: Path) -> list[list[str]]:
 
 def _filter_table(names: list[str], path: Path) -> list[list[str]]:
     dialog = FilterTableDialog(lambda _node: None)
-    dialog._table = CouplerFilterTable(
+    dialog._save_table = CouplerFilterTable(
         "1.1.0",
         "Coupler",
         [

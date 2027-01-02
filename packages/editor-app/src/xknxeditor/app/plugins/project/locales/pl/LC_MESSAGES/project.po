@@ -5748,6 +5748,9 @@ msgstr "Zmiana usunie te powiązania adresów grupowych. Polecenie Cofnij je prz
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panel zmienił się w międzyczasie. Spróbuj ponownie."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekt zmienił się w międzyczasie. Spróbuj ponownie."
+
 msgid "There was nothing to repair."
 msgstr "Nie było nic do naprawienia."
 

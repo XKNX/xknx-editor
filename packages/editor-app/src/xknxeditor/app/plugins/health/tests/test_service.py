@@ -278,3 +278,15 @@ def test_failed_health_read_restores_worker_language(
             ).findings()
     assert before == S.HEALTH_NO_DPT
     assert len(snapshot.findings()) == 1
+
+
+def test_another_project_never_shows_the_findings_of_the_one_before() -> None:
+    """Also with the same revision, and a list of devices at the same place in memory."""
+    project = cast(Any, _Project(group_addresses=[_Ga(1, "1/1/1", "Light")]))
+    project.generation = 1
+    service = HealthService(project)
+    assert len(service.findings()) == 1
+    project.generation, project.loading = 2, True
+    assert service.findings() == []
+    project.loading, project.group_addresses = False, []
+    assert service.findings() == []

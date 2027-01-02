@@ -5700,6 +5700,9 @@ msgstr "A módosítás eltávolítja ezeket a csoportcím-kapcsolatokat. A Vissz
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "A panel időközben megváltozott. Próbálja újra."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "A projekt időközben megváltozott. Próbálja újra."
+
 msgid "There was nothing to repair."
 msgstr "Nem volt mit javítani."
 

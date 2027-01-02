@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from imgui_bundle import imgui
@@ -127,3 +129,36 @@ def test_the_file_keeps_the_text_of_a_type_xknx_does_not_know() -> None:
     entry = FilterTableEntry(0x0A03, "1/2/3", "Fan", "DPST-20-111")
     text = filter_table._csv(CouplerFilterTable("1.1.0", "Coupler", [entry]))  # pyright: ignore[reportPrivateUsage]
     assert "20.111 DPT 20.111" in text
+
+
+@pytest.mark.usefixtures("context")
+def test_an_export_has_the_table_it_was_started_for(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Another coupler's table is opened before the file is chosen."""
+    tables = {
+        1: CouplerFilterTable("1.1.0", "First", _entries("Hall")[:1]),
+        2: CouplerFilterTable("1.2.0", "Second", _entries("Cellar")[:1]),
+    }
+    path = tmp_path / "filter-table-1.1.0.csv"
+    chosen: list[str] = []
+    asked = SimpleNamespace(ready=lambda: bool(chosen), result=lambda: chosen[0])
+    monkeypatch.setattr(filter_table.file_dialogs, "save_file", lambda *_a, **_k: asked)
+    clicks = [0]
+    monkeypatch.setattr(
+        filter_table, "dialog_buttons", lambda *_a: clicks.pop() if clicks else None
+    )
+    dialog = FilterTableDialog(tables.get)
+
+    def frame() -> None:
+        imgui.new_frame()
+        dialog.render()
+        imgui.end_frame()
+
+    dialog.open(1)
+    frame()
+    dialog.open(2)
+    chosen.append(str(path))
+    frame()
+    text = path.read_text("utf-8-sig")
+    assert "Hall 0" in text and "Cellar" not in text

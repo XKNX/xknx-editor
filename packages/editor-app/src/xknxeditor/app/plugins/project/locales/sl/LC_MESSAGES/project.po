@@ -5850,6 +5850,9 @@ msgstr "Sprememba odstrani te povezave skupinskih naslovov. Razveljavi jih obnov
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Plošča se je medtem spremenila. Poskusite znova."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekt se je medtem spremenil. Poskusite znova."
+
 msgid "There was nothing to repair."
 msgstr "Ničesar ni bilo treba popraviti."
 

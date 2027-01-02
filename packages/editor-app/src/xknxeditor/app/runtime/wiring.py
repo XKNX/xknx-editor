@@ -121,6 +121,13 @@ def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
         going_on=lambda: service.going_on(MonitorKind.GROUP),
     )
     api.project.subscribe("closing", service.clear_address_filters)
+
+    def forget_values() -> None:
+        # The next project would show them with its own data types.
+        if not api.project.saving_as:
+            service.forget_values()
+
+    api.project.subscribe("closing", forget_values)
     # Not with the keys of a project that is no longer open.
     api.project.subscribe("closing", keys.forget)
     connection.add_raw_cemi_listener(service.on_raw_cemi)

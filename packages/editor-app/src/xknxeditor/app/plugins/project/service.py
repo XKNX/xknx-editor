@@ -996,6 +996,12 @@ class ProjectService(
         return self._download_generation if saved is None else saved
 
     @property
+    def saving_as(self) -> bool:
+        """Save As is closing the project's file to go on with the new one: what hears ``closing``
+        keeps what belongs to the project."""
+        return self._saved_session is not None
+
+    @property
     def path(self) -> Path | None:
         """The user-facing project location (the "home"; may be on a network share). Use this for
         display, recents and dialogs. To READ the live SQLite file, use :attr:`working_path`."""

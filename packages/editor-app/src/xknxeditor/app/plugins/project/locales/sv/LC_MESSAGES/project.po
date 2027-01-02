@@ -5673,6 +5673,9 @@ msgstr "Ändringen tar bort dessa gruppadresslänkar. Ångra återställer dem."
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panelen har ändrats under tiden. Försök igen."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projektet har ändrats under tiden. Försök igen."
+
 msgid "There was nothing to repair."
 msgstr "Det fanns inget att reparera."
 

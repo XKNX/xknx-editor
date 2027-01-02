@@ -5706,6 +5706,9 @@ msgstr "De wijziging verwijdert deze groepsadreskoppelingen. Ongedaan maken hers
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Het paneel is intussen gewijzigd. Probeer het opnieuw."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Het project is intussen gewijzigd. Probeer het opnieuw."
+
 msgid "There was nothing to repair."
 msgstr "Er was niets te repareren."
 

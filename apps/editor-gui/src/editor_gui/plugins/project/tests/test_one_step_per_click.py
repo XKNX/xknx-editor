@@ -151,6 +151,7 @@ def test_a_certificate_with_its_serial_number_is_one_step(proj: ProjectService) 
     operations._api = plugin._api  # pyright: ignore[reportPrivateUsage]
     owner: Any = plugin
     owner.operations = operations
+    owner._certificate_session = owner._api.project.download_generation
     owner._certificate_device = _device(proj)
     owner._certificate_target = None
 

@@ -189,6 +189,8 @@ class BegDaliPanel:
     def __init__(self) -> None:
         self._summary: BegSummary | None = None
         self._view: View | None = None
+        # The project the rest is of: the devices are numbered from 1 in every one.
+        self._session: int | None = None
         # The DALI device shown below the list, by gateway.
         self._selected: dict[int, int] = {}
         self._error = ""
@@ -196,6 +198,12 @@ class BegDaliPanel:
         self._buffers: dict[str, str] = {}
 
     def render(self, device: Device, project: ProjectService) -> None:
+        session = project.download_generation
+        if self._session not in (None, session):
+            self._selected.clear()
+            self._buffers.clear()
+            self._error = ""
+        self._session = session
         try:
             summary = project.beg_dali(device.node_id)
         except ValueError as exc:
@@ -204,7 +212,8 @@ class BegDaliPanel:
         # The summary is shared until the next change, so the texts are made once for it.
         if summary is not self._summary or self._view is None:
             self._summary, self._view = summary, view_of(summary)
-        imgui.push_id(f"beg_dali_{device.node_id}")
+        # imgui keeps the text being typed by the field's id.
+        imgui.push_id(f"beg_dali_{session}_{device.node_id}")
         try:
             self._render(self._view, device.node_id, project)
         finally:

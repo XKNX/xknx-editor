@@ -5754,6 +5754,9 @@ msgstr "La modification supprime ces liaisons d’adresses de groupe. Annuler le
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Le panneau a changé entre-temps. Veuillez réessayer."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Le projet a changé entre-temps. Veuillez réessayer."
+
 msgid "There was nothing to repair."
 msgstr "Il n'y avait rien à réparer."
 

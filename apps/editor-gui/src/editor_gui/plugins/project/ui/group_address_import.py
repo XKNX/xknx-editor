@@ -20,6 +20,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from editor_gui.widgets.project_session import GetSession, one_session
 from xknxeditor.app.plugins.health.type_sizes import size_mismatch_text
 from xknxeditor.app.plugins.project.code_page import (
     ANSI_CODE_PAGES,
@@ -45,13 +46,20 @@ _RENAMED_LIMIT = 5
 class GroupAddressImportDialog:
     """``on_import`` imports a file into the open project, with the encoding given or an assumed
     one, and ``on_import_again`` the one just imported with another encoding, in place of that
-    import. Without them only what a new project gave is shown."""
+    import. Without them only what a new project gave is shown. In another ``get_session`` no file
+    chosen for the project before is imported, and the result of its import closes."""
 
     def __init__(
         self,
         on_import: Callable[[Path, str | None], GroupAddressImport] | None = None,
         on_import_again: Callable[[Path, str], GroupAddressImport] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._get_session = get_session
+        # The project the file dialog was opened for, and the one the result shown is an import
+        # into (None for that of a new project).
+        self._asked_in = get_session()
+        self._result_of: int | None = None
         self._on_import = on_import
         self._on_import_again = on_import_again
         self._file_dialog: file_dialogs.OpenFileDialog | None = None
@@ -82,6 +90,7 @@ class GroupAddressImportDialog:
     def start(self) -> None:
         """Ask for a group address file and import it into the open project."""
         if self._file_dialog is None:
+            self._asked_in = self._get_session()
             self._file_dialog = file_dialogs.open_file(
                 S.GA_IMPORT_TITLE,
                 "",
@@ -94,19 +103,29 @@ class GroupAddressImportDialog:
         # opened in place of the result only delays it: it is shown until it is closed with OK.
         if closed_by_error(S.GA_IMPORT_TITLE):
             self.accept()
+        if self._outdated():
+            self._open_result = False
         if self._open_result and not imgui.is_popup_open(
             "", imgui.PopupFlags_.any_popup
         ):
             imgui.open_popup(S.GA_IMPORT_TITLE)
         self._render_result()
 
+    def _outdated(self) -> bool:
+        """Whether the result is that of an import into a project no longer open."""
+        return self._result_of is not None and self._result_of != self._get_session()
+
     def _poll(self) -> None:
         dialog = self._file_dialog
         if dialog is None or not dialog.ready():
             return
         self._file_dialog = None
-        if paths := dialog.result():
+        if not (paths := dialog.result()):
+            return
+        if self._asked_in == self._get_session():
             self.import_file(Path(paths[0]))
+        else:
+            self._show(S.PROJECT_CHANGED_MEANWHILE, None)
 
     def import_file(self, path: Path) -> None:
         """Import ``path`` into the open project and show what it gave."""
@@ -119,6 +138,7 @@ class GroupAddressImportDialog:
             code_page,
             functools.partial(self._import_again, path, imported),
             sample=sample,
+            result_of=self._get_session(),
         )
 
     def _import_again(self, path: Path, imported: bool, encoding: str) -> None:
@@ -138,6 +158,7 @@ class GroupAddressImportDialog:
             code_page,
             functools.partial(self._import_again, path, imported or succeeded),
             sample=sample,
+            result_of=self._get_session(),
         )
 
     def _show_kept(self, reason: str) -> None:
@@ -149,6 +170,7 @@ class GroupAddressImportDialog:
             self._read_again,
             self._on_accepted,
             sample=self._sample,
+            result_of=self._result_of,
         )
 
     def show_new_project(
@@ -193,8 +215,10 @@ class GroupAddressImportDialog:
         on_accepted: Callable[[], None] | None = None,
         *,
         sample: str | None = None,
+        result_of: int | None = None,
     ) -> None:
         self._message = message
+        self._result_of = result_of
         self._sample = sample
         self._read_again = read_again
         self._code_page = code_page if read_again is not None else None
@@ -209,11 +233,15 @@ class GroupAddressImportDialog:
 
     def choose_code_page(self, code_page: str) -> None:
         """Read the file again with ``code_page``."""
-        if self._read_again is not None:
+        if self._read_again is not None and not self._outdated():
             self._read_again(code_page)
 
     def _render_result(self) -> None:
         if not begin_dialog(S.GA_IMPORT_TITLE, width=QUESTION_WIDTH):
+            return
+        if self._outdated():
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.text_wrapped(self._message)
         chosen: str | None = None

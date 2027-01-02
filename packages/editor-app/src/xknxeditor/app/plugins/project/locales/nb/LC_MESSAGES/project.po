@@ -5673,6 +5673,9 @@ msgstr "Endringen fjerner disse gruppeadressekoblingene. Angre gjenoppretter dem
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panelet er endret i mellomtiden. Prøv igjen."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Prosjektet er endret i mellomtiden. Prøv igjen."
+
 msgid "There was nothing to repair."
 msgstr "Det var ingenting å reparere."
 

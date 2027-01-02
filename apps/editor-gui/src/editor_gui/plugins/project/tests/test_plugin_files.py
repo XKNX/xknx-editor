@@ -7,13 +7,17 @@ import threading
 from collections.abc import Iterator
 from contextlib import nullcontext
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.plugin_files import ButtonRows, PluginFilesPanel
+from editor_gui.plugins.project.ui.plugin_files import (
+    ButtonRows,
+    PluginFilesPanel,
+    _Missing,
+)  # pyright: ignore[reportPrivateUsage]
 
 _DEVICE: Any = SimpleNamespace(node_id=4)
 _PROJECT: Any = SimpleNamespace(generation=2)
@@ -225,7 +229,7 @@ def test_the_missing_group_addresses_question_ends_with_its_project(
     context: None,
 ) -> None:
     panel = PluginFilesPanel()
-    panel._missing = ((2, 4), b"file", "message")
+    panel._missing = _Missing((2, 4), 1, b"file", "message")
     panel.render_missing_group_addresses(  # type: ignore[arg-type]
         SimpleNamespace(node_id=4),
         SimpleNamespace(generation=3),
@@ -238,7 +242,7 @@ def test_import_without_links_is_offered_only_where_the_provider_can(
     context: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     panel = PluginFilesPanel()
-    panel._missing = ((2, 4), b"file", "message")
+    panel._missing = _Missing((2, 4), 1, b"file", "message")
     buttons: list[str] = []
     monkeypatch.setattr(imgui, "button", lambda text, *a: buttons.append(text) or False)
     lines: list[str] = []
@@ -247,7 +251,7 @@ def test_import_without_links_is_offered_only_where_the_provider_can(
     imgui.begin("Files")
     panel.render_missing_group_addresses(  # type: ignore[arg-type]
         SimpleNamespace(node_id=4),
-        SimpleNamespace(generation=2),
+        SimpleNamespace(generation=2, revision=1),
         SimpleNamespace(import_without_links=False),
     )
     imgui.end()
@@ -257,3 +261,77 @@ def test_import_without_links_is_offered_only_where_the_provider_can(
         S.PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES.format(message="message")
     ]
     assert panel._missing is not None
+
+
+def test_an_edit_ends_the_question_about_missing_group_addresses(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The file would replace the edit. The message stays until the next import."""
+    from xknxeditor.app.plugins.project.service import MissingGroupAddresses
+
+    calls: list[str] = []
+
+    def import_plugin_project(*_args: Any, group_addresses: str) -> None:
+        calls.append(group_addresses)
+        raise MissingGroupAddresses("1/2/3", [0x0A03])
+
+    project: Any = SimpleNamespace(
+        generation=2,
+        revision=1,
+        refuse_removed_links=nullcontext,
+        find_device_by_node_id=lambda _n: _DEVICE,
+        import_plugin_project=import_plugin_project,
+    )
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lines.append)
+    monkeypatch.setattr(imgui, "button", lambda *_a: True)
+    panel = PluginFilesPanel()
+
+    def frame() -> list[str]:
+        lines.clear()
+        imgui.new_frame()
+        imgui.begin("Files")
+        panel.render_missing_group_addresses(
+            _DEVICE, project, cast(Any, SimpleNamespace(import_without_links=True))
+        )
+        panel.render_question(_DEVICE, project)
+        imgui.end()
+        imgui.end_frame()
+        return list(lines)
+
+    panel._import_project(project, (2, 4), b"file")
+    project.revision += 1
+    assert frame() == frame() == [S.PROJECT_CHANGED_MEANWHILE]
+    assert calls == ["link"]
+    panel._import_project(project, (2, 4), b"file")
+    assert S.PROJECT_CHANGED_MEANWHILE not in frame()
+    # Another project knows nothing of it.
+    panel._missing = _Missing((2, 4), 1, b"file", "message")
+    project.generation += 1
+    assert frame() == []
+
+
+def test_an_edit_ends_the_question_about_links_with_a_message(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.ui.plugin_changes import LinksQuestion
+
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lines.append)
+    question = LinksQuestion()
+    refused = cast(Any, SimpleNamespace(links=[]))
+
+    def frame(stamp: tuple[int, int]) -> list[str]:
+        lines.clear()
+        imgui.new_frame()
+        imgui.begin("Question")
+        assert question.render(4, stamp) is None
+        imgui.end()
+        imgui.end_frame()
+        return list(lines)
+
+    question.ask(4, (2, 1), refused, lambda: pytest.fail("called"))
+    assert frame((2, 1)) == [S.SMARTTOUCH_REMOVES_LINKS]
+    assert frame((2, 2)) == frame((2, 3)) == [S.PROJECT_CHANGED_MEANWHILE]
+    question.ask(4, (2, 3), refused, lambda: pytest.fail("called"))
+    assert frame((3, 0)) == []

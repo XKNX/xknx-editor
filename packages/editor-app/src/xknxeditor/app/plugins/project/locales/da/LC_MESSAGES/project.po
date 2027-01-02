@@ -5673,6 +5673,9 @@ msgstr "Ændringen fjerner disse gruppeadresseforbindelser. Fortryd gendanner de
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panelet er blevet ændret i mellemtiden. Prøv igen."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projektet er blevet ændret i mellemtiden. Prøv igen."
+
 msgid "There was nothing to repair."
 msgstr "Der var intet at reparere."
 

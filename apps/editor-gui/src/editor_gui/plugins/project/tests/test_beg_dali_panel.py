@@ -421,3 +421,27 @@ def test_values_are_shown_with_their_units_and_labels_in_title_case(
 
     drawn = _sensor_drawn(proj, node_id, monkeypatch)
     assert {"2500Lux", "Target Group", "Basic Settings"} <= set(drawn.texts)
+
+
+def test_nothing_typed_or_selected_reaches_another_project(configured, monkeypatch):
+    proj, node_id = configured
+    Drawn(monkeypatch)
+    panel = BegDaliPanel()
+    _select(panel, node_id, 1)
+    draw(panel, proj, node_id)
+    panel._error = "refused"
+    ids: list[object] = []
+    push_id = imgui.push_id
+    monkeypatch.setattr(imgui, "push_id", lambda key: (ids.append(key), push_id(key)))
+    draw(panel, proj, node_id)
+    assert panel._selected == {node_id: 1} and panel._error
+
+    # The same file again counts as another project: it may have been changed.
+    first = ids[0]
+    ids.clear()
+    panel._buffers["left over"] = "typed"
+    proj.open(proj.path)
+    draw(panel, proj, node_id)
+    assert not panel._selected and not panel._error and not panel._buffers
+    # The id imgui keeps the text being typed by.
+    assert ids[0] != first

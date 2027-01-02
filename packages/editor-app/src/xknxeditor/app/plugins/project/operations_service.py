@@ -1296,7 +1296,13 @@ class OperationsService:
         from xknxeditor.download.timeouts import confirmation_timed_out
 
         if isinstance(error, DeviceCertificateRequired):
-            device = self._api.project.find_device_by_node_id(item.node_id)
+            project = self._api.project
+            # Another project may be open by now: its device of this number is another one.
+            device = (
+                project.find_device_by_node_id(item.node_id)
+                if item.generation == project.download_generation
+                else None
+            )
             if (
                 device is not None
                 and item.origin is None
@@ -1327,7 +1333,7 @@ class OperationsService:
             there = isinstance(error, AddressInUseError)
             return _no_response_hint(item, None if there else S.NO_RESPONSE_HINT)
         mismatch = compare_mismatch(error)
-        if mismatch is None:
+        if mismatch is None or item.generation != self._api.project.download_generation:
             return None
         devices = [d for d in self._api.project.devices if d.node_id != item.node_id]
         matches = matching_devices(mismatch, devices)

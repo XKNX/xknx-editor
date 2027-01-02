@@ -1,6 +1,6 @@
 # Health
 
-**Health** (`health/`, RightSpace): actionable checks via `HealthService`. The findings are cached by revision, device list, language, and what Home Assistant and the Group Monitor tell of senders; while a background task holds the project, the last ones stay.
+**Health** (`health/`, RightSpace): actionable checks via `HealthService`. The findings are cached by project generation and revision, language, and what Home Assistant and the Group Monitor tell of senders; while a background task holds the project, the last ones stay.
 
 Every `Finding` has a `check` id (`CHECKS`), the list is grouped by it (large groups start closed).
 

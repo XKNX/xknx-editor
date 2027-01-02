@@ -44,6 +44,11 @@ class SecureCommissioningDialog:
         self._confirm = confirm
         self._open_requested = True
 
+    def cancel(self) -> None:
+        """Forget the question: another project is open."""
+        self._confirm = None
+        self._open_requested = False
+
     def render(self) -> None:
         title = (
             S.SECURE_TUNNELLING_OFF_TITLE
@@ -55,6 +60,10 @@ class SecureCommissioningDialog:
             self._open_requested = False
             imgui.open_popup(popup)
         if not begin_dialog(popup, width=520.0):
+            return
+        if self._confirm is None:
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.text(self._device_label)
         imgui.spacing()
