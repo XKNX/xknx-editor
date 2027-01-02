@@ -6,12 +6,15 @@ from __future__ import annotations
 from concurrent.futures import Future
 from contextlib import nullcontext
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.operations_service import (
+    OperationsService,
+    StartedDownload,
+)
 from xknxeditor.app.plugins.project.program_queue import DownloadTarget
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.scope import DownloadScope
@@ -50,8 +53,8 @@ def _recorded(
     )
     plugin._group_communication_for = lambda d: None
     recorded: list[tuple[int, str, object]] = []
-    plugin._record_commissioning = lambda node_id, scope, result, **kwargs: (
-        recorded.append((node_id, scope, result.serial_number))
+    plugin._record_commissioning = lambda item, started, result: recorded.append(
+        (item.node_id, started.scope, result.serial_number)
     )
     item = SimpleNamespace(
         script=None,
@@ -218,11 +221,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
 
     def start(item: QueueItem) -> Future[Any]:
         item.finish_download = lambda done: plugin._record_commissioning(
-            7,
-            "full",
-            done.result(),
-            target=target,
-            ip_secure=object(),
+            item, StartedDownload("full", ip_secure=cast(Any, object())), done.result()
         )
         return bus
 
@@ -233,6 +232,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
         for switched in (False, True):
             bus = Future()
             item = QueueItem(7, "1.0.58", "IP", DownloadScope.FULL, ended=Future())
+            item.download_target = target
             queue.enqueue(item)
             worker.submit(lock.acquire).result()
             try:

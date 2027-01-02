@@ -19,7 +19,10 @@ from xknxeditor.app.plugins.connection.service import (
     ConnectionService,
     DeviceCertificateRequired,
 )
-from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.operations_service import (
+    OperationsService,
+    StartedDownload,
+)
 from xknxeditor.app.plugins.project.program_queue import DownloadTarget, QueueItem
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.download.download import DownloadResult
@@ -67,13 +70,14 @@ class _Bench:
         keys = self.project.device_keys(self.device)
         assert keys is not None
         self.operations._record_commissioning(
-            self.device.node_id,
-            "full",
+            SimpleNamespace(
+                node_id=self.device.node_id,
+                download_target=SimpleNamespace(matches=lambda _project: True),
+            ),
+            StartedDownload("full", tool_key=keys.tool_key),
             DownloadResult(
                 serial_number=device.serial_number, secured=True, tool_key_loaded=True
             ),
-            target=SimpleNamespace(matches=lambda project: True),
-            tool_key=keys.tool_key,
         )
 
     def session_keys(self) -> tuple[bytes, ...]:

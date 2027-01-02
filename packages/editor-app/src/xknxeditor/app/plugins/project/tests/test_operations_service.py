@@ -115,6 +115,32 @@ def test_the_filter_table_recorded_is_the_one_written() -> None:
     assert recorded["filter_table"] == b"written"
 
 
+@pytest.mark.parametrize("secured", [True, False])
+def test_what_a_download_was_started_with_is_recorded_at_its_end(secured: bool) -> None:
+    service, project, connection = _setup()
+    (device,) = project.devices
+    project.download_parts.return_value = PartialDownload(
+        DownloadScope.PARAMETERS, True
+    )
+    settings = project.download_ip_secure.return_value
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(7, DownloadScope.PARTIAL, origin=ORIGIN_MCP)
+    # Neither what the project says later nor what it asks for then counts.
+    project.download_ip_secure.return_value = object()
+    future.set_result(DownloadResult(secured=secured))
+    service.tick()
+    assert item is not None and item.state is OperationState.FINISHED
+    recorded = project.record_download.call_args
+    assert recorded.args[:2] == (7, DownloadScope.PARAMETERS.value)
+    assert recorded.kwargs["medium_config"] is True
+    # IP Secure settings are only written over a secured connection.
+    if secured:
+        project.record_ip_secure_download.assert_called_once_with(device, settings)
+    else:
+        project.record_ip_secure_download.assert_not_called()
+
+
 def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     service, project, connection = _setup()
     first: Future[Any] = Future()
@@ -132,6 +158,22 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+def test_a_takeover_canceled_right_after_the_answer_starts_nothing() -> None:
+    service, project, connection = _setup()
+    running: Future[Any] = Future()
+    connection.program_device.return_value = running
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None
+    item.canceled_by_user = True
+    running.set_exception(SerialNumberTakenOver(b"654321"))
+    service.tick()
+    assert service.program_queue.history == [item]
+    assert service.program_queue.current is None
+    connection.program_device.assert_called_once()
+    project.set_device_commissioning.assert_not_called()
+    project.drop_running_download.assert_called_once_with(7)
 
 
 @pytest.mark.parametrize(
