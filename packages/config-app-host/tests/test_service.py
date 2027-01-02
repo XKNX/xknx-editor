@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -805,8 +806,12 @@ def test_assigned_package(setup, tmp_path, monkeypatch):
 
     apps, project, node = setup
     device = device_of(project, node)
-    for version, name in [("2.10", "New"), ("2.9", "Old"), ("2.10", "Latest")]:
-        apps.cache.add(app_file(tmp_path / "file.etsapp", version, name))
+    for later, (version, name) in enumerate(
+        [("2.10", "New"), ("2.9", "Old"), ("2.10", "Latest")]
+    ):
+        entry = apps.cache.add(app_file(tmp_path / "file.etsapp", version, name))
+        # Files written right after each other can have the same time.
+        apps.cache.entries[entry.sha256] = replace(entry, added=entry.added + later)
     apps.cache.add(app_file(tmp_path / "other.etsapp", "3", "OEM", "-O1234"))
     assert apps.assigned(device).app.app_id == "TEST-1"
     monkeypatch.setattr(project, "configuration_packages", lambda _=None: [])
