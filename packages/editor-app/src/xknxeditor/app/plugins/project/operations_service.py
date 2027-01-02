@@ -789,7 +789,8 @@ class OperationsService:
         """Send the master reset. The project records what it took from the device; a factory
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
         self._api.project.require_unchanged()
-        generation = self._api.project.generation
+        # Save As goes on with the same project.
+        generation = self._api.project.download_generation
         future = self._api.connection.master_reset_device(
             device,
             erase_code,
@@ -804,7 +805,7 @@ class OperationsService:
             confirmed: bool = f.result().confirmed
 
             def apply() -> None:
-                if self._api.project.generation == generation:
+                if self._api.project.download_generation == generation:
                     self._api.project.record_master_reset(
                         device, erase_code, confirmed=confirmed
                     )
@@ -1844,10 +1845,11 @@ class OperationsService:
             self._api.project.drop_running_download(item.node_id)
 
     def _on_project_closing(self) -> None:
-        """The project closes while a download to one of its devices runs (the editor ends, or
-        another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded. What was started to find a device is stopped."""
+        """The project closes while a download to one of its devices or a master reset runs (the
+        editor ends, or another project is opened): how it ends can't be recorded any more, and
+        the device may be left partially loaded. What was started to find a device is stopped."""
         self._record_cut_download()
+        self._record_cut_reset()
         self.stop_identifying()
 
     def stop_identifying(self) -> None:
@@ -1946,6 +1948,36 @@ class OperationsService:
             # The project still has to close.
             self._api.log.warning(
                 "download not recorded", plugin="project", error=str(exc)
+            )
+
+    def _record_cut_reset(self) -> None:
+        """Record the running master reset as one the device did not confirm, as it may still
+        reset the device. One that has ended just now is recorded with its result."""
+        item = self.program_queue.current
+        if (
+            item is None
+            or item.action is None
+            or item.action.erase_code is None
+            or item.generation != self._api.project.download_generation
+        ):
+            return
+        device = self._api.project.find_device_by_node_id(item.node_id)
+        ended = item.future
+        if device is None or ended is None:
+            return
+        confirmed = False
+        if ended.done():
+            if ended.cancelled() or ended.exception() is not None:
+                return
+            confirmed = ended.result().confirmed
+        try:
+            self._api.project.record_master_reset(
+                device, item.action.erase_code, confirmed=confirmed
+            )
+        except Exception as exc:
+            # The project still has to close.
+            self._api.log.warning(
+                "master reset not recorded", plugin="project", error=str(exc)
             )
 
     def _find_ip_after_download(self, node_id: int) -> None:
