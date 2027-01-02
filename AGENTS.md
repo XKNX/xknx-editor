@@ -2,7 +2,16 @@
 
 This file provides guidance to AI coding agents when working with code in this repository. `CLAUDE.md` only refers to this file, so keep all instructions here.
 
-**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app`, `apps/editor-mcp` or `packages/home-assistant`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it.** Not every agent loads it by itself. It holds the rules for the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
+**Before you plan or change anything in one of these folders, read the files its line names, unless your instructions already include them.** Not every agent loads them by itself.
+
+| Folder | Read |
+|---|---|
+| `apps/editor-gui` (windows, browser UI) | `apps/editor-gui/AGENTS.md` |
+| `packages/editor-app` (services: project, connection, backups, …) | `packages/editor-app/AGENTS.md` |
+| `apps/editor-mcp` (MCP server) | `apps/editor-mcp/AGENTS.md` |
+| `packages/home-assistant` (service, MCP tools, host link) | all three |
+
+A new feature usually has a service, a window and MCP tools: it touches all three and needs all three files.
 
 ## Features
 
@@ -141,16 +150,15 @@ These rules apply to every English text the GUI shows (the msgids in each `strin
 
 ## MCP
 
-Every new UI feature gets MCP access in the same change:
-- **Read and write:** whatever the user can see in the GUI, an MCP client can read; whatever the user can change, it can change too. Add or extend the tools in `apps/editor-mcp/src/editor_mcp/tools` or the integration’s own `mcp_tools.py`, plus a `project_batch` op where bulk edits are likely.
-- **Same behaviour as the GUI:** use the service methods the GUI uses, so every edit is one undo step with the same checks and messages.
-- **Documented and tested:** describe parameters and results in the tool's docstring (the client only sees that), and test the tools in `apps/editor-mcp/src/editor_mcp/tests` or the integration’s tests. Run `ToolChecks` from `editor_mcp.tests.tool_checks` with the integration registered.
-- **Kind declared:** register each tool with `@tool("read")`, `@tool("write")` or `@tool("destructive")`, plus `open_world=True` when it reaches the bus, the network or the internet; the kinds are defined at `ToolKind` in `apps/editor-mcp/src/editor_mcp/context.py` and reach the client as MCP tool annotations. The setting Read Only refuses every tool that is not `"read"`, except a call with `dry_run=true`, so neither may change anything.
-- **Addressing:** a tool on a device takes `node_id` OR `device_address`, a tool on a group address `group_address_id` OR `group_address` (its printed address); a list takes the ids and/or the addresses (`node_ids` / `device_addresses`), a second device a prefixed pair (`template_node_id` / `template_device_address`). `ToolChecks` checks every tool.
+Every new UI feature gets MCP access in the same change. How: `apps/editor-mcp/AGENTS.md`.
 
 ## Command-Line Options
 
 Every new command-line option of the editor is documented in the same change: in `editor_gui.cli` (the `--help` text) and in the options tables of `README.md` ("Command Line" for general options such as `--password-file`, the browser UI's, or "Started by Another Program" for options a launcher such as the Home Assistant integration passes); options of `editor_gui.host` also in `docs/features/home-assistant.md`.
+
+## Dependencies
+
+- A new dependency must have musllinux wheels for Home Assistant's Python (x86_64 and aarch64): the editor is installed there without building.
 
 ## Adding a New Package
 
