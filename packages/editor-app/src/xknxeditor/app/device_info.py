@@ -296,6 +296,29 @@ async def _load_state(
         return None
 
 
+class _MemoryLoadStates:
+    """Reads the load states a device keeps in memory, each in a single telegram. ``answered``
+    tells whether the device answered the last one: if not, it is not asked for the others, as
+    it would be waited for once per state."""
+
+    def __init__(self) -> None:
+        self.answered = True
+
+    async def read(
+        self, programmer: DeviceProgrammer, address: int, object_type: int
+    ) -> LoadState | None:
+        self.answered = True
+        try:
+            return await programmer.read_memory_load_state(
+                address, object_type, once=True
+            )
+        except DownloadError:
+            return None
+        except XKNXException:
+            self.answered = False
+            return None
+
+
 def _number(value: bytes) -> int:
     return int.from_bytes(value, "big")
 
@@ -323,8 +346,12 @@ _DEVICE_OBJECT: tuple[tuple[str, int, Callable[[bytes], object]], ...] = (
 async def _read_application(
     readout: _Readout, info: DeviceInfo, *, coupler: bool
 ) -> None:
-    """The application program and the load states, of a ``coupler`` also its filter table's."""
+    """The application program and the load states, of a ``coupler`` also its filter table's.
+
+    The load states are read where the mask keeps them: in memory on mask 0701, else in a
+    property of their object."""
     from xknxeditor.download.filter_table import filter_table_load_state_occurrence
+    from xknxeditor.download.resources import memory_load_states
     from xknxeditor.recover import read_application_id
 
     def load_state(
@@ -332,31 +359,51 @@ async def _read_application(
     ) -> Callable[[DeviceProgrammer], Awaitable[object]]:
         return lambda programmer: _load_state(programmer, object_type, occurrence)
 
+    in_memory = (
+        memory_load_states(f"MV-{info.mask_version:04X}")
+        if info.mask_version is not None
+        else None
+    )
+    memory = _MemoryLoadStates()
     reads: list[tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]]] = [
         (
             "application",
             lambda p: read_application_id(p, mask_version=info.mask_version),
         )
     ]
+    # The fields of ``info`` read from memory.
+    from_memory: set[str] = set()
     if not _is_bcu1(info.mask_version):
-        reads += [
-            (name, load_state(object_type))
-            for name, object_type in (
-                (
-                    "application_load_state",
-                    ResourceObjectType.OBJECT_APPLICATION_PROGRAM,
-                ),
-                ("address_table_load_state", ResourceObjectType.OBJECT_ADDRESS_TABLE),
-                (
-                    "association_table_load_state",
-                    ResourceObjectType.OBJECT_ASSOCIATION_TABLE,
-                ),
-                (
-                    "group_object_table_load_state",
-                    ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE,
-                ),
+        for name, object_type in (
+            ("application_load_state", ResourceObjectType.OBJECT_APPLICATION_PROGRAM),
+            ("address_table_load_state", ResourceObjectType.OBJECT_ADDRESS_TABLE),
+            (
+                "association_table_load_state",
+                ResourceObjectType.OBJECT_ASSOCIATION_TABLE,
+            ),
+            (
+                "group_object_table_load_state",
+                ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE,
+            ),
+        ):
+            # The load state machines have the numbers of the types of their objects.
+            address = (
+                in_memory.memory_mapped_lsm_status(object_type)
+                if in_memory is not None
+                else None
             )
-        ]
+            if address is None:
+                reads.append((name, load_state(object_type)))
+            else:
+                from_memory.add(name)
+                reads.append(
+                    (
+                        name,
+                        functools.partial(
+                            memory.read, address=address, object_type=object_type
+                        ),
+                    )
+                )
     router = filter_table_load_state_occurrence(info.mask_version) if coupler else None
     if router is not None:
         reads.append(
@@ -367,6 +414,8 @@ async def _read_application(
         )
     readout.read_again = True
     for name, read in reads:
+        if name in from_memory and not memory.answered:
+            continue
         setattr(info, name, await readout.value(read))
 
 

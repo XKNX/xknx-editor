@@ -172,6 +172,7 @@ from .programmer import (
 from .property_layout import STANDARD_WRITE_WIDTHS, property_width
 from .resources import (
     bundled_mask_resources,
+    memory_load_states,
     property_group_tables,
     property_mapped_lsms,
 )
@@ -244,9 +245,6 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
     ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
     _ROUTER_OBJECT_TYPE: LoadablePart.FILTER_TABLE,
 }
-# The mask whose load states are read from memory (0xB6EA to 0xB6EC): real devices answer that
-# read. Mask 0700 lists the same addresses, but was not tried on a device.
-_MEMORY_LOAD_STATES_MASK = "MV-0701"
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
 
@@ -1165,9 +1163,7 @@ class LoadProcedureRunner:
             self._controls if self._full_controls is None else self._full_controls
         )
         mask = device_mask_version(self.application)
-        in_memory = (
-            bundled_mask_resources(mask) if mask == _MEMORY_LOAD_STATES_MASK else None
-        )
+        in_memory = memory_load_states(mask)
         asking = in_memory is not None or property_mapped_lsms(mask)
         parts = dict(_LOADABLE_PARTS)
         if not any(writes_filter_table(control) for control in controls):
