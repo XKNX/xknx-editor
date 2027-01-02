@@ -1739,8 +1739,8 @@ msgstr "厂家使用其自有的插件管理此设备的部分数据，而此处
 msgid "The manufacturer plugin is not available here:"
 msgstr "此处没有厂家插件："
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor 无法运行厂家插件，但其功能可在此处的“{tab}”选项卡中使用。"
+msgid "The {tab} tab provides all functions."
+msgstr "“{tab}”选项卡提供所有功能。"
 
 msgid "Only it can program the device."
 msgstr "只有该插件才能对设备编程。"
@@ -1760,11 +1760,11 @@ msgstr "此设备还需使用厂家的单独软件进行配置。"
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。仍可对设备的标准参数进行编程，但无法使用该应用提供的附加功能。"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor 无法运行厂家插件，但其部分功能可在此处的“{tab}”选项卡中使用。"
+msgid "The {tab} tab provides some functions."
+msgstr "“{tab}”选项卡提供部分功能。"
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor 无法运行厂家插件。数据在此处仅供查看，见“{tab}”选项卡。"
+msgid "The {tab} tab shows the data read-only."
+msgstr "“{tab}”选项卡中的数据为只读。"
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但其部分功能可在此处的“{tab}”选项卡中使用。"
@@ -7270,3 +7270,11 @@ msgstr "配置超出设备容量。下载会在写入任何内容之前被拒绝
 
 msgid "{location}: entries {planned}, maximum {capacity}"
 msgstr "{location}：条目 {planned}，最大 {capacity}"
+msgid "Open the app in the {tab} tab."
+msgstr "在“{tab}”选项卡中打开应用。"
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "独立版编辑器支持 ETSApp。"
+
+msgid "Apply ETSApp changes"
+msgstr "应用 ETSApp 的更改"

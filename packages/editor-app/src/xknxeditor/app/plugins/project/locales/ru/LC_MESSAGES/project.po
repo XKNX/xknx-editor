@@ -1756,8 +1756,8 @@ msgstr "Производитель хранит часть данных этог
 msgid "The manufacturer plugin is not available here:"
 msgstr "Плагин производителя здесь недоступен:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor не может запустить плагин производителя, но его функции доступны здесь на вкладке {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "На вкладке «{tab}» доступны все функции."
 
 msgid "Only it can program the device."
 msgstr "Только он может программировать устройство."
@@ -1777,11 +1777,11 @@ msgstr "Это устройство также настраивается отд
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Это устройство включает приложение настройки производителя («{name}»), которое XKNX Editor не может запустить. Стандартные параметры устройства по-прежнему можно программировать, но не дополнительные функции этого приложения."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor не может запустить плагин производителя, но часть его функций доступна здесь на вкладке {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "На вкладке «{tab}» доступны некоторые функции."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor не может запустить плагин производителя. Данные здесь только отображаются, на вкладке {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Данные на вкладке «{tab}» доступны только для чтения."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Это устройство включает приложение настройки производителя («{name}»), которое нельзя запустить непосредственно в XKNX Editor, но часть его функций доступна здесь на вкладке {tab}."
@@ -7500,3 +7500,11 @@ msgstr "Конфигурация не помещается в устройств
 
 msgid "{location}: entries {planned}, maximum {capacity}"
 msgstr "{location}: записи {planned}, максимум {capacity}"
+msgid "Open the app in the {tab} tab."
+msgstr "Откройте приложение на вкладке «{tab}»."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp доступен в автономном редакторе."
+
+msgid "Apply ETSApp changes"
+msgstr "Применить изменения из ETSApp"

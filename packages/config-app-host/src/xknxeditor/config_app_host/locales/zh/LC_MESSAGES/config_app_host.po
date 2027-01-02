@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "应用并关闭"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Add App File…"
+msgstr "添加应用文件…"
+
+msgid "Open in ETSApp…"
+msgstr "在 ETSApp 中打开…"
+
+msgid "Approve and Open"
+msgstr "批准并打开"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "实验性功能。编辑器不提供总线连接。"
+
+msgid "In the project"
+msgstr "项目内"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "应用在此设备之外进行了以下更改。这些更改不会被应用。"
+
+msgid "Discard"
+msgstr "放弃"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "The app is open in its own window."
+msgstr "应用已在独立窗口中打开。"
+
+msgid "Starting the app…"
+msgstr "正在启动应用…"
+
+msgid "Checking…"
+msgstr "正在检查…"
+
+msgid "Changes"
+msgstr "更改"
+
+msgid "No changes"
+msgstr "无更改"
+
+msgid "Canceled"
+msgstr "已取消"
+
+msgid "Blocked"
+msgstr "已阻止"
+
+msgid "Version unknown"
+msgstr "版本未知"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Parameters"
+msgstr "参数"
+
+msgid "Module Instances"
+msgstr "模块实例"
+
+msgid "Binary Data"
+msgstr "二进制数据"
+
+msgid "Group Objects"
+msgstr "组对象"
+
+msgid "Could not add the app file."
+msgstr "无法添加应用文件。"
+
+msgid "MCP is controlling the app."
+msgstr "MCP 正在控制应用。"
+
+msgid "Take Over"
+msgstr "接管控制"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "App added."
+msgstr "已添加应用。"
+
+msgid "From the app cache"
+msgstr "来自应用缓存"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "请优先使用“{tab}”选项卡。也可使用 ETSApp。"
+
+msgid "Could not open the app or apply its changes."
+msgstr "无法打开应用或应用其更改。"
+
+msgid "The project changed. Reopen the app."
+msgstr "项目已更改。请重新打开应用。"
+
+msgid "The result contains protected data."
+msgstr "结果包含受保护的数据。"
+
+msgid "Product data is missing."
+msgstr "缺少产品数据。"
+
+msgid "The preview could not reproduce the changes."
+msgstr "预览无法重现这些更改。"
+
+msgid "Unsupported changes in {category}."
+msgstr "“{category}”中有不受支持的更改。"
+
+msgid "BCU Key"
+msgstr "BCU 密钥"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "设备的 BCU 密钥（8 位十六进制数）"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Help File"
+msgstr "帮助文件"
+
+msgid "The app has no help."
+msgstr "此应用没有帮助文件。"
+
+msgid "Exporting the project…"
+msgstr "正在导出项目…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "“{name}”是用于整个项目的应用，不用于配置设备，无法在此打开。"
+
+msgid "“{name}” names no application program that it configures."
+msgstr "“{name}”未指明其配置的任何应用程序。"
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "该文件不是有效的应用文件 (.etsapp)。"

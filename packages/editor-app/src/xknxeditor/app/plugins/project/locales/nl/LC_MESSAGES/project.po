@@ -861,11 +861,11 @@ msgstr "Dit apparaat wordt ook geconfigureerd met afzonderlijke software van de 
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die XKNX Editor niet kan uitvoeren. De standaardparameters van het apparaat kunnen nog steeds worden geprogrammeerd, maar niet de extra functionaliteit van die app."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor kan de plug-in van de fabrikant niet uitvoeren, maar een deel van de functies ervan is hier beschikbaar op het tabblad {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Het tabblad {tab} biedt enkele functies."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor kan de plug-in van de fabrikant niet uitvoeren. De gegevens worden hier alleen weergegeven, op het tabblad {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "De gegevens op het tabblad {tab} zijn alleen-lezen."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die niet rechtstreeks in XKNX Editor kan worden uitgevoerd, maar een deel van de functies ervan is hier beschikbaar op het tabblad {tab}."
@@ -2033,8 +2033,8 @@ msgstr "Open een project met minstens twee apparaten om te vergelijken."
 msgid "The manufacturer plugin is not available here:"
 msgstr "De plug-in van de fabrikant ontbreekt hier:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor kan de plug-in van de fabrikant niet uitvoeren, maar de functies ervan zijn hier beschikbaar op het tabblad {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Het tabblad {tab} biedt alle functies."
 
 msgid "Only it can program the device."
 msgstr "Alleen de plug-in kan het programmeren."
@@ -7421,3 +7421,11 @@ msgstr "De configuratie past niet in het apparaat. Een download zou worden gewei
 
 msgid "{location}: entries {planned}, maximum {capacity}"
 msgstr "{location}: items {planned}, maximum {capacity}"
+msgid "Open the app in the {tab} tab."
+msgstr "Open de app op het tabblad {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp is beschikbaar in de zelfstandige editor."
+
+msgid "Apply ETSApp changes"
+msgstr "Wijzigingen van ETSApp toepassen"

@@ -1219,11 +1219,11 @@ msgstr "Ta naprava se konfigurira tudi z ločeno programsko opremo proizvajalca.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Standardne parametre naprave je še vedno mogoče programirati, dodatnih funkcij te aplikacije pa ne."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar je del njegovih funkcij na voljo tukaj na zavihku {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Na zavihku {tab} so na voljo nekatere funkcije."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca. Podatki so tukaj samo prikazani, na zavihku {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Podatki na zavihku {tab} so samo za branje."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor, vendar je del njenih funkcij na voljo tukaj na zavihku {tab}."
@@ -2052,8 +2052,8 @@ msgstr "Za primerjavo odprite projekt z vsaj dvema napravama."
 msgid "The manufacturer plugin is not available here:"
 msgstr "Vtičnik proizvajalca tukaj ni na voljo:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar so njegove funkcije na voljo tukaj na zavihku {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Na zavihku {tab} so na voljo vse funkcije."
 
 msgid "Only it can program the device."
 msgstr "Samo z njim je mogoče programirati napravo."
@@ -7638,3 +7638,11 @@ msgstr "Konfiguracija ne gre v napravo. Programiranje bi bilo zavrnjeno, preden 
 
 msgid "{location}: entries {planned}, maximum {capacity}"
 msgstr "{location}: vnosi {planned}, največ {capacity}"
+msgid "Open the app in the {tab} tab."
+msgstr "Odprite aplikacijo na zavihku {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp je na voljo v samostojnem urejevalniku."
+
+msgid "Apply ETSApp changes"
+msgstr "Uporabi spremembe iz ETSApp"
