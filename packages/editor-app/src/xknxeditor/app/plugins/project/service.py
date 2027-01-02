@@ -329,8 +329,7 @@ class ProjectService(
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
         # undo/redo) so devices encoding text on other threads never read the database for it.
         self._code_page: str | None = None
-        # Bumped on every new/open/close so a long-running bus operation can tell its originating
-        # project from whatever is open when its deferred writes finally run (see persist_script_changes).
+        # See the properties ``generation`` and ``download_generation``.
         self._generation = 0
         self._change_lock = threading.Lock()
         self._switching_project = False
@@ -982,15 +981,18 @@ class ProjectService(
 
     @property
     def generation(self) -> int:
-        """Identity of the currently open project. Changes on every new/open/close; capture it when
-        starting a deferred/background operation and pass it back so a stale write is dropped."""
+        """Which opening of a project file this is: another number after every new, open and close,
+        also after Save As, which opens the new file. Answers "is what was read or built since the
+        file was opened still current?", as for a cache or a backup. Whether the ids still mean
+        the same elements: :attr:`download_generation`."""
         return self._generation
 
     @property
     def download_generation(self) -> int:
-        """The project session a download, a copied element or a selection belongs to: the
-        database ids mean the same while it lasts. Save As continues that session, even though
-        the file and the device views are reopened; opening the same file again does not, as
+        """The project session. Answers "do these ids still belong to the open project?", as for a
+        download, a copied element, a selection or what the user typed: the database ids mean the
+        same while it lasts. Save As continues that session, even though the file and the device
+        views are reopened (:attr:`generation` changes); opening the same file again does not, as
         the file may have been changed meanwhile."""
         saved = self._saved_session
         return self._download_generation if saved is None else saved

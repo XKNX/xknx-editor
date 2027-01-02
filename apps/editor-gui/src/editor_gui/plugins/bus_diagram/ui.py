@@ -34,15 +34,10 @@ from editor_gui.widgets.description import (
     wrapped_tooltip,
 )
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.project_session import (
-    GetSession,
-    Reading,
-    SessionWatch,
-    never_busy,
-    one_session,
-)
+from editor_gui.widgets.project_session import Reading, never_busy
 from xknxeditor.app.device import Device, address_order, device_label
 from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Scope
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 
 # Unscaled layout metrics (multiplied by the zoom factor at draw time), as in the Links view.
 _ROW_H = 30.0

@@ -20,10 +20,10 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
     keep_dialog_open,
 )
-from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.device import address_order
+from xknxeditor.app.project_session import GetSession, one_session
 from xknxeditor.datasecure import KeyringSignatureError
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 

@@ -88,7 +88,6 @@ from editor_gui.widgets.icons import (
     load_picture,
 )
 from editor_gui.widgets.object_jump import ObjectJump
-from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.device import (
@@ -150,6 +149,7 @@ from xknxeditor.app.plugins.project.service_mixins.group_links import ObjectsCha
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
 from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
 from xknxeditor.app.plugins.project.space_text import space_type_name
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -365,8 +365,7 @@ class ProjectPlugin(ParamEdits):
         self._focus_tools = False
         # Whose details the Device tab showed last (see _render_device).
         self._details_shown: tuple[str, object] | None = None
-        # The project session (``ProjectService.download_generation``) it was shown in.
-        self._details_session = 0
+        self._details_watch = SessionWatch(lambda: api.project.download_generation)
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
@@ -1793,10 +1792,10 @@ class ProjectPlugin(ParamEdits):
     def _griesser_panel(self) -> "GriesserPanel":
         from editor_gui.plugins.project.ui.griesser import GriesserPanel
 
-        return GriesserPanel()
+        return GriesserPanel(self._api.project)
 
     def _render_griesser_tab(self, device: "Device") -> None:
-        self._griesser_panel.render(device, self._api.project)
+        self._griesser_panel.render(device)
 
     @functools.cached_property
     def _griesser_jax_panel(self) -> "GriesserJaxPanel":
@@ -3167,10 +3166,10 @@ class ProjectPlugin(ParamEdits):
 
     def _render_device(self) -> None:
         target = self._details_target()
-        session = self._api.project.download_generation
-        # In another project the ids are those of other elements: what was typed is dropped.
-        shown = self._details_shown if self._details_session == session else None
-        self._details_session = session
+        if self._details_watch.switched():
+            # The ids are those of other elements now: what was typed is dropped.
+            self._details_shown = None
+        shown = self._details_shown
         # A field of the details stores its edit when it loses the focus, which it learns a
         # frame later. When that happens by selecting another element, the details shown so far
         # stay for that frame, so the edit goes to their element, not the one selected now. When

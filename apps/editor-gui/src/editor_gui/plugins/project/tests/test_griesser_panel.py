@@ -79,7 +79,7 @@ def draw(panel: GriesserPanel, proj, node_id) -> None:
     imgui.new_frame()
     imgui.set_next_window_size(imgui.get_io().display_size)
     imgui.begin("Configuration")
-    panel.render(device(proj, node_id), proj)
+    panel.render(device(proj, node_id))
     imgui.end()
     imgui.end_frame()
 
@@ -89,7 +89,7 @@ def test_each_channel_shows_its_product_and_motor(griesser, monkeypatch):
     combos = Combos(monkeypatch)
     set_value(proj, node_id, parameter(PRODUCT_PARAMETERS[0], 2), "7")
     with imgui_context():
-        draw(GriesserPanel(), proj, node_id)
+        draw(GriesserPanel(proj), proj, node_id)
     assert combos.previews == [
         "General: Venetian blind open",
         "Standard",
@@ -103,7 +103,7 @@ def test_an_unknown_product_is_shown_with_its_value(griesser, monkeypatch):
     combos = Combos(monkeypatch)
     set_value(proj, node_id, parameter(PRODUCT, 1), "OTHER\\5")
     with imgui_context():
-        draw(GriesserPanel(), proj, node_id)
+        draw(GriesserPanel(proj), proj, node_id)
     assert combos.previews[0] == "Unknown (OTHER\\5)"
 
 
@@ -113,7 +113,7 @@ def test_a_hidden_product_is_listed_only_where_it_is_chosen(griesser, monkeypatc
     combos.open = {0, 2}
     set_value(proj, node_id, parameter(PRODUCT, 2), "GRIESSER\\2066")
     with imgui_context():
-        draw(GriesserPanel(), proj, node_id)
+        draw(GriesserPanel(proj), proj, node_id)
     hidden = "Lamisol (2066)##GRIESSER:2066"
     assert combos.entries.count(hidden) == 1
     assert combos.entries.count("Lamisol open##GRIESSER:2001") == 2
@@ -124,7 +124,7 @@ def test_a_hidden_product_is_listed_only_where_it_is_chosen(griesser, monkeypatc
 def test_a_product_and_a_motor_are_chosen_in_their_drop_downs(griesser, monkeypatch):
     proj, node_id = griesser
     combos = Combos(monkeypatch)
-    panel = GriesserPanel()
+    panel = GriesserPanel(proj)
     with imgui_context():
         combos.open, combos.pick = {0}, {"Lamisol open##GRIESSER:2001"}
         draw(panel, proj, node_id)
@@ -143,7 +143,7 @@ def test_a_channel_is_copied_to_the_others(griesser, monkeypatch):
     set_value(proj, node_id, parameter("PID_PR_WIPPDAUER", 1), "8")
     combos.press = [S.COPY_TO_ALL]
     with imgui_context():
-        draw(GriesserPanel(), proj, node_id)
+        draw(GriesserPanel(proj), proj, node_id)
     assert value(proj, node_id, parameter(PRODUCT, 2)) == "GRIESSER\\2001"
     assert value(proj, node_id, parameter(MOTOR, 2)) == "2"
     assert value(proj, node_id, parameter("PID_PR_WIPPDAUER", 2)) == "8"
@@ -152,7 +152,7 @@ def test_a_channel_is_copied_to_the_others(griesser, monkeypatch):
 def test_a_refused_change_is_shown(griesser, monkeypatch):
     proj, node_id = griesser
     combos = Combos(monkeypatch)
-    panel = GriesserPanel()
+    panel = GriesserPanel(proj)
 
     def refuse(*_args: Any, **_kwargs: Any) -> None:
         raise ValueError("refused")
@@ -161,11 +161,11 @@ def test_a_refused_change_is_shown(griesser, monkeypatch):
     with imgui_context():
         combos.open, combos.pick = {1}, {"Standard##1"}
         draw(panel, proj, node_id)
-        assert panel.sessions.of(proj, node_id).error == "refused"
+        assert panel.sessions.of(node_id).error == "refused"
         draw(panel, proj, node_id)
         monkeypatch.setattr(proj, "griesser_set", lambda *_a, **_k: None)
         draw(panel, proj, node_id)
-    assert not panel.sessions.of(proj, node_id).error
+    assert not panel.sessions.of(node_id).error
 
 
 def test_a_device_without_choices_shows_why(griesser, monkeypatch):
@@ -178,7 +178,7 @@ def test_a_device_without_choices_shows_why(griesser, monkeypatch):
     monkeypatch.setattr(proj, "griesser_view", not_an_actuator)
     monkeypatch.setattr(imgui, "text_wrapped", shown.append)
     with imgui_context():
-        draw(GriesserPanel(), proj, node_id)
+        draw(GriesserPanel(proj), proj, node_id)
     assert shown == [S.NOT_AN_ACTUATOR]
 
 
@@ -193,7 +193,7 @@ def test_a_narrow_table_keeps_the_whole_product_text(griesser, monkeypatch):
         return real_begin(label, preview, *args, **kwargs)
 
     monkeypatch.setattr(ui, "begin_combo", begin)
-    panel = GriesserPanel()
+    panel = GriesserPanel(proj)
     with imgui_context(375, 700):
         for _ in range(3):
             widths.clear()

@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.project.griesser.view import (
     product_of,
 )
 from xknxeditor.app.plugins.project.tab_blocks import InputValue, Notice
+from xknxeditor.app.project_session import SessionWatch
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -87,17 +88,17 @@ class GriesserSession:
 
 
 class GriesserSessions:
-    """The sessions of one user interface, one per device, until another project opens."""
+    """The sessions of one user interface, one per device, until another project opens or Save As."""
 
-    def __init__(self) -> None:
+    def __init__(self, project: ProjectService) -> None:
+        self._project = project
+        self._watch = SessionWatch(lambda: project.generation)
         self._sessions: dict[int, GriesserSession] = {}
-        self._for: int | None = None
 
-    def of(self, project: ProjectService, node_id: int) -> GriesserSession:
-        if self._for != project.generation:
+    def of(self, node_id: int) -> GriesserSession:
+        if self._watch.switched():
             self._sessions.clear()
-            self._for = project.generation
         session = self._sessions.get(node_id)
         if session is None:
-            session = self._sessions[node_id] = GriesserSession(project, node_id)
+            session = self._sessions[node_id] = GriesserSession(self._project, node_id)
         return session

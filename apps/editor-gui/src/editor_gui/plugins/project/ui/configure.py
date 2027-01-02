@@ -152,12 +152,7 @@ from editor_gui.widgets.module_table import (
 )
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.parameter_jump import ParameterJump
-from editor_gui.widgets.project_session import (
-    GetSession,
-    SessionWatch,
-    drop_active_edit,
-    one_session,
-)
+from editor_gui.widgets.project_session import drop_active_edit
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
 from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
@@ -165,6 +160,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
 )
 from xknxeditor.app.plugin_params import mapping_for_device
 from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.app.settings import (
     change_settings,
     load_settings,

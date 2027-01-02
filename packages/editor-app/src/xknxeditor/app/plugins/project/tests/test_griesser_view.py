@@ -217,11 +217,11 @@ def test_another_device_has_only_a_hint(griesser):
 
 def test_another_project_gets_new_sessions(griesser, monkeypatch):
     proj, node_id = griesser
-    sessions = GriesserSessions()
-    session = sessions.of(proj, node_id)
-    assert sessions.of(proj, node_id) is session
-    assert sessions.of(proj, node_id + 1) is not session
+    sessions = GriesserSessions(proj)
+    session = sessions.of(node_id)
+    assert sessions.of(node_id) is session
+    assert sessions.of(node_id + 1) is not session
     monkeypatch.setattr(
         type(proj), "generation", property(lambda _self: 99), raising=False
     )
-    assert sessions.of(proj, node_id) is not session
+    assert sessions.of(node_id) is not session

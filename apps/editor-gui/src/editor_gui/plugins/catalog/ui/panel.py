@@ -41,7 +41,6 @@ from editor_gui.widgets.flow import (
     text_width,
 )
 from editor_gui.widgets.limited_text import limited_input
-from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tab_request import Tab, TabRequest
@@ -74,6 +73,7 @@ from xknxeditor.app.plugins.project.device_names import (
     NumberedNameTooLongError,
     numbered_names,
 )
+from xknxeditor.app.project_session import GetSession, one_session
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:

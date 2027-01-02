@@ -44,6 +44,7 @@ from xknxeditor.app.plugin_params import (
 )
 from xknxeditor.app.plugin_providers import PluginConfirmation
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.dali.profiles import is_read_only
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.triton import DeviceType
@@ -124,7 +125,6 @@ class PluginParamsPanel:
     _sections_for: Callable[[Device, PluginMapping], list[PluginSectionView]] | None = (
         None
     )
-    _project_generation: int | None = None
     _filter: str = ""
     _closed_sections: dict[int, set[str]] = field(default_factory=dict[int, set[str]])
     _seen_sections: dict[int, set[str]] = field(default_factory=dict[int, set[str]])
@@ -176,12 +176,11 @@ class PluginParamsPanel:
         default_factory=dict[int, DgwdExchange]
     )
 
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(self._generation)
+
     def _sync_project(self) -> None:
-        generation = self._generation()
-        if (
-            self._project_generation is not None
-            and generation != self._project_generation
-        ):
+        if self._watch.switched():
             self._e64_views.clear()
             self._e64_reports.clear()
             self._e64_bus.clear()
@@ -201,12 +200,11 @@ class PluginParamsPanel:
             self._selected_section.clear()
             # A file chosen for the previous project is not imported into this one.
             self._action_open = None
-        self._project_generation = generation
 
     def render(self, device: Device) -> None:
         self._sync_project()
         self._poll_files()
-        imgui.push_id(f"plugin_parameters_{self._project_generation}_{device.node_id}")
+        imgui.push_id(f"plugin_parameters_{self._generation()}_{device.node_id}")
         try:
             self._render(device)
         finally:

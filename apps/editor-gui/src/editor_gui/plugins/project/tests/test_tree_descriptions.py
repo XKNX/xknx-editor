@@ -22,6 +22,7 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.project_session import SessionWatch
 
 from ._clicks import Clicks
 
@@ -186,7 +187,7 @@ def test_an_edit_in_the_details_stays_with_its_element(
     )
     plugin._get_selected_node_ids = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_shown = None  # pyright: ignore[reportPrivateUsage]
-    plugin._details_session = 1  # pyright: ignore[reportPrivateUsage]
+    plugin._details_watch = SessionWatch(lambda: project.download_generation)  # pyright: ignore[reportPrivateUsage]
     monkeypatch.setattr(plugin_module, "leave_text_field", lambda: False)
     plugin.group_address_extras = None
     storing = [False]
@@ -226,6 +227,15 @@ def test_an_edit_in_the_details_stays_with_its_element(
     storing[0] = True
     plugin._render_device()  # pyright: ignore[reportPrivateUsage]
     assert log[-1] == "device"
+    # Nor is one of the project that was open before: its id is another space's here.
+    project.find_space = lambda space_id: SimpleNamespace(id=space_id)
+    storing[0] = False
+    plugin._render_device()  # pyright: ignore[reportPrivateUsage]
+    project.selected_space_id = 5
+    project.download_generation = 2
+    storing[0] = True
+    plugin._render_device()  # pyright: ignore[reportPrivateUsage]
+    assert log[-2:] == ["space:4", "space:5"]
 
 
 def test_a_group_address_shows_the_extras_below_its_details(
@@ -249,7 +259,7 @@ def test_a_group_address_shows_the_extras_below_its_details(
     )
     plugin._get_selected_node_ids = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_shown = None  # pyright: ignore[reportPrivateUsage]
-    plugin._details_session = 1  # pyright: ignore[reportPrivateUsage]
+    plugin._details_watch = SessionWatch(lambda: project.download_generation)  # pyright: ignore[reportPrivateUsage]
     monkeypatch.setattr(plugin_module, "leave_text_field", lambda: False)
     plugin.group_address_extras = lambda raw: log.append(f"extras:{raw}")
     monkeypatch.setattr(plugin_module, "edit_being_stored", lambda: False)

@@ -76,6 +76,7 @@ from xknxeditor.app.plugins.project.project_diff import (
     DiffResult,
 )
 from xknxeditor.app.plugins.project.space_text import with_role_name
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
@@ -341,8 +342,7 @@ class ToolsPanel:
             get_level=get_copy_level,
         )
         self._compare = compare
-        self._get_project_generation = get_project_generation
-        self._project_generation = get_project_generation()
+        self._watch = SessionWatch(get_project_generation)
         # Show the compare tab on the next frame (asked from a device's context menu).
         # The tab to bring to the front.
         self._tab_request = TabRequest()
@@ -455,10 +455,8 @@ class ToolsPanel:
             self._compare.reset()
 
     def _follow_project(self) -> None:
-        """Start afresh once another project is open or the project is closed."""
-        generation = self._get_project_generation()
-        if generation != self._project_generation:
-            self._project_generation = generation
+        """Start afresh once another project is open, the project is closed or after Save As."""
+        if self._watch.switched():
             self._reset_project_state()
 
     def render(self) -> None:

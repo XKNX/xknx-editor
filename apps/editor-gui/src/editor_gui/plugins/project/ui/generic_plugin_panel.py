@@ -28,6 +28,7 @@ from xknxeditor.app.device import device_label
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.project_session import SessionWatch
 from xknxeditor.vendor.siemens_generic import (
     ComparePage,
     CompareRow,
@@ -184,7 +185,6 @@ class GenericPluginPanel:
     _read_memory: Callable[[Device], QueueItem] | None = None
     _memory_operation: Callable[[Device], QueueItem | None] | None = None
     _generation: Callable[[], int] = lambda: 0
-    _project_generation: int | None = None
     _comparison: tuple[GenericView, GenericView, ViewComparison] | None = None
     _read_error: str = ""
     _error_device: int | None = None
@@ -196,13 +196,13 @@ class GenericPluginPanel:
     _compare: dict[int, int] = field(default_factory=dict[int, int])
     _closed: dict[int, set[str]] = field(default_factory=dict[int, "set[str]"])
 
+    def __post_init__(self) -> None:
+        self._watch = SessionWatch(self._generation)
+
     def _sync_project(self) -> None:
-        generation = self._generation()
-        if generation != self._project_generation:
-            if self._project_generation is not None:
-                self._compare.clear()
-                self._closed.clear()
-            self._project_generation = generation
+        if self._watch.switched():
+            self._compare.clear()
+            self._closed.clear()
             self._comparison = None
             self._read_error = ""
 

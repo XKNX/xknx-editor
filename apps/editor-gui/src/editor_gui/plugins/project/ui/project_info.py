@@ -20,12 +20,7 @@ from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.password_form import NewPasswordForm
-from editor_gui.widgets.project_session import (
-    GetSession,
-    SessionWatch,
-    drop_active_edit,
-    one_session,
-)
+from editor_gui.widgets.project_session import drop_active_edit
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.import_note_texts import (
@@ -36,6 +31,7 @@ from xknxeditor.app.import_note_texts import (
 )
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 

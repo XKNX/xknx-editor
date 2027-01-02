@@ -92,13 +92,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, type_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
-from editor_gui.widgets.project_session import (
-    GetSession,
-    Reading,
-    SessionWatch,
-    never_busy,
-    one_session,
-)
+from editor_gui.widgets.project_session import Reading, never_busy
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -119,6 +113,7 @@ from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
     linked_device_text,
 )
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.app.word_search import (
     Words,
     has_words,

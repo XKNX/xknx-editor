@@ -282,8 +282,11 @@ def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_
     from xknxeditor.app.plugin_params import PluginAction
 
     actions = []
+    generation = [1]
     panel = PluginParamsPanel(
-        lambda *args: None, _on_action=lambda device, edit: actions.append(dict(edit))
+        lambda *args: None,
+        _on_action=lambda device, edit: actions.append(dict(edit)),
+        _generation=lambda: generation[0],
     )
     device = SimpleNamespace(node_id=1)
     source = tmp_path / "Logo.bmp"
@@ -317,9 +320,6 @@ def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_
 
     # A file chosen while another project opens is not imported into it.
     source.write_bytes(b"BM picture")
-    generation = [1]
-    panel._generation = lambda: generation[0]
-    panel._sync_project()
     panel._press(device, add)
     generation[0] = 2
     panel._sync_project()

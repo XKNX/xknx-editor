@@ -29,7 +29,6 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import DptValueInput, ValueKeys
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import (
@@ -48,6 +47,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     type_origin_text,
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.project_session import GetSession, SessionWatch, one_session
 from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 if TYPE_CHECKING:

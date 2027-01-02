@@ -327,7 +327,7 @@ def _mdt_program() -> Callable[[], None]:
 
 
 def _dali() -> Callable[[], None]:
-    panel = MagicMock(_project_generation=1)
+    panel = MagicMock()
     panel._current_channel.return_value = 0
     panel._state.return_value = SimpleNamespace(pending="new")
     return lambda: DaliCommissioningPanel._render_confirm(panel, MagicMock(), (1, "x"))

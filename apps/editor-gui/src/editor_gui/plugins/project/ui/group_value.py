@@ -8,9 +8,9 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import DptValueInput, GroupValueBus, dpt_label
-from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.type_choice import TypeChoice
+from xknxeditor.app.project_session import SessionWatch
 
 # The drop-down of the data point types, at 100 % scaling.
 _TYPE_WIDTH = 260.0
