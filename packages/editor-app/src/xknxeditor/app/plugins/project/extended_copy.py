@@ -75,7 +75,11 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.space_text import space_type_name
-from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    format_ga,
+    holds_group_addresses,
+)
 from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
@@ -2312,16 +2316,12 @@ class _Planner:
                 else ga.group_range_id
             )
             target = paster.row(GroupRange, target_id)
-            if (
-                self._style is GroupAddressStyle.THREE_LEVEL
-                and target.parent_id is None
-            ):
-                raise CopyOptionsError("target", "group addresses go to a middle group")
-            if (
-                self._style is GroupAddressStyle.TWO_LEVEL
-                and target.parent_id is not None
-            ):
-                raise CopyOptionsError("target", "group addresses go to a main group")
+            main = target.parent_id is None
+            if not holds_group_addresses(self._style, main=main):
+                level = "middle" if main else "main"
+                raise CopyOptionsError(
+                    "target", f"group addresses go to a {level} group"
+                )
             groups[ga.id] = target_id
         for copy in range(1, options.count + 1):
             for ga in sources:

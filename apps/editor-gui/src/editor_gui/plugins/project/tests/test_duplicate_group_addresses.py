@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
     make_duplicate,
+    put_directly_into,
 )
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -222,15 +223,12 @@ def test_extended_copy_into_groups_that_overlap(
 ) -> None:
     """A group address directly in a main group has its place among those of the middle groups."""
     inner = proj.create_group_address("1/0/2", "Inner")
-    elsewhere = proj.create_group_address("2/0/1", "Direct")
-    assert inner is not None and elsewhere is not None
-    main = proj.get_group_range_tree()[0]
-    (direct,) = proj.paste(
-        "group_address",
-        [elsewhere],
-        PasteTarget("group_range", main.id),
-        PasteOptions(),
-    )
+    direct = proj.create_group_address("1/0/1", "Direct")
+    assert inner is not None and direct is not None
+    (main,) = proj.get_group_range_tree()
+    put_directly_into(proj, direct, main.id)
+    (main,) = proj.get_group_range_tree()
+    assert [ga.id for ga in main.group_addresses] == [direct]
     first, second, *_ = _objects(proj)
     for co, ga_id in ((first, direct), (second, inner)):
         assert co.db_id is not None

@@ -30,3 +30,14 @@ def make_group_address(proj: ProjectService, raw: int, name: str) -> int:
     )
     proj._bump()  # pyright: ignore[reportPrivateUsage]
     return ga_id
+
+
+def put_directly_into(proj: ProjectService, ga_id: int, range_id: int) -> None:
+    """Put the group address ``ga_id`` into the group ``range_id`` whatever its level, with its
+    address kept: what an earlier version of the editor, or another program, may have written."""
+    core: Any = proj._svc  # pyright: ignore[reportPrivateUsage]
+    core.set_fields(
+        proj._pid,  # pyright: ignore[reportPrivateUsage]
+        [["group_address", ga_id, {"group_range_id": range_id}]],
+    )
+    proj._bump()  # pyright: ignore[reportPrivateUsage]
