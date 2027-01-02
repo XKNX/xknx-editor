@@ -265,6 +265,14 @@ def save_settings(name: str, data: dict[str, Any]) -> bool:
         return True
 
 
+def change_settings(name: str, /, **values: Any) -> bool:
+    """Set ``values`` in ``<name>.json`` and leave everything else in it as it is now, also what
+    another thread or another editor changed. Returns whether it was saved (see
+    :func:`save_settings`)."""
+    with _lock:
+        return save_settings(name, {**load_settings(name), **values})
+
+
 def save_changed_settings(
     name: str,
     data: dict[str, Any],
@@ -278,8 +286,9 @@ def save_changed_settings(
     used for what the file did not hold. The values of ``by_entry`` are dicts of which each entry
     counts on its own.
 
-    For settings kept in memory and saved together; the others load the file, change their entry
-    and save it (:func:`save_settings`)."""
+    For settings kept in memory and saved together. :func:`change_settings` changes a single one.
+    What removes a key, or changes a list or dict in the file, still loads and saves it itself,
+    without the lock in between."""
     path = settings_file(name)
     with _lock:
         before = dict(_known.get(path, {}))

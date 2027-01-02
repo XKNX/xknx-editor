@@ -71,7 +71,7 @@ def settings(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     stored: dict[str, Any] = {}
     monkeypatch.setattr(filters_module, "load_settings", lambda name: dict(stored))
     monkeypatch.setattr(
-        filters_module, "save_settings", lambda name, data: stored.update(data)
+        filters_module, "change_settings", lambda name, **values: stored.update(values)
     )
     monkeypatch.setattr(filters_module, "os_region", lambda: "DE")
     monkeypatch.setattr(filters_module, "product_language", lambda: "fr-FR")

@@ -47,6 +47,7 @@ from xknxeditor.app.plugins.project.service import DeviceProduct, ProjectService
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _TwoLines,
 )
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import DownloadError, PartialDownloadError
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.proj import export_knxproj
@@ -260,7 +261,7 @@ class _Bus:
         elif outcome == "interrupted":
             self.running.set_exception(PartialDownloadError("connection lost"))
         else:
-            self.running.set_result(_SERIAL)
+            self.running.set_result(DownloadResult(serial_number=_SERIAL))
         self.operations.tick()
 
 

@@ -1912,9 +1912,9 @@ msgid "{count} IP or function setting from the original file is not used here."
 msgid_plural "{count} IP or function settings from the original file are not used here."
 msgstr[0] "元のファイルの{count}個のIPまたは機能の設定は、ここでは使用されません。"
 
-msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
-msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
-msgstr[0] "{count}本のラインが複数のセグメントを使用しています。スキーマ14/20のエクスポートでは、ライン・レベルでのみ表示されます。"
+msgid "{count} line has several segments. ETS 5 does not know segments, so in this file the devices are directly on the line."
+msgid_plural "{count} lines have several segments. ETS 5 does not know segments, so in this file the devices are directly on the lines."
+msgstr[0] "{count}本のラインに複数のセグメントがあります。ETS 5にはセグメントがないため、このファイルではデバイスがライン直下に配置されています。"
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."

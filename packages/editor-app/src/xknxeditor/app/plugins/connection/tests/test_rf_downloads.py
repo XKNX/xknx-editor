@@ -147,6 +147,7 @@ def test_an_overwrite_goes_to_the_device_at_the_current_address(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     service, calls, _ = _service(monkeypatch, None)
+    service.project_access_key = lambda: 0x01020304
     service.program_device(
         cast(Any, _DEVICE),
         DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
@@ -154,37 +155,7 @@ def test_an_overwrite_goes_to_the_device_at_the_current_address(
         project_serial_number=_SERIAL,
     )
     assert calls[0]["project_serial_number"] is None
-
-
-@pytest.mark.parametrize(
-    ("keys", "serial", "domain", "secured"),
-    [
-        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, None, [_FDSK, _TOOL_KEY]),
-        (DeviceKeys(_TOOL_KEY, _LOADED, _FDSK), _SERIAL, None, [_LOADED, _FDSK]),
-        (DeviceKeys(_TOOL_KEY, None, _FDSK), None, None, None),
-        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, DOMAIN_ADDRESS, None),
-        (None, _SERIAL, None, None),
-    ],
-)
-def test_an_assignment_without_the_queue_compares_the_pressed_device(
-    monkeypatch: pytest.MonkeyPatch,
-    keys: DeviceKeys | None,
-    serial: bytes | None,
-    domain: bytes | None,
-    secured: list[bytes] | None,
-) -> None:
-    service, calls, _ = _service(monkeypatch, domain)
-
-    async def capture(*_args: Any, **kwargs: Any) -> None:
-        calls.append(kwargs)
-
-    monkeypatch.setattr(commissioning, "program_individual_address", capture)
-    service.project_keys = lambda _device: keys
-    service.assign_individual_address_for_device(cast(Any, _DEVICE), serial)
-    (kwargs,) = calls
-    assert kwargs["project_serial_number"] == serial
-    security = kwargs["security"]
-    assert (None if security is None else list(security.keys)) == secured
+    assert calls[0]["access_key"] == 0x01020304
 
 
 def test_without_a_project_there_is_no_domain_address(

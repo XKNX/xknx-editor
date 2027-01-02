@@ -4,7 +4,7 @@ level); deleting a folder removes the group addresses in it (restored on undo)."
 
 from pathlib import Path
 
-from xknxeditor.proj import ProjectService
+from xknxeditor.proj import GroupMoveError, GroupMoveRefusal, ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_group_range
 
 
@@ -214,12 +214,14 @@ def test_free_style_ranges_move_into_ranges_and_to_the_top(tmp_path: Path) -> No
     assert svc.redo(pid)
     assert _find(_roots(svc, pid), inner).range_start == 2049
     # Not into itself or a range in it; nothing when it is where it goes.
-    with pytest.raises(ValueError, match="into itself"):
+    with pytest.raises(GroupMoveError, match="into itself") as raised:
         svc.move_group_range(pid, lights, hall)
+    assert raised.value.reason is GroupMoveRefusal.INTO_ITSELF
     svc.move_group_range(pid, hall, lights)
     # A range too large for the place does not fit.
-    with pytest.raises(ValueError, match="does not fit"):
+    with pytest.raises(GroupMoveError, match="does not fit") as raised:
         svc.move_group_range(pid, lights, inner)
+    assert raised.value.reason is GroupMoveRefusal.NO_ROOM
 
 
 def test_a_moved_range_needs_its_new_addresses_free(tmp_path: Path) -> None:
@@ -232,8 +234,9 @@ def test_a_moved_range_needs_its_new_addresses_free(tmp_path: Path) -> None:
     other = svc.create_free_group_range(pid, 0, None, "Other", 2000, 2100)
     # The parent itself holds the address the child's group address would move to.
     svc.create_group_address_in(pid, other, 2004, "b")
-    with pytest.raises(ValueError, match="is taken"):
+    with pytest.raises(GroupMoveError, match="is taken") as raised:
         svc.move_group_range(pid, child, other)
+    assert raised.value.reason is GroupMoveRefusal.ADDRESS_TAKEN
 
 
 def test_free_style_group_addresses_move_into_any_range(tmp_path: Path) -> None:

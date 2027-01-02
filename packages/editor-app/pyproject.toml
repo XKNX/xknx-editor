@@ -4,14 +4,15 @@ dynamic = ["version"]
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
-    "hidapi>=0.15.0",
-    "httpx>=0.28.1",
+    "dnfile>=0.18.0",
+    "hidapi>=0.16.0",
+    "httpx>=0.29.0",
     "ifaddr>=0.2.0",
-    "platformdirs>=4.14.8",
+    "platformdirs>=4.16.0",
     "psutil>=7",
     "pyobjc-framework-cocoa>=13.1; sys_platform == 'darwin'",
     "pypdf>=7.4.2",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy>=2.1.10",
     "structlog>=26.1.0",
     "xknx>=4.2.0,<5",
     "xknxeditor-catalog",

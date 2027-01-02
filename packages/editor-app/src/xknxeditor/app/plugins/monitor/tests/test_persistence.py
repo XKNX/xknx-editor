@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from xknxeditor.app import settings
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.monitor.persistence import LogSaver
 from xknxeditor.app.plugins.monitor.records import (
@@ -20,6 +21,11 @@ from xknxeditor.app.plugins.monitor.records import (
 from xknxeditor.app.plugins.monitor.xmlio import export_row, export_xml, import_xml
 
 _RAW = bytes.fromhex("2900BCE0102F1820010081")
+
+
+@pytest.fixture(autouse=True)
+def _own_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path / "settings")
 
 
 def _telegrams(count: int, start: int = 0) -> list[MonitorRecord]:
@@ -335,23 +341,23 @@ def test_autosave_tick_skips_while_loading(tmp_path, monkeypatch) -> None:
 
 def test_set_persist_off_flushes_once(tmp_path, monkeypatch) -> None:
     recording, log = _project_log(tmp_path, monkeypatch, guid="guid-b", name="Haus B")
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     for record in _telegrams(5):
         log.append(record)
     recording.set_persist(False)
     assert not recording._persist
+    assert settings.load_settings("monitor") == {"persist": False}
     assert len(persistence.load(persistence.group_file("guid-b", "Haus B"))) == 5
 
 
 def test_enabling_persist_keeps_current_recording(tmp_path, monkeypatch) -> None:
     # Switching persistence on mid-session must persist the live telegrams, not wipe them.
     recording, log = _project_log(tmp_path, monkeypatch, guid="guid-c", name="Haus C")
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording._persist = False  # start disabled
     for record in _telegrams(4):
         log.append(record)
     recording.set_persist(True)
     assert recording._persist and len(log) == 4  # kept
+    assert settings.load_settings("monitor") == {"persist": True}
     # ...and written to this project's file.
     assert len(persistence.load(persistence.group_file("guid-c", "Haus C"))) == 4
 
@@ -372,7 +378,6 @@ def _without_project(tmp_path, monkeypatch, saved: int = 0):
     """A recording without a project. Project A, opened by setting ``is_open``, has ``saved``
     telegrams in its file."""
     recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording._api.project.is_open = False
     recording.autosave_tick()
     file = persistence.group_file("guid-a", "Haus A")
@@ -558,7 +563,6 @@ def test_persist_off_and_on_doubles_nothing(
 ) -> None:
     """Also when the count limit dropped telegrams since that the file has."""
     recording, log, file = _recording(tmp_path, monkeypatch, 10)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     log.set_max_records(limit)
     recording.set_persist(False)
     _record(log, more, start=100)
@@ -574,7 +578,6 @@ def test_disabling_persist_right_after_project_switch_keeps_both_projects(
     tmp_path, monkeypatch
 ) -> None:
     recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording.flush_current()
     _record(log, 2, start=10)
     _open(recording, "guid-b", "Haus B")
@@ -613,7 +616,6 @@ def test_disabling_persist_while_next_project_loads_flushes_previous_owner(
     tmp_path, monkeypatch
 ) -> None:
     recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording.flush_current()
     _record(log, 2, start=10)
     _open(recording, "guid-b", "Haus B")
@@ -635,7 +637,6 @@ def test_persist_on_without_a_project_doubles_nothing_in_the_same_project(
     """Persist off with the project open, on again while none is, then the same project opens:
     its telegrams are in the log and in the file."""
     recording, log, file = _recording(tmp_path, monkeypatch, 10)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     log.set_max_records(limit)
     recording.set_persist(False)
     recording._api.project.is_open = False
@@ -657,7 +658,6 @@ def test_saved_telegrams_of_another_project_do_not_move_to_the_next_one(
     tmp_path, monkeypatch, more: int
 ) -> None:
     recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording.set_persist(False)
     recording._api.project.is_open = False
     recording.set_persist(True)
@@ -682,7 +682,6 @@ def test_enabling_persist_in_another_project_keeps_only_new_telegrams(
     tmp_path, monkeypatch, more: int, exported: bool
 ) -> None:
     recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording.set_persist(False)
     _open(recording, "guid-b", "Haus B")
     file_b = persistence.group_file("guid-b", "Haus B")
@@ -702,7 +701,6 @@ def test_enabling_persist_in_another_project_with_only_a_start_entry(
     tmp_path, monkeypatch
 ) -> None:
     recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     recording.set_persist(False)
     _open(recording, "guid-b", "Haus B")
     file_b = persistence.group_file("guid-b", "Haus B")
@@ -729,7 +727,6 @@ def test_enabling_persist_in_another_project_keeps_running_start_entry(
 ) -> None:
     recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
     recording.autosave_tick()
-    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     start_a = MonitorRecord(
         kind=RecordKind.START,
         ticks=10_000_000,

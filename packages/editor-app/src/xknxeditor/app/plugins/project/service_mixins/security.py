@@ -43,10 +43,12 @@ from xknxeditor.app.plugins.project.service_mixins.security_rules import (
 )
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
+from xknxeditor.proj.core.medium import IP_ROUTER_MASKS
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.connection.service import SecureTunnel
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.secure_config import GroupSecurity
     from xknxeditor.proj import ProjectService as _ProjectService
     from xknxeditor.proj.core.fdsk import Fdsk
@@ -1309,6 +1311,26 @@ class SecurityMixin(Declared):
             for _ref, access, _index in _app_bus_interfaces(app)
         )
 
+    def _secures_routing(
+        self, app: Application | None, hardware_ref: str | None
+    ) -> bool:
+        """Whether a device with this application and hardware program can secure the KNXnet/IP
+        routing: one that supports KNX Secure and is a KNXnet/IP router. Most applications of
+        routers have bus interfaces for their tunnels only, so the hardware tells it: a coupler
+        whose application has the mask version of a router (see :meth:`_device_roles`)."""
+        if app is None or not app.facts.is_secure_enabled:
+            return False
+        if any(
+            access == "Routing" for _ref, access, _index in _app_bus_interfaces(app)
+        ):
+            return True
+        if not hardware_ref:
+            return False
+        is_coupler, mask = self._catalog.program_roles([hardware_ref]).get(
+            hardware_ref, (False, "")
+        )
+        return is_coupler and mask in IP_ROUTER_MASKS
+
     def _ensure_ip_secrets(
         self, node_id: int, app: Application | None, hardware_ref: str | None
     ) -> None:
@@ -1322,7 +1344,7 @@ class SecurityMixin(Declared):
         refs = [ref for ref, access, _index in kinds if access in PASSWORD_ACCESS_TYPES]
         self._svc.ensure_ip_secrets(self._pid, node_id, refs)
         # A secure IP router routes with the installation's backbone key.
-        if any(access == "Routing" for _ref, access, _index in kinds):
+        if self._secures_routing(app, hardware_ref):
             # Those the project has already do not hold the key it gets now.
             self._svc.ensure_backbone_key(
                 self._pid,
@@ -1400,7 +1422,8 @@ class SecurityMixin(Declared):
     def set_backbone_security(self, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing; On needs a project password
         (``ProjectPasswordRequired``) for its key. The devices that route with the key have to
-        be downloaded once it is secured."""
+        be downloaded once it is secured or switched off. Auto makes the key as well when a
+        router needs it (see :meth:`prepare_backbone_key`)."""
         if self._pid is None:
             return
         if self._refuse_edit(self._routing_conflict()):
@@ -1410,6 +1433,39 @@ class SecurityMixin(Declared):
                 self._pid, mode, self.backbone_key_devices()
             )
         self._bump(structural=False)
+        self.prepare_backbone_key()
+
+    def prepare_backbone_key(self) -> None:
+        """Make the backbone key a router commissioned securely needs, when the project has none
+        and its backbone security is not switched off: earlier versions commissioned most routers
+        without one. All devices that route with the key have to be downloaded then. On opening a
+        project and before a download; without a project password, which the key needs, once it
+        is set."""
+        if self._pid is None or self._read_only or self.project_password is None:
+            return
+        # Not to wait for a catalog import on the UI thread.
+        if not self._io_lock.acquire(blocking=False):
+            return
+        try:
+            if (
+                self._svc.backbone_security(self._pid) == "Off"
+                or self._svc.ip_backbone_key(self._pid) is not None
+                or not (secure := self.secure_device_ids())
+                or secure.isdisjoint(routers := self.backbone_key_devices())
+                # A download that runs does not write it. The next one makes it.
+                or self._routing_conflict() is not None
+            ):
+                return
+            # Another editor may have made one.
+            self._svc.require_unchanged(self._pid)
+            self._svc.ensure_backbone_key(self._pid, routers)
+            self._log.info("backbone key made", devices=len(routers))
+            self._bump(structural=False)
+        except Exception as e:
+            # The project works without it, and is given one the next time.
+            self._log.warning("backbone key not made", error=f"{type(e).__name__}: {e}")
+        finally:
+            self._io_lock.release()
 
     @io_guarded(list)
     @revision_cached
@@ -1562,9 +1618,9 @@ class SecurityMixin(Declared):
         )
 
     def record_secure_download(
-        self, device: Device, result: object, tool_key: bytes | None
+        self, device: Device, result: "DownloadResult", tool_key: bytes | None
     ) -> None:
-        """Record what a secured download left in the device (its ``DownloadResult``): the Tool
+        """Record what a secured download left in the device (``result``): the Tool
         Key it uses now (``tool_key``, the one the download was given, else the one of those it
         may have that it answered to) and its next Sequence
         Number Sending, or the FDSK again after an unload that reset it to its factory state or a
@@ -1572,19 +1628,17 @@ class SecurityMixin(Declared):
         reset the device did not confirm leaves the Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
             return
-        if getattr(result, "factory_reset", False) or getattr(
-            result, "factory_key_restored", False
-        ):
+        if result.factory_reset or result.factory_key_restored:
             self.record_factory_reset(device)
             return
-        if tool_key is not None and getattr(result, "tool_key_loaded", False):
+        if tool_key is not None and result.tool_key_loaded:
             self.set_tool_key_loaded(device, tool_key)
-        elif answered := getattr(result, "answered_key", None):
+        elif answered := result.answered_key:
             with self._io_lock:
                 self._svc.set_tool_key_answered(self._pid, device.node_id, answered)
             self._bump(structural=False)
-        sequence = getattr(result, "sequence_number", None)
-        if isinstance(sequence, int):
+        sequence = result.sequence_number
+        if sequence is not None:
             with self._io_lock:
                 self._svc.set_device_sequence_number(
                     self._pid, device.node_id, sequence
@@ -1635,6 +1689,7 @@ class SecurityMixin(Declared):
         with self._io_lock:
             self._svc.set_project_password(self._pid, password or None)
         self._bump(structural=False)
+        self.prepare_backbone_key()
         self._log.info(
             "project password set" if password else "project password removed"
         )

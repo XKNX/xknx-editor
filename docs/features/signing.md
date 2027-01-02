@@ -1,8 +1,8 @@
 # Signing
 
-**Signing** (`signing/`, menu entry, no dock panel): the Signing Key dialog for `.knxproj` export (view/edit/save, extract it from the installed DLL).
+**Signing** (`signing/`, no dock panel; opened from Settings > General, the command palette and the export): the Signing Key dialog for `.knxproj` export. The key is extracted from the user's own ETS DLL or entered by hand. The built-in placeholder key is never shown.
 
-The export flow shows it on top of the Export Project window (`app/export_signing.py`: what the file is for, the ways of that ETS version from `app/export_ways.py`, and whether ETS opens the file from `xknxeditor.app.export_outcome`, which the summary and MCP say too).
+The export flow shows the dialog on top of the Export Project window (`app/export_signing.py`: what the file is for, the ways of that ETS version from `app/export_ways.py`, and whether ETS opens the file from `xknxeditor.app.export_outcome`, which the summary and MCP say too).
 
 The way with a dongle writes the project store itself (`project_store_serialize`), and less than the `.knxproj` export does. `left_out_of_store` in `project_store_left_out.py` (package `proj`, also `StoreStreams.left_out`) counts what a project has of the rest; the editor lists it before the export, which can be cancelled, and again in the result. Left out are:
 

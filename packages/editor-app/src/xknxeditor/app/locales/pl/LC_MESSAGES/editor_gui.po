@@ -1960,11 +1960,11 @@ msgstr[0] "{count} ustawienie IP lub funkcji z oryginalnego pliku nie jest tu u�
 msgstr[1] "{count} ustawienia IP lub funkcji z oryginalnego pliku nie są tu używane."
 msgstr[2] "{count} ustawień IP lub funkcji z oryginalnego pliku nie jest tu używanych."
 
-msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
-msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
-msgstr[0] "{count} linia używa kilku segmentów. W eksporcie ze schematem 14/20 jest pokazywana tylko na poziomie linii."
-msgstr[1] "{count} linie używają kilku segmentów. W eksporcie ze schematem 14/20 są pokazywane tylko na poziomie linii."
-msgstr[2] "{count} linii używa kilku segmentów. W eksporcie ze schematem 14/20 są pokazywane tylko na poziomie linii."
+msgid "{count} line has several segments. ETS 5 does not know segments, so in this file the devices are directly on the line."
+msgid_plural "{count} lines have several segments. ETS 5 does not know segments, so in this file the devices are directly on the lines."
+msgstr[0] "{count} linia ma kilka segmentów. ETS 5 nie zna segmentów, dlatego w tym pliku urządzenia są bezpośrednio na linii."
+msgstr[1] "{count} linie mają kilka segmentów. ETS 5 nie zna segmentów, dlatego w tym pliku urządzenia są bezpośrednio na liniach."
+msgstr[2] "{count} linii ma kilka segmentów. ETS 5 nie zna segmentów, dlatego w tym pliku urządzenia są bezpośrednio na liniach."
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."

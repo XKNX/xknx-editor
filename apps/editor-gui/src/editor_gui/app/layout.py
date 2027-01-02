@@ -11,7 +11,12 @@ from editor_gui.stored_layout import drop_damaged_layout
 from editor_gui.widgets.tables import reset_all_tables
 from xknxeditor.app.plugins.project.messages import S as PROJECT_M
 from xknxeditor.app.plugins.project.space_text import space_type_name
-from xknxeditor.app.settings import config_dir, load_settings, save_settings
+from xknxeditor.app.settings import (
+    change_settings,
+    config_dir,
+    load_settings,
+    save_settings,
+)
 
 # Bumped whenever the default docking layout changes, so a stored layout is replaced once.
 _LAYOUT_VERSION = 19
@@ -187,7 +192,7 @@ def _forget_tab_order(params: hello_imgui.DockingParams) -> None:
     """Let the tabs of a rebuilt layout come in the order of the dockable windows: imgui keeps
     the place a window's tab had in a section whose id the rebuilt layout uses again. Before
     imgui runs (the start) there are no windows yet."""
-    if cast("object | None", imgui.get_current_context()) is None:
+    if imgui.get_current_context() is None:
         return
     for w in params.dockable_windows:
         window = imgui.internal.find_window_by_name(w.label)
@@ -467,9 +472,7 @@ class LayoutMixin(Declared):
 
     def _set_project_log_hidden(self, hidden: bool) -> None:
         self._project_log_hidden = hidden
-        data = load_settings("app")
-        data["project_log_hidden"] = hidden
-        save_settings("app", data)
+        change_settings("app", project_log_hidden=hidden)
 
     def _keep_selected_tab(self) -> None:
         """Keep the tab that was selected in the Manufacturer tab's section selected while that
@@ -500,10 +503,9 @@ class LayoutMixin(Declared):
             self._monitor_plugin.set_monitor_extended(expanded)
             self.bottom_expanded = expanded
             self._wide_layout["expanded"] = expanded
-            data = load_settings("app")
-            data["bottom_expanded"] = expanded
-            data["wide_layout"] = self._wide_layout
-            save_settings("app", data)
+            change_settings(
+                "app", bottom_expanded=expanded, wide_layout=self._wide_layout
+            )
             return
         params = hello_imgui.get_runner_params().docking_params
         _keep_window_sections(params)
@@ -518,9 +520,7 @@ class LayoutMixin(Declared):
         self._monitor_plugin.set_monitor_extended(expanded)
         if expanded != self.bottom_expanded:
             self.bottom_expanded = expanded
-            data = load_settings("app")
-            data["bottom_expanded"] = expanded
-            save_settings("app", data)
+            change_settings("app", bottom_expanded=expanded)
 
     def _update_web_layout(self) -> None:
         """In the browser UI: switch to the layout for the size the app is shown in, once that
@@ -576,9 +576,7 @@ class LayoutMixin(Declared):
             _restore_wide_layout(params, self._wide_layout)
             self._order_tabs(params)
             return
-        data = load_settings("app")
-        data["wide_layout"] = self._wide_layout
-        save_settings("app", data)
+        change_settings("app", wide_layout=self._wide_layout)
         self._show_compact_layout(form, from_wide=from_wide)
 
     def start_with_stored_sections(self, size: tuple[float, float] | None) -> None:

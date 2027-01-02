@@ -113,6 +113,7 @@ from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+    from xknxeditor.download.download import DownloadResult
 
 # Seconds between the attempts to reopen a lost connection.
 _REOPEN_SECONDS = 5.0
@@ -397,7 +398,7 @@ class ConnectionSession:
             operation=lambda: self.operation_on_connection,
         )
         api.connection.set_reopen_controller(self.reopen)
-        api.connection.set_local_address_writer(self._start_usb_address_write)
+        api.connection.set_local_address_writer(self._download_usb_address)
         api.connection.set_device_ip_finder(
             lambda serial: asyncio.run_coroutine_threadsafe(
                 find_by_serial(serial), self._ensure_async_loop()
@@ -1471,13 +1472,22 @@ class ConnectionSession:
         can't start, also while a bus operation uses the connection; the future fails with the
         reason when the address could not be set, and the interface is then connected again as it
         is."""
-        return self._start_usb_address_write(text, self._refuse_during_operation)
+        return self._start_usb_address_write(
+            text, result=None, check=self._refuse_during_operation
+        )
 
-    def _start_usb_address_write(
-        self, text: str, check: Callable[[], None] = lambda: None
-    ) -> Future[None]:
-        """``set_usb_interface_address``, also as the bus operation that downloads the address to
-        the interface's own device; ``check`` may refuse to open the connection again."""
+    def _download_usb_address(self, text: str) -> Future[DownloadResult]:
+        """:meth:`set_usb_interface_address` as the bus operation that downloads the address to
+        the interface's own device."""
+        from xknxeditor.download.download import DownloadResult
+
+        return self._start_usb_address_write(text, result=DownloadResult())
+
+    def _start_usb_address_write[T](
+        self, text: str, *, result: T, check: Callable[[], None] = lambda: None
+    ) -> Future[T]:
+        """See :meth:`set_usb_interface_address`; the future gives ``result`` when the address is
+        set. ``check`` may refuse to open the connection again."""
         address = _parse_individual_address(text)
         # the interface refuses these as well, but only after the connection was opened again
         if not address.is_device:
@@ -1496,20 +1506,21 @@ class ConnectionSession:
         self.usb_address_free = None
         info = self.usb_info
         if info is not None and info.individual_address == address:
-            unchanged: Future[None] = Future()
-            unchanged.set_result(None)
+            unchanged: Future[T] = Future()
+            unchanged.set_result(result)
             return unchanged
         check()
         self._usb_address_busy = True
         return asyncio.run_coroutine_threadsafe(
-            self._write_usb_address(self._session, address), self._ensure_async_loop()
+            self._write_usb_address(self._session, address, result),
+            self._ensure_async_loop(),
         )
 
-    async def _write_usb_address(
-        self, session: int, address: IndividualAddress
-    ) -> None:
+    async def _write_usb_address[T](
+        self, session: int, address: IndividualAddress, result: T
+    ) -> T:
         """Open the USB connection again with ``address`` set on the interface (see
-        ``_usb_address_to_set``); when that fails, open it again without."""
+        ``_usb_address_to_set``) and return ``result``; when that fails, open it again without."""
         try:
             self._usb_address_write = address
             error = await self._reopen_usb_writing(session)
@@ -1517,7 +1528,7 @@ class ConnectionSession:
                 self._log.info(
                     "USB interface individual address set", address=str(address)
                 )
-                return
+                return result
             self.usb_address_error = S.USB_ADDRESS_FAILED.format(error=error)
             raise ConnectionError(self.usb_address_error)
         finally:
@@ -1654,6 +1665,12 @@ class ConnectionSession:
             except CommunicationError as err:
                 self.usb_domain_error = S.USB_DOMAIN_ADDRESS_FAILED.format(error=err)
                 raise ConnectionError(self.usb_domain_error) from err
+            # What the connection sends secured depends on it: the next refresh builds the
+            # Data Secure tables again.
+            self._api.connection.data_secure_rf_domain = int.from_bytes(
+                domain_address, "big"
+            )
+            self._data_secure_seen = None
             self._log.info(
                 "USB interface domain address set",
                 domain_address=rf_domain_address_text(domain_address),

@@ -11,6 +11,7 @@ from typing import Any, cast
 
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
@@ -22,7 +23,7 @@ from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.hint_colors import BoxColors, HintColors, set_hint_colors
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 
 # Display names of the themes; one missing here (a newer imgui_bundle) shows its own name.
 _THEME_NAMES: dict[hello_imgui.ImGuiTheme_, str] = {
@@ -311,9 +312,7 @@ def set_font_scale(scale: float) -> None:
     """Show all texts at ``scale`` (kept within the slider's range), also after a restart."""
     scale = min(max(scale, _FONT_SCALE_MIN), _FONT_SCALE_MAX)
     imgui.get_style().font_scale_main = scale
-    data = load_settings("app")
-    data[_FONT_SCALE_KEY] = scale
-    save_settings("app", data)
+    change_settings("app", **{_FONT_SCALE_KEY: scale})
 
 
 def _apply_resize_lines(style: imgui.Style) -> None:
@@ -360,9 +359,7 @@ def _apply_disabled_buttons(style: imgui.Style, windows: bool, dark: bool) -> No
 
 def _disabled_now() -> bool:
     """Whether the next item is drawn disabled (inside imgui.begin_disabled)."""
-    return bool(
-        imgui.get_current_context().current_item_flags & imgui.ItemFlags_.disabled
-    )
+    return bool(current_context().current_item_flags & imgui.ItemFlags_.disabled)
 
 
 def _install_disabled_buttons() -> None:
@@ -376,7 +373,7 @@ def _install_disabled_buttons() -> None:
         def drawn(*args: object, _original: Any = original, **kwargs: object) -> bool:
             if not _disabled_button or not _disabled_now():
                 return _original(*args, **kwargs)
-            context = imgui.get_current_context()
+            context = current_context()
             imgui.push_style_var(imgui.StyleVar_.alpha, context.disabled_alpha_backup)
             fill = _disabled_button[imgui.Col_.button]
             for col in (

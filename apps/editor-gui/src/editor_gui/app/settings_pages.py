@@ -50,9 +50,8 @@ from xknxeditor.app.languages import LANGUAGES, culture, product_language
 from xknxeditor.app.log_file import log_dir
 from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
 from xknxeditor.app.settings import (
+    change_settings,
     config_dir,
-    load_settings,
-    save_settings,
 )
 from xknxeditor.app.settings_model import Setting, SettingsPage
 
@@ -156,9 +155,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
     def _set_highlight_changes(self, shown: bool) -> None:
         self._highlight_changes = shown
         set_highlight_changes(shown)
-        data = load_settings("app")
-        data["highlight_changes"] = shown
-        save_settings("app", data)
+        change_settings("app", highlight_changes=shown)
 
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""

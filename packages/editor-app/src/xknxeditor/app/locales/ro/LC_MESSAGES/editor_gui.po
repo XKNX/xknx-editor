@@ -2029,11 +2029,11 @@ msgstr[0] "{count} setare IP sau de funcție din fișierul original nu este folo
 msgstr[1] "{count} setări IP sau de funcție din fișierul original nu sunt folosite aici."
 msgstr[2] "{count} de setări IP sau de funcție din fișierul original nu sunt folosite aici."
 
-msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
-msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
-msgstr[0] "{count} linie folosește mai multe segmente. Într-un export cu schema 14/20 este afișată doar la nivel de linie."
-msgstr[1] "{count} linii folosesc mai multe segmente. Într-un export cu schema 14/20 sunt afișate doar la nivel de linie."
-msgstr[2] "{count} de linii folosesc mai multe segmente. Într-un export cu schema 14/20 sunt afișate doar la nivel de linie."
+msgid "{count} line has several segments. ETS 5 does not know segments, so in this file the devices are directly on the line."
+msgid_plural "{count} lines have several segments. ETS 5 does not know segments, so in this file the devices are directly on the lines."
+msgstr[0] "{count} linie are mai multe segmente. ETS 5 nu cunoaște segmente, de aceea în acest fișier dispozitivele se află direct pe linie."
+msgstr[1] "{count} linii au mai multe segmente. ETS 5 nu cunoaște segmente, de aceea în acest fișier dispozitivele se află direct pe linii."
+msgstr[2] "{count} de linii au mai multe segmente. ETS 5 nu cunoaște segmente, de aceea în acest fișier dispozitivele se află direct pe linii."
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."

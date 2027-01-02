@@ -30,7 +30,7 @@ from threading import Lock
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.plugins.connection.service import (
     ConnectionService,
     DownloadProgress,
@@ -403,6 +403,21 @@ def operations_pending(queue: ProgramQueue, connection: ConnectionService) -> bo
     return queue.current is None and connection.busy_operation is not None
 
 
+def _replaces(new: DownloadScope | None, waiting: DownloadScope | None) -> bool:
+    """Whether a download of ``new`` takes the place of one of ``waiting``: both load the
+    application or parts of it, both only write the address, or both unload. A full download does
+    not replace an address download: it writes the address only when no device answers there, and
+    does not wait for the programming button."""
+    if new is None or waiting is None:
+        return new is waiting
+    from xknxeditor.download.scope import DownloadScope
+
+    unloads = (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
+    return new.individual_address_only == waiting.individual_address_only and (
+        new in unloads
+    ) == (waiting in unloads)
+
+
 # The origin of an operation an MCP client started.
 ORIGIN_MCP = "MCP"
 
@@ -632,7 +647,8 @@ class ProgramQueue:
             self._refused(reason)
 
     def enqueue(self, item: QueueItem) -> None:
-        """A second click can update a waiting download. Never replace another client's job."""
+        """A second click can update a waiting download that does the same (``_replaces``). Never
+        replace another client's job."""
         item.generation = self._generation()
         # A caller may use any spelling the bus accepts for the overwrite source.
         # Project addresses are already in dotted decimal form.
@@ -645,7 +661,9 @@ class ProgramQueue:
             except CouldNotParseAddress:
                 self._refuse(item, S.OVERWRITE_ADDRESS_INVALID)
                 return
-        for queued in self._queued:
+        waiting = [
+            queued
+            for queued in self._queued
             if (
                 queued.node_id == item.node_id
                 and queued.address == item.address
@@ -663,23 +681,34 @@ class ProgramQueue:
                 # A caller waits for each of these, so they stay separate operations.
                 and queued.ended is None
                 and item.ended is None
-            ):
-                if conflict := self._conflict(item, replacing=queued):
-                    self._refuse(item, conflict)
-                    return
-                queued.scope = item.scope
-                queued.medium_config = item.medium_config
-                queued.without_plugin = item.without_plugin
-                queued.current_address = item.current_address
-                queued.read_serial = item.read_serial
-                queued.serial_number = item.serial_number
-                self._revision += 1
-                self.tick()
+            )
+        ]
+        # The running download starts again: before what waits for its device, which may need it.
+        again = (
+            self._current is not None and self._current.reservation is item.reservation
+        )
+        # A new one comes after all that waits for its device, so it can only update the last.
+        queued = waiting[0 if again else -1] if waiting else None
+        if queued is not None and _replaces(item.scope, queued.scope):
+            if conflict := self._conflict(item, replacing=queued):
+                self._refuse(item, conflict)
                 return
+            queued.scope = item.scope
+            queued.medium_config = item.medium_config
+            queued.without_plugin = item.without_plugin
+            queued.current_address = item.current_address
+            queued.read_serial = item.read_serial
+            queued.serial_number = item.serial_number
+            self._revision += 1
+            self.tick()
+            return
         if conflict := self._conflict(item):
             self._refuse(item, conflict)
             return
-        self._queued.append(item)
+        if again and queued is not None:
+            self._queued.insert(self._queued.index(queued), item)
+        else:
+            self._queued.append(item)
         if not item.background:
             self._focus_requested = True
         self._revision += 1
@@ -719,9 +748,9 @@ class ProgramQueue:
         # Panels release their busy state even on cancellation. Some also save
         # readbacks, so run them before publishing success to history or MCP.
         if item.action is not None and item.action.ended is not None:
-            token = raise_on_refusal.set(True)
             try:
-                item.action.ended()
+                with refusals_raised():
+                    item.action.ended()
             except Exception as exc:
                 if state is OperationState.FINISHED:
                     state, item.message, item.result = (
@@ -729,8 +758,6 @@ class ProgramQueue:
                         str(exc),
                         None,
                     )
-            finally:
-                raise_on_refusal.reset(token)
         self._revision += 1
         item.state = state
         if (
@@ -896,15 +923,13 @@ class ProgramQueue:
         if state is OperationState.FINISHED:
             item.result = future.result()
             if item.action is not None and item.action.finish is not None:
-                token = raise_on_refusal.set(True)
                 try:
-                    item.result = item.action.finish(item.result)
+                    with refusals_raised():
+                        item.result = item.action.finish(item.result)
                 except Exception as exc:
                     item.result = None
                     item.message = str(exc)
                     state = OperationState.FAILED
-                finally:
-                    raise_on_refusal.reset(token)
             if self._on_finished is not None and state is OperationState.FINISHED:
                 try:
                     self._on_finished(item, item.result)

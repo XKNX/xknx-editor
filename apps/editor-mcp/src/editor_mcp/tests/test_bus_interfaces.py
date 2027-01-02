@@ -242,9 +242,7 @@ async def test_what_cannot_be_assigned_changes_nothing(
             **tunnel,
             group_addresses=["1/0/1", "9/0/9"],
         )
-        await _error(
-            client, "no main or middle group '7'", **tunnel, group_ranges=["7"]
-        )
+        await _error(client, "no group range '7'", **tunnel, group_ranges=["7"])
         for unknown in ("BI-9", "1.1.252", "1.1.5"):
             await _error(
                 client,

@@ -1108,6 +1108,7 @@ async def download_individual_address(
     project_serial_number: bytes | None = None,
     mask_check: DeviceMaskCheck | None = None,
     restart_doubt: Callable[[RestartDoubt], None] | None = None,
+    access_key: int | None = None,
 ) -> bytes | None:
     """Download ``individual_address`` to the single device in programming mode.
 
@@ -1116,7 +1117,8 @@ async def download_individual_address(
     address, verifies it and restarts the device to end programming mode.
 
     With ``current_address`` the device at that address is switched to
-    programming mode first (secured with ``current_security``), so its address is
+    programming mode first (secured with ``current_security``, or with the project's
+    ``access_key`` when it has access protection), so its address is
     overwritten without pressing the programming button. ``security`` secures the
     verification at the new address.
 
@@ -1258,6 +1260,7 @@ async def download_individual_address(
                 security=security,
                 current_security=current_security,
                 master=master,
+                access_key=access_key,
                 waiting=waiting,
                 serial_number=serial_number,
                 path=path,
@@ -1272,6 +1275,7 @@ async def download_individual_address(
                 security=security,
                 current_security=current_security,
                 master=master,
+                access_key=access_key,
                 waiting=waiting,
                 serial_number=serial_number,
                 restart_doubt=restart_doubt,
@@ -1306,6 +1310,7 @@ async def _download_tp(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    access_key: int | None,
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
     restart_doubt: Callable[[RestartDoubt], None],
@@ -1327,6 +1332,7 @@ async def _download_tp(
             security=security,
             current_security=current_security,
             master=master,
+            access_key=access_key,
             restart_doubt=restart_doubt,
         )
     (found,) = await wait_for_programming_mode(xknx, waiting)
@@ -1379,6 +1385,7 @@ async def _overwrite_tp(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    access_key: int | None,
     restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """Switch the device at ``current`` to programming mode and give it ``address``. When that
@@ -1415,6 +1422,7 @@ async def _overwrite_tp(
             True,
             security=current_security,
             master=master,
+            access_key=access_key,
             before_write=switching,
         )
         (found,) = await wait_for_programming_mode(xknx, None)
@@ -1427,14 +1435,18 @@ async def _overwrite_tp(
         canceled = isinstance(exc, asyncio.CancelledError)
         # After an error the restart was not confirmed as sent.
         off = restarted and canceled
-        if switched and not await _switched_off(xknx, switched, off, master):
+        if switched and not await _switched_off(
+            xknx, switched, off, master, access_key
+        ):
             raise ProgrammingModeLeftOn(
                 "The address download was canceled" if canceled else str(exc),
                 *switched,
             ) from exc
         raise
     # The restart was only to end the programming mode.
-    if doubt is None or await _switched_off(xknx, {address: security}, False, master):
+    if doubt is None or await _switched_off(
+        xknx, {address: security}, False, master, access_key
+    ):
         return serial
     if isinstance(doubt, RestartNotTaken):
         raise ProgrammingModeLeftOn(str(doubt), address) from doubt
@@ -1447,6 +1459,7 @@ async def _switched_off(
     switched: dict[IndividualAddress, DeviceSecurity | None],
     restarted: bool,
     master: MasterData | None,
+    access_key: int | None,
 ) -> bool:
     """End the programming mode of the device at one of the addresses ``switched``. Whether it
     is off, as far as known: False also when this is canceled."""
@@ -1465,7 +1478,12 @@ async def _switched_off(
                 return restarted
         for address in addresses:
             await switch_programming_mode(
-                xknx, address, False, security=switched[address], master=master
+                xknx,
+                address,
+                False,
+                security=switched[address],
+                master=master,
+                access_key=access_key,
             )
     except (XKNXException, DownloadError, TimeoutError, asyncio.CancelledError) as exc:
         logger.warning("Could not switch the programming mode off again: %r", exc)
@@ -1482,6 +1500,7 @@ async def _download_rf(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    access_key: int | None,
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
     path: BroadcastPath,
@@ -1552,7 +1571,12 @@ async def _download_rf(
         raise occupied
     if current is not None:
         await switch_programming_mode(
-            xknx, current, True, security=current_security, master=master
+            xknx,
+            current,
+            True,
+            security=current_security,
+            master=master,
+            access_key=access_key,
         )
     return await _download_rf_addresses(
         xknx,
@@ -1564,6 +1588,7 @@ async def _download_rf(
         security=security,
         current_security=current_security,
         master=master,
+        access_key=access_key,
         path=path,
         compare=compare,
     )
@@ -1642,6 +1667,7 @@ async def _download_rf_addresses(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    access_key: int | None,
     path: BroadcastPath,
     compare: CompareSerialNumber | None,
 ) -> bytes | None:
@@ -1673,7 +1699,12 @@ async def _download_rf_addresses(
         if current is not None:
             with contextlib.suppress(ManagementConnectionError, asyncio.TimeoutError):
                 await switch_programming_mode(
-                    xknx, current, False, security=current_security, master=master
+                    xknx,
+                    current,
+                    False,
+                    security=current_security,
+                    master=master,
+                    access_key=access_key,
                 )
         raise
     return serial

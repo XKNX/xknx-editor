@@ -81,7 +81,9 @@ def server(monkeypatch: pytest.MonkeyPatch) -> _Server:
     monkeypatch.setattr(oc, "_http_get", server.get)
     # All markets and languages, until a test sets a filter.
     monkeypatch.setattr(filters_module, "load_settings", lambda _name: {"market": ""})
-    monkeypatch.setattr(filters_module, "save_settings", lambda *_args: None)
+    monkeypatch.setattr(
+        filters_module, "change_settings", lambda *_args, **_values: None
+    )
     monkeypatch.setattr(filters_module, "product_language", lambda: "de-DE")
     return server
 

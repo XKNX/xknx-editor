@@ -12,6 +12,7 @@ from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.app.background import device_progress
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.imgui_context import current_context
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -40,7 +41,7 @@ from xknxeditor.app.runtime.projects import (
     add_recent,
     recent_files,
 )
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.proj import (
     InvalidProjectPassword,
     NewerProject,
@@ -67,7 +68,7 @@ def read_password_file(path: str) -> str | None:
 def _last_input() -> float:
     """When the user last pressed a mouse button (or touched the screen) or a key, in imgui's
     time."""
-    key = imgui.get_current_context().last_keyboard_key_press_time
+    key = current_context().last_keyboard_key_press_time
     return max(key, *imgui.get_io().mouse_clicked_time)
 
 
@@ -114,9 +115,7 @@ class ProjectFilesMixin(Declared):
     def _remove_recent(self, path: str) -> None:
         """Drop a path from the recent list (e.g. a file that no longer exists)."""
         recent = [p for p in self._recent_files() if p != path]
-        data = load_settings("app")
-        data["recent_files"] = recent
-        save_settings("app", data)
+        change_settings("app", recent_files=recent)
 
     def _new_project(self) -> None:
         # Open the wizard first; it collects name + GA style, then opens the save dialog on confirm.
