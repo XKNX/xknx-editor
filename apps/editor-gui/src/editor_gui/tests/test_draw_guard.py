@@ -326,7 +326,7 @@ def start_desktop(
     app.get_all_panels.return_value = [panel]
     app.protect_drawing = lambda params: protect_drawing(app, params)
     monkeypatch.setattr(sys, "argv", ["editor"])
-    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
+    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog, **_: app)
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     patch_app_global(monkeypatch, "save_settings", lambda *_: None)

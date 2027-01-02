@@ -467,8 +467,8 @@ def run_app(
 
     apps: list[KnxGuiApp] = []
 
-    def make_app(path: Path) -> KnxGuiApp:
-        apps.append(real_app(path))
+    def make_app(path: Path, *, browser: bool) -> KnxGuiApp:
+        apps.append(real_app(path, browser=browser))
         return apps[0]
 
     main.KnxGuiApp = make_app  # type: ignore[assignment,misc]
