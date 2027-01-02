@@ -2332,3 +2332,72 @@ msgstr "Talleta tuotu projekti nimellä"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."
+
+msgid "Not Everything Is Exported"
+msgstr "Kaikkea ei viedä"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Vienti ProjectStoreen jättää pois nämä tämän projektin osat. Editorissa projekti säilyttää ne, ja .knxproj-tiedosto sisältää ne."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Nämä projektin osat puuttuvat viedystä ETS-projektista:"
+
+msgid "Devices on no line"
+msgstr "Laitteet, jotka eivät ole millään linjalla"
+
+msgid "Devices with a serial number"
+msgstr "Laitteet, joilla on sarjanumero"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Laitteet, joilla on viimeisin lataus ja tieto siitä, mitä on ladattu"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Laitteet, joilla on KNX Securen avaimia tai salasanoja"
+
+msgid "Devices with bus interfaces"
+msgstr "Laitteet, joilla on väyläliitäntöjä"
+
+msgid "Devices with installation hints"
+msgstr "Laitteet, joilla on asennusvihjeitä"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Laitteet, joilla on kanavien nimiä, radioasetuksia tai lisäosoitteiden kuvauksia"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Alueet ja linjat, joilla on kuvaus, kommentti tai segmentin nimi"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "RF- ja powerline-segmentit, joilla on toimialueosoite"
+
+msgid "Lines with additional group addresses"
+msgstr "Linjat, joilla on lisäryhmäosoitteita"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linjat, joilla on tallennettu väyläyhteys"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "IP-reitityksen monilähetysosoite tai avain"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Alueet, linjat, laitteet ja huoneet, joilla on valmiustila"
+
+msgid "The project's own BCU key"
+msgstr "Projektin oma BCU-avain"
+
+msgid "Device certificates"
+msgstr "Laitesertifikaatit"
+
+msgid "Attached files"
+msgstr "Liitetiedostot"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Projektin tiedot (projekti- ja sopimusnumero, päättymispäivä, tunnisteet, tehtävät ja historiamerkinnät)"
+
+msgid "Topology"
+msgstr "Topologia"
+
+msgid "Trades"
+msgstr "Vaihdot"
+
+msgid "Secure point-to-point links"
+msgstr "Suojatut pisteestä pisteeseen -linkit"

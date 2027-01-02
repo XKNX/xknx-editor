@@ -74,6 +74,12 @@ from xknxeditor.proj.core.project_store_exchange import (
     ProjectNotPutBack,
     restore_interrupted_exports,
 )
+from xknxeditor.proj.core.project_store_left_out import (
+    SINGLE_KINDS,
+    LeftOut,
+    LeftOutGroup,
+    LeftOutKind,
+)
 from xknxeditor.proj.core.project_store_serialize import (
     MissingStoreReferences,
     store_pid_exists,
@@ -117,6 +123,21 @@ def cleaned_notice(cleaned: Sequence[CleanedText]) -> str:
     if len(cleaned) > _TEXTS_NAMED:
         texts.append("…")
     return f"{S.EXPORT_CLEANED_TEXTS} {', '.join(texts)}"
+
+
+def left_out_notice(left_out: Sequence[LeftOut]) -> str:
+    """What an export to the project store leaves out, in groups with the numbers."""
+    groups: list[str] = []
+    for group in LeftOutGroup:
+        rows = [
+            f"- {S.PROJECTSTORE_LEFT_OUT_KINDS[entry.kind]}"
+            + ("" if entry.kind in SINGLE_KINDS else f" ({entry.count})")
+            for entry in left_out
+            if entry.kind.group is group
+        ]
+        if rows:
+            groups.append("\n".join([S.PROJECTSTORE_LEFT_OUT_GROUPS[group], *rows]))
+    return "\n\n".join(groups)
 
 
 def missing_products_notice(missing: Sequence[MissingProduct]) -> str:
@@ -598,6 +619,31 @@ class KnxprojExportMixin(Declared):
     def _prepare_projectstore_export(
         self, store: Path, installer_guid: str, session: int
     ) -> None:
+        """Export now, or ask first when the export leaves out parts of the project."""
+        if self._project_service.download_generation != session:
+            self._refuse_export(str(store))
+            return
+        try:
+            left_out = self._project_service.left_out_of_store()
+        except Exception as e:
+            self._log.error(
+                "ProjectStore export preparation failed", error=str(e), shown="dialog"
+            )
+            self._show_export_failure(str(store), _failure_reason(e))
+            return
+        if left_out:
+            self._projectstore_left_out_confirm = (
+                store,
+                installer_guid,
+                session,
+                left_out,
+            )
+        else:
+            self._ask_about_projectstore_keys(store, installer_guid, session)
+
+    def _ask_about_projectstore_keys(
+        self, store: Path, installer_guid: str, session: int
+    ) -> None:
         """Export now, or ask first when the project password protects group keys: the export has
         them in the clear."""
         if (
@@ -694,6 +740,22 @@ class KnxprojExportMixin(Declared):
                         else S.MYKNX_DONGLE_COPY.format(folder=built.pid)
                     )
                     messages.append(f"{through_ets(ExportTarget.ETS6).text}\n\n{done}")
+                # The devices on no line have their own message above.
+                left_out = [
+                    entry
+                    for entry in built.left_out
+                    if entry.kind is not LeftOutKind.UNASSIGNED_DEVICES
+                ]
+                if left_out:
+                    # No warning: the user agreed to it before.
+                    self._log.info(
+                        "ProjectStore export left out parts of the project",
+                        left_out=", ".join(f"{x.kind}={x.count}" for x in left_out),
+                        path=str(store / built.pid),
+                    )
+                    messages.append(
+                        f"{S.PROJECTSTORE_LEFT_OUT_DONE}\n\n{left_out_notice(left_out)}"
+                    )
                 if messages:
                     self._show_ets_result("\n\n".join(messages))
                 if built.cleaned_texts:
@@ -810,6 +872,38 @@ class KnxprojExportMixin(Declared):
         if dialog_buttons(S.EXPORT_SUMMARY_CLOSE) == 0:
             self._ets_result = None
             imgui.close_current_popup()
+        end_dialog()
+
+    def _render_projectstore_left_out_modal(self) -> None:
+        """Ask whether to export although the folder lacks parts of the project."""
+        if closed_by_error(S.PROJECTSTORE_LEFT_OUT_TITLE):
+            self._projectstore_left_out_confirm = None
+        pending = self._projectstore_left_out_confirm
+        if (
+            pending is not None
+            and self._project_service.download_generation != pending[2]
+        ):
+            # Another project is open than the one to export.
+            self._refuse_export(str(pending[0]))
+            self._projectstore_left_out_confirm = pending = None
+        if pending is not None and not keep_dialog_open(S.PROJECTSTORE_LEFT_OUT_TITLE):
+            return
+        if not begin_dialog(S.PROJECTSTORE_LEFT_OUT_TITLE, width=QUESTION_WIDTH):
+            return
+        if pending is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        store, installer_guid, session, left_out = pending
+        imgui.text_wrapped(S.PROJECTSTORE_LEFT_OUT_PROMPT)
+        imgui.spacing()
+        imgui.text_wrapped(left_out_notice(left_out))
+        clicked = dialog_buttons(S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL)
+        if clicked is not None:
+            self._projectstore_left_out_confirm = None
+            imgui.close_current_popup()
+            if clicked == 0:
+                self._ask_about_projectstore_keys(store, installer_guid, session)
         end_dialog()
 
     def _render_projectstore_keys_modal(self) -> None:

@@ -2367,3 +2367,72 @@ msgstr "Сохранить импортированный проект как"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ничего не открыто. Для импорта нужно указать расположение нового файла проекта."
+
+msgid "Not Everything Is Exported"
+msgstr "Экспортируется не всё"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Экспорт в ProjectStore пропускает эти части этого проекта. В редакторе проект их сохраняет, а файл .knxproj их содержит."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Этих частей проекта нет в экспортированном проекте ETS:"
+
+msgid "Devices on no line"
+msgstr "Устройства вне линий"
+
+msgid "Devices with a serial number"
+msgstr "Устройства с серийным номером"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Устройства с последней загрузкой и сведениями о загруженном"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Устройства с ключами или паролями KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Устройства с интерфейсами шины"
+
+msgid "Devices with installation hints"
+msgstr "Устройства с советами по установке"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Устройства с именами каналов, настройками радио или описаниями дополнительных адресов"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Области и линии с описанием, комментарием или именем сегмента"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Сегменты RF и powerline с адресом домена"
+
+msgid "Lines with additional group addresses"
+msgstr "Линии с дополнительными групповыми адресами"
+
+msgid "Lines with a saved bus connection"
+msgstr "Линии с сохранённым подключением к шине"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Адрес многоадресной рассылки или ключ IP-маршрутизации"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Области, линии, устройства и помещения со статусом завершения"
+
+msgid "The project's own BCU key"
+msgstr "Собственный ключ BCU проекта"
+
+msgid "Device certificates"
+msgstr "Сертификаты устройств"
+
+msgid "Attached files"
+msgstr "Вложенные файлы"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Сведения о проекте (номера проекта и договора, дата окончания, теги, задачи и записи истории)"
+
+msgid "Topology"
+msgstr "Топология"
+
+msgid "Trades"
+msgstr "Системы"
+
+msgid "Secure point-to-point links"
+msgstr "Защищённые соединения «точка-точка»"

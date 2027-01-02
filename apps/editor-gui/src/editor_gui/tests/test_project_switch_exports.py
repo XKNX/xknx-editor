@@ -32,6 +32,11 @@ from editor_gui.tests.project_switch_exports_support import (
 )
 from xknxeditor.app import export_snapshot
 from xknxeditor.proj.core.knxproj_export import ExportResult
+from xknxeditor.proj.core.project_store_left_out import (
+    LeftOut,
+    LeftOutGroup,
+    LeftOutKind,
+)
 from xknxeditor.proj.models import GroupAddress
 
 # pyright: reportPrivateUsage=false
@@ -621,6 +626,101 @@ def test_an_open_installer_guid_dialog_belongs_to_the_export_it_was_opened_for(
     app.frames()
     assert app.exported == []
     assert app.told == _refused(store)
+
+
+# --- what the ProjectStore leaves out -----------------------------------------------------------
+
+
+def _ask_left_out(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> Path:
+    """Project A has two trades, and the store is chosen."""
+    for name in ("Lighting", "Heating"):
+        app._project_service.create_trade(None, name)
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    return store
+
+
+def test_the_user_reads_what_is_left_out_before_anything_is_written(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    shown: list[str] = []
+    wrapped = imgui.text_wrapped
+
+    def text_wrapped(text: str) -> None:
+        shown.append(text)
+        wrapped(text)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(imgui, "text_wrapped", text_wrapped)
+        _ask_left_out(app, dialog, target, tmp_path)
+    assert _popup_open()
+    assert S.PROJECTSTORE_LEFT_OUT_PROMPT in shown
+    assert "Project\n- Trades (2)" in shown
+    assert app.exported == []
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert app.exported == ["A"]
+
+
+def test_cancel_writes_nothing(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    store = _ask_left_out(app, dialog, target, tmp_path)
+    assert app.press(S.BTN_CANCEL)
+    app.frames()
+    assert not _popup_open()
+    assert app.exported == []
+    assert list(store.iterdir()) == []
+
+
+def test_the_question_about_what_is_left_out_closes_with_its_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    store = _ask_left_out(app, dialog, target, tmp_path)
+    app.switch()
+    app.frames()
+    assert not _popup_open()
+    assert app.told == _refused(store)
+    assert app.exported == []
+
+
+def test_the_other_questions_follow_the_one_about_what_is_left_out(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    app._project_service.create_trade(None, "Lighting")
+    _store_question(app, dialog, target, tmp_path)
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert app.exported == []
+    assert app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.exported == ["A"]
+
+
+def test_the_list_has_a_heading_per_group_and_numbers_only_where_they_tell_something() -> (
+    None
+):
+    left_out = [
+        LeftOut(LeftOutKind.SERIAL_NUMBER, 12),
+        LeftOut(LeftOutKind.SECURITY, 3),
+        LeftOut(LeftOutKind.IP_ROUTING, 1),
+        LeftOut(LeftOutKind.BCU_KEY, 1),
+    ]
+    assert knxproj_export.left_out_notice(left_out) == (
+        "Devices\n"
+        "- Devices with a serial number (12)\n"
+        "- Devices with keys or passwords of KNX Secure (3)\n\n"
+        "Topology\n"
+        "- Multicast address or key of the IP routing\n\n"
+        "Project\n"
+        "- The project's own BCU key"
+    )
+
+
+def test_every_kind_has_a_text() -> None:
+    assert list(S.PROJECTSTORE_LEFT_OUT_KINDS) == list(LeftOutKind)
+    assert list(S.PROJECTSTORE_LEFT_OUT_GROUPS) == list(LeftOutGroup)
 
 
 # --- two exports at once -----------------------------------------------------------------------

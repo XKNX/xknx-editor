@@ -52,6 +52,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.secure_config import GroupSecurity
     from xknxeditor.proj import ProjectService as _ProjectService
     from xknxeditor.proj.core.fdsk import Fdsk
+    from xknxeditor.proj.core.project_store_left_out import LeftOut
     from xknxeditor.proj.core.service import (
         DeviceKeys,
         GroupAddressSecurityError,
@@ -1725,6 +1726,10 @@ class SecurityMixin(Declared):
     def has_group_keys(self) -> bool:
         """Whether a group address of the project has a key for KNX Data Secure."""
         return self._pid is not None and bool(self._svc.group_key_digests(self._pid))
+
+    def left_out_of_store(self) -> "list[LeftOut]":
+        """What the open project has and an export to the ETS project store leaves out."""
+        return [] if self._pid is None else self._svc.left_out_of_store(self._pid)
 
     def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""

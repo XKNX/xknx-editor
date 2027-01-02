@@ -2401,3 +2401,72 @@ msgstr "Vista innflutt verkefni sem"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ekkert var opnað. Innflutningur þarf staðsetningu fyrir nýju verkefnaskrána."
+
+msgid "Not Everything Is Exported"
+msgstr "Ekki er allt flutt út"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Útflutningur í ProjectStore sleppir þessum hlutum þessa verkefnis. Verkefnið í ritlinum heldur þeim og .knxproj-skrá inniheldur þá."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Þessa hluta verkefnisins vantar í útflutta ETS-verkefnið:"
+
+msgid "Devices on no line"
+msgstr "Tæki sem eru ekki á neinni línu"
+
+msgid "Devices with a serial number"
+msgstr "Tæki með raðnúmer"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Tæki með síðasta niðurhal og það sem er hlaðið"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Tæki með lykla eða aðgangsorð fyrir KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Tæki með strengviðmót"
+
+msgid "Devices with installation hints"
+msgstr "Tæki með uppsetningarleiðbeiningar"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Tæki með rásaheiti, útvarpsstillingar eða lýsingar á viðbótarvistföngum"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Svæði og línur með lýsingu, athugasemd eða bútsheiti"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "RF- og powerline-bútar með lénsvistfang"
+
+msgid "Lines with additional group addresses"
+msgstr "Línur með viðbótarhópvistföng"
+
+msgid "Lines with a saved bus connection"
+msgstr "Línur með vistaða strengtengingu"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Margvarpsvistfang eða lykill IP-beiningar"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Svæði, línur, tæki og herbergi með verklokastöðu"
+
+msgid "The project's own BCU key"
+msgstr "Eigin BCU-lykill verkefnisins"
+
+msgid "Device certificates"
+msgstr "Tækjavottorð"
+
+msgid "Attached files"
+msgstr "Viðhengdar skrár"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Upplýsingar um verkefnið (verkefnis- og samningsnúmer, lokadagur, merki, verkþættir og ferilfærslur)"
+
+msgid "Topology"
+msgstr "Grannfræði"
+
+msgid "Trades"
+msgstr "Iðngreinar"
+
+msgid "Secure point-to-point links"
+msgstr "Öruggar tengingar milli tveggja tækja"

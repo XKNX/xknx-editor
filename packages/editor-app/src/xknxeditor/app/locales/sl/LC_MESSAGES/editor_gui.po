@@ -2471,3 +2471,72 @@ msgstr "Shranjevanje uvoženega projekta kot"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."
+
+msgid "Not Everything Is Exported"
+msgstr "Ne izvozi se vse"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Izvoz v ProjectStore izpusti te dele tega projekta. Projekt jih v urejevalniku ohrani, datoteka .knxproj pa jih vsebuje."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Ti deli projekta manjkajo v izvoženem projektu ETS:"
+
+msgid "Devices on no line"
+msgstr "Naprave, ki niso na nobeni liniji"
+
+msgid "Devices with a serial number"
+msgstr "Naprave s serijsko številko"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Naprave z zadnjim prenosom in tem, kar je naloženo"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Naprave s ključi ali gesli KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Naprave z vmesniki vodila"
+
+msgid "Devices with installation hints"
+msgstr "Naprave z navodili za montažo"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Naprave z imeni kanalov, radijskimi nastavitvami ali opisi dodatnih naslovov"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Območja in linije z opisom, komentarjem ali imenom segmenta"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Segmenti RF in powerline z naslovom domene"
+
+msgid "Lines with additional group addresses"
+msgstr "Linije z dodatnimi skupinskimi naslovi"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linije s shranjeno povezavo z vodilom"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Naslov multicast ali ključ usmerjanja IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Območja, linije, naprave in prostori s stanjem dokončanosti"
+
+msgid "The project's own BCU key"
+msgstr "Lastni ključ BCU projekta"
+
+msgid "Device certificates"
+msgstr "Potrdila naprav"
+
+msgid "Attached files"
+msgstr "Priložene datoteke"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Podrobnosti projekta (številka projekta in pogodbe, končni datum, oznake, opravila in vnosi zgodovine)"
+
+msgid "Topology"
+msgstr "Topologija"
+
+msgid "Trades"
+msgstr "Stroke"
+
+msgid "Secure point-to-point links"
+msgstr "Varne povezave od točke do točke"

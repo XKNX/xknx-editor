@@ -7,6 +7,7 @@ from xknxeditor.app.i18n import in_english as in_english
 from xknxeditor.app.i18n import in_locale as in_locale
 from xknxeditor.app.i18n import set_locale as set_locale
 from xknxeditor.app.messages import EditorMessages, _
+from xknxeditor.proj.core.project_store_left_out import LeftOutGroup, LeftOutKind
 
 
 class BaseStrings(EditorMessages):
@@ -1389,6 +1390,71 @@ class MenuStrings:
             "Put them on a line first and export again.",
             count,
         )
+
+    @property
+    def PROJECTSTORE_LEFT_OUT_TITLE(self) -> str:
+        return _("Not Everything Is Exported")
+
+    @property
+    def PROJECTSTORE_LEFT_OUT_PROMPT(self) -> str:
+        return _(
+            "An export to the ProjectStore leaves out these parts of this project. The project "
+            "in the editor keeps them, and a .knxproj file contains them."
+        )
+
+    @property
+    def PROJECTSTORE_LEFT_OUT_DONE(self) -> str:
+        return _("These parts of the project are missing in the exported ETS project:")
+
+    @property
+    def PROJECTSTORE_LEFT_OUT_GROUPS(self) -> dict[LeftOutGroup, str]:
+        return {
+            LeftOutGroup.DEVICES: _("Devices"),
+            LeftOutGroup.TOPOLOGY: _("Topology"),
+            LeftOutGroup.PROJECT: _("Project"),
+        }
+
+    @property
+    def PROJECTSTORE_LEFT_OUT_KINDS(self) -> dict[LeftOutKind, str]:
+        # Translators: entries of a list. The number of them follows in brackets, e.g.
+        # "Devices with a serial number (12)".
+        return {
+            LeftOutKind.UNASSIGNED_DEVICES: _("Devices on no line"),
+            LeftOutKind.SERIAL_NUMBER: _("Devices with a serial number"),
+            LeftOutKind.LOADED_STATE: _(
+                "Devices with their last download and what is loaded"
+            ),
+            LeftOutKind.SECURITY: _("Devices with keys or passwords of KNX Secure"),
+            LeftOutKind.BUS_INTERFACES: _("Devices with bus interfaces"),
+            LeftOutKind.INSTALLATION_HINTS: _("Devices with installation hints"),
+            LeftOutKind.DEVICE_DETAILS: _(
+                "Devices with channel names, radio settings or descriptions of additional addresses"
+            ),
+            LeftOutKind.TOPOLOGY_TEXTS: _(
+                "Areas and lines with a description, comment or segment name"
+            ),
+            LeftOutKind.DOMAIN_ADDRESS: _(
+                "RF and powerline segments with a domain address"
+            ),
+            LeftOutKind.LINE_GROUP_ADDRESSES: _(
+                "Lines with additional group addresses"
+            ),
+            LeftOutKind.BUS_ACCESS: _("Lines with a saved bus connection"),
+            LeftOutKind.IP_ROUTING: _("Multicast address or key of the IP routing"),
+            LeftOutKind.FUNCTIONS: _("Functions"),
+            LeftOutKind.TRADES: _("Trades"),
+            LeftOutKind.COMPLETION_STATUS: _(
+                "Areas, lines, devices and rooms with a completion status"
+            ),
+            LeftOutKind.BCU_KEY: _("The project's own BCU key"),
+            LeftOutKind.POINT_TO_POINT: _("Secure point-to-point links"),
+            LeftOutKind.DEVICE_CERTIFICATES: _("Device certificates"),
+            LeftOutKind.USER_FILES: _("Attached files"),
+            LeftOutKind.PROJECT_DETAILS: _(
+                "Project details (project and contract number, end date, tags, to-do and "
+                "history entries)"
+            ),
+        }
 
     @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:

@@ -2436,3 +2436,72 @@ msgstr "Salvare proiect importat ca"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nu s-a deschis nimic. Importul are nevoie de o locație pentru noul fișier de proiect."
+
+msgid "Not Everything Is Exported"
+msgstr "Nu se exportă totul"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Un export în ProjectStore omite aceste părți ale acestui proiect. Proiectul le păstrează în editor, iar un fișier .knxproj le conține."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Aceste părți ale proiectului lipsesc din proiectul ETS exportat:"
+
+msgid "Devices on no line"
+msgstr "Dispozitive care nu sunt pe nicio linie"
+
+msgid "Devices with a serial number"
+msgstr "Dispozitive cu număr de serie"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Dispozitive cu ultima descărcare și ceea ce este încărcat"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Dispozitive cu chei sau parole KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Dispozitive cu interfețe de bus"
+
+msgid "Devices with installation hints"
+msgstr "Dispozitive cu indicații de instalare"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Dispozitive cu nume de canale, setări radio sau descrieri ale adreselor suplimentare"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Zone și linii cu o descriere, un comentariu sau un nume de segment"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Segmente RF și powerline cu o adresă de domeniu"
+
+msgid "Lines with additional group addresses"
+msgstr "Linii cu adrese de grup suplimentare"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linii cu o conexiune de bus salvată"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Adresa multicast sau cheia rutării IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Zone, linii, dispozitive și camere cu o stare de finalizare"
+
+msgid "The project's own BCU key"
+msgstr "Cheia BCU proprie a proiectului"
+
+msgid "Device certificates"
+msgstr "Certificate ale dispozitivelor"
+
+msgid "Attached files"
+msgstr "Fișiere atașate"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Detalii ale proiectului (numărul proiectului și al contractului, data de sfârșit, etichete, sarcini și intrări din istoric)"
+
+msgid "Topology"
+msgstr "Topologie"
+
+msgid "Trades"
+msgstr "Specialități"
+
+msgid "Secure point-to-point links"
+msgstr "Legături securizate punct la punct"

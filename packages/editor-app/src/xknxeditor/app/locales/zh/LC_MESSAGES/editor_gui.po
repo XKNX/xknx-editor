@@ -2297,3 +2297,72 @@ msgstr "将导入的项目另存为"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"
+
+msgid "Not Everything Is Exported"
+msgstr "并非所有内容都会导出"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "导出到 ProjectStore 时会省略此项目的以下部分。编辑器中的项目会保留它们，.knxproj 文件也包含它们。"
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "导出的 ETS 项目中缺少此项目的以下部分："
+
+msgid "Devices on no line"
+msgstr "不在任何支线上的设备"
+
+msgid "Devices with a serial number"
+msgstr "有系列号的设备"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "有上次下载及已加载内容记录的设备"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "有 KNX Secure 密钥或密码的设备"
+
+msgid "Devices with bus interfaces"
+msgstr "有总线接口的设备"
+
+msgid "Devices with installation hints"
+msgstr "有安装提示的设备"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "有通道名称、无线设置或附加地址说明的设备"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "有说明、注释或段名称的区域和支线"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "有域地址的 RF 和电力线段"
+
+msgid "Lines with additional group addresses"
+msgstr "有附加组地址的支线"
+
+msgid "Lines with a saved bus connection"
+msgstr "有已保存总线连接的支线"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "IP 路由的组播地址或密钥"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "有完成状态的区域、支线、设备和房间"
+
+msgid "The project's own BCU key"
+msgstr "项目自己的 BCU 密钥"
+
+msgid "Device certificates"
+msgstr "设备证书"
+
+msgid "Attached files"
+msgstr "附加文件"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "项目详细信息（项目编号和合同编号、结束日期、标签、待办事项和历史记录条目）"
+
+msgid "Topology"
+msgstr "拓扑"
+
+msgid "Trades"
+msgstr "工程作业"
+
+msgid "Secure point-to-point links"
+msgstr "安全点对点链接"

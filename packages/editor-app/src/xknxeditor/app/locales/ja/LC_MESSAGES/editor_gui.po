@@ -2297,3 +2297,72 @@ msgstr "インポートしたプロジェクトに名前を付けて保存"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "何も開かれませんでした。インポートには新しいプロジェクトファイルの保存先が必要です。"
+
+msgid "Not Everything Is Exported"
+msgstr "すべてはエクスポートされません"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "ProjectStoreへのエクスポートでは、このプロジェクトの次の部分が省かれます。エディターのプロジェクトには残り、.knxprojファイルには含まれます。"
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "エクスポートされたETSプロジェクトには、プロジェクトの次の部分がありません:"
+
+msgid "Devices on no line"
+msgstr "どのラインにもないデバイス"
+
+msgid "Devices with a serial number"
+msgstr "シリアル番号のあるデバイス"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "最後のダウンロードとロード済みの内容が記録されたデバイス"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "KNX Secureのキーまたはパスワードのあるデバイス"
+
+msgid "Devices with bus interfaces"
+msgstr "バス・インターフェースのあるデバイス"
+
+msgid "Devices with installation hints"
+msgstr "インストール・ヒントのあるデバイス"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "チャンネル名、無線設定、または追加アドレスの説明のあるデバイス"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "説明、コメント、またはセグメント名のあるエリアとライン"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "ドメインアドレスのあるRFおよびパワーラインのセグメント"
+
+msgid "Lines with additional group addresses"
+msgstr "追加のグループ・アドレスのあるライン"
+
+msgid "Lines with a saved bus connection"
+msgstr "保存されたバス接続のあるライン"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "IPルーティングのマルチキャストアドレスまたはキー"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "完了ステータスのあるエリア、ライン、デバイス、部屋"
+
+msgid "The project's own BCU key"
+msgstr "プロジェクト独自のBCUキー"
+
+msgid "Device certificates"
+msgstr "デバイス証明書"
+
+msgid "Attached files"
+msgstr "添付ファイル"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "プロジェクトの詳細(プロジェクト番号、契約番号、終了日、タグ、ToDo、履歴の項目)"
+
+msgid "Topology"
+msgstr "トポロジー"
+
+msgid "Trades"
+msgstr "トレード"
+
+msgid "Secure point-to-point links"
+msgstr "セキュアなポイント・ツー・ポイント接続"

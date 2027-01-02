@@ -2332,3 +2332,72 @@ msgstr "Spara importerat projekt som"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Inget öppnades. Importen behöver en plats för den nya projektfilen."
+
+msgid "Not Everything Is Exported"
+msgstr "Allt exporteras inte"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "En export till ProjectStore utelämnar dessa delar av projektet. Projektet i editorn behåller dem, och en .knxproj-fil innehåller dem."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Dessa delar av projektet saknas i det exporterade ETS-projektet:"
+
+msgid "Devices on no line"
+msgstr "Apparater som inte ligger på någon linje"
+
+msgid "Devices with a serial number"
+msgstr "Apparater med ett serienummer"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Apparater med sin senaste nedladdning och det som är laddat"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Apparater med nycklar eller lösenord för KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Apparater med bussgränssnitt"
+
+msgid "Devices with installation hints"
+msgstr "Apparater med installationstips"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Apparater med kanalnamn, radioinställningar eller beskrivningar av ytterligare adresser"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Områden och linjer med en beskrivning, en kommentar eller ett segmentnamn"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "RF- och powerline-segment med en domänadress"
+
+msgid "Lines with additional group addresses"
+msgstr "Linjer med ytterligare gruppadresser"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linjer med en sparad bussanslutning"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Multicast-adress eller nyckel för IP-routningen"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Områden, linjer, apparater och rum med en färdigställandestatus"
+
+msgid "The project's own BCU key"
+msgstr "Projektets egen BCU-nyckel"
+
+msgid "Device certificates"
+msgstr "Apparatcertifikat"
+
+msgid "Attached files"
+msgstr "Bifogade filer"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Projektdetaljer (projekt- och avtalsnummer, slutdatum, taggar, uppgifter och historikposter)"
+
+msgid "Topology"
+msgstr "Topologi"
+
+msgid "Trades"
+msgstr "Anläggningsfunktioner"
+
+msgid "Secure point-to-point links"
+msgstr "Säkra punkt-till-punkt-kopplingar"

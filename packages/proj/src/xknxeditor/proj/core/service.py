@@ -328,6 +328,7 @@ from xknxeditor.proj.core.project_secrets import (
     recrypt,
     seal_left_in_the_clear,
 )
+from xknxeditor.proj.core.project_store_left_out import LeftOut, left_out_of_store
 from xknxeditor.proj.core.puids import raise_last_used
 from xknxeditor.proj.core.reused_ids import (
     HistoryMark,
@@ -6797,6 +6798,23 @@ class ProjectService:
             if key is not None:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
+
+    def left_out_of_store(self, project_id: str) -> list[LeftOut]:
+        """What the project has and an export to the ETS project store leaves out (see
+        :func:`~.project_store_left_out.left_out_of_store`). Only reads the project."""
+        state = self._state(project_id)
+        project = state.session.get_one(Project, project_id)
+        # The one the export writes.
+        installation = (
+            state.session.query(Installation).order_by(Installation.index).first()
+        )
+        try:
+            return left_out_of_store(
+                project, installation, state.cipher.value if state.cipher else None
+            )
+        finally:
+            # Can be large, and is not needed any more.
+            state.session.expire(project, ["imported_project_files"])
 
     def backbone_key_digest(self, project_id: str) -> str:
         """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether

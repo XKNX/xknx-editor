@@ -499,3 +499,36 @@ def test_store_export_warns_when_some_devices_are_on_line_and_some_on_none(
     message = app._show_ets_result.call_args.args[0]
     assert S.PROJECTSTORE_UNASSIGNED_OMITTED(2).format(count=2) in message
     assert S.MYKNX_DONGLE_COPY.format(folder=project.pid) in message
+
+
+def test_the_result_names_again_what_is_left_out(
+    project_env: tuple[ProjectService, CatalogService, Path],
+) -> None:
+    project, _catalog, tmp_path = project_env
+    project.new(tmp_path / "trades.xknx")
+    project.create_trade(None, "Lighting")
+    app = _StoreApp(project)
+    app.run_store_export(tmp_path / "store")
+    message = app._show_ets_result.call_args.args[0]
+    assert S.PROJECTSTORE_LEFT_OUT_DONE in message
+    assert "- Trades (1)" in message
+    # The log has the kinds and numbers too.
+    assert app._log.info.call_args.kwargs["left_out"] == "trades=1"
+
+
+def test_the_result_of_a_project_without_any_of_it_has_no_notice(
+    project_env: tuple[ProjectService, CatalogService, Path],
+) -> None:
+    project, _catalog, tmp_path = project_env
+    project.new(tmp_path / "plain.xknx")
+    assert project.left_out_of_store() == []
+    app = _StoreApp(project)
+    app.run_store_export(tmp_path / "store")
+    assert S.PROJECTSTORE_LEFT_OUT_DONE not in app._show_ets_result.call_args.args[0]
+    app._log.warning.assert_not_called()
+
+
+def test_no_open_project_leaves_nothing_out(
+    project_env: tuple[ProjectService, CatalogService, Path],
+) -> None:
+    assert project_env[0].left_out_of_store() == []

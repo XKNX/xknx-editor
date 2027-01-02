@@ -2367,3 +2367,72 @@ msgstr "Salva progetto importato con nome"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Non è stato aperto nulla. L’importazione richiede una posizione per il nuovo file di progetto."
+
+msgid "Not Everything Is Exported"
+msgstr "Non tutto viene esportato"
+
+msgid "An export to the ProjectStore leaves out these parts of this project. The project in the editor keeps them, and a .knxproj file contains them."
+msgstr "Un'esportazione nel ProjectStore tralascia queste parti di questo progetto. Il progetto le conserva nell'editor e un file .knxproj le contiene."
+
+msgid "These parts of the project are missing in the exported ETS project:"
+msgstr "Queste parti del progetto mancano nel progetto ETS esportato:"
+
+msgid "Devices on no line"
+msgstr "Dispositivi su nessuna linea"
+
+msgid "Devices with a serial number"
+msgstr "Dispositivi con un numero di serie"
+
+msgid "Devices with their last download and what is loaded"
+msgstr "Dispositivi con l'ultimo download e ciò che è caricato"
+
+msgid "Devices with keys or passwords of KNX Secure"
+msgstr "Dispositivi con chiavi o password di KNX Secure"
+
+msgid "Devices with bus interfaces"
+msgstr "Dispositivi con interfacce bus"
+
+msgid "Devices with installation hints"
+msgstr "Dispositivi con informazioni di installazione"
+
+msgid "Devices with channel names, radio settings or descriptions of additional addresses"
+msgstr "Dispositivi con nomi di canali, impostazioni radio o descrizioni di indirizzi aggiuntivi"
+
+msgid "Areas and lines with a description, comment or segment name"
+msgstr "Campi e linee con una descrizione, un commento o un nome di segmento"
+
+msgid "RF and powerline segments with a domain address"
+msgstr "Segmenti RF e powerline con un indirizzo di dominio"
+
+msgid "Lines with additional group addresses"
+msgstr "Linee con indirizzi di gruppo aggiuntivi"
+
+msgid "Lines with a saved bus connection"
+msgstr "Linee con una connessione bus salvata"
+
+msgid "Multicast address or key of the IP routing"
+msgstr "Indirizzo multicast o chiave del routing IP"
+
+msgid "Areas, lines, devices and rooms with a completion status"
+msgstr "Campi, linee, dispositivi e stanze con uno stato di completamento"
+
+msgid "The project's own BCU key"
+msgstr "La chiave BCU propria del progetto"
+
+msgid "Device certificates"
+msgstr "Certificati dei dispositivi"
+
+msgid "Attached files"
+msgstr "File allegati"
+
+msgid "Project details (project and contract number, end date, tags, to-do and history entries)"
+msgstr "Dettagli del progetto (numeri di progetto e di contratto, data di fine, tag, attività e voci della cronologia)"
+
+msgid "Topology"
+msgstr "Topologia"
+
+msgid "Trades"
+msgstr "Settori"
+
+msgid "Secure point-to-point links"
+msgstr "Collegamenti punto a punto protetti"
