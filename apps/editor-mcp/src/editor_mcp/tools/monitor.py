@@ -39,6 +39,7 @@ from xknxeditor.app.plugins.monitor.raw_reason import RawReason, no_type_reason
 from xknxeditor.app.plugins.monitor.records import ticks_to_datetime
 from xknxeditor.app.plugins.monitor.service import MonitorKind
 from xknxeditor.app.regional import regional_format
+from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -57,6 +58,8 @@ class _ProjectTypes:
     # Those whose linked group objects have different types.
     differing: frozenset[int] = frozenset()
     is_open: bool = False
+    # How the project writes its group addresses.
+    style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL
 
     def no_type_reason(self, raw: int | None) -> RawReason | None:
         return no_type_reason(
@@ -114,8 +117,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise no_connection(ctx.api.connection, "no KNX connection")
 
     def _project_types() -> _ProjectTypes:
-        """The datapoint types the values are shown in; those of no project while an import or
-        open is running, as the monitor can be read then too."""
+        """The datapoint types the values are shown in and the style of the group addresses;
+        those of no project while an import or open is running, as the monitor can be read then too."""
 
         def read() -> _ProjectTypes:
             project = ctx.api.project
@@ -127,6 +130,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 addresses=frozenset(g.raw for g in addresses),
                 differing=frozenset(g.raw for g in addresses if g.id in differing),
                 is_open=project.is_open,
+                style=project.group_address_style,
             )
 
         try:
@@ -233,10 +237,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ["1/2/3"]) and senders (individual addresses of the sending devices, e.g. ["1.1.5"]) select
         the telegrams of these addresses only; with both, a telegram has to match one of each.
         exclude_group_addresses and exclude_senders leave telegrams out in any case. Addresses are
-        compared exactly, and need not be in the project; one that cannot be read raises an error,
-        and an empty list is no filter. The filters set in the monitor's window do not count here.
+        compared exactly, in any of the three styles, and need not be in the project; one that
+        cannot be read raises an error, and an empty list is no filter. The filters set in the monitor's window do not count here.
         limit selects the most recent entries of what is left (<=0 means all). Returns {items, count, missing}; each item has {timestamp, source,
-        destination, service, payload, fields, text, unit, raw_reason, dpt, dpt_source}. timestamp is ISO-formatted; service is "Read",
+        destination, service, payload, fields, text, unit, raw_reason, dpt, dpt_source}. destination
+        is the group address as the project writes it (project_info's group_address_style: "2/3/7",
+        "2/775" or "4871"), which the project tools take; it has three levels when no project is
+        open or one is just being opened or imported. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
         monitor_latest), else null. text and unit are the value in English (see
@@ -274,7 +281,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             {
                 "timestamp": r.timestamp.isoformat(),
                 "source": r.source,
-                "destination": r.destination,
+                "destination": format_ga(r.destination_raw, types.style),
                 "service": r.service,
                 "payload": None if r.payload is None else str(r.payload),
                 "fields": decode_value(

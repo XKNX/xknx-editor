@@ -50,6 +50,7 @@ from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import import_notes, ip_secure
 from xknxeditor.proj.core.address_writes import NEW_OR_GONE, AddressWrites
 from xknxeditor.proj.core.addressing import (
+    HOLDS_NO_GROUP_ADDRESSES,
     GroupAddressStyle,
     RangeNames,
     check_topology_number,
@@ -57,6 +58,7 @@ from xknxeditor.proj.core.addressing import (
     format_group_range,
     format_ia,
     free_block,
+    holds_group_addresses,
     is_group_address,
     numbered_start,
     parse_ia,
@@ -7159,11 +7161,8 @@ class ProjectService:
         if style is GroupAddressStyle.FREE:
             self._move_free_group_address(state, ga, target, requires_security)
             return
-        holds = (
-            style is GroupAddressStyle.THREE_LEVEL and target.parent is not None
-        ) or (style is GroupAddressStyle.TWO_LEVEL and target.parent is None)
-        if not holds:
-            raise ValueError("this group holds no group addresses")
+        if not holds_group_addresses(style, main=target.parent is None):
+            raise ValueError(HOLDS_NO_GROUP_ADDRESSES)
         if ga.group_range_id == target.id:
             return
         used = {

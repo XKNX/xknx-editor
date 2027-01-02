@@ -110,6 +110,17 @@ async def test_group_addresses_are_copied_by_their_printed_address(
             target_kind="group_range",
             target_id=group.id,
         )
+        # A main group holds none in three levels, as project_move_group_address says too.
+        steps = len(project.history())
+        await _error(
+            client,
+            "this group holds no group addresses",
+            kind="group_address",
+            group_addresses=["1/1/1"],
+            target_kind="group_range",
+            target_id=project.get_group_range_tree()[0].id,
+        )
+        assert len(project.history()) == steps
 
 
 @pytest.mark.parametrize(

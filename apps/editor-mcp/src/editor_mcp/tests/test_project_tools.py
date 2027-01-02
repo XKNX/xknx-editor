@@ -1825,3 +1825,24 @@ async def test_mass_link_reports_hidden_and_mismatched_pairs(tmp_path: Path) -> 
                 },
             },
         ]
+
+
+async def test_extended_copy_keeps_the_first_group_address_of_a_group(
+    tmp_path: Path,
+) -> None:
+    """0/0/0 is no group address: the copy gets main group 2, not 0."""
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        for address in ("1/0/0", "1/0/1"):
+            await _data(client, "project_create_group_address", address=address)
+        (main,) = project.get_group_range_tree()
+
+        await _data(client, "project_extended_copy", group_range_ids=[main.id])
+
+        assert {ga.address for ga in project.group_addresses} == {
+            "1/0/0",
+            "1/0/1",
+            "2/0/0",
+            "2/0/1",
+        }

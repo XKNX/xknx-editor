@@ -23,8 +23,10 @@ from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.space_text import space_error_text
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import (
+    HOLDS_NO_GROUP_ADDRESSES,
     GroupAddressStyle,
     format_ga,
+    holds_group_addresses,
     numbered_start,
 )
 from xknxeditor.proj.core.coupler_rules import PlacementRules
@@ -118,6 +120,7 @@ _COM_OBJECT_FIELDS = (
     "priority",
     "datapoint_type_override",
 )
+_PARAMETER_FIELDS = ("customized_text", "grant_use_by_customer")
 _SPACE_FIELDS = (
     "number",
     "description",
@@ -495,8 +498,8 @@ class Paster:
         """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a target
         kind that does not fit what is pasted, a building part, a trade or a group into itself
         or one below it (its copy would be copied again without end), a building part where its
-        type may not go, or a group on a level that is not its own, or without a target where
-        one is needed."""
+        type may not go, a group on a level that is not its own, group addresses into a group of a
+        level that holds none, or without a target where one is needed."""
         allowed = _ALLOWED_TARGETS[kind]
         if target.kind not in allowed:
             what = f"a {kind.replace('_', ' ')}"
@@ -542,6 +545,11 @@ class Paster:
                     "target",
                     text="cannot paste a trade into itself or a trade below it",
                 )
+        elif kind == "group_address":
+            assert target.element_id is not None
+            group = self.row(GroupRange, target.element_id)
+            if not holds_group_addresses(self._style, main=group.parent_id is None):
+                raise PasteError("target", text=HOLDS_NO_GROUP_ADDRESSES)
         elif kind == "group_range":
             into = self._ancestry(GroupRange, target.element_id)
             if set(ids) & {group.id for group in into}:
@@ -1271,7 +1279,8 @@ class Paster:
             siblings = self._core.root_group_ranges(self._pid, self._installation)
         else:
             parent = self.row(GroupRange, parent_id)
-            low, high = parent.range_start, parent.range_end
+            # A range can start at 0, but no group address is there.
+            low, high = max(1, parent.range_start), parent.range_end
             siblings = list(parent.children)
         taken = [(r.range_start, r.range_end) for r in siblings]
         # Every copy's place first: nothing is made when one does not fit.
@@ -1668,6 +1677,33 @@ def object_setting_rows(
                 values[f"{flag}_override"] = values[flag]
         rows.append(["com_object", target.id, values])
     return rows
+
+
+def parameter_labels(source: Device) -> dict[str, dict[str, str]]:
+    """What the parameters of ``source`` have beside their values, by reference: the text the
+    user gave one, and whether the customer may change it."""
+    found: dict[str, dict[str, str]] = {}
+    for parameter in source.parameters:
+        labels = {
+            name: value
+            for name, value in _values(parameter, _PARAMETER_FIELDS).items()
+            if value
+        }
+        if labels:
+            found[parameter.ref_id] = labels
+    return found
+
+
+def parameter_label_rows(
+    copy: Device, labels: Mapping[str, Mapping[str, str]]
+) -> list[list[Any]]:
+    """The ``SetFields`` rows that give the parameters of ``copy`` the :func:`parameter_labels`
+    of another device of the same application."""
+    return [
+        ["parameter", parameter.id, dict(labels[parameter.ref_id])]
+        for parameter in copy.parameters
+        if parameter.ref_id in labels
+    ]
 
 
 def _object_key(co: ComObject) -> str:

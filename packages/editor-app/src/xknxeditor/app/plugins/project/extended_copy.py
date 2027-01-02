@@ -44,8 +44,9 @@ from the value on; ``FIXED`` the value itself (areas, lines and groups only); ``
 number the same source got in the previous copy (the source's own for the first) plus the value.
 A number that is taken or outside the group falls back to the first free one (``fallback`` in
 the plan); with no number left the element is not created (``lost``), nor what is in it, and the
-copies do not link it. A device copy whose line has no number left is created without an
-individual address, one whose line or segment has a medium it does not support, or takes no such
+copies do not link it. A new group does not get the number 0 when a group address copied into it
+would become the reserved 0/0/0, as when it is moved. A device copy whose line has no number left
+is created without an individual address, one whose line or segment has a medium it does not support, or takes no such
 coupler, on no line; a line whose medium its new area does not allow refuses the whole copy; a
 device whose product data is missing is not copied; a coupler (device number 0) keeps 0 on the
 main segment of a line that has no other one. Fixed on areas and lines gives each copy the value, or the first free number from
@@ -53,12 +54,12 @@ it: copies are never put together into one area or line (their devices' numbers 
 
 Names (:class:`Renamer`): text replaced (plainly or by a regular expression), then a prefix or
 suffix (a text, or a counter that advances once per renamed element in address order and starts
-over in every group), cut to 255 characters.
+over in every group). A name is cut to 255 characters, a description is not.
 
 Names of the copies (``copy_names``, one per copy): before all that, each takes the place of the
 text ``copy_names_find`` in every name its copy gets, also in the device descriptions and in the
 names the pages leave as they are. A main or middle group that several copies share keeps its
-name. A name that gets too long refuses the copy.
+name. A name that gets too long refuses the copy; a description can have any length.
 
 Each copy gets its own new group addresses whenever new ones are made, also when its groups are
 kept, when central ones are kept and when they are made for the copied functions alone: no new
@@ -75,7 +76,11 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.space_text import space_type_name
-from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    format_ga,
+    holds_group_addresses,
+)
 from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
@@ -695,8 +700,12 @@ class Renamer:
 
     def name(self, name: str, index: int = 0) -> str:
         """``name`` renamed, as the ``index``-th renamed element (from 0) of its counter."""
+        return self.description(name, index)[:MAX_NAME]
+
+    def description(self, description: str, index: int = 0) -> str:
+        """As :meth:`name`, for a text that may be longer than a name."""
         options = self._options
-        new = self.replaced(name)
+        new = self.replaced(description)
         if options.extension is not Extension.NONE:
             extra = (
                 counter_text(options.numbering, options.start_value, index)
@@ -704,7 +713,7 @@ class Renamer:
                 else options.text
             )
             new = extra + new if options.extension is Extension.PREFIX else new + extra
-        return new[:MAX_NAME]
+        return new
 
 
 # -- address strategies --------------------------------------------------------------------------
@@ -746,6 +755,8 @@ class AddressStrategy:
         self._existing = {n for n in existing if low <= n <= high}
         self._given: set[int] = set()
         self._reuse = reuse
+        # Whether the element asked for now can have the number 0 (see :meth:`take`).
+        self._zero = True
         self._last: int | None = None
         self._previous: dict[object, int] = {}
 
@@ -757,6 +768,8 @@ class AddressStrategy:
         )
 
     def _in_range(self, number: int) -> bool:
+        if number == 0 and not self._zero and number not in self._existing:
+            return False
         return self._low <= number <= self._high
 
     def _first_free(self, start: int) -> int | None:
@@ -764,7 +777,7 @@ class AddressStrategy:
             (
                 n
                 for n in range(max(start, self._low), self._high + 1)
-                if not self._taken(n)
+                if self._in_range(n) and not self._taken(n)
             ),
             None,
         )
@@ -780,9 +793,11 @@ class AddressStrategy:
         """How many numbers are still free."""
         return sum(1 for n in range(self._low, self._high + 1) if not self._taken(n))
 
-    def take(self, key: object, part: int) -> Taken | None:
+    def take(self, key: object, part: int, *, zero: bool = True) -> Taken | None:
         """The number for the element ``key`` whose source sits at ``part``; None when there is
-        none left."""
+        none left. An element that cannot have 0 (``zero`` False) does not get it, except to take
+        over the existing group 0 with ``reuse``."""
+        self._zero = zero
         taken = self._choose(key, part)
         if taken is None:
             return None
@@ -818,7 +833,7 @@ class AddressStrategy:
                 *range(max(start, self._low), self._high + 1),
                 *range(self._low, self._high + 1),
             ):
-                if number not in self._given:
+                if self._in_range(number) and number not in self._given:
                     return Taken(
                         number,
                         fallback=number < start,
@@ -1377,13 +1392,19 @@ class _Planner:
 
     def _named(self, copy: int, name: str) -> str:
         """``name`` with the name of copy ``copy`` in place of the text to find."""
-        options = self._options
-        if not options.copy_names:
-            return name
-        new = name.replace(options.copy_names_find, options.copy_names[copy - 1])
+        new = self._described(copy, name)
         if len(new) > max(MAX_NAME, len(name)):
             raise CopyOptionsError("name_too_long", new, {"name": new})
         return new
+
+    def _described(self, copy: int, description: str) -> str:
+        """As :meth:`_named`, for a text that may be longer than a name."""
+        options = self._options
+        if not options.copy_names:
+            return description
+        return description.replace(
+            options.copy_names_find, options.copy_names[copy - 1]
+        )
 
     # -- what is copied --------------------------------------------------------------------
 
@@ -1754,7 +1775,7 @@ class _Planner:
                             None,
                             "",
                             self._named(copy, source.name),
-                            self._named(copy, source.description),
+                            self._described(copy, source.description),
                             lost="product_data",
                         )
                     )
@@ -1767,7 +1788,7 @@ class _Planner:
                     None,
                     "",
                     self._named(copy, source.name),
-                    self._named(copy, source.description),
+                    self._described(copy, source.description),
                     space=self._device_space(copy, source),
                     trade=self._device_trade(copy, source),
                 )
@@ -1858,7 +1879,7 @@ class _Planner:
         def apply(device: PlannedDevice, index: int) -> None:
             device.name = renamer.name(device.name, index)
             if device.description:
-                device.description = renamer.name(device.description, index)
+                device.description = renamer.description(device.description, index)
 
         return apply
 
@@ -2015,20 +2036,27 @@ class _Planner:
                 # In three-level style a main group is made anew only with its middle groups.
                 if not three or middle is None or middle.id in create_middle:
                     create_main[main.id] = main
+        middle_groups = sorted(create_middle.values(), key=lambda r: r.range_start)
         main_strategy = self._main_strategy()
         # Each copy gets its own new group addresses, also when central ones are kept and
         # its main and middle groups are the source's.
         for copy in range(1, options.count + 1):
             mains: dict[int, GroupRef | None] = {}
             for main in sorted(create_main.values(), key=lambda r: r.range_start):
-                mains[main.id] = self._plan_main(copy, main, main_strategy)
+                mains[main.id] = self._plan_main(
+                    copy,
+                    main,
+                    main_strategy,
+                    [m for m in middle_groups if m.parent_id == main.id],
+                    created,
+                )
             middles: dict[int, GroupRef | None] = {}
-            for middle in sorted(create_middle.values(), key=lambda r: r.range_start):
+            for middle in middle_groups:
                 assert middle.parent is not None
                 parent: GroupRef | None = mains.get(
                     middle.parent.id, ("existing", middle.parent.id)
                 )
-                middles[middle.id] = self._plan_middle(copy, middle, parent)
+                middles[middle.id] = self._plan_middle(copy, middle, parent, created)
             for ga in created:
                 middle = middle_of(ga)
                 main = main_of(ga)
@@ -2161,12 +2189,20 @@ class _Planner:
             strategy = self._main_strategy()
             for copy in range(1, options.count + 1):
                 for main in sorted(mains.values(), key=lambda r: r.range_start):
-                    ref = self._plan_main(copy, main, strategy)
+                    middles = partial.get(main.id) or sorted(
+                        main.children, key=lambda r: r.range_start
+                    )
+                    addresses = [ga for m in middles for ga in m.group_addresses]
+                    if main.id not in partial:
+                        addresses.extend(main.group_addresses)
+                    ref = self._plan_main(copy, main, strategy, middles, addresses)
                     if main.id not in partial:
                         self._group_contents(copy, main, ref)
                         continue
                     for middle in partial[main.id]:
-                        middle_ref = self._plan_middle(copy, middle, ref)
+                        middle_ref = self._plan_middle(
+                            copy, middle, ref, middle.group_addresses
+                        )
                         self._group_contents(copy, middle, middle_ref)
         else:
             targets: dict[int, int] = {}
@@ -2183,7 +2219,10 @@ class _Planner:
             for copy in range(1, options.count + 1):
                 for source in sources:
                     ref = self._plan_middle(
-                        copy, source, ("existing", targets[source.id])
+                        copy,
+                        source,
+                        ("existing", targets[source.id]),
+                        source.group_addresses,
                     )
                     self._group_contents(copy, source, ref)
         self._name_groups()
@@ -2193,7 +2232,8 @@ class _Planner:
     ) -> None:
         """The middle groups and group addresses of ``source`` in its copy ``ref``."""
         for middle in sorted(source.children, key=lambda r: r.range_start):
-            self._group_contents(copy, middle, self._plan_middle(copy, middle, ref))
+            middle_ref = self._plan_middle(copy, middle, ref, middle.group_addresses)
+            self._group_contents(copy, middle, middle_ref)
         for ga in sorted(source.group_addresses, key=lambda ga: ga.address):
             self._plan_group_address(copy, ga, ref)
 
@@ -2211,7 +2251,8 @@ class _Planner:
                 if node.id in {source.id for source in sources}:
                     raise CopyOptionsError("target", "the target is copied itself")
                 node = node.parent
-            low, high = target.range_start, target.range_end
+            # A range can start at 0, but no group address is there.
+            low, high = max(1, target.range_start), target.range_end
             siblings = list(target.children)
             parent = ("existing", target.id)
         else:
@@ -2302,16 +2343,12 @@ class _Planner:
                 else ga.group_range_id
             )
             target = paster.row(GroupRange, target_id)
-            if (
-                self._style is GroupAddressStyle.THREE_LEVEL
-                and target.parent_id is None
-            ):
-                raise CopyOptionsError("target", "group addresses go to a middle group")
-            if (
-                self._style is GroupAddressStyle.TWO_LEVEL
-                and target.parent_id is not None
-            ):
-                raise CopyOptionsError("target", "group addresses go to a main group")
+            main = target.parent_id is None
+            if not holds_group_addresses(self._style, main=main):
+                level = "middle" if main else "main"
+                raise CopyOptionsError(
+                    "target", f"group addresses go to a {level} group"
+                )
             groups[ga.id] = target_id
         for copy in range(1, options.count + 1):
             for ga in sources:
@@ -2358,11 +2395,58 @@ class _Planner:
             self._numbered[parent] = numbered
         return numbered
 
+    def _asks_for_first(
+        self, group: GroupRange, addresses: Iterable[GroupAddress]
+    ) -> bool:
+        """Whether one of the ``addresses`` in ``group`` is to be the first address of a new copy
+        of it: in group 0 that is the reserved 0/0/0. Only an offset asks for a place, the other
+        options give the next free one."""
+        page = self._options.group_addresses
+        if page.address is not AddressOption.OFFSET:
+            return False
+        first = _range_base(group, self._style) - page.value
+        return any(
+            ga.group_range_id == group.id and ga.address == first for ga in addresses
+        )
+
+    def _main_asks_for_first(
+        self,
+        source: GroupRange,
+        middles: Iterable[GroupRange],
+        addresses: Sequence[GroupAddress],
+    ) -> bool:
+        """The same for a new main group with copies of ``middles`` in it: whether the one that
+        gets the number 0 there asks for its first address."""
+        if self._asks_for_first(source, addresses):
+            return True
+        page = self._options.middle_groups
+        numbers = AddressStrategy(page.address, page.value, 0, 7, reuse=page.reuse)
+        for middle in middles:
+            taken = numbers.take(middle.id, (middle.range_start >> 8) & 0x7)
+            if (
+                taken is not None
+                and taken.number == 0
+                and self._asks_for_first(middle, addresses)
+            ):
+                return True
+        return False
+
     def _plan_main(
-        self, copy: int, source: GroupRange, strategy: AddressStrategy
+        self,
+        copy: int,
+        source: GroupRange,
+        strategy: AddressStrategy,
+        middles: Iterable[GroupRange],
+        addresses: Sequence[GroupAddress],
     ) -> GroupRef | None:
+        """The copy of the main group ``source``, which gets copies of ``middles`` and of
+        ``addresses`` (those in it and in them)."""
         numbered = self._numbers_in(None)
-        taken = strategy.take(source.id, source.range_start >> 11)
+        taken = strategy.take(
+            source.id,
+            source.range_start >> 11,
+            zero=not self._main_asks_for_first(source, middles, addresses),
+        )
         planned = PlannedRange(
             copy, source.id, "main", None, None, 0, source.name, lost=taken is None
         )
@@ -2383,8 +2467,14 @@ class _Planner:
         return ref
 
     def _plan_middle(
-        self, copy: int, source: GroupRange, parent: GroupRef | None
+        self,
+        copy: int,
+        source: GroupRange,
+        parent: GroupRef | None,
+        addresses: Iterable[GroupAddress],
     ) -> GroupRef | None:
+        """The copy of the middle group ``source`` in ``parent``; those of ``addresses`` that are
+        in it are copied too."""
         planned = PlannedRange(
             copy, source.id, "middle", parent, None, 0, source.name, lost=True
         )
@@ -2400,7 +2490,12 @@ class _Planner:
             7,
             lambda: list(numbered),
         )
-        taken = strategy.take(source.id, (source.range_start >> 8) & 0x7)
+        taken = strategy.take(
+            source.id,
+            (source.range_start >> 8) & 0x7,
+            zero=self._group_base(parent) != 0
+            or not self._asks_for_first(source, addresses),
+        )
         if taken is None:
             return None
         planned.lost = False
@@ -2432,7 +2527,8 @@ class _Planner:
         if group[0] == "existing":
             row = self._paster.row(GroupRange, group[1])
             base = _range_base(row, self._style)
-            return base, row.range_start - base, row.range_end - base
+            # A range can start at 0, but no group address is there.
+            return base, max(1, row.range_start) - base, row.range_end - base
         planned = self._plan.ranges[group[1]]
         if planned.level == "free":
             return planned.base, 0, planned.end - planned.base
