@@ -963,6 +963,7 @@ class ProjectFileMixin(Declared):
                 self._sync_product_data()
                 self._note_loaded_filter_tables()
                 self._record_downloads_cut_off()
+                self._emit("opened")
                 self._log.info(
                     "project opened",
                     path=str(path),
@@ -1049,7 +1050,7 @@ class ProjectFileMixin(Declared):
 
     @io_guarded(lambda: None)
     def capture_model_snapshot(
-        self, copy: Path | None = None
+        self, copy: Path | None = None, *, scratch: Path | None = None
     ) -> "ProjectModelSnapshot | None":
         """Capture the committed project to copy on a worker, without resolving devices.
         ``copy`` is a copy of the project the caller has made (:meth:`copy_to`). Without one, the
@@ -1070,6 +1071,7 @@ class ProjectFileMixin(Declared):
             self._catalog.snapshot_catalog(),
             self._catalog.product_languages(),
             calculated,
+            scratch=scratch,
         )
         if copy is not None:
             return snapshot
@@ -1081,10 +1083,12 @@ class ProjectFileMixin(Declared):
 
     def capture_edit_preview(
         self,
+        *,
+        scratch: Path | None = None,
     ) -> "tuple[ProjectModelSnapshot, dict[int | None, str]] | None":
         """The project to copy and try edits on beside the window, and which devices are being
         programmed (see ``ProjectModelSnapshot.preview_edits``)."""
-        snapshot = self.capture_model_snapshot()
+        snapshot = self.capture_model_snapshot(scratch=scratch)
         if snapshot is None or self._pid is None:
             return None
         busy: dict[int | None, str] = {}
