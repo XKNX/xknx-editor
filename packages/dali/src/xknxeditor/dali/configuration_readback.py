@@ -12,6 +12,7 @@ from xknxeditor.dali.configuration import (
     COLOR_TYPES,
     FUNCTIONS,
     MODES,
+    color_bytes,
 )
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.input_configuration import (
@@ -20,7 +21,7 @@ from xknxeditor.dali.input_configuration import (
     logical_layout,
 )
 from xknxeditor.dali.inputs import InputDevice
-from xknxeditor.dali.model import Effect, Scene, Template, TemplateCommand
+from xknxeditor.dali.model import MAX_GROUP, Effect, Scene, Template, TemplateCommand
 
 
 def color_text(kind: int, data: bytes) -> str:
@@ -35,6 +36,11 @@ def color_text(kind: int, data: bytes) -> str:
         result = ";".join(f"{v / 255:.9f}" for v in data[:3])
         return result + (";" + str(data[3]) if kind == 32 else "")
     return ""
+
+
+def _is_grouped(ecg: ET.Element) -> bool:
+    """Whether a saved ECG belongs to a group: programming refuses it as a target of its own."""
+    return int(ecg.get("groupindex", "255")) & 63 < MAX_GROUP
 
 
 def _item(
@@ -52,7 +58,7 @@ def _item(
     target_item = next(
         e for e in root.findall(section + "/*") if e.get("index") == str(number)
     )
-    if not group and int(target_item.get("groupindex", "255")) & 63 < 16:
+    if not group and _is_grouped(target_item):
         return None
     namespace = "Dalie64" if root.get("type") == "e64pro" else "Dali"
     attrs = {
@@ -79,6 +85,15 @@ def _item(
     if modes:
         kind = modes[-1] if flags & 4 else modes[0]
         attrs.update({"color-type": str(kind), "color": color_text(kind, color)})
+    if any(color):
+        # The saved data does not always tell the colour type of a target. RGBW (8) holds any four
+        # bytes as they are, so programming them later does not change them.
+        fits = bool(modes) and (
+            ctype is not None
+            or color_bytes(int(attrs["color-type"]), attrs["color"]) == color
+        )
+        if not fits:
+            attrs.update({"color-type": "8", "color": color_text(8, color)})
     return ET.SubElement(parent, tag, attrs)
 
 
@@ -169,6 +184,10 @@ def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> byte
     root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
     modes = {v: k for k, v in MODES.items()}
     namespace = "Dalie64" if root.get("type") == "e64pro" else "Dali"
+    # The gateway may still hold an ECG of a group as a member of its own.
+    grouped = {
+        int(e.get("index", "")) for e in root.findall("ecgs/ECG") if _is_grouped(e)
+    }
     for template in templates:
         slot = next(
             e
@@ -190,7 +209,8 @@ def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> byte
         members = slot.find("Members")
         commands = slot.find("Commands")
         assert members is not None and commands is not None
-        for kind, numbers in [("Group", template.groups), ("ECG", template.ecgs)]:
+        ecgs = [index for index in template.ecgs if index not in grouped]
+        for kind, numbers in [("Group", template.groups), ("ECG", ecgs)]:
             for index in numbers:
                 ET.SubElement(
                     members,

@@ -550,6 +550,7 @@ def _apply_gira_gateway_edit(
     from xknxeditor.dali.gira_gateway_model import (
         GiraGatewayEffectStep,
         GiraGatewayEffectValue,
+        GiraGatewayLeftOut,
     )
 
     allowed: dict[str, set[str]] = {
@@ -595,10 +596,19 @@ def _apply_gira_gateway_edit(
         set_name_decision(project, options["key"], options.get("answer"))
         return {"node_id": device.node_id, "name_decisions": name_decisions(project)}
     if action == "tree":
-        return {
+        left_out: list[GiraGatewayLeftOut] = []
+        changed = tree_action(project, device, **options, on_left_out=left_out.append)
+        edited: dict[str, Any] = {
             "node_id": device.node_id,
-            "changed_parameters": tree_action(project, device, **options),
+            "changed_parameters": changed,
         }
+        for missing in left_out:
+            edited["left_out_channels"] = list(missing.channels)
+            edited["left_out_scenes"] = list(missing.scenes)
+            edited["message"] = S.GIRA_GATEWAY_LEFT_OUT(
+                missing.channels, missing.scenes
+            )
+        return edited
     if action == "import_xml":
         result = import_xml(
             project,
@@ -2109,6 +2119,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           kind=channel/ecg/scene/effect/step, number, step=1, name for rename.
           Folder kinds groups/singles/scenes/effects create or paste into the next free slot.
           members with number=group creates or pastes an ECG into that group.
+          A pasted scene, effect or step keeps only channels and scenes that exist in this
+          gateway; left_out_channels, left_out_scenes and message in the result name the others.
           Copy and cut use a shared project clipboard. ECG cut uses group=parent group,
           changes nothing until paste into members, and removes only that membership.
           New step inserts before the selected step; the stop step cannot be deleted.

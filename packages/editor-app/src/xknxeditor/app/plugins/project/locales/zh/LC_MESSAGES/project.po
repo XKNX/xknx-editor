@@ -7268,6 +7268,16 @@ msgstr "{needed} / {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（电源电流未知）"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "此文本包含无法保存的字符。未作任何更改。"
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "已粘贴，但不包含此处不存在的通道 {numbers}。"
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "已粘贴，但不包含此处不存在的场景 {numbers}。"
 msgid "Open the app in the {tab} tab."
 msgstr "在“{tab}”选项卡中打开应用。"
 

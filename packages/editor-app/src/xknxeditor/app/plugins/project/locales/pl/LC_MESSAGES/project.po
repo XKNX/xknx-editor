@@ -7497,6 +7497,20 @@ msgstr "{needed} z {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (prąd zasilacza nieznany)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Ten tekst zawiera znak, którego nie można zapisać. Niczego nie zmieniono."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Wklejono bez kanału {numbers}, który tu nie istnieje."
+msgstr[1] "Wklejono bez kanałów {numbers}, które tu nie istnieją."
+msgstr[2] "Wklejono bez kanałów {numbers}, które tu nie istnieją."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Wklejono bez sceny {numbers}, która tu nie istnieje."
+msgstr[1] "Wklejono bez scen {numbers}, które tu nie istnieją."
+msgstr[2] "Wklejono bez scen {numbers}, które tu nie istnieją."
 msgid "Open the app in the {tab} tab."
 msgstr "Otwórz aplikację na karcie {tab}."
 

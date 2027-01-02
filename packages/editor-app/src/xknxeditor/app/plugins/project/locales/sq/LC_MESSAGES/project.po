@@ -7391,6 +7391,18 @@ msgstr "{needed} nga {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (rryma e ushqyesit e panjohur)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Ky tekst ka një karakter që nuk mund të ruhet. Nuk u ndryshua asgjë."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "U ngjit pa kanalin {numbers}, që nuk ekziston këtu."
+msgstr[1] "U ngjit pa kanalet {numbers}, që nuk ekzistojnë këtu."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "U ngjit pa skenën {numbers}, që nuk ekziston këtu."
+msgstr[1] "U ngjit pa skenat {numbers}, që nuk ekzistojnë këtu."
 msgid "Open the app in the {tab} tab."
 msgstr "Hapni aplikacionin te skeda {tab}."
 

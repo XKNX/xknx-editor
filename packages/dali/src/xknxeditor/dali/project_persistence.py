@@ -48,7 +48,9 @@ from xknxeditor.dali.model import (
     SceneValue,
     Template,
     TemplateCommand,
+    slot_empty,
 )
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 
 def _color_csv(color: bytes) -> str:
@@ -236,7 +238,7 @@ def patch_assignments_in_blob(
     (its ``short-address`` is the physical slot). Optional ``scene_levels`` use the same
     document and preserve scene settings apart from the addressed levels.
     """
-    root = ET.fromstring(existing.decode("utf-16-le"))
+    root = ET.fromstring(readable_utf16(existing).decode("utf-16-le"))
     patch_assignments(root, assignments)
     if scene_levels:
         _patch_scene_levels(root, scene_levels)
@@ -328,7 +330,7 @@ def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
     """
     if not scenes:
         return existing
-    root = ET.fromstring(existing.decode("utf-16-le"))
+    root = ET.fromstring(readable_utf16(existing).decode("utf-16-le"))
     _patch_scene_levels(root, scenes)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
         "utf-16-le"
@@ -467,17 +469,24 @@ def _seed_slots_from_scan(
     }
     for dev in store.devecgs:  # dev.index is the physical slot
         ecg = by_slot.get(dev.index)
-        if ecg is None or (only_missing and dev.type != -1):
+        if ecg is None:
             continue
-        dev.type = ecg.ecg_type
+        empty = not only_missing or slot_empty(dev.type, dev.groupindex)
+        # Earlier versions did not take the lamp found in an empty slot of type 255, only the
+        # number and the group it got then.
+        incomplete = dev.type == 255 and dev.long_address in (0, 0xFFFFFF)
+        if not empty and not (incomplete and ecg.present):
+            continue
+        dev.type = -1 if not ecg.present and ecg.ecg_type == 255 else ecg.ecg_type
         dev.subtype = ecg.sub_type
-        dev.groupindex = ecg.group_index
-        # DevECG.short-address is the logical ECG number bound to this slot, not the slot.
-        dev.short_address = (
-            ecg.ets_ecg_index
-            if ecg.present and ecg.ets_ecg_index != SHORT_ADDR_UNASSIGNED
-            else SHORT_ADDR_UNASSIGNED
-        )
+        if empty:
+            dev.groupindex = ecg.group_index
+            # DevECG.short-address is the logical ECG number bound to this slot, not the slot.
+            dev.short_address = (
+                ecg.ets_ecg_index
+                if ecg.present and ecg.ets_ecg_index != SHORT_ADDR_UNASSIGNED
+                else SHORT_ADDR_UNASSIGNED
+            )
         dev.long_address = ecg.long_address
         dev.min_value = ecg.min_value
         if ecg.ecg_type == 8 and (ecg.sub_type & 2):

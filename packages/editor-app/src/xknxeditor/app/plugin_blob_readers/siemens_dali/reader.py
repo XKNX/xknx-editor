@@ -32,6 +32,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.schema import (
     humanize_token,
     resolve_token,
 )
+from xknxeditor.namespaces.xml_text import readable_xml
 from xknxeditor.prod.inflate import inflate
 
 if TYPE_CHECKING:
@@ -104,7 +105,7 @@ def read(binary_data: bytes) -> list[PluginSectionView]:
     except (zlib.error, UnicodeDecodeError):
         return []
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(readable_xml(xml_text))
     except ET.ParseError:
         return []
     blob = _find_blob(root)

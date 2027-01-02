@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from xml.etree import ElementTree as ET
 
-from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED
+from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED, slot_empty
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 _SCENES_AND_TEMPLATES = {
     "scenes/Scene": "SceneItem",
@@ -36,7 +37,7 @@ def for_another_gateway(
     ``ValueError`` for data that is no such backup."""
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     try:
-        root = ET.fromstring(data, parser=parser)
+        root = ET.fromstring(readable_utf16(data), parser=parser)
     except (ValueError, ET.ParseError) as exc:
         raise ValueError(f"invalid DALI configuration: {exc}") from exc
     if root.tag != "device" or root.get("type") not in ("gc16", "e64pro"):
@@ -57,7 +58,10 @@ def _clear_control_gears(root: ET.Element) -> bool:
     found = False
     for table in root.findall("devecgs"):
         for gear in table.findall("DevECG"):
-            found |= gear.get("type", "-1") != "-1"
+            found |= not slot_empty(
+                int(gear.get("type", "-1")),
+                int(gear.get("groupindex", str(GROUP_MISSING))),
+            )
             if root.get("type") == "e64pro":
                 table.remove(gear)
                 continue

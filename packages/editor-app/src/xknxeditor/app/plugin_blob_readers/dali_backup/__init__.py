@@ -21,6 +21,7 @@ from typing import cast
 from xml.etree import ElementTree as ET
 
 from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
+from xknxeditor.namespaces.xml_text import invalid_xml_character, readable_utf16
 
 _CONTAINERS: tuple[tuple[str, str, str], ...] = (
     ("groups", "DALI Groups", "Group"),
@@ -283,6 +284,7 @@ def apply_edit(
         raise ValueError(f"target not found: {ref_id!r}")
     if new_value == target.get(attr, "" if names else None):
         return data
+    check_xml_text(new_value)
     if root.get("type") == "e64pro":
         from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
             apply,
@@ -324,6 +326,15 @@ def apply_edit(
     )
 
 
+def check_xml_text(value: str) -> None:
+    """Raise a ``ValueError`` when ``value`` has a character XML cannot hold: the data could not be
+    read any more."""
+    if invalid_xml_character(value) is not None:
+        from xknxeditor.app.plugins.project.messages import S
+
+        raise ValueError(S.TEXT_NOT_SAVABLE)
+
+
 def set_gc16_name(item: ET.Element, name: str) -> None:
     """Write the name of a gc16 group or scene after ``index``, where the DCA writes it, or
     leave it out when it is empty."""
@@ -340,7 +351,7 @@ def parse_device(data: bytes) -> ET.Element | None:
         parser = ET.XMLParser(
             target=ET.TreeBuilder(insert_comments=True, insert_pis=True)
         )
-        root = ET.fromstring(data, parser=parser)
+        root = ET.fromstring(readable_utf16(data), parser=parser)
     except (ValueError, LookupError, ET.ParseError):  # LookupError: unknown encoding
         return None
     if root.tag != "device" or root.get("type") not in ("gc16", "e64pro"):

@@ -1,4 +1,5 @@
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -12,10 +13,17 @@ from xknxeditor.dali.configuration import (
     inputs_from_xml,
     level,
     template_command,
+    validate_configuration,
 )
 from xknxeditor.dali.connection import DaliCommissioningError, MdtDaliConnection
 from xknxeditor.dali.effects import effect_plan
-from xknxeditor.dali.model import Effect, EffectStep, Template, TemplateCommand
+from xknxeditor.dali.model import (
+    EcgAssignment,
+    Effect,
+    EffectStep,
+    Template,
+    TemplateCommand,
+)
 from xknxeditor.dali.profiles import PROFILES
 from xknxeditor.dali.properties import DeviceCommand, PropertyType
 
@@ -90,6 +98,50 @@ def test_readback_omits_stale_grouped_ecg_targets_in_scenes_and_effects(group_in
     actual = compile_configuration(merged)
     assert [value.target_index for value in actual.scenes[0].values] == [0]
     assert [step.target_index for step in actual.effects[0].steps] == [0]
+
+
+@pytest.mark.parametrize("group_index", [0, 15, 64])
+def test_readback_omits_stale_grouped_ecg_members_in_the_time_control(group_index):
+    from xknxeditor.dali.configuration_readback import merge_templates
+
+    root = ET.fromstring(DATA)
+    for index, group in (("0", group_index), ("1", 16), ("2", 255)):
+        root.find(f"ecgs/ECG[@index='{index}']").set("groupindex", str(group))
+    read = Template(0, 1, groups=(3,), ecgs=(0, 1, 2))
+    merged = merge_templates(ET.tostring(root), [read])
+    actual = compile_configuration(merged).templates[0]
+    assert (actual.groups, actual.ecgs) == ((3,), (1, 2))
+
+
+@pytest.mark.parametrize("group", [0, 15, 16, 32, 64, 79, 80, 96, 255])
+def test_a_saved_group_is_programmed_as_it_was_read(group):
+    """The gateway may give a group with bit 6 set."""
+    root = ET.fromstring(DATA)
+    for ecg in root.findall("ecgs/ECG"):
+        ecg.attrib.update({"short-address": "255", "groupindex": "255"})
+    root.find("ecgs/ECG[@index='9']").attrib.update(
+        {"short-address": "5", "groupindex": str(group)}
+    )
+    for path in ("scenes/Scene", "effects/Effect"):
+        for slot in root.findall(path):
+            for row in list(slot):
+                slot.remove(row)
+    for members in root.findall("templates/Tpl/Members"):
+        members.clear()
+    assignments = compile_configuration(root).assignments
+    assert EcgAssignment(5, 9, group) in assignments
+    assert MdtDaliCommissioner._assignment_plan(assignments)[5].group_index == group
+
+
+@pytest.mark.parametrize("group", [17, 31, 33, 63, 64 + 17, 127, 254])
+def test_a_number_that_names_no_group_is_refused(group):
+    configuration = replace(
+        compile_configuration(DATA), assignments=(EcgAssignment(5, 9, group),)
+    )
+    with pytest.raises(DaliCommissioningError, match="ECG assignment"):
+        validate_configuration(configuration)
+    with pytest.raises(DaliCommissioningError, match="ECG assignment"):
+        MdtDaliCommissioner._assignment_plan(configuration.assignments)
 
 
 @pytest.mark.parametrize(

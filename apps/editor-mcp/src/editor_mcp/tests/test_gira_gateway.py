@@ -15,7 +15,10 @@ from editor_mcp.tests.gira_gateway_support import data
 from editor_mcp.tests.server_support import _build_ctx
 from xknxeditor.app.gira_gateway import configuration
 from xknxeditor.app.plugins.project.program_queue import QueueItem
-from xknxeditor.app.plugins.project.tests.gira_gateway_support import add_device
+from xknxeditor.app.plugins.project.tests.gira_gateway_support import (
+    add_device,
+    synthetic_application,
+)
 
 
 async def test_r3_tools_share_xml_transactions_and_reject_tw_fields(
@@ -672,3 +675,43 @@ async def test_a_hager_gateway_opens_its_french_help(tmp_path, monkeypatch) -> N
             result = await data(client, "project_gira_gateway_help", node_id=node)
             assert result["available"] is True and result["language"] == "fr"
             assert Path(result["path"]).read_bytes() == b"aide"
+
+
+async def test_paste_names_the_channels_it_left_out(tmp_path: Path) -> None:
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.dali.gira_gateway_model import read_scene
+
+    ctx = _build_ctx(tmp_path)
+    ctx.api.project.new(tmp_path / "p.xknx")
+    scene = {600: "0", 602: "0", 609: "0", 610: "173", 611: "173", 642: "0"}
+    colour = {300001: "2700", 300002: "2700", 300033: "0"}
+    app = synthetic_application(
+        {n * 1000 + k: v for n in (1, 2, 3) for k, v in (scene | colour).items()}
+    )
+    node = ctx.api.project.add_device("P-1", "HP-1", "TW", app)
+    assert node is not None
+    async with Client(build_server(ctx)) as client:
+
+        async def edit(action: str, /, **options: Any) -> dict[str, Any]:
+            return await data(
+                client,
+                "project_gira_gateway_edit",
+                node_id=node,
+                action=action,
+                options=options,
+            )
+
+        await edit("channel", number=2)
+        await edit("scene", number=1)
+        for channel in (1, 2):
+            await edit("scene_member", number=1, target=channel, brightness=100)
+        await edit("tree", action="copy", kind="scene", number=1)
+        complete = await edit("tree", action="paste", kind="scenes")
+        assert complete.keys() == {"node_id", "changed_parameters"}
+        await edit("channel", number=2, enabled=False, confirm=True)
+        pasted = await edit("tree", action="paste", kind="scenes")
+    assert (pasted["left_out_channels"], pasted["left_out_scenes"]) == ([2], [])
+    assert pasted["message"] == S.GIRA_GATEWAY_LEFT_OUT([2], [])
+    device = ctx.api.project.find_device_by_node_id(node)
+    assert device is not None
+    assert [v.channel for v in read_scene(configuration(device), 3)] == [1]

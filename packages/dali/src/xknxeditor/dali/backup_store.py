@@ -27,6 +27,7 @@ from xknxeditor.dali.model import (
     MAX_SCENES,
     MAX_TEMPLATES,
 )
+from xknxeditor.namespaces.xml_text import readable_utf16
 
 BACKUP_STORE_BASE_NAME = "DaliGC16-Backup-Store"
 DEFAULT_DCA_VERSION = "3.9.2.0"
@@ -205,7 +206,7 @@ class BackupStore:
 
 def load_backup_store(payload: bytes) -> BackupStore:
     """Parse a UTF-16LE ``DaliGC16-Backup-Store`` payload into a :class:`BackupStore`."""
-    root = ET.fromstring(payload.decode("utf-16-le"))
+    root = ET.fromstring(readable_utf16(payload).decode("utf-16-le"))
     if root.tag != "device":
         raise ValueError(f"expected <device> root, got <{root.tag}>")
     store = BackupStore(

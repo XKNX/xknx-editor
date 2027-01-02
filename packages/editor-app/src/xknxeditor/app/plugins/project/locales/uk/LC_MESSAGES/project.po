@@ -7498,6 +7498,20 @@ msgstr "{needed} з {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (струм блока живлення невідомий)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Цей текст містить символ, який неможливо зберегти. Нічого не змінено."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Вставлено без каналу {numbers}, якого тут немає."
+msgstr[1] "Вставлено без каналів {numbers}, яких тут немає."
+msgstr[2] "Вставлено без каналів {numbers}, яких тут немає."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Вставлено без сцени {numbers}, якої тут немає."
+msgstr[1] "Вставлено без сцен {numbers}, яких тут немає."
+msgstr[2] "Вставлено без сцен {numbers}, яких тут немає."
 msgid "Open the app in the {tab} tab."
 msgstr "Відкрийте застосунок на вкладці «{tab}»."
 

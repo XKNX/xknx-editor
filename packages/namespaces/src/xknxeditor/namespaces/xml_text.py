@@ -57,6 +57,32 @@ def clean_xml_text(text: str) -> str:
     return _INVALID.sub(replacement, text)
 
 
+def readable_xml(document: str) -> str:
+    """``document``, the source of a whole XML file, as :func:`clean_xml_text` makes each of its
+    texts: nothing takes the place of a character at the start or end of a value."""
+
+    def replacement(match: re.Match[str]) -> str:
+        around = (
+            document[match.start() - 1 : match.start()],
+            document[match.end() : match.end() + 1],
+        )
+        return "" if any(c.isspace() or c in "\"'<>" for c in around) else " "
+
+    return _INVALID.sub(replacement, document)
+
+
+def readable_utf16(data: bytes) -> bytes:
+    """``data`` as it is, or without the characters XML cannot hold when it is an XML document in
+    UTF-16 (little endian) that has some: an earlier version saved it with a name that has one, and
+    it could not be read at all."""
+    if not data.startswith((b"<\0", b"\xff\xfe")):
+        return data
+    text = data.decode("utf-16-le", "replace")
+    if invalid_xml_character(text) is None:
+        return data
+    return readable_xml(text).encode("utf-16-le")
+
+
 def invalid_xml_attributes(
     root: ElementTree.Element[Any],
 ) -> Iterator[tuple[ElementTree.Element[Any], str]]:

@@ -21,13 +21,14 @@ from collections.abc import Collection, Mapping
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
-from xknxeditor.app.plugin_blob_readers.dali_backup import parse_device
+from xknxeditor.app.plugin_blob_readers.dali_backup import check_xml_text, parse_device
 from xknxeditor.dali.backup_store import (
     BACKUP_STORE_BASE_NAME,
     BackupStore,
     backup_store_element,
 )
 from xknxeditor.dali.model import GROUP_SINGLE
+from xknxeditor.namespaces.xml_text import clean_xml_text
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -148,7 +149,7 @@ def new_backup(device: Device, channel: int, project: str, version: str) -> byte
         )
     root = backup_store_element(store)
     for (container, index, attribute), ref in bindings(device, channel).items():
-        value = device.get_param_value(ref) or ""
+        value = clean_xml_text(device.get_param_value(ref) or "")
         if attribute == "mode":
             value = _TEMPLATE_MODE_NAMES.get(value, "")
         elif attribute == "groupindex" and not (
@@ -216,7 +217,8 @@ def sync_parameters(
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
     only those that change. Blobs supplied by the same edit already hold the intended values.
     An assignment sets the group of an ECG and binds it to a device on the DALI line.
-    Read-only gateways keep their saved blobs untouched."""
+    Read-only gateways keep their saved blobs untouched. A text the blobs cannot hold raises a
+    ``ValueError``."""
     from xknxeditor.app.plugin_params import is_blob_read_only
 
     blobs: dict[str, bytes] = {}
@@ -247,6 +249,7 @@ def sync_parameters(
             row = root.find(f"{container}/*[@index='{index}']")
             if row is None or row.get(attribute, "") == value:
                 continue
+            check_xml_text(value)
             if container == "groups" and not value:
                 # The DCA leaves the attribute out of a group without a description.
                 del row.attrib[attribute]

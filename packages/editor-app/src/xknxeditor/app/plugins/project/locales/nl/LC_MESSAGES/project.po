@@ -7419,6 +7419,18 @@ msgstr "{needed} van {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (stroom van de voeding onbekend)"
 
+msgid "This text has a character that cannot be saved. Nothing was changed."
+msgstr "Deze tekst bevat een teken dat niet kan worden opgeslagen. Er is niets gewijzigd."
+
+msgid "Pasted without channel {numbers}, which does not exist here."
+msgid_plural "Pasted without channels {numbers}, which do not exist here."
+msgstr[0] "Geplakt zonder kanaal {numbers}, dat hier niet bestaat."
+msgstr[1] "Geplakt zonder de kanalen {numbers}, die hier niet bestaan."
+
+msgid "Pasted without scene {numbers}, which does not exist here."
+msgid_plural "Pasted without scenes {numbers}, which do not exist here."
+msgstr[0] "Geplakt zonder scène {numbers}, die hier niet bestaat."
+msgstr[1] "Geplakt zonder de scènes {numbers}, die hier niet bestaan."
 msgid "Open the app in the {tab} tab."
 msgstr "Open de app op het tabblad {tab}."
 

@@ -206,7 +206,7 @@ def test_legacy_objects_use_channel_and_global_number_conversion(
             0xC00C,
             19,
             8,
-            {"Group1": {1118: str(extra)}},
+            {"Group1": {1118: str(extra)}, "Group17": {17118: str(extra)}},
             tuple(
                 ObjectAssociation(n, 4, ("1/0/1",))
                 for n in (0, 6, 112, 117, 208, 209, 210, 215)
@@ -223,6 +223,27 @@ def test_legacy_objects_use_channel_and_global_number_conversion(
         1530,
     ]
     assert all(o.addresses == ("1/0/1",) for o in converted.objects)
+
+
+@pytest.mark.parametrize("group", [17, 32])
+@pytest.mark.parametrize(("extra", "offset"), [("1", 12), ("2", 13)])
+def test_legacy_groups_from_17_have_an_extra_function_of_their_own(
+    group: int, extra: str, offset: int
+) -> None:
+    from xknxeditor.dali.gira_xml import for_profile
+
+    # The group 16 places before it has the other function.
+    parameters = {
+        group * 1000 + 118: extra,
+        (group - 16) * 1000 + 118: "1" if extra == "2" else "2",
+    }
+    number = 112 + (group - 17) * 6 + 5
+    converted = for_profile(
+        GatewayXml(
+            0xC00C, 19, 8, {"Groups": parameters}, (ObjectAssociation(number, 4),)
+        )
+    )
+    assert [o.number for o in converted.objects] == [(group - 1) * 13 + offset]
 
 
 @pytest.mark.parametrize(
