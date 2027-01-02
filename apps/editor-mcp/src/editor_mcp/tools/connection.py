@@ -53,6 +53,7 @@ if TYPE_CHECKING:
         TestedProject,
     )
     from xknxeditor.app.plugins.project.program_queue import DownloadTarget, QueueItem
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
     from xknxeditor.download.scope import PartialDownload
@@ -399,9 +400,9 @@ def run_queued_action(
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
 
 
-def _restart_status(result: object) -> str | None:
+def _restart_status(result: DownloadResult) -> str | None:
     """The status of a complete download whose device may still need a restart."""
-    doubt = getattr(result, "restart_doubt", None)
+    doubt = result.restart_doubt
     if isinstance(doubt, RestartNotTaken):
         return "restart_not_taken"
     return "restart_not_confirmed" if isinstance(doubt, RestartUnconfirmed) else None
@@ -1745,11 +1746,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "the device is commissioned securely: set a project password first"
             ) from exc
 
-        def programmed(result: object) -> dict[str, Any]:
-            unconfirmed = getattr(result, "reset_unconfirmed", False)
+        def programmed(result: DownloadResult) -> dict[str, Any]:
             return {
                 "status": "not_confirmed"
-                if unconfirmed
+                if result.reset_unconfirmed
                 else _restart_status(result) or "programmed",
                 "node_id": nid,
                 "scope": resolved.name,
