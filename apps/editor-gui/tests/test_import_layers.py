@@ -183,7 +183,6 @@ _IMPORT_TOOL_LIBRARIES = {
     "plugins/project/ui/e64pro_bus.py",
     "plugins/project/ui/e64pro_report.py",
     "plugins/project/ui/generic_plugin_panel.py",
-    "plugins/project/ui/gira_dali.py",
     "plugins/project/ui/gira_gateway.py",
     "plugins/project/ui/griesser_jax.py",
     "plugins/project/ui/mdt_dca.py",

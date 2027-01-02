@@ -14,7 +14,8 @@ from xknxeditor.app import programming_dali
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue
-from xknxeditor.dali.gira_model import PID_COMMISSIONING
+from xknxeditor.dali import gira_commissioning
+from xknxeditor.dali.gira_model import PID_COMMISSIONING, GiraCommissioningCommand
 
 UNLOCK = bytes([6, 0, 0, 0])
 APPLICATION = bytes.fromhex("0008C03022")  # what the gateway runs
@@ -74,6 +75,9 @@ class LockProgrammer:
             object_index, property_id, data, **kwargs
         )
 
+    async def function_property_raw(self, *args: Any, **kwargs: Any) -> bytes:
+        return await self.gateway.function_property_raw(*args, **kwargs)
+
 
 class _Manager:
     async def open(self) -> object:
@@ -112,6 +116,20 @@ def gira_bus(
         loop.call_soon_threadsafe(loop.stop)
         thread.join()
         loop.close()
+
+
+def command_timeouts(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Gets how long each command may take, without locking the line."""
+    timeouts: list[float] = []
+    run = gira_commissioning._run_commissioning_command
+
+    async def noting(*args: Any, **kwargs: Any) -> Any:
+        if args[2][0] != GiraCommissioningCommand.LOCK:
+            timeouts.append(kwargs["timeout"])
+        return await run(*args, **kwargs)
+
+    monkeypatch.setattr(gira_commissioning, "_run_commissioning_command", noting)
+    return timeouts
 
 
 def queued_operations(api: Any) -> OperationsService:
