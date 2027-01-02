@@ -22,7 +22,7 @@ from __future__ import annotations
 import itertools
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Callable, Collection, Hashable, Iterable, Iterator
+from collections.abc import Callable, Collection, Hashable, Iterable, Iterator, Mapping
 from typing import Any
 
 from sqlalchemy import String, cast, event, func, or_
@@ -313,9 +313,18 @@ class ProjectSecurity:
     Those are the ones linked to a device commissioned securely or assigned to a bus interface.
     Any other is in the clear everywhere or, with Security ``On``, secured on both sides of every
     Security Proxy, and decides nothing about these: only the links of securely commissioned
-    devices connect group addresses. The others are not known here then, as if not there."""
+    devices connect group addresses. The others are not known here then, as if not there.
 
-    def __init__(self, session: Session, *, for_tables: bool = False) -> None:
+    ``modes``: the Security modes that count for these group addresses (by id) instead of the
+    project's, to tell what a change of them would do."""
+
+    def __init__(
+        self,
+        session: Session,
+        *,
+        for_tables: bool = False,
+        modes: Mapping[int, str | None] | None = None,
+    ) -> None:
         self.for_tables = for_tables
         context = session.info.get(CONTEXT_KEY)
         self.context = (
@@ -352,6 +361,8 @@ class ProjectSecurity:
             self.modes = effective_modes(session, used)
         else:
             self.modes = effective_modes(session)
+        if modes is not None:
+            self.modes.update(modes)
         by_object: dict[int, list[int]] = defaultdict(list)
         # The sending ones by group address: (com object id, device id).
         self._sending: dict[int, list[tuple[int, int]]] = defaultdict(list)

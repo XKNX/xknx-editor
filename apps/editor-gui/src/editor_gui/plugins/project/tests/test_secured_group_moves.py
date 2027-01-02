@@ -148,3 +148,53 @@ def test_a_device_without_product_data_is_named_too(project: ProjectService) -> 
     assert project.move_group_address(blind, _group(project, "2/0")) == (
         f"1.1.9 Old sensor, 1/2/1: {S.GA_SECURE_LINK_REFUSED}"
     )
+
+
+def test_off_is_kept_for_later_below_a_group_that_secures(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Security "Off" of an address or the main group changes nothing while the middle group
+    secures them; the middle group cannot stop securing then."""
+    project.set_secure_commissioning(project.devices[0], True)
+    monkeypatch.setattr(project, "com_object_requires_security", lambda _id: True)
+    main, middle, light = (
+        _group(project, "1"),
+        _group(project, "1/1"),
+        _light(project),
+    )
+    assert project.set_element_security("group_range", middle, "On") is None
+    for kind, element, above in (
+        ("group_address", light, None),
+        ("group_range", main, "Off"),
+    ):
+        assert project.set_element_security(kind, element, "Off") is None
+        ga = project.get_group_address(light)
+        assert ga is not None and ga.data_secure
+        before = project.history()
+        for mode in ("Auto", "Off"):
+            reason = project.set_element_security("group_range", middle, mode)
+            assert reason == S.GA_SECURE_REQUIRED, (above, mode)
+        assert project.history() == before
+        assert project.undo()
+    assert project.set_element_security("group_range", middle, "Auto") is None
+    assert project.set_element_security("group_address", light, "Off") == (
+        S.GA_SECURE_REQUIRED
+    )
+
+
+def test_a_group_that_gives_back_an_on_names_the_device_that_cannot_take_it(
+    project: ProjectService,
+) -> None:
+    main, device = _group(project, "1"), project.devices[0]
+    assert project.set_element_security("group_range", main, "Off") is None
+    light = _light(project)
+    assert project.set_element_security("group_address", light, "On") is None
+    before = project.history()
+    name = f"{device.individual_address or '-'} {device.display_name}"
+    assert project.set_element_security("group_range", main, "Auto") == (
+        f"{name}, 1/1/1: {S.GA_SECURE_LINK_REFUSED}"
+    )
+    assert project.set_element_security("group_range", main, "On") == (
+        S.GROUP_SECURE_ON_REFUSED
+    )
+    assert project.history() == before

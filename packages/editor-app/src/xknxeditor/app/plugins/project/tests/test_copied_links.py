@@ -197,3 +197,32 @@ def test_more_links_do_not_take_more_statements(proj: ProjectService) -> None:
         assert _links(proj)[copy] == _links(proj)[node]
     few, many = counts
     assert many - few <= 5, counts
+
+
+@pytest.mark.parametrize("secured_target", [False, True])
+def test_an_off_kept_for_later_does_not_unsecure_the_copies(
+    proj: ProjectService, secured_target: bool
+) -> None:
+    """The group above secures the source, whose own "Off" does not count: its linked copy in a
+    group that does not secure stays on "Auto", in one that does it keeps the "Off"."""
+    first, _second, *_ = _site(proj)
+    core, pid = proj._svc, proj._pid or ""  # pyright: ignore[reportPrivateUsage]
+    session = _session(proj)
+    source = session.query(GroupAddress).filter_by(name="On").one()
+    core.set_group_address_security(pid, source.id, "Off")
+    source.group_range.security_mode = "On"
+    session.commit()
+    if secured_target:
+        other = proj.create_group_address("9/1/200", "Other")
+        assert other is not None
+        target = session.get_one(GroupAddress, other).group_range
+        core.set_group_range_security(pid, target.id, "On")
+
+    _paste(proj, (first,), GroupAddressCopy.CREATE_NEW)
+
+    _source, copy = (
+        session.query(GroupAddress).filter_by(name="On").order_by(GroupAddress.id)
+    )
+    assert copy.links
+    assert copy.security_mode in (("Off",) if secured_target else (None, "Auto"))
+    assert next(g for g in proj.group_addresses if g.id == copy.id).data_secure
