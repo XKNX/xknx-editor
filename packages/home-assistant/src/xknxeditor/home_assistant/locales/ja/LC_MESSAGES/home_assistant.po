@@ -384,6 +384,9 @@ msgstr[0] "グループ・モニターに Home Assistant からのテレグラ�
 msgid "Unclear which floor it belongs on"
 msgstr "どのフロアに属するか不明です"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "別の部屋がこのエリアを使用しているか、使用する予定です。どちらかの名前を変更するか、両方でエリアを共有する場合のみチェックしてください"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "不明なものにはチェックが入っていません。プロジェクトを再度読み込むと部屋と機能に新しい番号が付くため、Home Assistant で誤った対象にリンクされている場合があります。正しい対象の場合のみチェックしてください。"
 

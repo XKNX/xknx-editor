@@ -388,6 +388,9 @@ msgstr[2] "{count} de telegrame din Home Assistant în Monitor de grup"
 msgid "Unclear which floor it belongs on"
 msgstr "Neclar cărui etaj îi aparține"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "O altă încăpere are sau primește acest spațiu: redenumiți una dintre ele sau bifați numai dacă ambele împart spațiul"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Ce este neclar nu este bifat: încăperile și funcțiile primesc numere noi când un proiect este citit din nou și pot fi atunci asociate cu elementul greșit în Home Assistant. Bifați numai dacă este cel corect."
 

@@ -386,6 +386,9 @@ msgstr[1] "{count} távirat a Home Assistantból a Csoportmonitorban"
 msgid "Unclear which floor it belongs on"
 msgstr "Nem egyértelmű, melyik emelethez tartozik"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Ez a terület egy másik helyiségé, vagy az kapja meg: nevezze át az egyiket, vagy csak akkor jelölje be, ha mindkettő ugyanazt a területet használja"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Ami nem egyértelmű, nincs bejelölve: a helyiségek és funkciók új számot kapnak, amikor egy projektet újra beolvasnak, és ekkor a Home Assistantban rossz elemhez kapcsolódhatnak. Csak akkor jelölje be, ha a megfelelő."
 

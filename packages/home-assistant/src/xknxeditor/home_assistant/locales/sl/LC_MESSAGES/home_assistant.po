@@ -390,6 +390,9 @@ msgstr[3] "{count} telegramov iz Home Assistanta v Skupinskem monitorju"
 msgid "Unclear which floor it belongs on"
 msgstr "Ni jasno, v katero nadstropje spada"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "To območje ima ali dobi drug prostor: preimenujte enega od njiju ali označite le, če si oba delita območje"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Kar ni jasno, ni označeno: prostori in funkcije ob ponovnem branju projekta dobijo nove številke in so lahko potem v Home Assistant povezani z napačnim elementom. Označite le, če je pravi."
 

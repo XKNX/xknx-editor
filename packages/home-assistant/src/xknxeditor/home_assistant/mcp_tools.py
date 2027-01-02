@@ -346,8 +346,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its space when the project is exported and read in again. unclear (null: nothing) tells
         what is not certain: "link" (with "renamed", an earlier version of the editor made the
         link, which can be that of another space; with "new" or "match", the space was linked as a
-        floor and is an area now, or the other way round) or "floor" (not there or not linked yet,
-        and the link of its floor is unclear: it could get on a wrong floor)."""
+        floor and is an area now, or the other way round), "floor" (not there or not linked yet,
+        and the link of its floor is unclear: it could get on a wrong floor) or "name" (another
+        room of the project has the area of this name, or gets it: applied, both share it; rename
+        one of them with project_rename_space for an area of its own)."""
         require_project(ctx)
         return _items(
             ctx.run_locked(lambda: [area_row(r) for r in service().area_rows()])
@@ -361,8 +363,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         to ones of the same name, or rename linked ones as here (Floors and Areas…, Apply);
         without space_ids every one not linked as it is here, except the unclear ones (see
         home_assistant_areas): pass their space_ids only if name_in_home_assistant is the right
-        one, as applying renames it. Links of an earlier version of the editor are replaced by
-        ones that last. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
+        one, as applying renames it, or, with unclear "name", if the rooms are to share the area.
+        Links of an earlier version of the editor are replaced by ones that last. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
         home_assistant_areas gives them."""
         require_project(ctx)
         applied: list[int] = []

@@ -321,6 +321,13 @@ class HomeAssistantStrings:
         return _("Unclear which floor it belongs on")
 
     @property
+    def AREAS_UNCLEAR_NAME(self) -> str:
+        return _(
+            "Another room has or gets this area: rename one of them, or only tick it if both "
+            "share the area"
+        )
+
+    @property
     def UNCLEAR_HINT(self) -> str:
         return _(
             "What is unclear is not ticked: rooms and functions get new numbers when a project "

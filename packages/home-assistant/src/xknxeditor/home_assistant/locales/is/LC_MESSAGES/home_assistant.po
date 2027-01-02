@@ -386,6 +386,9 @@ msgstr[1] "{count} skeyti úr Home Assistant í Hópvöktun"
 msgid "Unclear which floor it belongs on"
 msgstr "Óljóst á hvaða hæð það á heima"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Annað herbergi er með eða fær þetta svæði: endurnefndu annað þeirra eða hakaðu aðeins við ef bæði deila svæðinu"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Ekki er hakað við það sem er óljóst: herbergi og aðgerðir fá ný númer þegar verkefni er lesið inn aftur og geta þá verið tengd við rangan hlut í Home Assistant. Hakaðu aðeins við ef það er sá rétti."
 

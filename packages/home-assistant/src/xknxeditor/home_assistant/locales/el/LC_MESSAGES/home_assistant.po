@@ -386,6 +386,9 @@ msgstr[1] "{count} τηλεγραφήματα από το Home Assistant στη�
 msgid "Unclear which floor it belongs on"
 msgstr "Δεν είναι σαφές σε ποιον όροφο ανήκει"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Άλλος χώρος έχει ή αποκτά αυτήν την περιοχή: μετονομάστε έναν από τους δύο ή επιλέξτε το μόνο αν μοιράζονται και οι δύο την περιοχή"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Ό,τι δεν είναι σαφές δεν είναι επιλεγμένο: οι χώροι και οι λειτουργίες παίρνουν νέους αριθμούς όταν ένα έργο διαβάζεται ξανά και τότε μπορεί να είναι συνδεδεμένοι με λάθος στοιχείο στο Home Assistant. Επιλέξτε το μόνο αν είναι το σωστό."
 

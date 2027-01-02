@@ -451,6 +451,59 @@ async def test_the_buildings_become_floors_and_areas(
     assert service.home_assistant_areas is not None
 
 
+async def test_an_area_is_applied_to_one_room(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _service, link = _server(tmp_path, monkeypatch)
+    applied: list[dict[str, Any]] = []
+    home = _Areas()
+
+    def send(message: dict[str, Any]) -> bool:
+        if message["type"] != "apply_areas":
+            return _Link.send(link, message)
+        applied.append(message)
+        changed = home.apply(message)
+        link.inbox += [
+            {"type": "areas", **home.report()},
+            {"type": "result", "id": message["id"], "error": None, "changed": changed},
+        ]
+        return True
+
+    monkeypatch.setattr(link, "send", send)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        (house,) = (await _data(client, "project_spaces"))["items"]
+        for _ in range(2):
+            kitchen = await _data(
+                client,
+                "project_create_space",
+                space_type="Room",
+                name="Kitchen",
+                parent_id=house["id"],
+            )
+        result = await _data(client, "home_assistant_apply_areas")
+        assert [len(message["areas"]) for message in applied] == [1]
+        assert [(r["state"], r["unclear"]) for r in result["items"]] == [
+            ("linked", None),
+            ("match", "name"),
+        ]
+        with pytest.raises(Exception, match="nothing certain to apply"):
+            await client.call_tool("home_assistant_apply_areas", {})
+        assert len(applied) == 1
+
+        # With a name of its own it gets an area of its own.
+        await _data(
+            client,
+            "project_rename_space",
+            space_id=kitchen["space_id"],
+            name="Kitchenette",
+        )
+        result = await _data(client, "home_assistant_apply_areas")
+        assert {r["state"] for r in result["items"]} == {"linked"}
+        assert set(home.names()) == {"Kitchen", "Kitchenette"}
+        assert len(set(home.links.values())) == 2
+
+
 def _takes_areas(
     link: _Link, monkeypatch: pytest.MonkeyPatch, **answer: Any
 ) -> list[dict[str, Any]]:

@@ -755,9 +755,11 @@ class HomeAssistantPlugin(IntegrationPlugin):
                 imgui.text_wrapped(_area_state_text(row))
                 if row.unclear == "floor":
                     imgui.text_wrapped(S.AREAS_UNCLEAR_FLOOR)
+                elif row.unclear == "name":
+                    imgui.text_wrapped(S.AREAS_UNCLEAR_NAME)
                 imgui.pop_id()
             imgui.end_table()
-        if any(row.unclear for row in rows):
+        if any(row.unclear in ("link", "floor") for row in rows):
             imgui.text_wrapped(S.UNCLEAR_HINT)
         self._render_spaces_from_home_assistant()
         self._render_connection_lost()

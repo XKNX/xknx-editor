@@ -386,6 +386,9 @@ msgstr[1] "{count} telegrammen uit Home Assistant in de Groepsmonitor"
 msgid "Unclear which floor it belongs on"
 msgstr "Onduidelijk bij welke verdieping het hoort"
 
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Een andere ruimte heeft of krijgt deze ruimte van Home Assistant: hernoem een van beide, of vink het alleen aan als beide deze delen"
+
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Wat onduidelijk is, is niet aangevinkt: ruimten en functies krijgen nieuwe nummers wanneer een project opnieuw wordt ingelezen en kunnen dan in Home Assistant aan het verkeerde item gekoppeld zijn. Vink het alleen aan als het het juiste is."
 
