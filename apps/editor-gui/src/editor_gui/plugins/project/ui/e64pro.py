@@ -41,7 +41,7 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.x_button import x_button
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import raise_on_refusal, refusals_raised
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
@@ -205,17 +205,6 @@ def failure(operation: QueueItem | None) -> str:
     if operation.state is OperationState.FAILED:
         return operation.message or M.OPERATION_FAILED
     return ""
-
-
-@contextmanager
-def refusals_raised() -> Generator[None]:
-    """An edit the project refuses (the device is being programmed) raises ``ValueError`` inside,
-    so that it is not taken for stored."""
-    token = raise_on_refusal.set(True)
-    try:
-        yield
-    finally:
-        raise_on_refusal.reset(token)
 
 
 def _xml_text(payload: bytes, parser: ET.XMLParser | None = None) -> str:

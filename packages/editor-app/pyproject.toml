@@ -4,6 +4,7 @@ dynamic = ["version"]
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
+    "dnfile>=0.18.0",
     "hidapi>=0.16.0",
     "httpx>=0.29.0",
     "ifaddr>=0.2.0",

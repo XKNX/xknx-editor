@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Concatenate, cast
 
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.device import (
     ComObject,
     com_object_display_name,
@@ -340,9 +340,8 @@ class BulkEdits:
         )
         # A device being programmed refuses the link with an exception, so that its reason is
         # told with the others.
-        token = raise_on_refusal.set(True)
         try:
-            with project.rollback_on_error(group=True):
+            with refusals_raised(), project.rollback_on_error(group=True):
                 try:
                     ga_id = project.create_group_address(text, name)
                 except GroupAddressInUseError:
@@ -367,8 +366,6 @@ class BulkEdits:
             raise
         except ValueError as error:
             raise NotLinked(str(error)) from error
-        finally:
-            raise_on_refusal.reset(token)
 
     @staticmethod
     def _dpt_token(dpt: Any) -> str | None:
