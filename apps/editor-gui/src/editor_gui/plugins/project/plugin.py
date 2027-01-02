@@ -44,6 +44,8 @@ from editor_gui.plugins.project.ui.group_address_import import (
     GroupAddressImportDialog,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.ip_secure_section import IpSecureSection
+from editor_gui.plugins.project.ui.ip_settings_section import IpSettingsSection
 from editor_gui.plugins.project.ui.label_settings import (
     load_label_settings,
     save_label_settings,
@@ -507,7 +509,6 @@ class ProjectPlugin(ParamEdits):
             has_certificate=lambda d: (
                 api.project.device_certificate_state(d)[0] is not None
             ),
-            get_ip_secure=api.project.ip_secure_settings,
             get_routing_blocking=lambda d: (
                 api.project.unicast_broadcast_blocking(d)
                 if api.project.security_proxy_coupler(d)
@@ -515,7 +516,12 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_current=api.project.device_bus_current_text,
             on_routing_blocking=api.project.set_unicast_broadcast_blocking,
-            on_ip_secure_change=self._change_ip_secure,
+            ip_secure=IpSecureSection(
+                api.project.ip_secure_settings,
+                self._change_ip_secure,
+                notify=api.notify,
+                warn=api.tell_refused,
+            ),
             get_additional_address_count=api.project.additional_address_count,
             on_additional_address_change=self._change_additional_address,
             on_assign_additional_addresses=self._assign_additional_addresses,
@@ -527,8 +533,9 @@ class ProjectPlugin(ParamEdits):
                 if self.suggest_tunnel_group_addresses is not None
                 else None
             ),
-            get_ip_settings=api.project.ip_settings,
-            on_ip_settings_change=api.project.set_ip_settings,
+            ip_settings=IpSettingsSection(
+                api.project.ip_settings, api.project.set_ip_settings
+            ),
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
             is_coupler=api.project.is_coupler,

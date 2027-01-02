@@ -46,7 +46,6 @@ def _panel() -> ConfigurePanel:
         on_unlink_com_object=unused,
         on_auto_create_gas=unused,
         get_device_info=lambda _node_id: None,
-        get_ip_secure=cast(Any, unused),
         application_ready=lambda _d: True,
     )
 

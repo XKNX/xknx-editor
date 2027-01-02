@@ -12,7 +12,11 @@ from imgui_bundle import imgui
 
 from editor_gui import settings_window, theme
 from editor_gui.plugins.backups.plugin import BackupsPlugin
-from editor_gui.plugins.project.ui import configure
+from editor_gui.plugins.project.ui import (
+    configure,
+    ip_secure_section,
+    ip_settings_section,
+)
 from editor_gui.plugins.project.ui.carel import CarelPanel
 from editor_gui.tests.mcp.server_support import _build_project_plugin
 from editor_gui.widgets import parameter_widgets, value_pickers
@@ -142,7 +146,7 @@ def test_parameter(
             ),
         ),
         (
-            "_render_ip_config",
+            "_ip_settings",
             "##ip_assigned",
             "10.0.0.3",
             lambda p, d: p.set_ip_settings(d.node_id, ip_address="10.0.0.2"),
@@ -156,7 +160,7 @@ def test_parameter(
             lambda p, d: p.get_device_info(d.node_id).additional_addresses[0].name,
         ),
         (
-            "_render_ip_secure",
+            "_ip_secure",
             "##ip_secure_authentication_code",
             "TypedValue",
             lambda p, d: p.set_ip_secure_settings(d, authentication_code="Elsewhere"),
@@ -191,7 +195,8 @@ def test_project_field(
         ("ip_config", lambda _: "Tool"),
     ):
         monkeypatch.setattr(ctx.api.catalog, name, answer)
-    monkeypatch.setattr(configure, "collapsing_header", lambda *_: True)
+    for module in (configure, ip_secure_section, ip_settings_section):
+        monkeypatch.setattr(module, "collapsing_header", lambda *_: True)
     project: Any = ctx.api.project
     project.new(tmp_path / "p.xknx")
     node = project.add_device(f"{_HW}_P-1", _program(_OLD).id, "IP", app)
@@ -200,17 +205,22 @@ def test_project_field(
     def device() -> Any:
         return project.find_device_by_node_id(node)
 
-    if section == "_render_ip_secure":
+    if section == "_ip_secure":
         project.set_project_password("test-only")
         assert project.set_secure_commissioning(device(), True)
     if section == "_render_additional_addresses":
         project.set_additional_address_name(node, 1, "Original")
 
-    fields.draw = (
-        (lambda: getattr(plugin._configure_panel, section)(device()))
-        if section
-        else plugin._project_info_panel.render
-    )
+    def draw() -> None:
+        panel = plugin._configure_panel
+        if not section:
+            plugin._project_info_panel.render()
+        elif section in ("_ip_settings", "_ip_secure"):
+            getattr(panel, section).render(device(), panel._label_w)
+        else:
+            getattr(panel, section)(device())
+
+    fields.draw = draw
     fields.frames(12)
     fields.edit(item)
     fields.type(typed)

@@ -16,6 +16,8 @@ from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.plugins.project.ui.ip_secure_section import IpSecureSection
+from editor_gui.plugins.project.ui.ip_settings_section import IpSettingsSection
 from editor_gui.plugins.project.ui.programming_led import (
     ProgrammingLedActions,
     programming_led_button,
@@ -35,7 +37,6 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
-from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
@@ -76,21 +77,12 @@ from xknxeditor.app.plugins.project.operation_text import reset_presets
 from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiNode
-from xknxeditor.proj.core.ip_settings import (
-    ASSIGN_AUTO,
-    ASSIGN_FIXED,
-    NO_ADDRESS,
-    NONE_ADDRESS,
-    known_address,
-)
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.application_update import ApplicationChangeLoss
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
-        IpSecureSettings,
-        IpSettings,
     )
     from xknxeditor.catalog import ProductSummary, ProgramSummary
     from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -110,7 +102,7 @@ from editor_gui.widgets.backgrounds import (
     pane_line,
     side_background,
 )
-from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo, combo_entry
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -496,11 +488,10 @@ class ConfigurePanel:
         on_secure_commissioning_change: Callable[[Device, bool], None] | None = None,
         on_add_certificate: Callable[[Device], None] | None = None,
         has_certificate: Callable[[Device], bool] | None = None,
-        get_ip_secure: "Callable[[Device], IpSecureSettings | None] | None" = None,
         get_routing_blocking: Callable[[Device], str | None] | None = None,
         get_bus_current: Callable[[int], str] | None = None,
         on_routing_blocking: Callable[[Device, str | None], None] | None = None,
-        on_ip_secure_change: Callable[[Device, str, object], str | None] | None = None,
+        ip_secure: IpSecureSection | None = None,
         get_additional_address_count: Callable[[Device], int] | None = None,
         on_additional_address_change: Callable[[Device, int, str, str], str | None]
         | None = None,
@@ -509,8 +500,7 @@ class ConfigurePanel:
         on_change_tunnel_group_addresses: ChangeGroupAddresses | None = None,
         get_coupler_routing: CouplerRoutingPreview = lambda _n, _r, _a, _d: [],
         suggest_tunnel_group_addresses: SuggestGroupAddresses = lambda _i: None,
-        get_ip_settings: "Callable[[int], IpSettings | None] | None" = None,
-        on_ip_settings_change: Callable[..., str | None] | None = None,
+        ip_settings: IpSettingsSection | None = None,
         use_serial_number_default: Callable[[], bool] | None = None,
         find_serial_owner: Callable[[Device, bytes], str | None] | None = None,
         is_coupler: Callable[[int], bool] = lambda _n: False,
@@ -694,16 +684,11 @@ class ConfigurePanel:
         self._on_secure_commissioning_change = on_secure_commissioning_change
         self._on_add_certificate = on_add_certificate
         self._has_certificate = has_certificate
-        self._get_ip_secure = get_ip_secure
         self._get_routing_blocking = get_routing_blocking
         # A device's bus current as shown (with the estimate it needs on its line), by node id.
         self._get_bus_current = get_bus_current
         self._on_routing_blocking = on_routing_blocking
-        self._on_ip_secure_change = on_ip_secure_change
-        # The KNX IP Secure section's edit buffers (field key -> text) and its "show" switch.
-        self._ip_secure_buffers: dict[str, str] = {}
-        self._ip_secure_device: int | None = None
-        self._ip_secure_show = False
+        self._ip_secure = ip_secure
         # The additional individual addresses: how many the application has, the edits (index,
         # field "address"/"name"/"description", text -> the message when rejected), the
         # assignment of the missing ones, the edit buffers ("field:index" -> text) and the
@@ -727,15 +712,7 @@ class ConfigurePanel:
             if on_change_tunnel_group_addresses is not None
             else None
         )
-        # The IP settings of an IP device (by node id), their change (assignment and addresses
-        # by keyword -> the message when an address cannot be read), the edit buffers (field ->
-        # text) and the field whose text was rejected, with its message.
-        self._get_ip_settings = get_ip_settings
-        self._on_ip_settings_change = on_ip_settings_change
-        self._ip_buffers: dict[str, str] = {}
-        self._ip_device: int | None = None
-        # The field, the message, and the text that was refused.
-        self._ip_error: tuple[str, str, str] | None = None
+        self._ip_settings = ip_settings
         self._use_serial_number_default = use_serial_number_default
         self._find_serial_owner = find_serial_owner
         self._is_coupler = is_coupler
@@ -779,9 +756,11 @@ class ConfigurePanel:
         self._shown_device = None
         self._shown_selection = set()
         self._buffer_device_id = None
-        self._ip_secure_device = None
         self._additional_device = None
-        self._ip_device = None
+        if self._ip_settings is not None:
+            self._ip_settings.reset()
+        if self._ip_secure is not None:
+            self._ip_secure.reset()
         if self._tunnel_group_addresses is not None:
             self._tunnel_group_addresses.reset()
 
@@ -914,14 +893,15 @@ class ConfigurePanel:
         self._render_application_program(device)
         imgui.spacing()
         self._render_manual_button(self._get_device_info(device.node_id))
-        self._render_ip_config(device)
+        if self._ip_settings is not None:
+            self._ip_settings.render(device, self._label_w)
         self._render_additional_addresses(device)
         if self._tunnel_group_addresses is not None:
             self._tunnel_group_addresses.render_dialog(device.node_id)
         # Whether the device is a KNX IP Secure device comes from its application: shown once it
         # is loaded, so selecting a device never parses its application on the render thread.
-        if self._ready(device):
-            self._render_ip_secure(device)
+        if self._ip_secure is not None and self._ready(device):
+            self._ip_secure.render(device, self._label_w)
 
     def _ready(self, device: Device) -> bool:
         if self._holding:
@@ -2320,103 +2300,6 @@ class ConfigurePanel:
                     imgui.end_table()
                 imgui.tree_pop()
 
-    def _render_ip_config(self, device: Device) -> None:
-        """The IP settings of an IP device (its hardware is IP-enabled). When its application
-        leaves them to the tool: whether it obtains its address automatically or uses a static
-        one, and its MAC address. Then the address it was assigned (automatically, or when the
-        application sets its IP configuration itself) or the static address, subnet mask and
-        default gateway, and on an IP medium the routing multicast address. An address is stored
-        when its field is left; one that cannot be read keeps its text and shows why."""
-        settings = (
-            self._get_ip_settings(device.node_id)
-            if self._get_ip_settings is not None
-            else None
-        )
-        if settings is None:
-            return
-        if self._ip_device != device.node_id:
-            self._ip_buffers = {}
-            self._ip_error = None
-            self._ip_device = device.node_id
-        imgui.spacing()
-        if not collapsing_header(M.CONFIGURE_IP_CONFIG):
-            return
-        fixed = settings.tool_managed and settings.assign == ASSIGN_FIXED
-        if settings.tool_managed:
-            if radio_button(S.CONFIGURE_IP_AUTOMATIC, not fixed) and fixed:
-                self._ip_edit(device, "assign", ASSIGN_AUTO)
-            if radio_button(S.CONFIGURE_IP_STATIC, fixed) and not fixed:
-                self._ip_edit(device, "assign", ASSIGN_FIXED)
-        if fixed:
-            for label, field, value in (
-                (M.CONFIGURE_IP_ADDRESS, "ip_address", settings.ip_address),
-                (S.CONFIGURE_IP_SUBNET, "subnet_mask", settings.subnet_mask),
-                (S.CONFIGURE_IP_GATEWAY, "default_gateway", settings.default_gateway),
-            ):
-                self._ip_input(device, label, field, value or NONE_ADDRESS)
-        else:
-            self._ip_input(
-                device,
-                S.CONFIGURE_IP_ASSIGNED,
-                "assigned",
-                known_address(settings.ip_address) or "",
-            )
-        if settings.tool_managed:
-            self._ip_read_only(
-                S.CONFIGURE_IP_MAC, settings.mac_address or S.CONFIGURE_IP_UNKNOWN
-            )
-        if settings.multicast_address:
-            self._ip_read_only(S.MULTICAST_ADDRESS, settings.multicast_address)
-
-    def _ip_input(self, device: Device, label: str, field: str, value: str) -> None:
-        """An address of the IP settings with its label; stored when the field is left. An
-        empty assigned address stores none."""
-        imgui.align_text_to_frame_padding()
-        imgui.text_disabled(label)
-        imgui.same_line(self._label_w)
-        before = self._ip_buffers.get(field, value)
-        imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
-        _, buffer = imgui.input_text_with_hint(
-            f"##ip_{field}",
-            S.CONFIGURE_IP_UNKNOWN if field == "assigned" else "",
-            before,
-        )
-        self._ip_buffers[field] = buffer
-        left = finished_edit(before, buffer)
-        if left and self._ip_error is not None and self._ip_error[0] == field:
-            self._ip_error = None
-        if left and buffer != value:
-            if field != "assigned":
-                self._ip_edit(device, field, buffer, buffer)
-            elif buffer.strip() or value:
-                self._ip_edit(device, field, buffer.strip() or NO_ADDRESS, buffer)
-        rejected = self._ip_error is not None and self._ip_error[0] == field
-        if not imgui.is_item_active() and buffer != value and not rejected:
-            self._ip_buffers[field] = value
-        if rejected and self._ip_error is not None:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            _, message, text = self._ip_error
-            # Told on as long as the refused text is in the field, not once it is corrected.
-            imgui.text_wrapped(refused(message) if buffer == text else message)
-            imgui.pop_style_color()
-
-    def _ip_read_only(self, label: str, value: str) -> None:
-        imgui.align_text_to_frame_padding()
-        imgui.text_disabled(label)
-        imgui.same_line(self._label_w)
-        imgui.begin_disabled()
-        imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
-        imgui.input_text(f"##ip_{label}", value, imgui.InputTextFlags_.read_only)
-        imgui.end_disabled()
-
-    def _ip_edit(self, device: Device, field: str, value: str, text: str = "") -> None:
-        """Store one change of the IP settings; a rejected address keeps its field's ``text``."""
-        if self._on_ip_settings_change is None:
-            return
-        keyword = "ip_address" if field == "assigned" else field
-        error = self._on_ip_settings_change(device.node_id, **{keyword: value})
-        self._ip_error = (field, error, text) if error else None
-
     def _render_additional_addresses(self, device: Device) -> None:
         """The device's additional individual addresses (the tunnelling addresses of an IP
         interface): per entry its address, name and description, all editable, and the button that
@@ -2524,122 +2407,6 @@ class ConfigurePanel:
             )
         if not imgui.is_item_active() and buffer != value:
             self._additional_buffers[key] = value
-
-    def _render_ip_secure(self, device: Device) -> None:
-        """The KNX IP Secure settings of a secure IP device: its commissioning password, its
-        authentication code, whether its tunnels are secured and the password of each bus
-        interface (with its user id), all editable. The passwords are hidden unless shown."""
-        settings = (
-            self._get_ip_secure(device) if self._get_ip_secure is not None else None
-        )
-        if settings is None:
-            return
-        if self._ip_secure_device != device.node_id:
-            self._ip_secure_buffers = {}
-            self._ip_secure_device = device.node_id
-            self._ip_secure_show = False
-        imgui.spacing()
-        if not collapsing_header(S.CONFIGURE_IP_SECURE):
-            return
-        _, self._ip_secure_show = checkbox(
-            S.CONFIGURE_IP_SECURE_SHOW, self._ip_secure_show
-        )
-        changed, secure = checkbox(
-            S.CONFIGURE_IP_SECURE_TUNNELLING, settings.secure_tunnelling
-        )
-        if changed:
-            self._ip_secure_edit(device, "secure_tunnelling", secure)
-        for key, label, value in (
-            (
-                "commissioning_password",
-                S.CONFIGURE_IP_SECURE_PASSWORD,
-                settings.commissioning_password,
-            ),
-            (
-                "authentication_code",
-                S.CONFIGURE_IP_SECURE_AUTHENTICATION,
-                settings.authentication_code,
-            ),
-        ):
-            imgui.align_text_to_frame_padding()
-            imgui.text_disabled(label)
-            imgui.same_line(self._label_w)
-            self._ip_secure_input(device, key, value, key)
-        if not settings.interfaces:
-            return
-        imgui.spacing()
-        flags = (
-            imgui.TableFlags_.row_bg
-            | imgui.TableFlags_.borders_inner_h
-            | imgui.TableFlags_.resizable
-            | imgui.TableFlags_.reorderable
-        )
-        if not begin_data_table("##ip_secure_interfaces", 3, flags):
-            return
-        imgui.table_setup_column(S.CONFIGURE_IP_SECURE_INTERFACE)
-        imgui.table_setup_column(
-            S.CONFIGURE_IP_SECURE_USER, imgui.TableColumnFlags_.width_fixed
-        )
-        imgui.table_setup_column(S.CONFIGURE_IP_SECURE_INTERFACE_PASSWORD)
-        data_table_headers()
-        for interface in settings.interfaces:
-            imgui.table_next_row()
-            imgui.table_next_column()
-            imgui.align_text_to_frame_padding()
-            if interface.access == "Routing":
-                imgui.text(S.CONFIGURE_IP_SECURE_ROUTING)
-            else:
-                imgui.text(
-                    S.CONFIGURE_IP_SECURE_TUNNEL.format(
-                        address=interface.address or "-"
-                    )
-                )
-            imgui.table_next_column()
-            imgui.text("-" if interface.user_id is None else str(interface.user_id))
-            imgui.table_next_column()
-            self._ip_secure_input(
-                device,
-                f"interface:{interface.ref_id}",
-                interface.password,
-                "interface_password",
-                interface.ref_id,
-            )
-        imgui.end_table()
-
-    def _ip_secure_input(
-        self, device: Device, key: str, value: str, field: str, ref: str = ""
-    ) -> None:
-        """A KNX IP Secure password field (hidden unless shown) with a copy button; an edit is
-        stored when the field is left."""
-        button_w = icon_button_width(ICON_COPY) + imgui.get_style().item_spacing.x
-        before = self._ip_secure_buffers.get(key, value)
-        imgui.set_next_item_width(
-            max(px(80), imgui.get_content_region_avail().x - button_w)
-        )
-        flags = (
-            imgui.InputTextFlags_.none
-            if self._ip_secure_show
-            else imgui.InputTextFlags_.password
-        )
-        _, buffer = imgui.input_text(f"##ip_secure_{key}", before, flags)
-        self._ip_secure_buffers[key] = buffer
-        if finished_edit(before, buffer) and buffer != value:
-            self._ip_secure_edit(device, field, (ref, buffer) if ref else buffer)
-        if not imgui.is_item_active() and buffer != value:
-            self._ip_secure_buffers[key] = value
-        imgui.same_line()
-        if (
-            copy_button(f"ip_secure_{key}", value, S.CONFIGURE_IP_SECURE_COPY)
-            and self._notify is not None
-        ):
-            self._notify(S.CONFIGURE_COPIED)
-
-    def _ip_secure_edit(self, device: Device, field: str, value: object) -> None:
-        if self._on_ip_secure_change is None:
-            return
-        error = self._on_ip_secure_change(device, field, value)
-        if error and self._warn is not None:
-            self._warn(error)
 
     def _render_label_value(self, label: str, value: str) -> None:
         imgui.text_disabled(label)

@@ -10,7 +10,8 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import configure
+from editor_gui.plugins.project.ui import ip_settings_section
+from editor_gui.plugins.project.ui.ip_settings_section import IpSettingsSection
 from editor_gui.plugins.project.ui.refused_edit import refused_since
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service import IpSettings
@@ -41,8 +42,10 @@ class _Section:
         self.click: str | None = None
         self.typed: tuple[str, str] | None = None
         self._edited = False
-        monkeypatch.setattr(configure, "collapsing_header", lambda _label: True)
-        monkeypatch.setattr(configure, "radio_button", self._radio)
+        monkeypatch.setattr(
+            ip_settings_section, "collapsing_header", lambda _label: True
+        )
+        monkeypatch.setattr(ip_settings_section, "radio_button", self._radio)
         real_text_disabled = imgui.text_disabled
         monkeypatch.setattr(
             imgui,
@@ -58,27 +61,7 @@ class _Section:
             lambda: self._take_edit() or real_deactivated(),
         )
 
-        def unused(*_args: Any) -> None:
-            raise AssertionError("not expected")
-
-        self.panel = configure.ConfigurePanel(
-            get_devices=lambda: [_DEVICE],
-            get_selected_device=lambda: _DEVICE,
-            set_selected_device=unused,
-            on_param_change=unused,
-            on_individual_address_change=unused,
-            on_name_change=unused,
-            on_description_change=unused,
-            set_flag=unused,
-            get_links_for_com_object=cast(Any, unused),
-            get_all_group_addresses=cast(Any, unused),
-            on_link_com_object=unused,
-            on_unlink_com_object=unused,
-            on_auto_create_gas=unused,
-            get_device_info=lambda _node_id: None,
-            get_ip_settings=lambda _node_id: self.settings,
-            on_ip_settings_change=self._change,
-        )
+        self.section = IpSettingsSection(lambda _node_id: self.settings, self._change)
 
     def _radio(self, label: str, active: bool, **_: Any) -> bool:
         self.radios[label] = active
@@ -110,7 +93,7 @@ class _Section:
         self.radios.clear()
         imgui.new_frame()
         imgui.begin("Device")
-        self.panel._render_ip_config(_DEVICE)  # pyright: ignore[reportPrivateUsage]
+        self.section.render(_DEVICE, 120.0)
         imgui.end()
         imgui.end_frame()
 
@@ -188,7 +171,7 @@ def test_the_reason_is_not_told_while_the_address_is_corrected(
     now = imgui.get_frame_count()
     assert refused_since(now) == [M.CONFIGURE_IP_INVALID]
     # Typed, but the field is not left yet: Ctrl+S is pressed in this frame.
-    section.panel._ip_buffers[field] = "10.0.0.5"  # pyright: ignore[reportPrivateUsage]
+    section.section._buffers[field] = "10.0.0.5"  # pyright: ignore[reportPrivateUsage]
     section.render()
     assert section.fields[label] == "10.0.0.5"
     assert refused_since(now + 1) == []
