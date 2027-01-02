@@ -4169,6 +4169,10 @@ class ProjectMessages:
         return _("Update group objects")
 
     @property
+    def HISTORY_EV_CONFIG_APP(self) -> str:
+        return _("Apply ETSApp changes")
+
+    @property
     def HISTORY_EV_SYNC_MODULES(self) -> str:
         return _("Update module instances")
 

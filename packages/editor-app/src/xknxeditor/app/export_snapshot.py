@@ -67,6 +67,32 @@ class CapturedSources:
         if not all(map(os.path.exists, self._files)):
             raise ValueError(DELETED_MEANWHILE)
 
+    def catalog_sources(
+        self,
+        devices: list[DeviceProduct],
+        missing: list[DeviceProduct] | None,
+        *,
+        log: Logger | None = None,
+        on_collected: Callable[[], None] | None = None,
+        on_damaged: Callable[[list[str]], None] | None = None,
+    ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
+        """The product data of the catalog for ``export_knxproj``, as the catalog was when the
+        project was copied (see :func:`catalog_export_sources`)."""
+        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+            catalog_export_sources,
+        )
+
+        found = catalog_export_sources(
+            devices,
+            missing,
+            catalog=cast("CatalogService", self),
+            log=log,
+            on_collected=on_collected,
+            on_damaged=on_damaged,
+        )
+        self.check()
+        return found
+
 
 @dataclass
 class ExportSnapshot:
@@ -141,22 +167,15 @@ class ExportSnapshot:
         log: Logger | None = None,
         on_collected: Callable[[], None] | None = None,
     ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
-        """The product data of the catalog for ``export_knxproj``, as the catalog was when the
-        project was copied (see :func:`catalog_export_sources`)."""
-        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-            catalog_export_sources,
-        )
-
-        found = catalog_export_sources(
+        """As :meth:`CapturedSources.catalog_sources`; damaged product files are kept in
+        ``damaged_products``."""
+        return self.products.catalog_sources(
             devices,
             missing,
-            catalog=self.catalog,
             log=log,
             on_collected=on_collected,
             on_damaged=self._note_damaged,
         )
-        self.products.check()
-        return found
 
     def _note_damaged(self, files: list[str]) -> None:
         self.damaged_products = files
@@ -185,14 +204,18 @@ class ExportSnapshot:
 
 
 def capture_export(
-    project: ProjectService, catalog: CatalogService, session: int
+    project: ProjectService,
+    catalog: CatalogService,
+    session: int,
+    *,
+    scratch: Path | None = None,
 ) -> ExportSnapshot:
     """Copy the database with the text of a field still being typed in, with what evaluating it needs and where ``catalog`` has its product
     data, under the shared project lock. It is the open project's, whatever is at the place of its
     file by now. Called where the fields are drawn (the UI thread). ``session`` is the project session (``ProjectService.download_generation``) the
     export was asked for in: raises :class:`OtherProjectOpen` when it is over, and
     :class:`BackupError` when the project cannot be copied."""
-    directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
+    directory = tempfile.TemporaryDirectory(prefix="xknx_export_", dir=scratch)
     try:
         with catalog.io_lock:
             if project.download_generation != session:
@@ -208,7 +231,7 @@ def capture_export(
                 project.copy_to(database)
             except (OSError, sqlite3.Error) as e:
                 raise BackupError(str(e)) from e
-            model = project.capture_model_snapshot(database)
+            model = project.capture_model_snapshot(database, scratch=scratch)
             if model is None:
                 raise ValueError("No project open")
             unloaded = frozenset(d.node_id for d in project.unloaded_devices)

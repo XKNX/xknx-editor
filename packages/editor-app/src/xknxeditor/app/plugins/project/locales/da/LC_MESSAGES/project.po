@@ -1749,8 +1749,8 @@ msgstr "Producenten håndterer en del af denne enheds data med sit eget plugin, 
 msgid "The manufacturer plugin is not available here:"
 msgstr "Producentens plugin er ikke tilgængeligt her:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor kan ikke køre producentens plugin, men dets funktioner er tilgængelige her på fanen {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Fanen {tab} indeholder alle funktioner."
 
 msgid "Only it can program the device."
 msgstr "Kun det kan programmere enheden."
@@ -1770,11 +1770,11 @@ msgstr "Denne enhed konfigureres også med separat software fra producenten."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som XKNX Editor ikke kan køre. Enhedens standardparametre kan stadig programmeres, men ikke den ekstra funktionalitet, som appen giver."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor kan ikke køre producentens plugin, men en del af dets funktioner er tilgængelige her på fanen {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Fanen {tab} indeholder nogle af funktionerne."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor kan ikke køre producentens plugin. Dataene vises kun her, på fanen {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Data på fanen {tab} kan kun læses."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som ikke kan køres direkte i XKNX Editor, men en del af dens funktioner er tilgængelige her på fanen {tab}."
@@ -7384,3 +7384,11 @@ msgstr "{needed} (strømforsyningens strøm er ukendt)"
 
 msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
 msgstr "Editorens lokale kopi af {home} er beskadiget, så den blev ikke skrevet til netværksdrevet. Den beskadigede kopi er {path}. Åbn projektet igen for at bruge filen på netværksdrevet, eller gendan en sikkerhedskopi, hvis filen er væk."
+msgid "Open the app in the {tab} tab."
+msgstr "Åbn appen på fanen {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp er tilgængelig i den selvstændige editor."
+
+msgid "Apply ETSApp changes"
+msgstr "Anvend ændringer fra ETSApp"

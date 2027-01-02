@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Použít a zavřít"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Add App File…"
+msgstr "Přidat soubor aplikace…"
+
+msgid "Open in ETSApp…"
+msgstr "Otevřít v ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Schválit a otevřít"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Experimentální funkce. Editor neposkytuje připojení ke sběrnici."
+
+msgid "In the project"
+msgstr "V projektu"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Aplikace změnila mimo toto zařízení následující položky. Tyto změny se nepoužijí."
+
+msgid "Discard"
+msgstr "Zahodit"
+
+msgid "Apply"
+msgstr "Použít"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "The app is open in its own window."
+msgstr "Aplikace je otevřena ve vlastním okně."
+
+msgid "Starting the app…"
+msgstr "Spouští se aplikace…"
+
+msgid "Checking…"
+msgstr "Kontrola…"
+
+msgid "Changes"
+msgstr "Změny"
+
+msgid "No changes"
+msgstr "Žádné změny"
+
+msgid "Canceled"
+msgstr "Zrušeno"
+
+msgid "Blocked"
+msgstr "Blokováno"
+
+msgid "Version unknown"
+msgstr "Neznámá verze"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Parameters"
+msgstr "Parametry"
+
+msgid "Module Instances"
+msgstr "Instance modulů"
+
+msgid "Binary Data"
+msgstr "Binární data"
+
+msgid "Group Objects"
+msgstr "Skupinové objekty"
+
+msgid "Could not add the app file."
+msgstr "Soubor aplikace se nepodařilo přidat."
+
+msgid "MCP is controlling the app."
+msgstr "Aplikaci ovládá MCP."
+
+msgid "Take Over"
+msgstr "Převzít řízení"
+
+msgid "Done"
+msgstr "Hotovo"
+
+msgid "App added."
+msgstr "Aplikace byla přidána."
+
+msgid "From the app cache"
+msgstr "Z mezipaměti aplikací"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Nejprve použijte kartu {tab}. Alternativou je ETSApp."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Nepodařilo se otevřít aplikaci nebo použít její změny."
+
+msgid "The project changed. Reopen the app."
+msgstr "Projekt se změnil. Otevřete aplikaci znovu."
+
+msgid "The result contains protected data."
+msgstr "Výsledek obsahuje chráněná data."
+
+msgid "Product data is missing."
+msgstr "Chybí údaje o produktu."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Náhled nedokázal změny zopakovat."
+
+msgid "Unsupported changes in {category}."
+msgstr "Nepodporované změny v kategorii {category}."
+
+msgid "BCU Key"
+msgstr "Klíč BCU"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Klíč BCU zařízení (8 šestnáctkových číslic)"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "Soubor nápovědy"
+
+msgid "The app has no help."
+msgstr "Aplikace nemá nápovědu."
+
+msgid "Exporting the project…"
+msgstr "Exportuje se projekt…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "„{name}“ je aplikace pro celý projekt, ne pro konfiguraci zařízení. Zde ji nelze otevřít."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "„{name}“ neuvádí žádný aplikační program, který konfiguruje."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Soubor není platný soubor aplikace (.etsapp)."
