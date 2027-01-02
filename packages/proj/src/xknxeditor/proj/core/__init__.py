@@ -82,6 +82,7 @@ from xknxeditor.proj.core.service import (
     GroupMoveError,
     GroupMoveRefusal,
     IndividualAddressInUseError,
+    NoFreeGroupAddressError,
     ProjectService,
     ReservedGroupAddressError,
 )
@@ -123,6 +124,7 @@ __all__ = [
     "KeyExtractionError",
     "MyKnxError",
     "MyKnxSession",
+    "NoFreeGroupAddressError",
     "ProductPruneReport",
     "ProjectService",
     "ReservedGroupAddressError",

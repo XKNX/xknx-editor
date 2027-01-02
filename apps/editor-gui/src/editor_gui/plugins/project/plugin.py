@@ -104,7 +104,7 @@ from xknxeditor.app.dpt_formats import cached_master_formats, shown_master_names
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_M
 from xknxeditor.app.plugins.health.service import HealthService
-from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
+from xknxeditor.app.plugins.project.bulk_edits import LinkResult
 from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
 )
@@ -118,6 +118,10 @@ from xknxeditor.app.plugins.project.group_address_text import (
 )
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_linking import (
+    NotLinked,
+    create_linked_group_address,
+)
 from xknxeditor.app.plugins.project.operation_text import scope_label
 from xknxeditor.app.plugins.project.param_edits import ParamEdits
 from xknxeditor.app.plugins.project.paste import (
@@ -1441,25 +1445,13 @@ class ProjectPlugin(ParamEdits):
                 refusals_raised(),
                 project.one_undo_step(label, atomic=True, structural=False),
             ):
-                ga_id = project.create_group_address(
+                ga_id = create_linked_group_address(
+                    project,
                     address.strip() or None,
                     (name.strip() or com_object.name)[:MAX_NAME],
+                    com_object.dpt.token,
+                    [com_object.db_id],
                 )
-                if ga_id is None:
-                    raise NotLinked(M.GA_RENUMBER_FAILED)
-                dpt = self._dpt_token(com_object.dpt)
-                if dpt is not None:
-                    project.set_group_address_dpt(ga_id, dpt)
-                existing = project.get_links_for_com_object(com_object.db_id)
-                reasons: list[str] = []
-                link_id = project.link_com_object_to_ga(
-                    com_object.db_id,
-                    ga_id,
-                    is_sending=not any(link.is_sending for link in existing),
-                    on_refused=reasons.append,
-                )
-                if link_id is None:
-                    raise NotLinked(*reasons)
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
         except (NotLinked, ValueError) as error:

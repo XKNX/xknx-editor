@@ -25,6 +25,8 @@ from xknxeditor.app.plugins.project.ga_name_template import (
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.object_linking import (
+    NotLinked,
+    create_linked_group_address,
     link_object_pairs,
     not_as_one,
     sending_first,
@@ -45,6 +47,7 @@ from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
     IndividualAddressInUseError,
+    NoFreeGroupAddressError,
 )
 from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.event_store import NotAsOneEvent
@@ -90,10 +93,6 @@ def address_used_twice[T](addresses: Iterable[T], among: set[T]) -> T | None:
 
 # The key in ``app.json`` of the Extended Copy options used last.
 _EXTENDED_COPY_SETTING = "extended_copy"
-
-
-class NotLinked(Exception):
-    """Abort creating and linking a group address, with the reason to tell the user."""
 
 
 @dataclass
@@ -341,41 +340,16 @@ class BulkEdits:
         # A device being programmed refuses the link with an exception, so that its reason is
         # told with the others.
         try:
-            with refusals_raised(), project.rollback_on_error(group=True):
-                try:
-                    ga_id = project.create_group_address(text, name)
-                except GroupAddressInUseError:
-                    raise
-                except ValueError as error:
-                    raise NotLinked(S.GA_CREATE_NONE_FREE) from error
-                if ga_id is None:
-                    raise NotLinked(S.GA_RENUMBER_FAILED)
-                dpt = self._dpt_token(co.dpt)
-                if dpt is not None:
-                    project.set_group_address_dpt(ga_id, dpt)
-                reasons: list[str] = []
-                link_id = project.link_com_object_to_ga(
-                    co.db_id,
-                    ga_id,
-                    is_sending=not project.get_links_for_com_object(co.db_id),
-                    on_refused=not_as_one if as_one else reasons.append,
+            with refusals_raised():
+                create_linked_group_address(
+                    project, text, name, co.dpt.token, [co.db_id], as_one=as_one
                 )
-                if link_id is None:
-                    raise NotLinked(*reasons)
         except GroupAddressInUseError:
             raise
+        except NoFreeGroupAddressError as error:
+            raise NotLinked(S.GA_CREATE_NONE_FREE) from error
         except ValueError as error:
             raise NotLinked(str(error)) from error
-
-    @staticmethod
-    def _dpt_token(dpt: Any) -> str | None:
-        """The GA datapoint-type token for a com-object's DPT (``DPST-x-y`` / ``DPT-x``)."""
-        if dpt is None or not dpt.major:
-            return None
-        # Honor an explicit sub-type (so 16.000 stays DPST-16-0); fall back to the
-        # sub-number for fakes that predate the has_subtype flag.
-        has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
-        return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
 
     @_one_undo_step(
         lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
@@ -480,9 +454,10 @@ class BulkEdits:
         on_refused: Callable[[int, str], None] | None = None,
     ) -> tuple[int, list[str]]:
         """Mass Linker: for each (source, target, address, name) spec, create the group address and
-        link both objects to it (source sending, target receiving). ``address`` (a group-address
-        string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
-        suggestion + editable override), matching the bulk linker's object<->object tab.
+        link both objects to it (see ``create_linked_group_address`` for which of them sends on
+        it). ``address`` (a group-address string, or empty for auto) and ``name`` are resolved per
+        pair by the panel (first-free suggestion + editable override), matching the bulk linker's
+        object<->object tab.
         ``on_refused`` gets the index of each pair that was left out and the reason."""
         project = self._api.project
         with project.noticing_unsecured():
