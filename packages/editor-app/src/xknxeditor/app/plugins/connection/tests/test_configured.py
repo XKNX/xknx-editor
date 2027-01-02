@@ -102,6 +102,50 @@ def test_no_tunnelling_connection(text: str) -> None:
     assert parse_parameter(text) is None
 
 
+def test_the_older_notation_is_read() -> None:
+    """As ETS 5 stores a connection: no ``Type``, the address as ``IpAddr`` (#2296)."""
+    assert parse_parameter("Name=Example;IpAddr=192.0.2.10;Port=3671;") == (
+        ConfiguredConnection("Example", "192.0.2.10", 3671)
+    )
+    assert parse_parameter('name="My House";ipaddr=" 192.0.2.10 ";port=3700') == (
+        ConfiguredConnection("My House", "192.0.2.10", 3700)
+    )
+    # Fields that are not known in it are not guessed at.
+    assert parse_parameter("IpAddr=192.0.2.10;ProtocolType=Tcp;UseNat=True;X=1") == (
+        ConfiguredConnection("", "192.0.2.10")
+    )
+
+
+@pytest.mark.parametrize(
+    "port",
+    ["", ";Port=", ";Port=abc", ";Port=0", ";Port=65536", ";Port=-1", ";Port=²"],
+)
+def test_the_older_notation_without_a_usable_port_uses_the_default(port: str) -> None:
+    assert parse_parameter(f"Name=Example;IpAddr=192.0.2.10{port}") == (
+        ConfiguredConnection("Example", "192.0.2.10", 3671)
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Name=Example;Port=3671",
+        "Name=Example;IpAddr=;Port=3671",
+        "Name=Example;IpAddr=192.0.2.300;Port=3671",
+        "Name=Example;IpAddr=0.0.0.0;Port=3671",
+        "Name=Example;IpAddr=fe80::1;Port=3671",
+        "Name=Example;IpAddr=224.0.23.12;Port=3671",
+        "Type=Usb;IpAddr=192.0.2.10;Port=3671",
+        "Type=IpRouting;IpAddr=192.0.2.10;Port=3671",
+        "Type=;IpAddr=192.0.2.10;Port=3671",
+        "Type=IpTunneling;IpAddr=192.0.2.10;Port=3671",
+        "HostAddress=192.0.2.10;Port=3671",
+    ],
+)
+def test_no_tunnel_in_the_older_notation(text: str) -> None:
+    assert parse_parameter(text) is None
+
+
 @pytest.mark.parametrize(
     ("host", "valid"),
     [

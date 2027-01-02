@@ -27,12 +27,12 @@ connection).
 
 - Full download over a point-to-point connection: unload, load, write image,
   load completed, restart, per loadable part.
-- Property based Load State Machine control (writing load events to
-  `PID_LOAD_STATE_CONTROL`), following KNX Standard v3.0.0, 3/5/2. This is the
-  mechanism used for every mask, including the older BIM M112 masks
-  (MV-0700/0701/0705/5705) whose master data still lists a `StandardMemory`
-  Application Load Control: their product Load Procedures drive the state machine
-  through `PID_LOAD_STATE_CONTROL`, and the memory location is legacy and unused.
+- Load State Machine control, following KNX Standard v3.0.0, 3/5/2. Load events are
+  written to `PID_LOAD_STATE_CONTROL`, also for the BIM M112 masks MV-0705, MV-2705 and
+  MV-5705, whose master data lists a `StandardMemory` Application Load Control as well.
+  The masks MV-0700 and MV-0701 have no property for it (`PropertyMappedLsms` is 0): they
+  get an 11 octet record at the load control address in memory, and the load state is read
+  from there.
 - Chunked memory and property writes, with optional verification and interface object
   location by type. Where the mask offers it (feature `VerifyMode`), the device checks its
   memory writes itself: verify mode (Device Object PID 14 bit 2) answers each write with

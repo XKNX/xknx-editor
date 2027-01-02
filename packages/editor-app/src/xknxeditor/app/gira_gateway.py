@@ -1529,9 +1529,11 @@ def _association_compatible(
     expected = size_code(object_size)
     ga = project.get_group_address(ga_id)
     if ga is not None and (transcoder := transcoder_for(ga.datapoint_type)):
-        unit = "Bit" if transcoder.payload_type is DPTBinary else "Byte"
-        if transcoder.payload_length != 1:
-            unit += "s"
+        # An object size never says "Bits", but it does say "Bytes".
+        if transcoder.payload_type is DPTBinary:
+            unit = "Bit"
+        else:
+            unit = "Byte" if transcoder.payload_length == 1 else "Bytes"
         if size_code(f"{transcoder.payload_length} {unit}") != expected:
             return False
     linked = {link.com_object_id for link in project.get_assignments_for_ga(ga_id)}

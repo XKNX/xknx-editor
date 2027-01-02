@@ -5,7 +5,6 @@ import tempfile
 import threading
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from functools import partial
 from pathlib import Path
 
 from imgui_bundle import imgui
@@ -30,7 +29,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
-from xknxeditor.app import __version__, running_tasks
+from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_outcome import (
     ExportTarget,
@@ -47,7 +46,7 @@ from xknxeditor.app.plugins.project.knxproj_manufacturer import (
 )
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
-from xknxeditor.app.settings import config_dir, load_settings, save_settings
+from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import (
     EtsExportError,
     ExportCancelled,
@@ -57,7 +56,6 @@ from xknxeditor.proj import (
     ets5_local_sign,
     ets_local_add,
     ets_local_sign,
-    export_knxproj,
     signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
@@ -281,28 +279,15 @@ class KnxprojExportMixin(Declared):
                 left_out = prepared.leave_out(leave_out) if leave_out else []
                 inputs = prepared.evaluate(cancel_requested, self.set_progress)
                 stage(S.EXPORT_STAGE_BUNDLE)
-                result = export_knxproj(
-                    prepared.source,
+                result = prepared.write_knxproj(
                     Path(dest),
-                    password=prepared.password,
+                    inputs,
                     schema=schema,
-                    catalog_sources=partial(
-                        prepared.catalog_sources,
-                        log=self._log,
-                        on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
-                    ),
-                    # The current signed master, cached with the app's master data for exports
-                    # without a download.
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
                     certificate_signer=certificate_signer,
                     remove_unused_products=remove_unused,
-                    cancelled=cancel_requested.is_set,
-                    module_arguments=inputs.module_arguments,
-                    group_object_trees=inputs.group_object_trees,
-                    outdated_couplers=inputs.outdated_couplers,
-                    binary_data_transform=binary_data_for_export,
-                    editor_version=__version__,
+                    cancel=cancel_requested,
+                    on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
+                    log=self._log,
                 )
                 used_schema = result.schema
                 self._last_export_path = dest
@@ -1133,25 +1118,14 @@ class KnxprojExportMixin(Declared):
                 stage(S.EXPORT_STAGE_BUNDLE)
                 work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
                 staged = work / Path(dest).name
-                result = export_knxproj(
-                    prepared.source,
+                result = prepared.write_knxproj(
                     staged,
-                    password=prepared.password,
+                    inputs,
                     schema=schema,
-                    catalog_sources=partial(
-                        prepared.catalog_sources,
-                        log=self._log,
-                        on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
-                    ),
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
                     remove_unused_products=remove_unused,
-                    cancelled=cancel_requested.is_set,
-                    module_arguments=inputs.module_arguments,
-                    group_object_trees=inputs.group_object_trees,
-                    outdated_couplers=inputs.outdated_couplers,
-                    binary_data_transform=binary_data_for_export,
-                    editor_version=__version__,
+                    cancel=cancel_requested,
+                    on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
+                    log=self._log,
                 )
                 if result.missing_references:
                     self._log.error(

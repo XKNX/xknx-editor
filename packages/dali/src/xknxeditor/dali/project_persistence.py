@@ -228,8 +228,9 @@ def patch_assignments_in_blob(
 
     Unlike :func:`merge_commissioning_blob` (which models the gc16 document fully), this parses
     the blob generically and only rewrites the ``groupindex``/``short-address``/``flags`` of the
-    ECG and DevECG rows named by ``assignments``. Every other element - including the wider
-    e64pro containers (sensor/button/general inputs, effects) that the editor does not model -
+    ECG and DevECG rows named by ``assignments``, and takes an ECG put in a group out of the
+    scenes, effects and templates, where programming refuses it. Every other element - including
+    the wider e64pro containers (sensor/button/general inputs) that the editor does not model -
     is re-serialised verbatim, so a Theben/IPAS blob stays byte-identical outside the edited rows.
 
     Index spaces match the gc16 convention: ``<DevECG index>`` is the physical slot (its
@@ -272,6 +273,27 @@ def patch_assignments(root: ET.Element, assignments: Sequence[EcgAssignment]) ->
         ecg.set("groupindex", str(a.group_index))
         ecg.set("short-address", str(a.slot))
         ecg.set("flags", str(_commissioning_flag(a.group_index)))
+    _take_out_grouped_items(
+        root, {n for n, a in by_ets.items() if a.group_index & 0x3F < MAX_GROUP}
+    )
+
+
+def _take_out_grouped_items(root: ET.Element, ecgs: set[int]) -> None:
+    """As :func:`_take_out_grouped`, in a parsed backup of any schema, and in its effects."""
+    if not ecgs:
+        return
+    for path, tag in (
+        ("scenes/Scene", "SceneItem"),
+        ("effects/Effect", "EffectStep"),
+        ("templates/Tpl/Members", "TplItem"),
+    ):
+        for parent in root.findall(path):
+            for item in parent.findall(tag):
+                if (
+                    item.get("itemtype", "").endswith(".ECG")
+                    and _int_attr(item, "itemindex") in ecgs
+                ):
+                    parent.remove(item)
 
 
 def _int_attr(el: ET.Element, name: str) -> int:

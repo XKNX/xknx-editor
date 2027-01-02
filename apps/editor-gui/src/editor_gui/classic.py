@@ -488,9 +488,6 @@ from xknxeditor.proj import (
     ets_local_sign as ets_local_sign,
 )
 from xknxeditor.proj import (
-    export_knxproj as export_knxproj,
-)
-from xknxeditor.proj import (
     extract_oauth_credentials as extract_oauth_credentials,
 )
 from xknxeditor.proj import (

@@ -39,6 +39,7 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_time import (
 )
 
 from ..parser_v2.ip_text import parse_ip_address
+from ..parser_v2.text_encoding import text_fits
 from ..text_pattern import is_match
 
 JsValue = int | float | str | bool | None
@@ -317,9 +318,8 @@ def coerce_script_value(
     if isinstance(tc, ParameterTypeTypeColor):
         return _color_from_script(js)
     value = from_js(js, tc)
-    if (
-        isinstance(tc, ParameterTypeTypeText)
-        and len(value.encode(text_encoding, errors="replace")) > tc.size_in_bit // 8
+    if isinstance(tc, ParameterTypeTypeText) and not text_fits(
+        value, tc.size_in_bit // 8, text_encoding
     ):
         raise ScriptValueError(TEXT_TOO_LONG, VALUE_ERROR_NUMBER)
     return check_value(value, tc, text_encoding=text_encoding)
@@ -355,9 +355,11 @@ def check_value(value: str, tc: object, *, text_encoding: str = "latin-1") -> st
     if isinstance(tc, ParameterTypeTypeText):
         if tc.pattern and not is_match(tc.pattern, value):
             raise ValueError(f"value {value!r} does not match the required format")
-        size = len(value.encode(text_encoding, errors="replace"))
-        if size > tc.size_in_bit // 8:
-            raise ValueError(f"text longer than {tc.size_in_bit // 8} characters")
+        room = tc.size_in_bit // 8
+        if not text_fits(value, room, text_encoding):
+            # A text can have few enough characters and still take too many bytes.
+            unit = "characters" if len(value) > room else f"bytes in {text_encoding}"
+            raise ValueError(f"text longer than {room} {unit}")
         return value
     if isinstance(tc, ParameterTypeTypeDate):
         try:

@@ -1654,7 +1654,14 @@ def calculated_parameters(
         for channel in range(1, MAX_GROUPS + MAX_ECG + 1):
             gate = channel_parameter(channel, CHANNEL_ENABLED)
             if gate in changed and values.get(gate) == "0":
-                result.update(reset_channel(values, defaults, channel))
+                cleared = reset_channel(values, defaults, channel)
+                number = channel - MAX_GROUPS
+                if number > 0 and values.get(ECG_GROUPS_BASE + number, "0") != "0":
+                    # An ECG with individual control has no groups: this one came to the slot
+                    # in the same edit (a swap, an import) and stays.
+                    for n in reset_ecg(values, defaults, number):
+                        cleared.pop(n, None)
+                result.update(cleared)
         values = dict(values) | result
         changed = changed | result.keys()
 

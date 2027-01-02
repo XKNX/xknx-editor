@@ -3346,6 +3346,9 @@ msgstr "Det maksimale antal gruppeområder er nået."
 msgid "There is no group for the new group addresses."
 msgstr "Der er ingen gruppe til de nye gruppeadresser."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' gendannet fra en sikkerhedskopi."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopieret til '{target}'."
 
@@ -7402,3 +7405,9 @@ msgstr "ETSApp er tilgængelig i den selvstændige editor."
 
 msgid "Apply ETSApp changes"
 msgstr "Anvend ændringer fra ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Grupper ikke skrevet: gatewayen har disse forkoblinger fra projektet på andre korte adresser: {addresses}. Programmer de korte adresser først."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Grupper ikke skrevet: gatewayen kender ikke disse forkoblinger fra projektet: {addresses}. Scan bussen, og synkroniser den til projektet, og kontrollér derefter grupper, navne og enkeltenheder."

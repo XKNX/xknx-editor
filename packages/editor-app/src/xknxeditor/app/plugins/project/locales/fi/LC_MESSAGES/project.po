@@ -3346,6 +3346,9 @@ msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."
 msgid "There is no group for the new group addresses."
 msgstr "Uusille ryhmäosoitteille ei ole ryhmää."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' palautettu varmuuskopiosta."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopioitu kohteeseen '{target}'."
 
@@ -7402,3 +7405,9 @@ msgstr "ETSApp on käytettävissä erillisessä editorissa."
 
 msgid "Apply ETSApp changes"
 msgstr "Ota ETSAppin muutokset käyttöön"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävässä näillä projektin liitäntälaitteilla on muut lyhyet osoitteet: {addresses}. Ohjelmoi ensin lyhyet osoitteet."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävä ei tunne näitä projektin liitäntälaitteita: {addresses}. Skannaa väylä ja synkronoi se projektiin, ja tarkista sitten ryhmät, nimet ja yksittäiset laitteet."

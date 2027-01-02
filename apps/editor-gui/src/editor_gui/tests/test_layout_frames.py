@@ -426,7 +426,7 @@ def test_restart_after_phone_session_uses_only_current_layout(
         main, "system_theme", lambda: hello_imgui.ImGuiTheme_.darcula_darker
     )
     monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "KnxGuiApp", lambda path: restarted)
+    monkeypatch.setattr(main, "KnxGuiApp", lambda path, **_: restarted)
     monkeypatch.setattr(
         main,
         "create_dockable_windows",

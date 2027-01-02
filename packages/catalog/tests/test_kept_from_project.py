@@ -77,12 +77,19 @@ def _product(
         folder,
     )
     buffer = io.BytesIO()
+    members = {
+        "knx_master.xml": _MASTER,
+        f"{folder}/Hardware.xml": hardware,
+        f"{folder}/Catalog.xml": catalog,
+    }
+    for app, name in (applications or {_APP: "App"}).items():
+        members[f"{folder}/{app}.xml"] = _application(app, name)
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out:
-        out.writestr("knx_master.xml", _MASTER)
-        out.writestr(f"{folder}/Hardware.xml", hardware)
-        out.writestr(f"{folder}/Catalog.xml", catalog)
-        for app, name in (applications or {_APP: "App"}).items():
-            out.writestr(f"{folder}/{app}.xml", _application(app, name))
+        for path, text in members.items():
+            # A fixed time: the same product made twice is the same file, whatever the clock.
+            out.writestr(
+                zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED
+            )
     return buffer.getvalue()
 
 

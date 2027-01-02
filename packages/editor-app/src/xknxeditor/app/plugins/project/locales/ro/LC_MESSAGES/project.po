@@ -3384,6 +3384,9 @@ msgstr "S-a atins numărul maxim de domenii de grupuri."
 msgid "There is no group for the new group addresses."
 msgstr "Nu există niciun grup pentru noile adrese de grup."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' restaurat dintr-o copie de rezervă."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' a fost copiat în '{target}'."
 
@@ -7543,3 +7546,9 @@ msgstr "ETSApp este disponibil în editorul independent."
 
 msgid "Apply ETSApp changes"
 msgstr "Aplică modificările din ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Grupurile nu au fost scrise: gateway-ul are aceste balasturi ale proiectului la alte adrese scurte: {addresses}. Programați mai întâi adresele scurte."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Grupurile nu au fost scrise: gateway-ul nu cunoaște aceste balasturi ale proiectului: {addresses}. Scanați magistrala și sincronizați-o în proiect, apoi verificați grupurile, numele și dispozitivele individuale."

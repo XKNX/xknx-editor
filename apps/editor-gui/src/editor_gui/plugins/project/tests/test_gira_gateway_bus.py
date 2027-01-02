@@ -480,8 +480,8 @@ async def test_a_test_button_sends_its_own_command(
 
 def test_dimming_needs_a_session_that_stops_it(window: GatewayWindow) -> None:
     for button in (
-        S.GIRA_DALI_DIM_UP + "###group_dim9",
-        S.GIRA_DALI_DIM_DOWN + "###group_dim1",
+        M.GIRA_DALI_DIM_UP + "###group_dim9",
+        M.GIRA_DALI_DIM_DOWN + "###group_dim1",
     ):
         window.do(button)
         assert "Start the test session first" in window.messages
