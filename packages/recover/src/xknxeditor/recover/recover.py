@@ -119,6 +119,18 @@ class RecoveredDevice:
     # device tells it does not have is none of them.
     unread: tuple[str, ...] = ()
 
+    @property
+    def read_natively(self) -> bool:
+        """Whether a ``native_read`` read the whole configuration (see
+        :class:`~xknxeditor.recover.native.NativeReadResult`): no segments or properties were
+        read, and ``parameters`` only tells what was lost."""
+        return self.native_data is not None or (
+            self.native_image is not None
+            and not self.parameter_segments
+            and not self.property_values
+            and not self.parameters.values
+        )
+
 
 def seed_dynamic_ui(
     application: Application,
@@ -422,7 +434,10 @@ def search_again(
     :attr:`~xknxeditor.recover.parameters.RecoveredParameters.complete`). Needs no bus;
     takes as long as the effort allows. ``project_code_page``, ``cancel`` and ``master``
     as for :func:`~xknxeditor.recover.parameters.recover_parameters`; the factory image is
-    the one ``device`` was read with; ``known_values`` as for :func:`recover_device`."""
+    the one ``device`` was read with; ``known_values`` as for :func:`recover_device`. A
+    device read natively holds no parameters to search in: it keeps its result."""
+    if device.read_natively:
+        return replace(device, effort=effort)
     parameters, com_object_refs = _decode_configuration(
         application,
         device.links,

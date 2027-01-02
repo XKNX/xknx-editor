@@ -7,6 +7,14 @@ from dataclasses import replace
 
 import pytest
 
+from xknxeditor.download.factory_image import (
+    FactoryImage,
+    FactoryLocation,
+    FactorySegment,
+    FactoryStamp,
+    ObjectStamp,
+    PropertyStamp,
+)
 from xknxeditor.recover import (
     AppId,
     DeviceDossier,
@@ -95,6 +103,64 @@ def test_addin_attachments_survive_a_snapshot_and_legacy_snapshots_still_read() 
     assert devices_from_snapshot(json.dumps(document))[0].addin_data == {}
     document["devices"][0]["addin_data"] = {"test": {"pixels": "invalid hex"}}
     with pytest.raises(ValueError, match="snapshot"):
+        devices_from_snapshot(json.dumps(document))
+
+
+def _factory_image() -> FactoryImage:
+    return FactoryImage(
+        segments=(
+            FactorySegment(
+                FactoryLocation.PROPERTY_BY_TYPE,
+                50001,
+                51,
+                1 << 24,
+                2,
+                b"\x00\xff",
+                None,
+            ),
+            FactorySegment(FactoryLocation.MEMORY, 0, 0, 0x4000, 1, b"\x07", b"\xf0"),
+            FactorySegment(FactoryLocation.RELATIVE_MEMORY, 4, 0, 0, 16, None, None),
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [
+        None,
+        FactoryStamp(objects=(ObjectStamp(3, ((True, 0xABCD), (False, 0))),)),
+        FactoryStamp(
+            properties=(PropertyStamp(FactoryLocation.PROPERTY, 4, 27, 0, b"\x01\x02"),)
+        ),
+    ],
+)
+def test_the_factory_image_survives_a_snapshot(stamp: FactoryStamp | None) -> None:
+    device = replace(_device(), factory_image=replace(_factory_image(), stamp=stamp))
+    (again,) = devices_from_snapshot(snapshots_json([device]))
+    assert again == device
+
+
+def test_a_snapshot_without_the_factory_image_still_reads() -> None:
+    # Written before the factory image was kept.
+    document = json.loads(snapshots_json([_device()]))
+    for record in document["devices"]:
+        del record["factory_image"]
+    (device,) = devices_from_snapshot(json.dumps(document))
+    assert device == _device()
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        {},
+        {"segments": [{"location": "nowhere"}]},
+        {"segments": [], "stamp": {"objects": [{"object_index": 1}], "properties": []}},
+    ],
+)
+def test_a_broken_factory_image_is_refused(broken: dict[str, object]) -> None:
+    document = json.loads(snapshots_json([_device()]))
+    document["devices"][0]["factory_image"] = broken
+    with pytest.raises(ValueError, match="not a recovery snapshot"):
         devices_from_snapshot(json.dumps(document))
 
 

@@ -9,6 +9,7 @@ from typing import Any
 from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
 from xknxeditor.app.plugins.recover.tests.matching_support import Catalog
 from xknxeditor.catalog.core.products import ProductFacts, ProductSummary
+from xknxeditor.download.factory_image import parse_factory_image
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters, snapshots_json
 
@@ -89,10 +90,11 @@ class _Products(Catalog):
 
 
 def _imported(
-    catalog: _Products, *, delay: int = 7
+    catalog: _Products, *, delay: int = 7, factory: bytes | None = None
 ) -> tuple[RecoverService, RecoverEntry]:
     """A device of a snapshot, not in use and with ``delay`` in its property: this fits only a
-    product that leaves the factory with it. There is no bus and no open project."""
+    product that leaves the factory with it. ``factory`` is the factory image the snapshot
+    holds. There is no bus and no open project."""
     device = RecoveredDevice(
         address="1.1.5",
         application_id=_APP,
@@ -103,6 +105,7 @@ def _imported(
         parameters=RecoveredParameters(values={}, unknown=[], differing_bytes=1),
         mask_version=0x0701,
         property_values={(6, None, 52, 0): bytes([0, delay])},
+        factory_image=parse_factory_image(factory),
     )
     service = RecoverService(
         SimpleNamespace(  # type: ignore[arg-type]

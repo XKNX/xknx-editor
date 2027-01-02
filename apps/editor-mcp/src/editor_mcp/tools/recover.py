@@ -757,8 +757,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def recover_snapshot() -> dict[str, Any]:
         """Everything read back from each selected device, as the window's Export Snapshot…
-        writes it: {devices: [...]} with the raw tables, memory and property bytes, parameters
-        and identification per device. recover_import_snapshot reads such a file back."""
+        writes it: {devices: [...]} with the raw tables, memory and property bytes, the product's
+        factory image, parameters and identification per device. recover_import_snapshot reads
+        such a file back."""
         recover = service()
         snapshot: dict[str, Any] = json.loads(ctx.run_on_ui(recover.snapshot_text))
         return snapshot

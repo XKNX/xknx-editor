@@ -9,6 +9,8 @@ shown by "Overwrite", a switch the device keeps no copy of.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from xknxeditor.download.factory_image import (
     FactoryImage,
     FactoryLocation,
@@ -16,6 +18,14 @@ from xknxeditor.download.factory_image import (
 )
 from xknxeditor.prod.application import Application, parse_application_xml
 from xknxeditor.prod.parser_v2.encode import TypedPropertyKey
+from xknxeditor.recover import (
+    RecoveredDevice,
+    RecoveredParameters,
+    RecoveryEffort,
+    devices_from_snapshot,
+    search_again,
+    snapshots_json,
+)
 from xknxeditor.recover.parameters import recover_parameters
 
 _APP = "M-00FA_A-000A-01-0000"
@@ -168,3 +178,26 @@ def test_a_property_no_control_writes_keeps_the_default_too() -> None:
     )
     assert recovered.complete
     assert recovered.values.get(_CHANNEL, "0") == "0"
+
+
+def test_search_again_in_a_snapshot_starts_from_the_factory_contents() -> None:
+    application = _application()
+    device = RecoveredDevice(
+        address="1.1.1",
+        application_id=application.id,
+        device_address=None,
+        group_addresses=[],
+        links=[],
+        group_objects={},
+        parameters=RecoveredParameters({}, []),
+        property_values={_DELAYS: b"\x00\x09", _ZONES: b"\x00\x00"},
+        factory_image=_factory(b"\x00\x09"),
+    )
+    (restored,) = devices_from_snapshot(snapshots_json([device]))
+    again = search_again(restored, application, RecoveryEffort.FAST)
+    assert again.parameters.complete
+    # Without them the delay would differ from the zeros a download starts from.
+    without = search_again(
+        replace(restored, factory_image=None), application, RecoveryEffort.FAST
+    )
+    assert without.parameters.differing_bytes == 1
