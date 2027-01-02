@@ -1065,19 +1065,20 @@ def _search_once(
         )
     except _Cancelled as cancelled:
         # Cancelled while inferring: the values so far (else, cancelled at once, the values
-        # as read), measured against the device by a correction step that stops at once.
+        # as read with those of ``start``), measured against the device by a correction step
+        # that stops at once.
         if cancelled.partial is not None:
             values, unknown, inferred = cancelled.partial
         else:
+            inferred = dict(start or {})
             values, unknown = _decode(
                 application,
                 parameter_segments,
                 property_values,
                 project_code_page,
-                {},
+                inferred,
                 fixed=fixed,
             )
-            inferred = {}
         # With what the calculations compute from them (the search cancelled before they
         # ran): the measure below, the group objects shown and the values returned agree.
         values = _with_calculated(application, values, project_code_page)
@@ -2019,6 +2020,15 @@ def _instance_of(ref_id: str, local: str) -> tuple[str, str] | None:
         return None
     definition = _definition_of(local)
     return ref_id[: len(ref_id) - (len(local) - len(definition))], definition
+
+
+def _of_module_definition(element_id: str) -> bool:
+    """Whether the id ``element_id`` of a parameter or param-ref is one of a module definition
+    itself, not of an instance of it (which names the instance, ``_MI-``). A decode of the
+    application's own settings tells one value of it, whichever instance was read last: the
+    instances' own are read one by one (``DynamicUI.decode_module_parameters``), and an
+    instance without a value of its own would take this one for its default."""
+    return "_MD-" in element_id and "_MI-" not in element_id
 
 
 def _definition_of(local: str) -> str:
@@ -3664,6 +3674,8 @@ def _decode(
         # The value the memory holds is not that of a ref a hidden ref with a fixed value of
         # the same parameter is written after (see _shadowed), nor that of an inferred one.
         for parameter_id, value in decoded.items():
+            if _of_module_definition(parameter_id):
+                continue
             if value is None:
                 unknown.append(parameter_id)
                 continue
@@ -3822,8 +3834,14 @@ def with_calculated_values(
 ) -> dict[str, str]:
     """``values`` recovered from a device plus what the application's calculations compute
     from them, as a search returns them (values from before a search computed them, such as
-    those of an older snapshot). A value given is kept."""
-    return dict(_with_calculated(application, values, project_code_page))
+    those of an older snapshot). A value given is kept, but one of a module definition (see
+    :func:`_of_module_definition`), which older snapshots have too."""
+    given = {
+        ref_id: value
+        for ref_id, value in values.items()
+        if not _of_module_definition(ref_id)
+    }
+    return dict(_with_calculated(application, given, project_code_page))
 
 
 def _with_calculated(
