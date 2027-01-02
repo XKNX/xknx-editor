@@ -26,6 +26,8 @@ class Gateway(_PanelFakeProgrammer):
                 )
             )
             answer[1] = self._last_cmd[1]
+            if self._last_func == 18:
+                answer[2] = self._last_cmd[2]  # RGB or RGBW, as asked
             return bytes(answer)
         elif self._last_func in (23, 26, 28):
             channel = self._last_cmd[1:3]

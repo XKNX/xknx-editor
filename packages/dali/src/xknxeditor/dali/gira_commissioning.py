@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncGenerator, Coroutine
+from collections.abc import AsyncGenerator, Callable, Coroutine
 from contextlib import asynccontextmanager, nullcontext
 from typing import Any
 
@@ -817,12 +817,13 @@ async def program_group_assignments(
     include_sensors: bool = False,
     timeout: float = 60.0,
     poll_interval: float = 0.2,
+    on_write: Callable[[], object] = lambda: None,
 ) -> GiraDaliBusLine:
     """Write ``PID 211``, apply group assignments on the DALI bus, optionally stamp ``PID 212``, and rescan.
 
     The groups are by short address, so nothing is written (:class:`GiraMisplacedEcgsError`)
     when the gateway has other ECGs there than ``long_addresses_raw``, which the groups were
-    made for. With ``short_address``,
+    made for. ``on_write`` is called before the first write otherwise. With ``short_address``,
     the gateway keeps the groups of all other ECGs."""
     odx = object_index_for_line(line)
     expected_groups = MAX_GROUPS_PER_LINE * GROUP_BITMAP_BYTES
@@ -858,6 +859,7 @@ async def program_group_assignments(
                 MAX_GROUPS_PER_LINE,
             )
             groups_raw = groups_with_ecg_of(held, groups_raw, short_address)
+        on_write()
         await write_group_assignments(programmer, groups_raw, line=line)
         await update_group_assignments(
             programmer,

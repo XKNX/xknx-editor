@@ -21,7 +21,6 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.identification_stop_support import _CLOSINGS, _ecg
 from editor_gui.plugins.project.ui import e64pro_bus
-from editor_gui.plugins.project.ui import gira_dali as ui
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
     _blink,
@@ -95,20 +94,26 @@ def test_the_window_leaves_nothing_blinking(
     plugin.operations = editor.operations
     with imgui_screen():
         window = GiraWindow(monkeypatch, project=editor.project)
-        monkeypatch.setattr(ui, "collapsing_header", lambda *_: True)
         window.device = device
-        window.panel = ui.GiraDaliPanel(plugin._run_gira_dali, editor.project)
-        state = window.panel._state(device)
-        state.auto_blink = True
-        state.selected_sa = 5
+        window.run_with(plugin._run_gira_dali)
+
+        def ended(telegrams: int) -> bool:
+            # Looked at first: the frame that starts something still shows the button usable.
+            sent = len(editor.bus.sent()) == telegrams
+            window.frame()
+            return sent and window.usable(M.DALI_BLINK)
+
+        address = f"{M.E64_SHORT_ADDRESS} (0..63)"
+        window.inputs[address] = 5
         window.frame()
-        editor.until(lambda: len(editor.bus.sent()) == 1 and not state.busy)
-        state.selected_sa = 6
+        window.frame(S.GIRA_DALI_AUTO_BLINK)
+        editor.until(lambda: ended(1))
+        window.inputs[address] = 6
         window.frame()
-        editor.until(lambda: len(editor.bus.sent()) == 3 and not state.busy)
+        editor.until(lambda: ended(3))
         window.frame(S.GIRA_DALI_EMERGENCY_IDENT)
         assert window.clicked
-        editor.until(lambda: len(editor.bus.sent()) == 4 and not state.busy)
+        editor.until(lambda: ended(4))
         editor.project.close()
     assert editor.bus.sent() == [
         _ecg(5, True),
