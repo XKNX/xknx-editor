@@ -812,14 +812,7 @@ class WiringMixin(Declared):
         typed in. Called from the web server's threads: the field is read on the UI thread, which
         another thread's hold on the project would keep from storing it, so that is waited for."""
         project = self._project_service
-
-        def store() -> bool:
-            if project.loading:
-                return False
-            project.store_open_edits()
-            return True
-
-        while not self._ui_executor.run(store):
+        while not self._ui_executor.run(project.store_open_edits):
             with project.io_lock:  # until the other thread is done
                 pass
         project.copy_to(dest)

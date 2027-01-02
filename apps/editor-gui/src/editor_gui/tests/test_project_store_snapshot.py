@@ -514,6 +514,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         _project_service=SimpleNamespace(
             copy_to=partial(shutil.copyfile, source),
             download_generation=1,
+            store_open_edits=lambda: None,
             program_refs=lambda: set(),
             product_refs=set,
             capture_model_snapshot=NoDevices,

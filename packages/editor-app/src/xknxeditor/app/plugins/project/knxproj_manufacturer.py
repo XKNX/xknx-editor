@@ -203,7 +203,10 @@ def read_manufacturer_bundle(
                 if selected is None:
                     files = PackedMembers()
                     for name in members:
-                        files.put(name, read_packed(zf, name))
+                        # What an earlier archive has already is only read to be merged.
+                        merges = name.endswith(".xml") and name.count("/") == 1
+                        if merges or name not in bundle.extra_files:
+                            files.put(name, read_packed(zf, name))
                 elif manufacturers := selected.get(knxprod_path):
                     products = [
                         d for devices in manufacturers.values() for d in devices
@@ -242,7 +245,7 @@ def read_manufacturer_bundle(
             for name in files:
                 if name not in bundle.extra_files:
                     bundle.extra_files.put(name, files.held(name))
-                elif name.endswith(".xml") and name.count("/") == 1:
+                else:
                     data = bundle.extra_files[name]
                     both = merge_manufacturer_xml(data, files[name])
                     if both is not data:

@@ -593,13 +593,14 @@ class ProjectFileMixin(Declared):
             exit_notes.settled(home, backup=False)
         return result
 
-    def store_open_edits(self) -> None:
+    def store_open_edits(self) -> bool:
         """Store what the user is still typing, before the project is copied. Called where the
         fields are drawn (the UI thread), with no wait: does nothing while another thread holds the
-        project."""
+        project, and returns False then."""
         with self.reading() as held:
             if held and self._pid is not None:
                 self._store_open_edits()
+            return held
 
     def _store_open_edits(self) -> None:
         """Before the project is closed or copied: listeners of ``storing`` store what the user is
