@@ -17,6 +17,12 @@ from imgui_bundle.imgui import internal
 from editor_gui.imgui_context import current_context
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
+from editor_gui.widgets.dialog import close_dialogs_here
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    one_session,
+)
 from editor_gui.widgets.tables import row_selectable
 from editor_gui.widgets.tree import header_arrow, header_title_offset
 from xknxeditor.app.local_time import recent_text
@@ -84,7 +90,9 @@ class HistoryPanel:
         get_entries: Callable[[], list[HistoryEntry]],
         get_cursor: Callable[[], int],
         on_jump_to: Callable[[int], None],
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
         self._get_entries = get_entries
         self._get_cursor = get_cursor
         self._on_jump_to = on_jump_to
@@ -119,6 +127,10 @@ class HistoryPanel:
         self.selected = None
 
     def render(self) -> None:
+        if self._session.switched():
+            # The steps are numbered from 1 in every project.
+            close_dialogs_here()
+            self.selected = self._focused = self._menu = None
         entries = self._get_entries()
         cursor = self._get_cursor()
 

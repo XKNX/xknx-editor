@@ -257,7 +257,7 @@ class CockpitService:
         self._project = project
         self._health = HealthService(project)
         self._cache: list[CockpitRow] | None = None
-        self._cache_key: tuple[int, int, str] | None = None
+        self._cache_key: tuple[int, object, str] | None = None
         # Whether the rows may follow an edit now; until they may, the last ones stay (see
         # LateViews). Set by the plugin.
         self.may_follow: Callable[[], bool] = lambda: True
@@ -272,17 +272,22 @@ class CockpitService:
         """One row per device, built again only when the project or the language changed (after
         an edit once ``may_follow`` says so).
 
-        While a background task holds the project (opening it, rebuilding the devices) its reads
-        are empty placeholders, so the last rows stay until it is done: built from them, the
-        table stayed empty until the next edit. The lock is held for the whole build, so that no
-        task starts between two reads: every device would count as OK until the next edit."""
+        While a background task holds the project (rebuilding the devices) its reads are empty
+        placeholders, so its last rows stay until it is done: built from them, the table stayed
+        empty until the next edit. None are shown for another project that is being opened. The
+        lock is held for the whole build, so that no task starts between two reads: every device
+        would count as OK until the next edit."""
         lock = self._project.io_lock
         if not lock.acquire(blocking=False):
+            generation = getattr(self._project, "generation", None)
+            if self._cache_of is None or self._cache_of[0] != generation:
+                return []
             return self._cache or []
         try:
-            key = (self._project.revision, id(self._project.devices), get_locale())
+            generation = getattr(self._project, "generation", None)
+            key = (self._project.revision, generation, get_locale())
             if self._cache is None or self._cache_key != key:
-                of = (getattr(self._project, "generation", None), get_locale())
+                of = (generation, get_locale())
                 if (
                     self._cache is not None
                     and self._cache_of == of

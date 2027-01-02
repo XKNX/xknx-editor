@@ -5749,6 +5749,9 @@ msgstr "El cambio elimina estos enlaces de direcciones de grupo. Deshacer los re
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "El panel ha cambiado mientras tanto. Inténtelo de nuevo."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "El proyecto ha cambiado mientras tanto. Inténtelo de nuevo."
+
 msgid "There was nothing to repair."
 msgstr "No había nada que reparar."
 

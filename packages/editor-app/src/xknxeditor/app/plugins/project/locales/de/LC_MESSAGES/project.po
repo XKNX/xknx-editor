@@ -5800,6 +5800,9 @@ msgstr "Die Änderung entfernt diese Gruppenadressverknüpfungen. Rückgängig s
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Das Panel wurde inzwischen geändert. Bitte versuchen Sie es erneut."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Das Projekt wurde inzwischen geändert. Bitte versuchen Sie es erneut."
+
 msgid "There was nothing to repair."
 msgstr "Es gab nichts zu reparieren."
 

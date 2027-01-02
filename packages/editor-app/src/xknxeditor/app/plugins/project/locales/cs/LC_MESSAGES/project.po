@@ -5745,6 +5745,9 @@ msgstr "Změna odstraní tato propojení skupinových adres. Funkce Zpět je obn
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panel se mezitím změnil. Zkuste to prosím znovu."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekt se mezitím změnil. Zkuste to prosím znovu."
+
 msgid "There was nothing to repair."
 msgstr "Nebylo co opravovat."
 

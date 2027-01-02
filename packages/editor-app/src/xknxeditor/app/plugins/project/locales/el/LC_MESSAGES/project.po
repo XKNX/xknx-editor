@@ -5672,6 +5672,9 @@ msgstr "Η αλλαγή αφαιρεί αυτές τις συνδέσεις δι
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Ο πίνακας άλλαξε στο μεταξύ. Δοκιμάστε ξανά."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Το έργο άλλαξε στο μεταξύ. Δοκιμάστε ξανά."
+
 msgid "There was nothing to repair."
 msgstr "Δεν υπήρχε τίποτα για επιδιόρθωση."
 

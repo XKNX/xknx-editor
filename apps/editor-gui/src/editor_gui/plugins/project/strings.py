@@ -6634,6 +6634,10 @@ class ProjectStrings:
         return _("The panel has changed meanwhile. Please try again.")
 
     @property
+    def PROJECT_CHANGED_MEANWHILE(self) -> str:
+        return _("The project has changed meanwhile. Please try again.")
+
+    @property
     def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:
         return _("There was nothing to repair.")
 

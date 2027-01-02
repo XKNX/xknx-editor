@@ -335,7 +335,8 @@ class MonitorService:
             self._values[key] = value
             self._values_version += 1
 
-    def _forget_values(self) -> None:
+    def forget_values(self) -> None:
+        """Forget the latest values."""
         with self._lock:
             self._values = {}
             self._values_version += 1
@@ -358,7 +359,7 @@ class MonitorService:
     # --- connection events ------------------------------------------------
 
     def on_connected(self) -> None:
-        self._forget_values()
+        self.forget_values()
         self._link_restored()
         for kind in LINK_LAYER_KINDS:
             channel = self.channels[kind]
@@ -713,7 +714,7 @@ class MonitorService:
 
     def clear(self) -> None:
         """Clear the latest values and the Group Monitor's telegrams."""
-        self._forget_values()
+        self.forget_values()
         self.clear_log(MonitorKind.GROUP)
 
     def missing(self, kind: MonitorKind) -> Missing:

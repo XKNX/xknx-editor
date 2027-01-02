@@ -27,6 +27,11 @@ class ReadDeviceDialog:
         self._device_label = device_label
         self._open_requested = True
 
+    def cancel(self) -> None:
+        """Forget the question: another project is open."""
+        self._node_id = None
+        self._open_requested = False
+
     def render(self) -> None:
         popup = f"{S.BTN_READ_DEVICE_INFO}###read_device"
         if self._open_requested:
@@ -34,13 +39,16 @@ class ReadDeviceDialog:
             imgui.open_popup(popup)
         if not begin_dialog(popup, width=QUESTION_WIDTH):
             return
+        if self._node_id is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
         imgui.text_wrapped(self._device_label)
         imgui.spacing()
         imgui.text_wrapped(S.READ_INCLUDE_GROUP_COMMUNICATION)
         clicked = dialog_buttons(S.BTN_YES, S.BTN_NO, S.BTN_CANCEL)
         if clicked in (0, 1):
-            if self._node_id is not None:
-                self._on_read(self._node_id, clicked == 0)
+            self._on_read(self._node_id, clicked == 0)
             imgui.close_current_popup()
         elif clicked == 2:
             imgui.close_current_popup()

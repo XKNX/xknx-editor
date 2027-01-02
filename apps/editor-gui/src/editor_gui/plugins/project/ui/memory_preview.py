@@ -23,6 +23,11 @@ from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    one_session,
+)
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.memory_read import (
@@ -62,7 +67,9 @@ class MemoryPreviewWindow:
         read_memory: Callable[[int, str], QueueItem] | None = None,
         generation: Callable[[], int] = lambda: 0,
         tables: Callable[[Device], PreviewTables | None] = lambda _device: None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
         self._prepared_image = prepared_image
         self._get_devices = get_devices
         self._read_memory = read_memory
@@ -73,6 +80,8 @@ class MemoryPreviewWindow:
         self._read_data: dict[str, MemoryReadResult] = {}
         self._show_device_memory = True
         self._device: Device | None = None
+        # The device to show again when its project goes on in another file (Save As).
+        self._released: int | None = None
         self._show: bool = False
         self._segments: dict[str, bytes] = {}
         self._base_addrs: dict[str, int] = {}
@@ -94,6 +103,8 @@ class MemoryPreviewWindow:
         self._save_data: bytes = b""
 
     def open(self, device: Device) -> None:
+        self._session.switched()
+        self._released = None
         self._device = device
         self._sync_device(device)
         self._show = True
@@ -101,6 +112,8 @@ class MemoryPreviewWindow:
     def release(self) -> None:
         """Forget the device chosen last, when its project closes. An empty list of devices does
         not tell that: it is empty too while another thread works on the project."""
+        if self._device is not None:
+            self._released = self._device.node_id
         self._device = None
         self._kept = None
         self._segments = {}
@@ -168,13 +181,19 @@ class MemoryPreviewWindow:
         return kept.param_maps
 
     def render(self) -> None:
+        if self._session.switched():
+            self._show = False
+            self._device = self._released = None
         devices = self._get_devices()
         if not devices:
             self._owner = None
             self._kept = None
             self._poll_dialogs()
             return
-        selected_id = self._device.node_id if self._device is not None else None
+        selected_id = (
+            self._device.node_id if self._device is not None else self._released
+        )
+        self._released = None
         self._device = next(
             (device for device in devices if device.node_id == selected_id), devices[0]
         )

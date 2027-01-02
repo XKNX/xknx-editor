@@ -5752,6 +5752,9 @@ msgstr "La modifica rimuove questi collegamenti agli indirizzi di gruppo. Annull
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Nel frattempo il pannello è cambiato. Riprovare."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Nel frattempo il progetto è cambiato. Riprovare."
+
 msgid "There was nothing to repair."
 msgstr "Non c'era nulla da riparare."
 

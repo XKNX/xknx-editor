@@ -5772,6 +5772,9 @@ msgstr "Zmena odstráni tieto prepojenia skupinových adries. Funkcia Späť ich
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panel sa medzitým zmenil. Skúste to znova."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekt sa medzitým zmenil. Skúste to znova."
+
 msgid "There was nothing to repair."
 msgstr "Nebolo čo opravovať."
 

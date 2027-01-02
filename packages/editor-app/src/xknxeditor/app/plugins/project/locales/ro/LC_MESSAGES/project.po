@@ -5772,6 +5772,9 @@ msgstr "Modificarea elimină aceste legături de adrese de grup. Anulare le rest
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panoul s-a modificat între timp. Încercați din nou."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Proiectul s-a modificat între timp. Încercați din nou."
+
 msgid "There was nothing to repair."
 msgstr "Nu a fost nimic de reparat."
 

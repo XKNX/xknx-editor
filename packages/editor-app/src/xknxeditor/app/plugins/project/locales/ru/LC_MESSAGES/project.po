@@ -5745,6 +5745,9 @@ msgstr "Изменение удалит эти связи групповых а�
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Панель тем временем изменилась. Повторите попытку."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Проект тем временем изменился. Повторите попытку."
+
 msgid "There was nothing to repair."
 msgstr "Исправлять было нечего."
 

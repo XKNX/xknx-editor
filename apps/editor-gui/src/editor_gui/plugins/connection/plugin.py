@@ -204,6 +204,8 @@ class ConnectionPlugin:
         self._startup_question_block: bool | None = None
         # Protected Group Addresses as typed in the Settings window, until applied.
         self._protected_draft: str | None = None
+        # The list the draft was made from, as the field showed it.
+        self._protected_seen: list[str] = []
         self._panels: list[PanelDefinition] = []
         # "Devices in programming mode" window state (opened from the Diagnostics menu).
         self._progmode_open = False
@@ -1533,15 +1535,22 @@ class ConnectionPlugin:
 
     def _render_protected(self) -> None:
         """The list as a text field with Apply: an entry that is no group address or group is
-        named below it, and Apply stays off until every entry is one."""
+        named below it, and Apply stays off until every entry is one. Apply keeps what was added
+        elsewhere (by an MCP client) since the user began to type."""
         current = " ".join(protected_patterns())
         draft = current if self._protected_draft is None else self._protected_draft
         imgui.set_next_item_width(px(260.0))
         changed, draft = imgui.input_text("##protected_gas", draft)
+        # While it is being edited, the field keeps showing the list it had when that began.
+        if self._protected_draft is None and (
+            imgui.is_item_activated() or not imgui.is_item_active()
+        ):
+            self._protected_seen = current.split()
         if changed:
             self._protected_draft = draft
+        added = [p for p in current.split() if p not in self._protected_seen]
         try:
-            patterns = parse_protected(draft)
+            patterns = parse_protected(" ".join([draft, *added]))
             error = ""
         except ValueError:
             patterns = []
@@ -1552,7 +1561,7 @@ class ConnectionPlugin:
         same_line_if_fits(button_width(S.SETTING_PROTECTED_GAS_APPLY))
         imgui.begin_disabled(bool(error) or patterns == protected_patterns())
         if imgui.button(f"{S.SETTING_PROTECTED_GAS_APPLY}##protected_gas_apply"):
-            self.session.set_protected(draft)
+            self.session.set_protected(" ".join(patterns))
             self._protected_draft = None
         imgui.end_disabled()
         if error:

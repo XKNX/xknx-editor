@@ -152,7 +152,7 @@ def _labels(*, html: bool) -> Export:
 def _filter_table(path: Path) -> str:
     dialog = FilterTableDialog(lambda _node: None)
     dialog._save = _closed(path)
-    dialog._table = SimpleNamespace(entries=[])  # pyright: ignore[reportAttributeAccessIssue]
+    dialog._save_table = SimpleNamespace(entries=[])  # pyright: ignore[reportAttributeAccessIssue]
     dialog._poll_save()
     return dialog._error
 

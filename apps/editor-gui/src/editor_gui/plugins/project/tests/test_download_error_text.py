@@ -283,7 +283,9 @@ def _item(**fields: Any) -> QueueItem:
 
 
 def _describe(item: QueueItem, error: BaseException) -> str | None:
-    plugin = SimpleNamespace(_api=SimpleNamespace(project=SimpleNamespace(devices=[])))
+    plugin = SimpleNamespace(
+        _api=SimpleNamespace(project=SimpleNamespace(devices=[], download_generation=0))
+    )
     return OperationsService._describe_program_error(cast(Any, plugin), item, error)  # pyright: ignore[reportPrivateUsage]
 
 
@@ -559,7 +561,7 @@ def test_the_log_keeps_the_technical_text_of_an_action() -> None:
     operations = cast(Any, object.__new__(OperationsService))
     operations._api = SimpleNamespace(
         log=SimpleNamespace(info=lambda _event, **fields: logged.append(fields)),
-        project=SimpleNamespace(devices=[]),
+        project=SimpleNamespace(devices=[], download_generation=0),
     )
     action = BusAction("memory_read", "Read Memory", start=lambda: None)
     error = e.UnexpectedAnswer("no memory response for address 0x4000")

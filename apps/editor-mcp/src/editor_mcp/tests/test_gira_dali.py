@@ -657,3 +657,58 @@ async def test_mcp_project_batch_edit_gira_dali(
             assert [mode for _p, mode in recorded[-3:]] == ["raw", "transfer", "edit"]
     finally:
         project.close()
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "refused"),
+    [
+        ("connection_gira_dali_sync", {}, True),
+        ("connection_gira_dali_program", {"mode": "all"}, True),
+        ("connection_gira_dali_search", {"sync_to_project": True}, True),
+        ("connection_gira_dali_program", {"sync_to_project": False}, False),
+        ("connection_gira_dali_search", {}, False),
+    ],
+)
+async def test_nothing_is_saved_in_a_project_opened_meanwhile(
+    tmp_path: Path, tool: str, arguments: dict[str, Any], refused: bool
+) -> None:
+    """Its device of the same number is another one."""
+    ctx = _build_ctx(tmp_path)
+    _dev, _values, recorded = _attach_fake_gira_device(ctx)
+    programmer = _FakeGiraProgrammer()
+    programmer._tables[(11, PID_PROJECT_DEVICE_ID)] = (bytes([26, 11, 30, 12, 0, 0]), 6)
+    _bind_programmer(ctx, programmer)
+    run = ctx.api.connection.run_gira_dali
+
+    def switching(*args: Any, **kwargs: Any) -> Any:
+        future = run(*args, **kwargs)
+        ctx.api.project._download_generation += 1
+        return future
+
+    ctx.api.connection.run_gira_dali = switching  # type: ignore[method-assign]
+    async with Client(build_server(ctx)) as client:
+        call = client.call_tool(tool, {"node_id": 30, **arguments})
+        if refused:
+            with pytest.raises(ToolError, match="nothing was saved in the project"):
+                await call
+        else:
+            data = json.loads((await call).content[0].text)  # type: ignore[union-attr]
+            # Without the names of the other project's device.
+            assert data["ecgs"] and not data["group_names"]
+            assert "diff" not in data and "updated_parameters" not in data
+    assert recorded == []
+
+
+async def test_programming_a_gira_gateway_takes_the_revision_read(
+    tmp_path: Path,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    _attach_fake_gira_device(ctx)
+    writes = _bind_programmer(ctx, _FakeGiraProgrammer())
+    async with Client(build_server(ctx)) as client:
+        with pytest.raises(ToolError, match="changed since you read it"):
+            await client.call_tool(
+                "connection_gira_dali_program",
+                {"node_id": 30, "expected_project_revision": "stale"},
+            )
+    assert writes == []

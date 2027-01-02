@@ -5670,6 +5670,9 @@ msgstr "Muutos poistaa nämä ryhmäosoitelinkit. Peru palauttaa ne."
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Paneeli on muuttunut sillä välin. Yritä uudelleen."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekti on muuttunut sillä välin. Yritä uudelleen."
+
 msgid "There was nothing to repair."
 msgstr "Korjattavaa ei ollut."
 

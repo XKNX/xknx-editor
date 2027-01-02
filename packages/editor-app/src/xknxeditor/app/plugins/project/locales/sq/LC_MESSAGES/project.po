@@ -5675,6 +5675,9 @@ msgstr "Ndryshimi heq këto lidhje të adresave të grupeve. Zhbërja i rikthen.
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Paneli ka ndryshuar ndërkohë. Provoni përsëri."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Projekti ka ndryshuar ndërkohë. Provoni përsëri."
+
 msgid "There was nothing to repair."
 msgstr "Nuk kishte asgjë për të riparuar."
 

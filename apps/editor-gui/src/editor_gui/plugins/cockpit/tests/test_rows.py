@@ -161,3 +161,17 @@ def test_the_last_download_is_shown_in_local_time() -> None:
     _label, tooltip, done = _commissioning(cast(Any, info))
     assert done == 5
     assert tooltip.endswith(stamp_text(stored)) and stored not in tooltip
+
+
+def test_another_project_never_shows_the_rows_of_the_one_before() -> None:
+    """Also with the same revision, and a list of devices at the same place in memory."""
+    project = cast(Any, _Project())
+    project.generation = 1
+    service = _service(project)
+    assert [r.individual_address for r in service.rows()] == ["1.1.2"]
+    project.generation = 2
+    project.loading = True
+    assert service.rows() == []
+    project.loading = False
+    project._devices[0].individual_address = "1.1.3"
+    assert [r.individual_address for r in service.rows()] == ["1.1.3"]

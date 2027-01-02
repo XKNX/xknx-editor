@@ -5593,6 +5593,9 @@ msgstr "変更により次のグループアドレスリンクが削除されま
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "その間にパネルが変更されました。もう一度お試しください。"
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "その間にプロジェクトが変更されました。もう一度お試しください。"
+
 msgid "There was nothing to repair."
 msgstr "修復するものはありませんでした。"
 

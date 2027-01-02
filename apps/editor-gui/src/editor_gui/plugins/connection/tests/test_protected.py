@@ -191,3 +191,56 @@ def test_the_settings_field_names_wrong_entries_and_applies_only_valid_ones(
         assert plugin._protected_draft is None
     finally:
         imgui.destroy_context(ctx)
+
+
+@pytest.mark.parametrize("typed", [False, True], ids=["focused only", "typed"])
+def test_apply_keeps_what_was_added_while_the_field_was_edited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, typed: bool
+) -> None:
+    """An MCP client adds an address while the user edits the list: the field does not show it."""
+    from imgui_bundle import imgui
+
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    plugin = cast(Any, ConnectionPlugin(editor_session(MagicMock())))
+    set_protected(["1/1/1", "2/2/2"])
+    press = [False]
+    real_button = imgui.button
+    monkeypatch.setattr(
+        imgui, "button", lambda label, *a: real_button(label, *a) or press[0]
+    )
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+
+    def frame(text: str = "", focus: bool = False) -> None:
+        if text:
+            io.add_input_characters_utf8(text)
+        imgui.new_frame()
+        imgui.begin("Settings")
+        if focus:
+            imgui.set_keyboard_focus_here()
+        plugin._render_protected()
+        imgui.end()
+        imgui.end_frame()
+
+    try:
+        frame()
+        frame(focus=True)
+        frame()
+        frame()
+        # The whole text is selected: what is typed replaces it, so 1/1/1 is taken out.
+        if typed:
+            frame("2/2/2 4/4/4")
+        set_protected([*protected_patterns(), "3/3/3"])
+        if not typed:
+            frame("2/2/2 4/4/4")
+        frame()
+        assert plugin._protected_draft == "2/2/2 4/4/4"
+        press[0] = True
+        frame()
+        assert protected_patterns() == ["2/2/2", "3/3/3", "4/4/4"]
+        assert plugin._protected_draft is None
+    finally:
+        imgui.destroy_context(ctx)
+        set_protected([])

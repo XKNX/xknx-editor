@@ -5670,6 +5670,9 @@ msgstr "Değişiklik şu grup adresi bağlantılarını kaldırır. Geri al onla
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "Panel bu arada değişti. Lütfen yeniden deneyin."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "Proje bu arada değişti. Lütfen yeniden deneyin."
+
 msgid "There was nothing to repair."
 msgstr "Onarılacak bir şey yoktu."
 

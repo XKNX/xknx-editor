@@ -316,6 +316,23 @@ def _prepare_bus_device(
     return device, sensors_supported
 
 
+def _device_after(
+    ctx: McpContext, device: Device, session: int, done: str, *, save: bool = True
+) -> Device | None:
+    """``device`` as the project has it once the gateway answered, None when it was deleted. When
+    the project of ``session`` is no longer open, the device of this number is another one: raises
+    if something is to be saved in it (``done`` says what the gateway did), else None."""
+    project = ctx.api.project
+    if project.download_generation == session:
+        return project.find_device_by_node_id(device.node_id)
+    if not save:
+        return None
+    raise ToolError(
+        f"{done}, but nothing was saved in the project: it was closed or another one was "
+        "opened meanwhile."
+    )
+
+
 def _run_bus_op[T](
     ctx: McpContext,
     device: Device,
@@ -878,8 +895,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(ctx, node_id, device_address, line)
+        device, sensors_supported, session = ctx.run_locked(
+            lambda: (
+                *_prepare_bus_device(ctx, node_id, device_address, line),
+                ctx.api.project.download_generation,
+            )
         )
         sensors_enabled = include_sensors and sensors_supported
 
@@ -904,7 +924,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
+            current = _device_after(ctx, device, session, "The gateway was read")
             if current is None:
                 raise ToolError(f"Device {device.node_id} disappeared")
             count, kept = sync_bus_to_project(
@@ -1364,13 +1384,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(
-                ctx,
-                node_id,
-                device_address,
-                line,
-                require_sensors=sensors,
+        device, sensors_supported, session = ctx.run_locked(
+            lambda: (
+                *_prepare_bus_device(
+                    ctx, node_id, device_address, line, require_sensors=sensors
+                ),
+                ctx.api.project.download_generation,
             )
         )
 
@@ -1422,7 +1441,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
+            current = _device_after(
+                ctx, device, session, "The gateway has searched", save=sync_to_project
+            )
             if current is None:
                 if sync_to_project:
                     raise ToolError(f"Device {device.node_id} disappeared")
@@ -1463,7 +1484,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["download_for_types"] = list(kept_types)
         return payload
 
-    @tool("destructive", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True, edits_project=True)
     def connection_gira_dali_program(
         mode: Literal["groups", "short_addresses", "all"] = "groups",
         node_id: int | None = None,
@@ -1496,16 +1517,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "short_address filter is only supported when mode='groups'"
                 )
 
-        def prepare() -> tuple[Device, bool, GiraDaliProjectLine]:
+        def prepare() -> tuple[Device, bool, GiraDaliProjectLine, int]:
             dev, sensors_sup = _prepare_bus_device(ctx, node_id, device_address, line)
             proj_line = read_project_line(dev, line)
             if proj_line is None:
                 raise ToolError(
                     "Device application has no readable Gira IBN parameters"
                 )
-            return dev, sensors_sup, proj_line
+            return dev, sensors_sup, proj_line, ctx.api.project.download_generation
 
-        device, sensors_supported, project_line = ctx.run_locked(prepare)
+        device, sensors_supported, project_line, session = ctx.run_locked(prepare)
         project_id = generate_project_id() if update_project_id else None
         lamps = ctx.api.project.dali_lamps
         planned = lamps.version(device.node_id, line)
@@ -1558,8 +1579,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
+            current = _device_after(
+                ctx, device, session, "The gateway was programmed", save=sync_to_project
+            )
             if current is None:
+                if not sync_to_project:
+                    return None, (), None, {}, {}, {}
                 raise ToolError(f"Device {device.node_id} disappeared")
             updated_params: int | None = None
             if sync_to_project:

@@ -41,10 +41,12 @@ class _Pending:
 class LinksQuestion:
     """Asks before a change that removes group address links, per device (node id). ``stamp`` is
     the project's generation and revision: a change since then may have replaced what the
-    question is about, which ends it."""
+    question is about, which ends it with a message."""
 
     def __init__(self) -> None:
         self._pending: dict[int, _Pending] = {}
+        # The devices whose question ended so, with the project's generation.
+        self._outdated: dict[int, int] = {}
 
     def ask(
         self,
@@ -58,20 +60,31 @@ class LinksQuestion:
         if (more := len(links) - _LINKS_SHOWN) > 0:
             links = links[:_LINKS_SHOWN]
             links.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        self.drop(node_id)
         self._pending[node_id] = _Pending(stamp, links, call)
 
     def drop(self, node_id: int) -> None:
         self._pending.pop(node_id, None)
+        self._outdated.pop(node_id, None)
+
+    def outdate(self, node_id: int, generation: int) -> None:
+        """End a question about the device and say why where it was, until the next change."""
+        self.drop(node_id)
+        self._outdated[node_id] = generation
 
     def render(
         self, node_id: int, stamp: tuple[int, int]
     ) -> Callable[[], object] | None:
         """Show the device's question; the change to make when it is confirmed now."""
         pending = self._pending.get(node_id)
-        if pending is None:
-            return None
-        if pending.stamp != stamp:
+        if pending is not None and pending.stamp != stamp:
             self.drop(node_id)
+            if pending.stamp[0] == stamp[0]:
+                self.outdate(node_id, stamp[0])
+            pending = None
+        if pending is None:
+            if self._outdated.get(node_id) == stamp[0]:
+                imgui.text_wrapped(S.PROJECT_CHANGED_MEANWHILE)
             return None
         imgui.push_id("removed_links")
         imgui.text_wrapped(S.SMARTTOUCH_REMOVES_LINKS)

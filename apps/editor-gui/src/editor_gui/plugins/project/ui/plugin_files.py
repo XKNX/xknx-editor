@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -72,6 +73,17 @@ class ButtonRows:
         imgui.pop_style_color()
 
 
+@dataclass(frozen=True)
+class _Missing:
+    """A project file whose group addresses the project lacks. ``target`` is the project's
+    generation and the device; ``revision`` the project's when it was asked about."""
+
+    target: tuple[int, int]
+    revision: int
+    data: bytes
+    message: str
+
+
 class PluginFilesPanel:
     def __init__(self) -> None:
         self._open: file_dialogs.OpenFileDialog | None = None
@@ -91,8 +103,7 @@ class PluginFilesPanel:
         # (products read, products) of the running import, set by its thread.
         self._progress: tuple[int, int] | None = None
         self._provider: ProjectFileProvider | None = None
-        # A project file whose group addresses the project lacks: (target, data, message).
-        self._missing: tuple[tuple[int, int], bytes, str] | None = None
+        self._missing: _Missing | None = None
 
     def render_products(
         self,
@@ -250,14 +261,19 @@ class PluginFilesPanel:
     ) -> None:
         """The choice for an imported project file that links group addresses the project
         lacks: create them, import without links, or cancel; shown with the device it was
-        imported into."""
-        if self._missing is None:
+        imported into. An edit since then ends it: the file would replace that."""
+        missing = self._missing
+        if missing is None:
             return
-        target, data, message = self._missing
-        if target[0] != project.generation:
+        generation, node_id = missing.target
+        if generation != project.generation:
             self._missing = None
             return
-        if target[1] != device.node_id:
+        if missing.revision != project.revision:
+            self._missing = None
+            self._question.outdate(node_id, generation)
+            return
+        if node_id != device.node_id:
             return
         imgui.push_id("missing_group_addresses")
         question = (
@@ -265,7 +281,7 @@ class PluginFilesPanel:
             if capabilities.import_without_links
             else S.PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES
         )
-        imgui.text_wrapped(question.format(message=message))
+        imgui.text_wrapped(question.format(message=missing.message))
         choice = None
         if imgui.button(S.PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES):
             choice = "create"
@@ -279,7 +295,7 @@ class PluginFilesPanel:
         imgui.pop_id()
         if choice is not None:
             self._missing = None
-            self._import_project(project, target, data, choice)
+            self._import_project(project, missing.target, missing.data, choice)
 
     def _import_project(
         self,
@@ -310,7 +326,7 @@ class PluginFilesPanel:
                     device, data, group_addresses=group_addresses
                 )
         except MissingGroupAddresses as missing:
-            self._missing = (target, data, str(missing))
+            self._missing = _Missing(target, project.revision, data, str(missing))
         except RemovesLinks as refused:
             self._question.ask(
                 target[1],

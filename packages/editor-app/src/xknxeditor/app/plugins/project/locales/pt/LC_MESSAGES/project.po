@@ -5750,6 +5750,9 @@ msgstr "A alteração remove estas ligações de endereços de grupo. Anular res
 msgid "The panel has changed meanwhile. Please try again."
 msgstr "O painel foi alterado entretanto. Tente novamente."
 
+msgid "The project has changed meanwhile. Please try again."
+msgstr "O projeto foi alterado entretanto. Tente novamente."
+
 msgid "There was nothing to repair."
 msgstr "Não havia nada para reparar."
 

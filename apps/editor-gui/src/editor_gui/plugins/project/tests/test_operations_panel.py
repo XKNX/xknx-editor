@@ -506,7 +506,9 @@ def test_a_certificate_found_missing_after_connecting_is_asked_for() -> None:
     device = SimpleNamespace(node_id=1)
     plugin = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-        project=SimpleNamespace(find_device_by_node_id=lambda _n: device)
+        project=SimpleNamespace(
+            find_device_by_node_id=lambda _n: device, download_generation=0
+        )
     )
     plugin.ask_certificate = lambda d, _item: asked.append(d.node_id)
     error = DeviceCertificateRequired("1.1.5")

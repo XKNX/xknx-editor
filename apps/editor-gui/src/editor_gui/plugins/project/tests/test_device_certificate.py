@@ -164,7 +164,9 @@ def test_retry_invalid_code_and_undo_addition(
     plugin = cast(
         Any,
         SimpleNamespace(
-            _api=SimpleNamespace(project=project), _certificate_device=None
+            _api=SimpleNamespace(project=project),
+            _certificate_device=None,
+            _certificate_session=project.download_generation,
         ),
     )
     dialog = ui.DeviceCertificateDialog(

@@ -62,6 +62,7 @@ class DeviceCertificateDialog:
         self._on_dont_ask: Callable[[bool], None] | None = None
         self._dont_ask = False
         self._open_requested = False
+        self._cancelled = False
 
     def open(
         self,
@@ -85,7 +86,15 @@ class DeviceCertificateDialog:
         self._plain = plain
         self._on_dont_ask = on_dont_ask
         self._dont_ask = False
+        self._cancelled = False
         self._open_requested = True
+
+    def cancel(self) -> None:
+        """Close the dialog without an answer: another project is open."""
+        self._code = ""
+        self._then = self._plain = self._on_dont_ask = None
+        self._open_requested = False
+        self._cancelled = True
 
     def render(self) -> None:
         stored = self._state.serial if self._state is not None else None
@@ -99,6 +108,10 @@ class DeviceCertificateDialog:
             self._open_requested = False
             imgui.open_popup(popup)
         if not begin_dialog(popup, width=520.0, undoable=self._removed):
+            return
+        if self._cancelled:
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.text(self._device_label)
         imgui.spacing()

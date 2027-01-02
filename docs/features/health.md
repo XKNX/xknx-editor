@@ -1,6 +1,6 @@
 # Health
 
-**Health** (`health/`, RightSpace): actionable checks (missing/duplicate IA, missing catalog apps, unlinked com-objects, GAs without DPT, no/multiple senders) via `HealthService` (cached by revision).
+**Health** (`health/`, RightSpace): actionable checks (missing/duplicate IA, missing catalog apps, unlinked com-objects, GAs without DPT, no/multiple senders) via `HealthService` (cached by project generation and revision).
 
 Every `Finding` has a `check` id (`CHECKS`), the list is grouped by it (large groups start closed).
 
