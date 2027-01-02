@@ -49,6 +49,10 @@ class DaliWindow(E64Window):
         monkeypatch.setattr(
             "xknxeditor.app.programming_dali.run_dali_operation", self._operation
         )
+        # No coupler on the way.
+        monkeypatch.setattr(
+            self.connection, "_over_route", lambda _device, operation: operation(None)
+        )
         monkeypatch.setattr(self.connection, "run_async", self._run_async)
         self.plugin = self._plugin()
         self.dali = self.plugin._dali_panel
