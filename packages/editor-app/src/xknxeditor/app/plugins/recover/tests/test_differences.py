@@ -87,6 +87,22 @@ def test_a_value_no_settings_give_is_not_told_as_a_difference() -> None:
     assert _text(found) == f"{_PLACE}: 0x07, part of a value that no settings give"
 
 
+def test_a_byte_of_further_instances_names_the_setting_with_their_number() -> None:
+    found = replace(
+        _FOUND,
+        address=None,
+        device=9,
+        planned=0,
+        parameters=("Scene",),
+        setting=True,
+        beyond="Number of\n tiles",
+    )
+    assert _text(found) == (
+        f"{_PLACE}: 0x09, not explained by the number found for "
+        '"Number of tiles", setting "Scene"'
+    )
+
+
 def test_a_long_list_is_shortened_with_the_number_of_the_others() -> None:
     found = replace(_FOUND, address=None, parameters=())
     one = f"{_PLACE}: device 0x00, planned 0xFF"

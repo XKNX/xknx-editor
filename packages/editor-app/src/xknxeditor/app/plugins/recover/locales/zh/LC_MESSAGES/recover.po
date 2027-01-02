@@ -404,6 +404,9 @@ msgstr "%(place)s：设备 %(device)s，计划 %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s：%(device)s，属于任何设置都不会产生的值"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s：%(device)s，无法用为“%(setting)s”找到的数量解释"
+
 msgid "setting %(names)s"
 msgstr "设置 %(names)s"
 

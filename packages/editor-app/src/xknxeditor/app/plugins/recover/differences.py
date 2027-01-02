@@ -43,13 +43,17 @@ def _difference_text(found: DifferingByte) -> str:
     from xknxeditor.app.plugins.recover.messages import S
 
     # Only a byte that counts because the values were compared is said to differ.
-    text = S.PLACE_NO_SETTINGS if found.implausible else S.PLACE_VALUES
+    if found.beyond is not None:
+        text = S.PLACE_BEYOND
+    else:
+        text = S.PLACE_NO_SETTINGS if found.implausible else S.PLACE_VALUES
     parts = [
         text
         % {
             "place": _place_text(found),
             "device": f"0x{found.device:02X}",
             "planned": f"0x{found.planned:02X}",
+            "setting": " ".join((found.beyond or "").split()),
         }
     ]
     if found.parameters:

@@ -107,7 +107,12 @@ def _difference(found: DifferingByte) -> dict[str, Any]:
         "offset": found.offset,
         "device": f"{found.device:#04x}",
         "planned": f"{found.planned:#04x}",
-        "reason": "no_settings_give_it" if found.implausible else "differs",
+        "reason": "beyond_number"
+        if found.beyond is not None
+        else "no_settings_give_it"
+        if found.implausible
+        else "differs",
+        "number_setting": found.beyond,
         "stored": None
         if found.setting is None
         else "setting"
@@ -425,9 +430,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the memory segment) and address (hex, null where the product gives none), or for a
         property object_index or object_type with occurrence, and property_id; offset (in the
         segment or property, from 0), device (the byte read) and planned (the byte a download of
-        the values found leaves there), both hex, reason (differs | no_settings_give_it: the byte
+        the values found leaves there), both hex, reason (differs | beyond_number: only
+        instances (tiles, messages) above the number found store something there, which the device
+        keeps no copy of: the real number may be higher, or the bytes are left over from an earlier
+        configuration, and a full download of the values found clears them | no_settings_give_it: the byte
         belongs to a stored value that no settings give; device and planned can be equal, so do
-        not call it a difference), stored (setting: what is there depends on the user's settings
+        not call it a difference), number_setting (with beyond_number the text of the setting
+        that holds the number, else null), stored (setting: what is there depends on the user's settings
         | fixed: only hidden values the product fixes are stored there | null: not known), parameters [the texts or names of the parameters stored there, those
         in use first], more_parameters (how many are not named)}]), more_differences (how many
         more bytes there are; the snapshot has them all), differing_bytes_without_place (how many

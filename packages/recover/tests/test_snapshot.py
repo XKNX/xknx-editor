@@ -59,6 +59,13 @@ def _device() -> RecoveredDevice:
                     setting=False,
                 ),
                 DifferingByte(
+                    offset=9,
+                    device=7,
+                    planned=0,
+                    segment_id="M-0083_A-008A-28-7B00_RS-04-00000",
+                    beyond="Number of tiles",
+                ),
+                DifferingByte(
                     offset=0,
                     device=7,
                     planned=7,

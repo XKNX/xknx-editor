@@ -423,6 +423,9 @@ msgstr "%(place)s: συσκευή %(device)s, προγραμματισμένο %
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, μέρος μιας τιμής που δεν προκύπτει από καμία ρύθμιση"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, δεν εξηγείται από τον αριθμό που βρέθηκε για «%(setting)s»"
+
 msgid "setting %(names)s"
 msgstr "ρύθμιση %(names)s"
 

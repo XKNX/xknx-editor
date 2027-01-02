@@ -448,6 +448,9 @@ msgstr "%(place)s: zariadenie %(device)s, plánované %(planned)s"
 msgid "%(place)s: %(device)s, part of a value that no settings give"
 msgstr "%(place)s: %(device)s, časť hodnoty, ktorú nedáva žiadne nastavenie"
 
+msgid "%(place)s: %(device)s, not explained by the number found for \"%(setting)s\""
+msgstr "%(place)s: %(device)s, nevysvetľuje to počet zistený pre „%(setting)s“"
+
 msgid "setting %(names)s"
 msgstr "nastavenie %(names)s"
 
