@@ -232,10 +232,13 @@ def test_a_weekday_may_be_entered_but_does_not_count() -> None:
 
 def test_two_digits_of_a_year() -> None:
     regional = RegionalFormat(short_date="dd.MM.yy")
-    # The year shown stays when only the day changes; another one is in this century.
+    # The year shown stays when only the day changes; another one is between 1990 and
+    # 2089, as a device stores it.
     assert parse_date("08.06.99", True, "1999-06-07", regional) == "1999-06-08"
     assert parse_date("08.06.27", True, "1999-06-07", regional) == "2027-06-08"
     assert parse_date("08.06.27", True, "not a date", regional) == "2027-06-08"
+    assert parse_date("08.06.89", True, "2026-06-07", regional) == "2089-06-08"
+    assert parse_date("08.06.90", True, "2026-06-07", regional) == "1990-06-08"
 
 
 @pytest.mark.parametrize(

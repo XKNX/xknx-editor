@@ -19,8 +19,8 @@ def apply_text_args(text: str, text_args: Mapping[str, str]) -> str:
     ``Format`` / ``Offset`` mirror the modifiers accepted by applications in dynamic text:
     an integer argument value is shifted by ``Offset`` and rendered as a letter
     (``Format=Alpha``, 0=A) or as a decimal (``Format=Decimal``, which is also the default
-    when only ``Offset`` is set). A non-integer value is emitted raw (``Alpha`` falls back
-    on parse failure). Argument-name lookup is case-sensitive. ``{{Name:fallback}}`` shows the
+    when only ``Offset`` is set). A non-integer value is emitted raw, and so is one ``Alpha``
+    has no letter A-Z for. Argument-name lookup is case-sensitive. ``{{Name:fallback}}`` shows the
     fallback when the value is empty ("Channel A: {{5889:Shutter}}" while a channel has no
     description). Placeholders whose name is not in ``text_args`` are left for a later
     :func:`fill_name` pass, which handles the internal ``{{0}}`` / ``{{0:fallback}}`` form.
@@ -73,7 +73,7 @@ def apply_text_args(text: str, text_args: Mapping[str, str]) -> str:
         except ValueError:
             return value
         if fmt == "Alpha":
-            return chr(ord("A") + shifted)
+            return chr(ord("A") + shifted) if 0 <= shifted < 26 else value
         return str(shifted)
 
     # Iterate until the string stops changing so inner placeholders surface after each pass.

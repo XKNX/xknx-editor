@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from xknxeditor.namespaces.intermediate import Repeat
 
+from .._repeat import count_parameter
 from ..context import EvalContext, Explorer, Gate
 from ..ui import UiNode
 from .base import DynamicNode
@@ -31,9 +32,10 @@ class RepeatNode(DynamicNode):
     def _count(self, ctx: EvalContext) -> int:
         if self._elem.count != 0:
             return self._elem.count
-        if self._elem.parameter_ref_id:
+        count_param = count_parameter(self._elem)
+        if count_param:
             try:
-                return int(ctx.get(self._elem.parameter_ref_id) or "0")
+                return int(ctx.get(count_param) or "0")
             except ValueError:
                 return 0
         return 0
@@ -43,7 +45,7 @@ class RepeatNode(DynamicNode):
 
     def _explore(self, ctx: EvalContext, explorer: Explorer) -> list[UiNode]:
         """At least one pass; a pass of a parameter-driven count needs the count to reach it."""
-        count_param = self._elem.parameter_ref_id if self._elem.count == 0 else None
+        count_param = count_parameter(self._elem)
         result: list[UiNode] = []
         count = max(self._count(ctx), 1)
         for i in range(1, count + 1):
@@ -68,7 +70,7 @@ class RepeatNode(DynamicNode):
         capture = ctx.capture
         # A parameter-driven instance count gates the objects this Repeat produces; put that parameter
         # on the capture's gate chain while evaluating the iterations (see EvalCapture / chain-AND).
-        count_param = self._elem.parameter_ref_id if capture is not None else None
+        count_param = count_parameter(self._elem) if capture is not None else None
         gating = bool(count_param) and (
             self._widget_param_refs is None or count_param in self._widget_param_refs
         )
