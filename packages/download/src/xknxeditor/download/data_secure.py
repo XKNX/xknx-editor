@@ -33,7 +33,9 @@ from __future__ import annotations
 import logging
 import secrets
 import time
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import copy
 from datetime import datetime
 from typing import Final, Protocol
@@ -638,6 +640,50 @@ class SecureManagement:
         return decrypt(self._key)
 
 
+class TransmittedFrame:
+    """One telegram the transport layer may have to send several times, as it was secured the
+    first time.
+
+    The device may have taken a frame whose T_ACK got lost. A repetition secured anew would be
+    another valid command, so the frame itself is sent again. Every new command needs an object
+    of its own: it may have the payload and the transport sequence number of an earlier one."""
+
+    __slots__ = ("_plain", "_secured", "_securer")
+
+    def __init__(self) -> None:
+        self._securer: object | None = None
+        self._plain = b""
+        self._secured: APCI | None = None
+
+    @contextmanager
+    def sending(self) -> Generator[None]:
+        """Send the telegram, for the first time or again, in the task that enters this."""
+        token = _transmitted.set(self)
+        try:
+            yield
+        finally:
+            _transmitted.reset(token)
+
+    def secured_before(self, securer: object, cemi: CEMILData) -> CEMILData | None:
+        """The frame ``securer`` made of ``cemi`` (None: it did not yet)."""
+        if self._securer is not securer or self._plain != cemi.to_knx():
+            return None
+        secured = copy(cemi)
+        secured.payload = self._secured
+        return secured
+
+    def keep(self, securer: object, cemi: CEMILData, secured: CEMILData) -> None:
+        """Note that ``securer`` made ``secured`` of ``cemi``."""
+        self._securer, self._plain = securer, cemi.to_knx()
+        self._secured = secured.payload
+
+
+# The telegram this task sends, when the transport layer may repeat it.
+_transmitted: ContextVar[TransmittedFrame | None] = ContextVar(
+    "transmitted_frame", default=None
+)
+
+
 class ToolKeyCemiSecure:
     """CEMI-layer securer for one device, for ``xknx.cemi_handler.data_secure``.
 
@@ -677,9 +723,19 @@ class ToolKeyCemiSecure:
         # already-secure APDU must not be wrapped again.
         if not isinstance(payload, APCI) or isinstance(payload, SecureAPDU):
             return cemi_data
+        frame = _transmitted.get()
+        if (
+            frame is not None
+            and (repeated := frame.secured_before(self, cemi_data)) is not None
+        ):
+            return repeated
         if self._management.sync_armed:
-            return self._management.build_sync_request_cemi(cemi_data)
-        return self._management.wrap_cemi(cemi_data)
+            secured = self._management.build_sync_request_cemi(cemi_data)
+        else:
+            secured = self._management.wrap_cemi(cemi_data)
+        if frame is not None:
+            frame.keep(self, cemi_data, secured)
+        return secured
 
     def received_cemi(self, cemi_data: CEMILData) -> CEMILData:
         """Unwrap a secured frame from the device; delegate everything else.

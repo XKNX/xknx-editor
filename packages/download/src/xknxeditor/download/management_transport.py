@@ -31,6 +31,7 @@ from xknx.telegram.apci import (
 )
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
+from .data_secure import TransmittedFrame
 from .errors import (
     ConnectionDisturbed,
     ConnectionEndedUnanswered,
@@ -310,6 +311,7 @@ async def _restart_taken(
     check = _RestartCheck(loop.create_future(), refused=connected() and ack.done())
     _RESTART_CHECKS[id(connection)] = check
     question = _numbered(connection, DeviceDescriptorRead(descriptor=0), sequence)
+    frame = TransmittedFrame()
     waits = [_RESTART_QUESTION_WAIT] * _RESTART_QUESTIONS
     # Whether a question was acknowledged, and whether the one behind that was as well.
     acknowledged = still_there = False
@@ -320,7 +322,8 @@ async def _restart_taken(
             ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
             _await_ack(connection, sequence)
             try:
-                await connection.xknx.cemi_handler.send_telegram(question)
+                with frame.sending():
+                    await connection.xknx.cemi_handler.send_telegram(question)
             except (ConfirmationError, CommunicationError) as exc:
                 if not ack.done() and not check.answer.done():
                     if unconfirmed or not isinstance(exc, ConfirmationError):
@@ -539,6 +542,7 @@ class _TransportP2PConnection(P2PConnection):
                 return
             # the last transmission's, when the interface did not confirm it
             unconfirmed: ConfirmationError | None = None
+            frame = TransmittedFrame()
             repetitions = _repetitions()
             for repetition in range(repetitions + 1):
                 if repetition:
@@ -558,7 +562,8 @@ class _TransportP2PConnection(P2PConnection):
                 self._ack_waiter = asyncio.get_running_loop().create_future()
                 unconfirmed = None
                 try:
-                    await self.xknx.cemi_handler.send_telegram(telegram)
+                    with frame.sending():
+                        await self.xknx.cemi_handler.send_telegram(telegram)
                 except ConfirmationError as exc:
                     # The link layer's confirmation of a T_Data_Connected changes nothing (E22:
                     # A0 in OPEN_WAIT); a frame the interface lost is repeated once the
