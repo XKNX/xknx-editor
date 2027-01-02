@@ -2280,7 +2280,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         old argument's value. The values are set again (at most three times) while the last
         change after setting one (the value, or an output of its calculations) stopped an Assign
         applying. Group objects of the same size carry over by ComObjectRef number with their
-        flags, priority, datapoint type, description and group-address links.
+        flags, priority, datapoint type, description, group-address links and the addresses they
+        acknowledge (Powerline), but without a name or function text of their own, as the new
+        version may mean something else.
 
         This is an undoable project edit (project_undo). To apply it on the bus, program the device
         afterwards with connection_program_device and scope="FULL". Returns {node_id, new_version,
@@ -2288,8 +2290,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parameters and group objects. removed names what the device lost, each list empty when
         nothing was: {parameters: [{parameter, value}] (changed values the new version did not
         take; texts parameters had of their own), links: [{group_object, group_address}],
-        group_objects (those that are gone or have another size and had flags, priority, datapoint
-        type or a description of their own), channels (names of channels), plugin_data (what a
+        group_objects (those that had a name or function text of their own; of those that are gone
+        or have another size also the ones that had flags, priority, datapoint type or a
+        description of their own or acknowledged a group address), channels (names of channels), plugin_data (what a
         configuration plug-in saved, by its technical name; for a DALI gateway in words, with the
         channel)}. The saved DALI scenes, time control and names of a gateway stay when they fit
         the new version.
@@ -2445,7 +2448,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {node_id, application_id, version, removed, note}; removed is what the device
         lost: {parameters (with another value than the default or a text of their own), links (to
         group addresses), group_objects (those with flags, priority, datapoint type or texts of
-        their own), channels (those with a name or description), plugin_config (whether it had a
+        their own, or that acknowledge a group address), channels (those with a name or description), plugin_config (whether it had a
         manufacturer plugin's configuration)}."""
         require_project(ctx)
 

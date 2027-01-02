@@ -23,8 +23,9 @@ from xknxeditor.app.plugins.project.application_update import (
     LostParameter,
     change_loss,
     channel_names,
-    has_carried_settings,
     has_other_value,
+    has_own_settings,
+    has_own_texts,
 )
 from xknxeditor.app.plugins.project.dali_data import kept_by_update, plugin_data_name
 from xknxeditor.app.plugins.project.kept_data import tool_data_kept
@@ -423,7 +424,8 @@ class AppChangeMixin(Declared):
         without one, its old default, as an edit sets it (see ``carry_values``): a value the new
         version refuses is left out and logged, one whose calculations fail is kept and logged.
         Group objects of the same size carry over by ComObjectRef number with their flags,
-        priority, datapoint type, description and links. Returns the outcome; raises
+        priority, datapoint type, description, acknowledged group addresses and links, but not
+        with their texts. Returns the outcome; raises
         :class:`ApplicationNotUpdated` when it cannot take place, before anything changed."""
         from xknxeditor.app.plugins.project.application_update import (
             carry_com_objects,
@@ -622,7 +624,8 @@ class AppChangeMixin(Declared):
     ) -> ApplicationUpdateLoss:
         """What an update removes from ``device``, stored as ``row``, of the application
         ``indexer`` indexes: the new one takes the parameters ``taken`` and the plug-in data
-        ``kept_data``, but not the group objects ``lost_objects``."""
+        ``kept_data``, but not the group objects ``lost_objects``, and of none of them the
+        texts."""
         parameters: list[LostParameter] = []
         ui = None
         for stored in row.parameters:
@@ -635,10 +638,13 @@ class AppChangeMixin(Declared):
                 parameters.append(LostParameter(place, value))
             if stored.customized_text:
                 parameters.append(LostParameter(place, stored.customized_text))
-        names = self._object_names(device, lost_objects)
-        settings = [
-            names[lost.id] for lost in lost_objects if has_carried_settings(lost)
+        gone = {lost.id for lost in lost_objects}
+        changed_objects = [
+            co
+            for co in row.com_objects
+            if (has_own_settings(co) if co.id in gone else has_own_texts(co))
         ]
+        names = self._object_names(device, changed_objects)
         # Older versions of B.E.G.'s app left more than one entry.
         data = list(
             dict.fromkeys(
@@ -651,7 +657,7 @@ class AppChangeMixin(Declared):
         return ApplicationUpdateLoss(
             parameters=tuple(parameters),
             links=tuple(self._links_of_objects(device, lost_objects)),
-            group_objects=tuple(settings),
+            group_objects=tuple(names[co.id] for co in changed_objects),
             channels=tuple(
                 channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
             ),

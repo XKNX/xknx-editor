@@ -151,6 +151,7 @@ _OBJECT_TEXTS = frozenset(
         "text_override",
     }
 )
+_PARAMETER_TEXTS = frozenset({"customized_text", "grant_use_by_customer"})
 _LOADED = "communication_part_loaded"
 
 
@@ -210,6 +211,9 @@ def _of_fields(rows: list[list[Any]]) -> Iterator[UnlistedEdit]:
                     yield UnlistedEdit("any", com_object_id=row_id)
             case "area" | "line" | "segment":
                 if names - _TEXTS - {"name"}:
+                    yield UnlistedEdit("any")
+            case "parameter":
+                if names - _PARAMETER_TEXTS:
                     yield UnlistedEdit("any")
             case (
                 "function"

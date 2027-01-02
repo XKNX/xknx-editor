@@ -118,6 +118,7 @@ _COM_OBJECT_FIELDS = (
     "priority",
     "datapoint_type_override",
 )
+_PARAMETER_FIELDS = ("customized_text", "grant_use_by_customer")
 _SPACE_FIELDS = (
     "number",
     "description",
@@ -1668,6 +1669,33 @@ def object_setting_rows(
                 values[f"{flag}_override"] = values[flag]
         rows.append(["com_object", target.id, values])
     return rows
+
+
+def parameter_labels(source: Device) -> dict[str, dict[str, str]]:
+    """What the parameters of ``source`` have beside their values, by reference: the text the
+    user gave one, and whether the customer may change it."""
+    found: dict[str, dict[str, str]] = {}
+    for parameter in source.parameters:
+        labels = {
+            name: value
+            for name, value in _values(parameter, _PARAMETER_FIELDS).items()
+            if value
+        }
+        if labels:
+            found[parameter.ref_id] = labels
+    return found
+
+
+def parameter_label_rows(
+    copy: Device, labels: Mapping[str, Mapping[str, str]]
+) -> list[list[Any]]:
+    """The ``SetFields`` rows that give the parameters of ``copy`` the :func:`parameter_labels`
+    of another device of the same application."""
+    return [
+        ["parameter", parameter.id, dict(labels[parameter.ref_id])]
+        for parameter in copy.parameters
+        if parameter.ref_id in labels
+    ]
 
 
 def _object_key(co: ComObject) -> str:

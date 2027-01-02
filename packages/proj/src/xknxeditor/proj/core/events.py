@@ -1096,8 +1096,8 @@ class ChangeDeviceApplication(Event):
     Parameters, module instances, com objects with their group-address links, binary data, the
     group-object tree and the channel instances are removed; the new application's module
     instances, ``parameters`` and com objects are added. ``com_object_data`` holds, per entry of
-    ``com_objects``, the flags, priority, datapoint type, description and links to set, or
-    ``None``. The application, parameter and communication loaded flags are cleared. The individual address,
+    ``com_objects``, the flags, priority, datapoint type, description, acknowledged group
+    addresses and links to set, or ``None``. The application, parameter and communication loaded flags are cleared. The individual address,
     name, serial number, security and IP settings, additional addresses and bus interfaces stay;
     ``bus_interfaces`` gives the bus interfaces the ids they have in the new application.
     """
@@ -6713,6 +6713,7 @@ _FIELD_ROWS: dict[str, type[Base]] = {
     "group_address": GroupAddress,
     "group_range": GroupRange,
     "line": Line,
+    "parameter": Parameter,
     "segment": Segment,
 }
 

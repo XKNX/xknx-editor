@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.project.paste import (
     device_row,
     device_texts,
     object_setting_rows,
+    parameter_label_rows,
 )
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
@@ -607,8 +608,9 @@ class DevicesMixin(Declared):
         settings of the group
         objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
         flags and datapoint types of a Carel gateway come with its parameters), and
-        group-address links when ``include_links``. They have its IP settings, channel names and
-        texts of the additional addresses (see :meth:`copied_data`, ``on_lost`` is told what is
+        group-address links when ``include_links``. They have its IP settings, channel names,
+        texts of the additional addresses (see :meth:`copied_data`) and, with the values, the
+        texts the user gave its parameters (``on_lost`` is told what is
         missing), except without ``include_place``: a replacement has those of the device it
         replaces. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
@@ -699,6 +701,8 @@ class DevicesMixin(Declared):
             parameters.tell_lost(on_lost)
             self.copy_plugin_data(new_id, plugin_data, on_lost)
             fields = [device_row(new_row, device_texts(row), device_attributes(row))]
+            if include_place:
+                fields += parameter_label_rows(new_row, parameters.labels)
             if include_objects:
                 fields += object_setting_rows(row, new_row, early_flags)
             self._svc.set_fields(self._pid, fields)
