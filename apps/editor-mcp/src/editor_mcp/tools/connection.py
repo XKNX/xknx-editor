@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
+    from xknxeditor.download.scope import PartialDownload
 
 # Download scopes (schema enum); maps to xknxeditor.download.scope.DownloadScope in _resolve_scope.
 Scope = Literal[
@@ -1719,7 +1720,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(capabilities.programming_error)
         group_communication = _programmable_device(device)
         nid = device.node_id
-        parts = ctx.run_locked(lambda: ctx.api.project.download_parts(nid, requested))
+
+        def prepare() -> PartialDownload:
+            # A router may need a backbone key first, which a partial download writes then.
+            ctx.api.project.prepare_backbone_key()
+            return ctx.api.project.download_parts(nid, requested)
+
+        parts = ctx.run_locked(prepare)
         resolved = parts.scope
         if resolved.name == "OVERWRITE_INDIVIDUAL_ADDRESS" and not current_address:
             raise ToolError("OVERWRITE_INDIVIDUAL_ADDRESS needs current_address")
