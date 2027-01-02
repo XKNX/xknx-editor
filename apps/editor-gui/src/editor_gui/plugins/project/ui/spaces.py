@@ -79,6 +79,7 @@ from editor_gui.widgets.project_session import (
     never_busy,
     one_session,
 )
+from editor_gui.widgets.question import PlainQuestion
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -177,10 +178,6 @@ def _with_depth(
 
 def _trade_devices_dialog(trade_id: int) -> str:
     return f"{S.TRADES_ADD_DEVICES_TITLE}###tradedev{trade_id}"
-
-
-def _delete_space_dialog(space_id: int) -> str:
-    return f"{S.SPACES_DELETE_TITLE}###delspace{space_id}"
 
 
 def _role_options(function_type: str) -> list[tuple[str, str]]:
@@ -375,6 +372,7 @@ class SpacesPanel:
         # registers the popup under a mismatched id, so begin_dialog() at the tree scope never sees
         # it. The context menu stores its id here; the tree scope opens it (see _open_if_pending).
         self._pending_popup_id: str | None = None
+        self._delete_space = PlainQuestion("delete_space")
 
     @property
     def _view(self) -> "BuildingsView":
@@ -396,6 +394,7 @@ class SpacesPanel:
         if self._paste_dialog is not None:
             self._paste_dialog.cancel()
         self._pending_popup_id = None
+        self._delete_space.cancel()
         self._delete_device = None
         self._open_delete_device = False
         self._shortcut_row = None
@@ -510,6 +509,7 @@ class SpacesPanel:
             self._suggestions.render(self._all_spaces(), self._frame_is_real)
         if self._light is not None:
             self._light.render(self._all_spaces(), self._frame_is_real)
+        self._delete_space.render()
         self._render_delete_device_confirm()
         if self._paste_dialog is not None:
             self._paste_dialog.render()
@@ -857,8 +857,6 @@ class SpacesPanel:
         self._drag_and_drop_space(space)
         # A short description shows inline; a longer one shows while its icon is hovered.
         render_description(space.description)
-        self._open_if_pending(_delete_space_dialog(space.id))
-        self._render_space_delete_confirm(space.id)
         if not open_node:
             return
         for child in space.children:
@@ -896,7 +894,17 @@ class SpacesPanel:
 
     def _ask_delete_space(self, space_id: int) -> None:
         """Ask before the space ``space_id`` is deleted with everything in it."""
-        self._pending_popup_id = _delete_space_dialog(space_id)
+        on_remove = self._on_remove_space
+        if on_remove is None:
+            return
+        self._delete_space.ask(
+            S.SPACES_DELETE_TITLE,
+            S.SPACES_DELETE_CONFIRM,
+            (S.SPACES_DELETE, S.ML_CANCEL),
+            lambda: on_remove(space_id),
+            # Deleted elsewhere (over MCP) while the question is open.
+            still_valid=lambda: _find_node(self._view.spaces, space_id) is not None,
+        )
 
     def _start_add_functions(self, space: "SpaceInfo") -> None:
         """The "Add" dialog of functions in ``space``: rows of how many, their name (empty:
@@ -1142,20 +1150,6 @@ class SpacesPanel:
             imgui.close_current_popup()
         elif clicked == 1:
             self._delete_device = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_space_delete_confirm(self, space_id: int) -> None:
-        if self._on_remove_space is None or not begin_dialog(
-            _delete_space_dialog(space_id), width=QUESTION_WIDTH
-        ):
-            return
-        imgui.text_wrapped(S.SPACES_DELETE_CONFIRM)
-        clicked = dialog_buttons(S.SPACES_DELETE, S.ML_CANCEL)
-        if clicked == 0:
-            self._on_remove_space(space_id)
-            imgui.close_current_popup()
-        elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
 

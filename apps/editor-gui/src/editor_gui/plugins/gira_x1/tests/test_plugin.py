@@ -209,6 +209,21 @@ def test_opening_another_file_asks_before_the_edits_are_lost(
     assert "Drafts" in [page.name for page in project.pages]
 
 
+def test_the_edits_stay_when_the_question_is_cancelled(
+    tab: _Tab, tmp_path: Path
+) -> None:
+    tab.open(write_gpa(tmp_path))
+    tab.service.call("edit_logic", {"operations": _RENAME})
+    edited = tab.service.project
+    other = tmp_path / "other"
+    other.mkdir()
+    tab.open(write_gpa(other))
+    tab.click(app_strings.BTN_CANCEL)
+    assert not tab.shows(S.DISCARD_TEXT)
+    assert tab.service.project is edited
+    assert edited is not None and edited.unsaved_edits
+
+
 def test_a_group_address_lists_the_pages_using_it(tab: _Tab, tmp_path: Path) -> None:
     tab.address = LIGHT_ADDRESS
     assert not tab.shows(S.TAB)

@@ -44,6 +44,7 @@ An integration can supply a `program_socket` factory on `GuiIntegration` that ta
 - A new menu item belongs in the menu and in the command palette (`menu_actions()`, `widgets/menu_action.py`), which `src/editor_gui/tests/test_palette_menus.py` checks.
 - New filters use the shared `editor_gui.widgets.filter_box` and find rows with `xknxeditor.app.word_search`: each word anywhere in the row or the groups above it, in any order.
 - Drop-downs use `combo`, or `begin_combo` with each entry drawn by `combo_entry` (`editor_gui.widgets.combo`), not `imgui.selectable`.
+- A plain question before an action (title, text, the action, Cancel) uses `PlainQuestion` (`editor_gui.widgets.question`), not a dialog of its own.
 - Do NOT `set_assets_folder` to a dir without `fonts/`, or the default font breaks.
 - All user-facing strings must be defined in each plugin's `strings.py` (or the `src/editor_gui/strings/` package for app-wide strings, `widgets/strings.py` for shared widgets) for i18n support
 - Panels hold their own internal state; shared state is accessed via dependency-injected callbacks

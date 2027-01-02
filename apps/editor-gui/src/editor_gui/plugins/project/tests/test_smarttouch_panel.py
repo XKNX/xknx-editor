@@ -19,6 +19,7 @@ from editor_gui.plugins.project.tests.smarttouch_panel_support import (
 from editor_gui.plugins.project.ui import smarttouch as ui
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.strings import set_locale
+from editor_gui.widgets import question
 from packages.vendor.tests.smarttouch_fixtures import product
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.smarttouch import error_text, parameter_rows
@@ -653,7 +654,7 @@ def test_clear_all_asks_first(synthetic, monkeypatch):
     panel = SmartTouchPanel()
     answers: list[int | None] = []
     monkeypatch.setattr(
-        ui, "dialog_buttons", lambda *_a, **_k: answers.pop(0) if answers else None
+        question, "dialog_buttons", lambda *_a: answers.pop(0) if answers else None
     )
     with imgui_context():
         draw(panel, proj, node_id)

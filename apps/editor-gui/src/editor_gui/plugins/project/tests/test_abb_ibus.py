@@ -271,12 +271,13 @@ def _click(monkeypatch, text, *, dialog=None, title="abb_ibus_confirm"):
     next frame."""
     monkeypatch.setattr(imgui, "button", lambda label, *_: label == text)
     prefix = "editor_gui.plugins.project.ui.abb_ibus"
-    monkeypatch.setattr(
-        f"{prefix}.begin_dialog",
-        lambda name, **_: dialog is not None and name.endswith(title),
-    )
-    monkeypatch.setattr(f"{prefix}.dialog_buttons", lambda *_: dialog)
-    monkeypatch.setattr(f"{prefix}.end_dialog", lambda: None)
+    for module in (prefix, "editor_gui.widgets.question"):
+        monkeypatch.setattr(
+            f"{module}.begin_dialog",
+            lambda name, **_: dialog is not None and name.endswith(title),
+        )
+        monkeypatch.setattr(f"{module}.dialog_buttons", lambda *_: dialog)
+        monkeypatch.setattr(f"{module}.end_dialog", lambda: None)
     monkeypatch.setattr(f"{prefix}.begin_tab_bar", lambda *_: False)
 
 
@@ -341,7 +342,8 @@ def test_inputs_and_buttons_tell_their_units_and_dialogs():
     assert action_text(Action("blink", "Blink")) == "Blink"
 
 
-def test_the_consent_is_asked_for(fake, monkeypatch):
+@pytest.mark.parametrize(("button", "allowed"), [(0, True), (1, False)])
+def test_the_consent_is_asked_for(fake, monkeypatch, button, allowed):
     panel = _panel(lambda *args: None)
     target = device()
     state = panel.sessions.of(target)
@@ -350,11 +352,10 @@ def test_the_consent_is_asked_for(fake, monkeypatch):
     )
     _click(monkeypatch, "", dialog=None)
     _render(panel, target, frames=1)
-    assert panel.shown(state).asking_changes is False and state.allow_changes is False
-    monkeypatch.setattr(imgui, "checkbox", lambda text, value: (False, value))
-    _click(monkeypatch, "", dialog=0, title="abb_ibus_allow")
+    assert state.allow_changes is False
+    _click(monkeypatch, "", dialog=button, title="abb_ibus_allow")
     _render(panel, target, frames=1)
-    assert state.allow_changes is True
+    assert state.allow_changes is allowed
 
 
 def test_auto_refresh_reads_the_page_again(fake, monkeypatch):

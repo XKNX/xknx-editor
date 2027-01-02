@@ -32,6 +32,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.question import PlainQuestion
 from editor_gui.widgets.strings import S as widget_strings
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
@@ -69,10 +70,6 @@ type StartWork = Callable[[str, Callable[[], None], bool], object]
 
 _TABLE = imgui.TableFlags_.borders_inner_h | imgui.TableFlags_.row_bg
 _RENAMES = ("different", "spacing")
-
-
-def _discard_title() -> str:
-    return f"{S.DISCARD_TITLE}###gira_x1_discard"
 
 
 def _password_title() -> str:
@@ -237,11 +234,10 @@ class GiraX1Plugin(IntegrationPlugin):
         self._start = start
         self._open_dialog: OpenFileDialog | None = None
         self._save_dialog: SaveFileDialog | None = None
-        # The file chosen while the loaded logic has unsaved edits, until the user answers, and
-        # the logic asked about.
-        self._waiting: str | None = None
+        # Asked when a file is chosen while the loaded logic has unsaved edits, and the logic
+        # asked about.
+        self._discard = PlainQuestion("gira_x1_discard")
         self._asked_about: LogicProject | None = None
-        self._discard_requested = False
         self._working = False
         # What a load or save tells, for the main thread: (worked, text).
         self._told: list[tuple[bool, str]] = []
@@ -299,6 +295,31 @@ class GiraX1Plugin(IntegrationPlugin):
             pfd.opt.force_overwrite,
             beside_project=False,
         )
+
+    def _ask_discard(self, path: str, project: LogicProject) -> None:
+        """Ask before ``path`` takes the place of ``project``, whose edits are not saved."""
+        self._asked_about = project
+
+        def discard() -> None:
+            if (edited := self._edited_since_asked()) is not None:
+                # The logic changed while asked (an AI tool edited it): asked again.
+                self._ask_discard(path, edited)
+            else:
+                self._open(path, True)
+
+        self._discard.ask(
+            S.DISCARD_TITLE,
+            S.DISCARD_TEXT,
+            (S.BTN_DISCARD, app_strings.BTN_CANCEL),
+            discard,
+        )
+
+    def _edited_since_asked(self) -> LogicProject | None:
+        """The loaded logic when it has unsaved edits the user was not asked about."""
+        project = self._service.project
+        if project is None or not project.unsaved_edits or project is self._asked_about:
+            return None
+        return project
 
     def _open(self, path: str, discard_changes: bool) -> None:
         if is_protected(path):
@@ -367,9 +388,7 @@ class GiraX1Plugin(IntegrationPlugin):
             if chosen:
                 project = self._service.project
                 if project is not None and project.unsaved_edits:
-                    self._waiting = chosen[0]
-                    self._asked_about = project
-                    self._discard_requested = True
+                    self._ask_discard(chosen[0], project)
                 else:
                     self._open(chosen[0], False)
         if self._save_dialog is not None and self._save_dialog.ready(0):
@@ -507,10 +526,7 @@ class GiraX1Plugin(IntegrationPlugin):
 
     def render_window(self) -> None:
         self._poll()
-        if self._discard_requested:
-            self._discard_requested = False
-            imgui.open_popup(_discard_title())
-        self._render_discard()
+        self._discard.render()
         if self._password_requested:
             self._password_requested = False
             imgui.open_popup(_password_title())
@@ -544,16 +560,9 @@ class GiraX1Plugin(IntegrationPlugin):
             password, self._password = self._password, ""
             self._password_for = None
             path, discard = waiting
-            project = self._service.project
-            if (
-                discard
-                and project is not None
-                and project.unsaved_edits
-                and project is not self._asked_about
-            ):
+            if discard and (project := self._edited_since_asked()) is not None:
                 # Edited while the password was asked for (by an AI tool): asked again.
-                self._waiting, self._asked_about = path, project
-                self._discard_requested = True
+                self._ask_discard(path, project)
             else:
                 self._load(path, discard, password)
             imgui.close_current_popup()
@@ -596,29 +605,6 @@ class GiraX1Plugin(IntegrationPlugin):
             self._rename(self._renames)
         if clicked is not None:
             self._renames = []
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_discard(self) -> None:
-        if not begin_dialog(_discard_title(), width=QUESTION_WIDTH):
-            return
-        imgui.text_wrapped(S.DISCARD_TEXT)
-        clicked = dialog_buttons(S.BTN_DISCARD, app_strings.BTN_CANCEL)
-        if clicked is not None:
-            project = self._service.project
-            if clicked != 0 or self._waiting is None:
-                self._waiting = None
-            elif (
-                project is not None
-                and project.unsaved_edits
-                and project is not self._asked_about
-            ):
-                # The logic changed while asked (an AI tool edited it): asked again.
-                self._asked_about = project
-                self._discard_requested = True
-            else:
-                self._open(self._waiting, True)
-                self._waiting = None
             imgui.close_current_popup()
         end_dialog()
 

@@ -35,6 +35,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import title_case
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.parameter_widgets import render_ui_tree
+from editor_gui.widgets.question import PlainQuestion
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -153,7 +154,9 @@ class _State:
     import_data: bytes | None = None
     import_assignments: bool = False
     open_import: bool = False
-    open_clear: bool = False
+    clear_question: PlainQuestion = field(
+        default_factory=lambda: PlainQuestion("smarttouch_clear")
+    )
     open_building: bool = False
     building: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     chosen: set[int] = field(default_factory=set[int])
@@ -413,7 +416,7 @@ class SmartTouchPanel:
                 self._toolbar(state, device, project)
                 self._layout(state, device, project, panel)
                 self._rename_dialog(state, device, project)
-                self._clear_dialog(state, device, project)
+                state.clear_question.render()
                 self._building_dialog(state, device, project)
                 self._mounting_dialog(state, device, project)
                 self._question_dialog(state, project)
@@ -446,8 +449,20 @@ class SmartTouchPanel:
             }
             state.open_building = True
 
+        def clear_all() -> None:
+            project.smarttouch_clear_all(node)
+            state.selected = ("item", ROOT)
+            state.control = None
+            state.clipboard = None
+            state.place = None
+
         def clear() -> None:
-            state.open_clear = True
+            state.clear_question.ask(
+                S.SMARTTOUCH_CLEAR_ALL_TITLE,
+                S.SMARTTOUCH_CLEAR_ALL_CONFIRM,
+                (S.SMARTTOUCH_CLEAR_ALL_TITLE, S.BTN_CANCEL),
+                lambda: self._run(state, project, clear_all),
+            )
 
         def mounting() -> None:
             state.vertical = panel["vertical"]
@@ -1708,31 +1723,6 @@ class SmartTouchPanel:
             clicked = 1
         if clicked == 1:
             state.import_data = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _clear_dialog(
-        self, state: _State, device: Device, project: ProjectService
-    ) -> None:
-        title = f"{S.SMARTTOUCH_CLEAR_ALL_TITLE}###smarttouch_clear"
-        if state.open_clear:
-            state.open_clear = False
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=QUESTION_WIDTH):
-            return
-        imgui.text_wrapped(S.SMARTTOUCH_CLEAR_ALL_CONFIRM)
-        clicked = dialog_buttons(S.SMARTTOUCH_CLEAR_ALL_TITLE, S.BTN_CANCEL)
-        if clicked == 0:
-
-            def run() -> None:
-                project.smarttouch_clear_all(device.node_id)
-                state.selected = ("item", ROOT)
-                state.control = None
-                state.clipboard = None
-                state.place = None
-
-            self._run(state, project, run)
-        if clicked is not None:
             imgui.close_current_popup()
         end_dialog()
 
