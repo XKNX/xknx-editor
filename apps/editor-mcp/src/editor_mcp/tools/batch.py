@@ -420,6 +420,10 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
         params.get("dpt"), str | None
     ):
         return "dpt must be a text"
+    if op == "set_parameter":
+        value = params.get("value")
+        if isinstance(value, bool) or not isinstance(value, str | int | float | None):
+            return f"value must be a text or a number, not {value!r}"
     if op == "edit_smarttouch":
         flag = smarttouch.BOOLEANS.get(str(params.get("action")))
     else:
@@ -674,6 +678,9 @@ def _operations(
                 value = resolved.get("resolved_value")
         if value is None:
             raise ValueError("set_parameter needs value (or value_label with a label)")
+        # Values are stored as text. A JSON number is taken as its text (_value_issue refuses
+        # everything else).
+        value = str(value)
         # The editable check runs AFTER resolution: a label op whose scope an earlier batch op just
         # reshaped is checked against the current access, same as the standalone setter.
         return {
@@ -1522,6 +1529,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           (parameter_ref_id | parameter_id | label [subtree_id tree_token]
           [value_label]), value? -> {node_id, ref_id, requested, value, value_text?, active, tree_token,
           changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).
+          value is a text; a number is taken as its text (1 as "1").
           Address the parameter by parameter_ref_id; by parameter_id (the ref_id without its
           trailing "_R-…", resolved AT THIS OP'S TURN to the ref the device shows the parameter
           with, so a value after an op that switched e.g. its time base reaches the parameter's
