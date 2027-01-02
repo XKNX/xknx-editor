@@ -373,6 +373,11 @@ class PropertyAddressVoid(PropertyAccessRejected):
     """An extended property write addressed a missing object, property or element."""
 
 
+class PropertyDataTypeConflict(PropertyAccessRejected):
+    """The device rejected a property write with E_DATA_TYPE_CONFLICT: the data does not suit
+    the property, e.g. a new length for an array whose length cannot be set."""
+
+
 class UnsupportedProcedureError(DownloadError):
     """The Load Procedure contains a step that is not supported."""
 

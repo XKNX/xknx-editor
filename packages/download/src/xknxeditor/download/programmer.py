@@ -90,6 +90,7 @@ from .errors import (
     MemoryWriteNotAcknowledged,
     PropertyAccessRejected,
     PropertyAddressVoid,
+    PropertyDataTypeConflict,
     RestartUnconfirmed,
     SegmentNotAllocated,
     UnexpectedAnswer,
@@ -170,6 +171,9 @@ _SECOND_PROGRAM_INDEX = 5
 # extended property services (KNX 3/4/1 4.1, 3/3/7 3.4.5). ``locate_object`` gives such an
 # object an index from here on, which the property methods address over those services.
 _EXTENDED_OBJECT_BASE = _MAX_OBJECT_INDEX + 1
+# The Security Interface Object. Some secure devices (seen on mask 0021) do not show it at any
+# one-octet index and answer it over the extended property services only.
+_SECURITY_OBJECT_TYPE = 17
 # A_PropertyExt* frames carry the object instance in 12 bits.
 _MAX_OBJECT_INSTANCE = 0xFFF
 
@@ -617,11 +621,10 @@ class DeviceProgrammer:
                         f"unexpected property write response for {target}"
                     )
                 if response.return_code != ReturnCode.E_SUCCESS:
-                    rejection = (
-                        PropertyAddressVoid
-                        if response.return_code == ReturnCode.E_ADDRESS_VOID
-                        else PropertyAccessRejected
-                    )
+                    rejection = {
+                        ReturnCode.E_ADDRESS_VOID: PropertyAddressVoid,
+                        ReturnCode.E_DATA_TYPE_CONFLICT: PropertyDataTypeConflict,
+                    }.get(response.return_code, PropertyAccessRejected)
                     raise rejection(
                         f"property write rejected for {target}: "
                         f"{response.return_code.name}"
@@ -2002,12 +2005,17 @@ class DeviceProgrammer:
         reaches: an object of the type not found there is then looked for by object type and
         instance (``occurrence`` + 1) over the extended property services, and gets an index
         of :func:`extended_object_index` that the property methods address over those services.
+        The Security Interface Object is looked for that way on every device whose one-octet
+        indexes do not show it.
         """
         cached = self._object_index_cache.get((object_type, occurrence))
         if cached is not None:
             return cached
         index = await self._scan_objects(object_type, occurrence)
-        if index is None and self._object_types.get(_MAX_OBJECT_INDEX) is not None:
+        if index is None and (
+            self._object_types.get(_MAX_OBJECT_INDEX) is not None
+            or object_type == _SECURITY_OBJECT_TYPE
+        ):
             index = await self._locate_extended_object(object_type, occurrence + 1)
         if index is None:
             missing = (
