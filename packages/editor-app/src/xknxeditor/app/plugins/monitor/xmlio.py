@@ -16,6 +16,7 @@ from xknxeditor.app.plugins.monitor.records import (
     MonitorRecord,
     RecordKind,
     datetime_to_ticks,
+    match_acknowledgement,
     ticks_to_datetime,
 )
 from xknxeditor.namespaces.xml_text import clean_xml_text
@@ -142,7 +143,8 @@ class ImportResult:
 
 def import_xml(data: bytes) -> ImportResult:
     """Read a CommunicationLog document. Unknown elements are ignored; raises ``ValueError``
-    when the document is not a CommunicationLog."""
+    when the document is not a CommunicationLog. The file has no field for the acknowledgement of
+    a bus monitor frame: it is found again in the telegram after it, as while recording."""
     try:
         root = ET.fromstring(data)
     except (ET.ParseError, LookupError) as err:  # LookupError: an unknown encoding
@@ -151,7 +153,10 @@ def import_xml(data: bytes) -> ImportResult:
         raise ValueError("not a CommunicationLog document")
     records: list[MonitorRecord] = []
     skipped = 0
+    # The telegram of the last element, None when that was something else.
+    last: MonitorRecord | None = None
     for element in root:
+        previous, last = last, None
         tag = _local(element.tag)
         stamp = element.get("Timestamp")
         if stamp is None:
@@ -171,11 +176,11 @@ def import_xml(data: bytes) -> ImportResult:
             except ValueError:
                 skipped += 1
                 continue
-            records.append(
-                MonitorRecord(
-                    kind=RecordKind.TELEGRAM, ticks=ticks, raw=raw, connection_name=name
-                )
+            last = MonitorRecord(
+                kind=RecordKind.TELEGRAM, ticks=ticks, raw=raw, connection_name=name
             )
+            match_acknowledgement(previous, last)
+            records.append(last)
         elif tag == "RecordStart":
             try:
                 mode = Mode(element.get("Mode", "Unknown"))

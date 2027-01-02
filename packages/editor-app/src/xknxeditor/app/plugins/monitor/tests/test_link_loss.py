@@ -18,7 +18,7 @@ from xknxeditor.app.plugins.connection.service import (
     ConnectionState,
     LinkInfo,
 )
-from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.records import Mode, MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import (
     LINK_LAYER_KINDS,
     MonitorKind,
@@ -268,6 +268,50 @@ def test_stopping_home_assistants_recording_while_the_connection_is_opened_anew(
     bus.open()
     bus.restore()
     assert bus.kinds() == stopped
+
+
+@pytest.mark.parametrize("reopening", [False, True])
+def test_home_assistants_recording_goes_on_after_clear(
+    bus: _Bus, reopening: bool
+) -> None:
+    if reopening:
+        bus.connect()
+        bus.lose()
+        bus.close_to_reopen()
+    _foreign(bus)
+    channel = bus.monitor.channel(MonitorKind.GROUP)
+    before = channel.start_entry
+    bus.monitor.clear_log(MonitorKind.GROUP)
+    assert channel.foreign
+    assert channel.connection_name == _HOME_ASSISTANT.endpoint_name
+    _foreign(bus)
+    # One start entry, the same as before but for its time; Home Assistant's connection is not lost.
+    assert bus.kinds() == [START, TELEGRAM]
+    start, telegram = bus.records()
+    assert before is not None and start is not before
+    assert (start.connection_name, start.connector_type, start.connection_options) == (
+        before.connection_name,
+        before.connector_type,
+        before.connection_options,
+    )
+    assert start.connection_name == _HOME_ASSISTANT.name
+    assert telegram.connection_name == _HOME_ASSISTANT.endpoint_name
+    # The own connection still takes over from it.
+    bus.connect()
+    assert bus.kinds() == [START, TELEGRAM, STOP, START]
+    assert bus.records()[-1].connection_name == _LINK.name
+    assert not channel.foreign
+
+
+def test_the_bus_monitors_recording_goes_on_after_clear(bus: _Bus) -> None:
+    bus.start_busmonitor()
+    bus.monitor.clear_log(MonitorKind.BUS)
+    bus.connection.dispatch_busmonitor_cemi(_BUS_FRAME)
+    assert bus.kinds(MonitorKind.BUS) == [START, TELEGRAM]
+    start, telegram = bus.records(MonitorKind.BUS)
+    assert start.connection_name == _LINK.name
+    assert start.mode is Mode.BUSMONITOR
+    assert telegram.connection_name == _LINK.endpoint_name
 
 
 def test_a_lost_bus_monitor_is_not_home_assistants_loss(bus: _Bus) -> None:
