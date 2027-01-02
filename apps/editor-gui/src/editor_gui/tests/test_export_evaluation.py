@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -178,7 +179,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
             notes=(),
         )
 
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(monkeypatch, "ets_local_sign", sign)
     source = _with_allocator_application(
         tmp_path, visible=True, base=_with_tree_application(tmp_path)
@@ -330,6 +331,77 @@ def test_an_export_is_cancelled_while_the_devices_are_evaluated(
 
 
 @pytest.mark.parametrize("mode", ["archive", "ets"])
+def test_the_window_shows_each_step_of_the_export_once(app: _App, mode: str) -> None:
+    app.export(mode)
+    app.finish()
+
+    count = len(app._project_service.devices)
+    devices = S.PROGRESS_DEVICES.format(done=count, total=count)
+    texts = list(dict.fromkeys(text for _, text in app.stages))
+    shown = texts[texts.index(devices) + 1 :]
+    assert shown[:2] == [S.EXPORT_STAGE_BUNDLE, S.EXPORT_STAGE_WRITE]
+    assert app.stages.count((None, S.EXPORT_STAGE_BUNDLE)) == 1
+    assert app.stages.count((None, S.EXPORT_STAGE_WRITE)) == 1
+
+
+@pytest.mark.parametrize("mode", ["archive", "ets"])
+@pytest.mark.parametrize("step", ["EXPORT_STAGE_BUNDLE", "EXPORT_STAGE_WRITE"])
+def test_an_export_is_cancelled_while_the_file_is_written(
+    app: _App, monkeypatch: pytest.MonkeyPatch, mode: str, step: str
+) -> None:
+    """The evaluation is over then: what it gave is kept for the next export."""
+    shown = app.set_progress
+
+    def cancel_at_step(fraction: float | None, stage: str = "") -> None:
+        shown(fraction, stage)
+        if stage == getattr(S, step):
+            assert app._progress_cancel is not None
+            app._progress_cancel()
+
+    monkeypatch.setattr(app, "set_progress", cancel_at_step)
+    written = app.export(mode)
+    app.finish()
+
+    assert app.stages[-1] == (None, S.EXPORT_STAGE_CANCELLING)
+    app._flash_toast.assert_called_once_with(S.EXPORT_CANCELLED)
+    assert app.errors() == []
+    assert not written.exists()
+    assert _stored_evaluations(app) == 2
+
+
+@pytest.mark.parametrize("mode", ["archive", "ets"])
+def test_unused_product_data_is_left_out_only_when_chosen(app: _App, mode: str) -> None:
+    device = _device(app._project_service)
+    app._project_service.remove_device(device.node_id)
+    complete = app.export(mode, "complete")
+    app.finish()
+    app._export_remove_unused = True
+    reduced = app.export(mode, "reduced")
+    app.finish()
+
+    assert app.errors() == []
+    assert _product_data_size(reduced) < _product_data_size(complete)
+
+
+def _product_data_size(archive: Path) -> int:
+    with zipfile.ZipFile(archive) as files:
+        return sum(i.file_size for i in files.infolist() if i.filename[:2] == "M-")
+
+
+def test_the_certificate_is_requested_after_the_file_is_signed(app: _App) -> None:
+    dest = app.folder / "out.knxproj"
+    session = app._project_service.download_generation
+    app._do_export_knxproj(str(dest), session, lambda *_: b"certificate")
+    app.finish()
+
+    assert app.errors() == []
+    assert app.stages[-1] == (None, S.EXPORT_STAGE_CERTIFICATE)
+    with zipfile.ZipFile(dest) as files:
+        (name,) = (n for n in files.namelist() if n.endswith(".certificate"))
+        assert files.read(name) == b"certificate"
+
+
+@pytest.mark.parametrize("mode", ["archive", "ets"])
 def test_the_export_of_an_edited_project_names_the_editor_in_its_history(
     app: _App, evaluation: _Evaluation, mode: str
 ) -> None:
@@ -444,8 +516,12 @@ def test_the_open_project_does_not_lock_the_catalog_the_export_reads(
         store(*args)
 
     monkeypatch.setattr(core, "store_device_export_input_snapshots", slowly)
-    name = "collect_manufacturer_bundle" if mode == "store" else "export_knxproj"
-    read = getattr(knxproj_export, name)
+    module, name = (
+        (knxproj_export, "collect_manufacturer_bundle")
+        if mode == "store"
+        else (export_snapshot, "export_knxproj")
+    )
+    read = getattr(module, name)
 
     def read_later(*args: Any, **options: Any) -> Any:
         storing.wait(0.3)
@@ -454,7 +530,7 @@ def test_the_open_project_does_not_lock_the_catalog_the_export_reads(
         finally:
             written.set()
 
-    patch_app_global(monkeypatch, name, read_later)
+    monkeypatch.setattr(module, name, read_later)
     app.export(mode)
     app.finish()
     assert app.errors() == []
@@ -506,7 +582,7 @@ def test_the_export_calculates_the_devices_as_the_open_project_has_them(
         )
         raise ValueError("enough")
 
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     app.export()
     assert app._myknx_thread is not None
     app._myknx_thread.join(60)
