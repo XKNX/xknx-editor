@@ -499,7 +499,7 @@ def memory_services(
     application: Application, master: MasterData | None = None
 ) -> MemoryServices:
     """The memory services of a device of ``application``: extended when the application says
-    so or is a secure one; the fallback for the applications that need it; short standard ones
+    so or is secure outside mask 0012; the fallback for the applications that need it; short standard ones
     for the applications that need them and for the devices that may not take long ones (see
     :func:`long_memory_services`, with the mask's resources from ``master`` or the bundled
     table)."""
@@ -507,7 +507,11 @@ def memory_services(
     options = getattr(getattr(program, "static", None), "options", None)
     extended = bool(
         getattr(options, "supports_extended_memory_services", False)
-        or getattr(program, "is_secure_enabled", False)
+        # Secure 0012 interfaces may offer extended properties alone.
+        or (
+            getattr(program, "is_secure_enabled", False)
+            and getattr(program, "mask_version", None) != "MV-0012"
+        )
     )
     app_id = getattr(application, "id", "") or getattr(program, "id", "") or ""
     manufacturer = getattr(application, "manufacturer_id", "") or app_id[:6]
