@@ -9,6 +9,7 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
+from editor_gui.plugins.project.ui.ip_secure_section import IpSecureSection
 
 
 def _panel(device: Any, ready: list[bool], asked: list[Any]) -> ConfigurePanel:
@@ -33,7 +34,7 @@ def _panel(device: Any, ready: list[bool], asked: list[Any]) -> ConfigurePanel:
         on_unlink_com_object=unused,
         on_auto_create_gas=unused,
         get_device_info=lambda _node_id: None,
-        get_ip_secure=cast(Any, ip_secure),
+        ip_secure=IpSecureSection(ip_secure, unused, notify=unused, warn=unused),
         application_ready=lambda _d: ready[0],
     )
 
@@ -53,7 +54,6 @@ def test_ip_secure_settings_wait_for_the_application(
         "_render_device_actions",
         "_render_application_program",
         "_render_manual_button",
-        "_render_ip_config",
     ):
         monkeypatch.setattr(panel, name, lambda *_args: None)
     monkeypatch.setattr(

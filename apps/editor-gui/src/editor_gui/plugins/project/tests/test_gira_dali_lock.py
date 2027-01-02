@@ -13,7 +13,6 @@ import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import gira_dali as ui
 from xknxeditor.app import programming_dali
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
 from xknxeditor.app.plugins.base import Logger
@@ -58,7 +57,7 @@ def _run(
     )
     plugin.operations = queued_operations(plugin._api)
     queue = plugin.operations.program_queue
-    window.panel = ui.GiraDaliPanel(plugin._run_gira_dali, window.project)
+    window.run_with(plugin._run_gira_dali)
     with gira_bus(monkeypatch, connection, programmer):
         click()
         item = queue.current or queue.history[0]
@@ -142,18 +141,18 @@ def test_a_canceled_command_tells_of_the_lock(
 
 
 @pytest.mark.parametrize(
-    "button", [M.GIRA_DALI_SEARCH_NEW, M.GIRA_DALI_SEARCH_FULL, "sensors"]
+    "button",
+    [
+        M.GIRA_DALI_SEARCH_NEW,
+        M.GIRA_DALI_SEARCH_FULL,
+        M.GIRA_DALI_SEARCH_SENSORS_NEW,
+    ],
 )
 @pytest.mark.parametrize("command", ["idle", "ends"])
 def test_a_search_without_numbers_says_so(
     monkeypatch: pytest.MonkeyPatch, window: GiraWindow, button: str, command: str
 ) -> None:
     def click() -> None:
-        if button == "sensors":
-            window.panel._run_commissioning_action(
-                window.device, 0, "search_sensors_new", None
-            )
-            return
         window.frame(button)
         if button == M.GIRA_DALI_SEARCH_FULL:
             window.frame(S.DALI_CONTINUE)
@@ -161,18 +160,18 @@ def test_a_search_without_numbers_says_so(
     programmer = LockProgrammer(window.gateway, command, releases=True)
     item, _ = _run(monkeypatch, window, programmer, click)
     assert item.state is OperationState.FINISHED
-    assert (S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS in window.messages) == (
-        command == "idle"
-    )
+    told = command == "idle"
+    assert (S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS in window.messages) == told
     # The scan is there, and the text belongs to its line and to this search only.
-    state = window.panel._state(window.device)
-    assert 0 in state.scans
-    state.uncounted_search = 1
+    assert S.GIRA_DALI_NO_BUS_SCAN not in window.messages
+    for line, shown in ((1, False), (0, told)):
+        window.inputs[f"{M.DALI_CHANNEL}##gira_line"] = line
+        window.frame()
+        window.frame()
+        assert (S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS in window.messages) == shown
+    window.frame(M.DALI_SWITCH_ON)
     window.frame()
     assert S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS not in window.messages
-    state.uncounted_search = 0
-    window.panel._start(window.device, "x", "x", _nothing)
-    assert state.uncounted_search is None
 
 
 async def test_a_cancel_while_the_connection_closes_keeps_the_hint(
@@ -230,7 +229,3 @@ async def test_every_cancel_in_the_queue_tells_of_the_lock(
     error = await _failed()
     bus.set_exception(CanceledWithHint(gira_lock_hint(error)) if hinted else error)
     assert (item.state, item.message) == (OperationState.CANCELED, message)
-
-
-async def _nothing(_programmer: Any) -> None:
-    pass

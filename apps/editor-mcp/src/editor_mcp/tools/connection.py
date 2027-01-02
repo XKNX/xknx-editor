@@ -378,20 +378,32 @@ def finished(ended: QueueItem) -> QueueItem:
 
 
 def run_queued_action(
-    ctx: McpContext, node_id: int, kind: str, timeout: float, **options: Any
+    ctx: McpContext,
+    node_id: int,
+    kind: str,
+    timeout: float,
+    *,
+    check: Callable[[], object] = lambda: None,
+    **options: Any,
 ) -> QueueItem | None:
     """Run a bus operation other than a programming (``kind``: "restart", "reset", "dali",
     "siemens_dali", "siemens_dca"; ``options`` as ``PluginAPI.queue_action`` takes them) in the
     editor's operations queue, labelled as started by an MCP client, so the user sees it there
     and can cancel it. Returns the finished item (its ``result`` is the operation's), or None
     when the editor has no queue (a headless server), so the caller runs it directly. Raises
-    ToolError when it fails, is canceled, or does not end within ``timeout``."""
+    ToolError when it fails, is canceled, or does not end within ``timeout``. ``check`` may raise
+    when the project changed since the operation was prepared: nothing can change between it and
+    the queue, which checks later changes itself."""
     queue = ctx.api.queue_action
     if queue is None:
         return None
     from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
 
-    item = ctx.run_locked(lambda: queue(node_id, kind, origin=ORIGIN_MCP, **options))
+    def enqueue() -> QueueItem | None:
+        check()
+        return queue(node_id, kind, origin=ORIGIN_MCP, **options)
+
+    item = ctx.run_locked(enqueue)
     if item is None or item.ended is None:
         raise ToolError(f"no device with node_id {node_id}")
     unwind = _UNWIND_TIMEOUT if kind == "reset" else 0.0

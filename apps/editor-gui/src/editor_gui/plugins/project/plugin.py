@@ -29,6 +29,7 @@ from editor_gui.plugins.project.ui.configure import (
     ProgramRequest,
     edit_being_stored,
     leave_text_field,
+    tool_tab_label,
 )
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
@@ -43,6 +44,8 @@ from editor_gui.plugins.project.ui.group_address_import import (
     GroupAddressImportDialog,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.ip_secure_section import IpSecureSection
+from editor_gui.plugins.project.ui.ip_settings_section import IpSettingsSection
 from editor_gui.plugins.project.ui.label_settings import (
     load_label_settings,
     save_label_settings,
@@ -116,6 +119,7 @@ from xknxeditor.app.plugins.project.group_address_text import (
     group_address_allowed,
     group_address_in_use_text,
 )
+from xknxeditor.app.plugins.project.manufacturer_tool import ToolTab, tool_tabs
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import scope_label
@@ -167,9 +171,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.beg_dali import BegDaliPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
-    from editor_gui.plugins.project.ui.configure import DeviceTab
+    from editor_gui.plugins.project.ui.configure import IntegrationTab, ToolTabView
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
     from editor_gui.plugins.project.ui.griesser import GriesserPanel
     from editor_gui.plugins.project.ui.griesser_jax import GriesserJaxPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
@@ -466,14 +471,7 @@ class ProjectPlugin(ParamEdits):
                 exists=lambda ga_id: api.project.get_group_address(ga_id) is not None,
                 link=self._link_dropped,
             ),
-            render_dali=self._render_dali_tab,
-            render_gira_dali=self._render_gira_dali_tab,
-            render_siemens_dali=self._render_siemens_dali_tab,
-            render_abb_ibus=self._render_abb_ibus_tab,
-            render_carel=self._render_carel_tab,
-            render_griesser=self._render_griesser_tab,
-            render_griesser_jax=self._render_griesser_jax_tab,
-            render_beg_dali=self._render_beg_dali_tab,
+            tool_tabs=self._tool_tabs,
             integration_tabs=lambda device: (
                 self.integration_tabs(device)
                 if self.integration_tabs is not None
@@ -511,7 +509,6 @@ class ProjectPlugin(ParamEdits):
             has_certificate=lambda d: (
                 api.project.device_certificate_state(d)[0] is not None
             ),
-            get_ip_secure=api.project.ip_secure_settings,
             get_routing_blocking=lambda d: (
                 api.project.unicast_broadcast_blocking(d)
                 if api.project.security_proxy_coupler(d)
@@ -519,7 +516,12 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_current=api.project.device_bus_current_text,
             on_routing_blocking=api.project.set_unicast_broadcast_blocking,
-            on_ip_secure_change=self._change_ip_secure,
+            ip_secure=IpSecureSection(
+                api.project.ip_secure_settings,
+                self._change_ip_secure,
+                notify=api.notify,
+                warn=api.tell_refused,
+            ),
             get_additional_address_count=api.project.additional_address_count,
             on_additional_address_change=self._change_additional_address,
             on_assign_additional_addresses=self._assign_additional_addresses,
@@ -531,8 +533,9 @@ class ProjectPlugin(ParamEdits):
                 if self.suggest_tunnel_group_addresses is not None
                 else None
             ),
-            get_ip_settings=api.project.ip_settings,
-            on_ip_settings_change=api.project.set_ip_settings,
+            ip_settings=IpSettingsSection(
+                api.project.ip_settings, api.project.set_ip_settings
+            ),
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
             is_coupler=api.project.is_coupler,
@@ -645,7 +648,9 @@ class ProjectPlugin(ParamEdits):
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
         # The tabs integrations add to the device editor for a device (the Gira X1's logic); set
         # by the app.
-        self.integration_tabs: Callable[[Device], Sequence[DeviceTab]] | None = None
+        self.integration_tabs: Callable[[Device], Sequence[IntegrationTab]] | None = (
+            None
+        )
         # The group address selected last in the Buildings tree, unless one was selected in the
         # Group Addresses tree since: only its details list its group objects, as those are below
         # the other tree.
@@ -1584,6 +1589,24 @@ class ProjectPlugin(ParamEdits):
         """DESTRUCTIVE: master-reset the device (factory reset etc.) over the bus."""
         self.operations.enqueue_action(device.node_id, "reset", erase_code=erase_code)
 
+    def _tool_tabs(self, device: "Device") -> "list[ToolTabView]":
+        """The tabs of the manufacturers' tools for a device."""
+        renders = {
+            ToolTab.DALI: self._render_dali_tab,
+            ToolTab.SIEMENS_DALI: self._render_siemens_dali_tab,
+            ToolTab.ABB_IBUS: self._render_abb_ibus_tab,
+            ToolTab.CAREL: self._render_carel_tab,
+            ToolTab.GRIESSER: self._render_griesser_tab,
+            ToolTab.GRIESSER_JAX: self._render_griesser_jax_tab,
+            ToolTab.BEG_DALI: self._render_beg_dali_tab,
+            ToolTab.GIRA_DALI: self._render_gira_dali_tab,
+        }
+        # The keys are part of the tabs' ids, which have to stay the same.
+        return [
+            (tool_tab_label(tab), tab.name.lower(), renders[tab])
+            for tab in tool_tabs(device)
+        ]
+
     @functools.cached_property
     def _dali_panel(self) -> "DaliCommissioningPanel":
         from editor_gui.plugins.project.ui.dali_commissioning import (
@@ -1602,12 +1625,24 @@ class ProjectPlugin(ParamEdits):
     @functools.cached_property
     def _gira_dali_panel(self) -> "GiraDaliPanel":
         from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+        from xknxeditor.app.plugins.project.gira_dali.session import GiraDaliSessions
 
-        return GiraDaliPanel(self._run_gira_dali, self._api.project)
+        api = self._api
+        return GiraDaliPanel(
+            GiraDaliSessions(
+                self._run_gira_dali, api.project, api.connection.can_reach_bus
+            )
+        )
+
+    @functools.cached_property
+    def _gira_gateway_panel(self) -> "GiraGatewayPanel":
+        from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
+
+        return GiraGatewayPanel(self._run_gira_dali, self._api.project)
 
     def _end_gira_dali_frame(self) -> None:
-        """Stop the Gira DALI panel's blinking on devices it did not show; nothing to do before
-        the panel was first shown."""
+        """Let the lamp chosen in the Gira DALI panel blink, and stop those on devices it did not
+        show; nothing to do before the panel was first shown."""
         panel: GiraDaliPanel | None = self.__dict__.get("_gira_dali_panel")
         if panel is not None:
             panel.end_frame(connected=self._api.connection.can_reach_bus())
@@ -1718,10 +1753,15 @@ class ProjectPlugin(ParamEdits):
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:
-        """Render the Gira / Insta DALI bus scan, test/identify, project edit, and commissioning tab."""
-        self._gira_dali_panel.render(
-            device, connected=self._api.connection.can_reach_bus()
-        )
+        """Render the tab of a Gira / Insta DALI gateway, in the panel for its kind."""
+        from xknxeditor.dali.profiles import is_gira_gateway
+
+        if is_gira_gateway(device.app.id if device.app else None):
+            self._gira_gateway_panel.render(
+                device, connected=self._api.connection.can_reach_bus()
+            )
+        else:
+            self._gira_dali_panel.render(device)
 
     def _run_gira_dali(
         self,

@@ -17,7 +17,7 @@ from collections.abc import (
     Sequence,
 )
 from concurrent.futures import Future
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import Enum
@@ -70,7 +70,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.app.plugins.connection.group_security import ConnectionDataSecure
     from xknxeditor.app.plugins.keyring.service import KeyringService
-    from xknxeditor.app.plugins.project.service import RouteCoupler
+    from xknxeditor.app.plugins.project.service import ProjectService, RouteCoupler
     from xknxeditor.app.programming_led import Scan, Switch
     from xknxeditor.app.programming_siemens_dali2 import IdentificationControl
     from xknxeditor.catalog.core.hardware import FactoryData
@@ -235,6 +235,10 @@ class LocalDevice:
     address: str | None
 
 
+# How often an operation that waits for the project to be readable looks again. Not every frame,
+# as an import may take minutes.
+_PROJECT_RETRY_SECONDS = 0.1
+
 # The operations (``ConnectionService.begin_operation``) that only read a device: what a coupler
 # passes stays as it is.
 _READING_OPERATIONS = frozenset(
@@ -330,6 +334,7 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
             if op in (
                 "dali_commissioning",
                 "siemens_dali_commissioning",
+                "gira_dali_commissioning",
                 "abb_ibus",
             ):
                 if kwargs.get("writes", op == "dali_commissioning") and (
@@ -391,7 +396,9 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                         return None
                     return self.start_operation(method, args, kwargs)
 
-                return self.connect_for_operation(op, start)
+                return self.connect_for_operation(
+                    op, start, project=getattr(run_op, "project", None)
+                )
             return self.start_operation(method, args, kwargs)
 
         return cast(F, run)
@@ -1022,12 +1029,19 @@ class ConnectionService(ConnectionStateMonitor):
         )
 
     def connect_for_operation(
-        self, op: str, start: Callable[[], Future[Any] | None]
+        self,
+        op: str,
+        start: Callable[[], Future[Any] | None],
+        *,
+        project: ProjectService | None = None,
     ) -> Future[Any] | None:
         """Run ``start`` (an online operation) once a connection for it is open, see
         ``OperationConnector``; the connection closes after the last operation using it. The
         future returned ends as the operation's; it is canceled when the user canceled the
-        selection of a connection. Without a connector the operation is refused (None)."""
+        selection of a connection. Without a connector the operation is refused (None).
+
+        ``project``: what ``start`` checks the operation against. While another thread holds it,
+        such as an import, its devices cannot be read and would look changed, so ``start`` waits."""
         connector = self.operation_connector
         if connector is None:
             self.not_connected(op)
@@ -1075,12 +1089,25 @@ class ConnectionService(ConnectionStateMonitor):
                 self.not_connected(op)
                 result.set_exception(error)
                 return
+            operation: Future[Any] | None = None
             try:
-                with refusals_shown(shown):
-                    operation = start()
+                with (
+                    project.reading() if project is not None else nullcontext(True)
+                ) as readable:
+                    if readable:
+                        with refusals_shown(shown):
+                            operation = start()
             except BaseException as exc:
                 release()
                 result.set_exception(exc)
+                return
+            if not readable:
+                again = threading.Timer(
+                    _PROJECT_RETRY_SECONDS,
+                    lambda: connector.submit(lambda: run(opening)),
+                )
+                again.daemon = True
+                again.start()
                 return
             if operation is None:
                 release()
@@ -3684,6 +3711,9 @@ class ConnectionService(ConnectionStateMonitor):
 
         if self.local_device_refused("gira_dali", device.individual_address):
             return None
+        validate = getattr(op, "validate_device", None)
+        if validate is not None:
+            validate(device)
         if not self.begin_operation("gira_dali", device.individual_address):
             self._refuse_busy(device=device.name)
             return None

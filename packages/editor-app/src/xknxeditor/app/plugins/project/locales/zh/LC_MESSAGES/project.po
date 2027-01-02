@@ -7282,3 +7282,6 @@ msgstr "未写入组：网关中项目的这些镇流器使用了其他短地址
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "未写入组：网关不认识项目中的这些镇流器：{addresses}。请扫描总线并同步到项目，然后检查组、名称和单个设备。"
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "网关现在可能有不同的组。同步到项目之前请先扫描总线。"

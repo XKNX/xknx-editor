@@ -1,15 +1,13 @@
-"""Tests for Gira DALI project parameter codec/sync, UI panel, and ConfigurePanel wiring."""
+"""Tests for Gira DALI project parameter codec/sync and ConfigurePanel wiring."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_dali_support import (
     _configured_device,
     _fake_gira_device,
@@ -17,12 +15,6 @@ from editor_gui.plugins.project.tests.gira_dali_support import (
 )
 from editor_gui.plugins.project.ui import configure as configure_module
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
-from editor_gui.plugins.project.ui.gira_dali import (
-    GiraDaliPanel,
-    _confirm_message,
-    _live_status_text,
-    _merged_ecgs,
-)
 from editor_gui.widgets.parameter_jump import ParameterJump
 from xknxeditor.app.gira_dali import (
     build_line_edits,
@@ -43,14 +35,11 @@ from xknxeditor.app.gira_dali import (
     save_ecg_name,
     sync_bus_to_project,
 )
-from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.tests.gira_dali_support import (
     _gateway_app,
-    _PanelFakeProgrammer,
 )
 from xknxeditor.dali.gira import (
     GiraDaliBusLine,
-    GiraEvgLiveState,
     encode_ibn_b64,
 )
 from xknxeditor.dali.gira_codecs import (
@@ -203,143 +192,6 @@ def test_offline_project_edits_persist_atomically() -> None:
     assert removed.ecgs == ()
 
 
-def test_gira_dali_panel_lifecycle() -> None:
-    device, values = _fake_gira_device()
-    project_svc, _recorded = _project_svc(device, values)
-    runs: list[tuple[Any, Any, str, Callable[[], None], bool]] = []
-
-    def runner(
-        dev: Any, op: Any, text: str, ended: Callable[[], None], writes: bool
-    ) -> None:
-        runs.append((dev, op, text, ended, writes))
-
-    panel = GiraDaliPanel(runner, cast(Any, project_svc))
-    panel._scan_bus(device, 0)
-    assert len(runs) == 1
-    assert runs[0][2] == M.SIEMENS_DALI_SCAN_BUS
-    assert runs[0][4] is False
-    assert panel._state(device).busy == M.SIEMENS_DALI_SCAN_BUS
-    runs[0][3]()  # ended callback clears busy state
-    assert panel._state(device).busy == ""
-
-    # Changing device.individual_address creates a fresh UI state entry (drops cached scan)
-    panel._state(device).scans[0] = GiraDaliBusLine(
-        line=0,
-        object_index=11,
-        commissioning=GiraCommissioningState(0, 0, 0, 0, b"\x00\x00\x00\x00"),
-        project_id=GiraProjectId(bytes(6)),
-        long_addresses_raw=b"",
-        groups_raw=b"",
-        device_types_raw=b"",
-        device_subinfo_raw=b"",
-    )
-    assert 0 in panel._state(device).scans
-    device.individual_address = "1.1.31"
-    assert panel._state(device).scans == {}
-
-    err_label, err_tone = _live_status_text(
-        GiraEvgLiveState(
-            line=0,
-            short_address=0,
-            status_flags=0,
-            state_complete=True,
-            state_error=True,
-        )
-    )
-    assert (err_label, err_tone) == (M.LOAD_STATE_ERROR, "error")
-
-
-async def test_gira_dali_panel_test_edit_and_commissioning() -> None:
-    device, values = _fake_gira_device()
-    project_svc, _recorded = _project_svc(device, values)
-    programmer = _PanelFakeProgrammer()
-    executed: list[tuple[str, bool]] = []
-
-    def runner(
-        dev: Any, op: Any, text: str, ended: Callable[[], None], writes: bool
-    ) -> None:
-        executed.append((text, writes))
-        panel._pending_ops.append((op, ended))
-
-    panel: Any = GiraDaliPanel(runner, cast(Any, project_svc))
-    panel._pending_ops = []
-
-    # Read colour temp (writes=False) and set colour temp (writes=True)
-    panel._read_colour_temp(device, 0, 0)
-    op, ended = panel._pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert panel._state(device).colour_temps[(0, 0)].kelvin == 4000
-
-    panel._read_colour(device, 0, 0)
-    op, ended = panel._pending_ops.pop()
-    await op(programmer)
-    ended()
-    col = panel._state(device).colours[(0, 0)]
-    assert (col.red, col.green, col.blue, col.white) == (10, 20, 30, 40)
-
-    panel._set_colour_temp(device, 0, 0, 3500, 200)
-    op, ended = panel._pending_ops.pop()
-    await op(programmer)
-    ended()
-
-    panel._set_colour(device, 0, 0, (1, 2, 3, 4), 254)
-    op, ended = panel._pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert [w for _t, w in executed] == [False, False, True, True]
-
-    # Offline editing helpers & error handling
-    proj = read_project_line(device, 0)
-    assert proj is not None
-    panel._apply_ecg_groups(device, proj, 0, "invalid")
-    assert panel._state(device).error != ""
-    panel._apply_ecg_groups(device, proj, 0, "1, 4")
-    assert "multiple" in panel._state(device).error
-    panel._state(device).allow_multi_groups = True
-    panel._apply_ecg_groups(device, proj, 0, "1, 4")
-    assert panel._state(device).error == ""
-    assert read_project_line(device, 0).ecgs[0].groups == (1, 4)  # type: ignore[union-attr]
-
-    proj2 = read_project_line(device, 0)
-    assert proj2 is not None
-    panel._move_or_swap_project_ecg(device, proj2, 0, 3)
-    assert panel._state(device).selected_sa == 3
-    proj3 = read_project_line(device, 0)
-    assert proj3 is not None
-    panel._remove_project_ecg(device, proj3, 3)
-    assert read_project_line(device, 0).ecgs == ()  # type: ignore[union-attr]
-
-    # Commissioning actions (all writes=True)
-    for action in (
-        "search_new",
-        "search_full",
-        "program_groups",
-        "program_short_addresses",
-        "delete_groups",
-        "reset_evgs",
-        "search_sensors_new",
-        "search_sensors_full",
-        "reset_sensors",
-    ):
-        if action in (
-            "search_full",
-            "program_groups",
-            "program_short_addresses",
-            "delete_groups",
-            "reset_evgs",
-            "search_sensors_full",
-            "reset_sensors",
-        ):
-            assert _confirm_message(action)
-        panel._run_commissioning_action(device, 0, action, proj2)
-        op, ended = panel._pending_ops.pop()
-        await op(programmer)
-        ended()
-        assert panel._state(device).scans[0].line == 0
-        assert executed[-1][1] is True
-
-
 def _shown_tabs(
     monkeypatch: pytest.MonkeyPatch, device: Any, opened: str, **renders: Any
 ) -> list[str]:
@@ -367,33 +219,13 @@ def _shown_tabs(
         _object_jump=None,
         _parameter_jump=ParameterJump(),
         _ui_derived_tables=lambda _ui: (0, []),
-        _render_dali=None,
-        _render_siemens_dali=None,
-        _render_abb_ibus=None,
-        _render_carel=None,
-        _render_griesser=None,
-        _render_griesser_jax=None,
-        _render_beg_dali=None,
-        _render_gira_dali=None,
         _render_plugin_params=None,
-        _integration_tabs=lambda _device: (),
+        _tool_tabs=lambda _device: (),
     )
     for name, render in renders.items():
         setattr(panel, name, render)
     ConfigurePanel.render(cast(Any, panel))
     return tabs
-
-
-def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    rendered: list[Any] = []
-    device, _ = _fake_gira_device("M-0008_A-C031-21-ABCD")
-    tabs = _shown_tabs(
-        monkeypatch, device, "editor_tab_gira_dali", _render_gira_dali=rendered.append
-    )
-    assert rendered == [device]
-    assert any("editor_tab_gira_dali" in t for t in tabs)
 
 
 def test_configure_panel_shows_the_tabs_of_integrations(
@@ -528,22 +360,6 @@ def test_gira_dali_ecg_sensor_and_group_names() -> None:
     assert values["R_EVG_0"] == "Electronic ballast"
     assert len(recorded) == 2
 
-    # GiraDaliPanel _apply_ecg_name and _move_or_swap_project_ecg via ProjectService
-    panel = GiraDaliPanel(lambda *_a: None, cast(Any, project_svc))
-    panel._apply_ecg_name(device, 0, 5, "Bad West")
-    assert values["R_EVG_5"] == "Bad West"
-    assert panel._state(device).error == ""
-
-    panel._apply_ecg_name(device, 0, 5, "y" * 50)
-    assert "maximum length" in panel._state(device).error
-
-    proj_now = read_project_line(device, 0)
-    assert proj_now is not None
-    panel._move_or_swap_project_ecg(device, proj_now, 5, 0)
-    assert values["R_EVG_0"] == "Bad West"
-    assert panel._state(device).selected_sa == 0
-    assert panel._state(device).error == ""
-
 
 def test_line_config_validation_sensor_rename_and_single_device_assign() -> None:
     from xknxeditor.app.gira_dali import (
@@ -663,219 +479,6 @@ def test_line_config_validation_sensor_rename_and_single_device_assign() -> None
         )
     assert values["R_SA_1"] == "1"
     assert len(recorded) == 3
-
-
-async def test_gira_dali_panel_auto_blink_channel_tests_and_auto_sync() -> None:
-    from editor_gui.plugins.project.ui.gira_dali import live_status_details
-    from xknxeditor.app.gira_dali import (
-        GiraConfiguredGroup,
-        GiraGroupScope,
-    )
-    from xknxeditor.dali.gira import (
-        GiraChannelState,
-        GiraChannelType,
-        GiraColourType,
-    )
-    from xknxeditor.dali.gira_model import GiraEvgStatusFlag
-
-    device, values = _fake_gira_device()
-    # Add ECG 1 (LED, no TW) and configure Group 2 as Tunable White on device.
-    values["R_0_2"] = encode_ibn_b64(
-        encode_long_addresses([0x0BB930, 0x0BB931] + [UNASSIGNED_LONG_ADDRESS] * 62)
-    )
-    values["R_0_4"] = encode_ibn_b64(encode_device_types_table([[8], [6]] + [[]] * 62))
-    values["R_0_5"] = encode_ibn_b64(encode_device_types_table([[2], [0]] + [[]] * 62))
-    idx = device.dynamic_ui.indexer
-    idx.parameter_refs["MD-1_P-9_R-11"] = SimpleNamespace(ref_id="P_GRP_NAME", tag=None)
-    idx.parameters["P_GRP_NAME"] = SimpleNamespace(name="_K_A_Bezeichnung")
-    idx.ref_owner["MD-1_P-9_R-11"] = "MD-1"
-    idx.parameter_refs["MD-1_P-277_R-429"] = SimpleNamespace(
-        ref_id="P_GRP_TYPE", tag="90002"
-    )
-    idx.parameters["P_GRP_TYPE"] = SimpleNamespace(name="_K_A_Gruppentyp")
-    idx.ref_owner["MD-1_P-277_R-429"] = "MD-1"
-    values["MD-1_M-4_MI-2_P-9_R-11"] = "TW Group"
-    values["MD-1_M-4_MI-2_P-277_R-429"] = "1"  # TW
-    device.app = SimpleNamespace(
-        id="M-0008_A-C030-22-8D1A-O000A",
-        program=SimpleNamespace(
-            module_defs=SimpleNamespace(
-                module_def=[
-                    SimpleNamespace(id="MD-1", name="ModuleDef_S1_GruppeGer\u00e4t")
-                ]
-            )
-        ),
-    )
-    device.dynamic_ui.get_module_instances = lambda: [("MD-1_M-4_MI-2", "MD-1")]
-    device.dynamic_ui.get_module_instance_arguments = lambda: {
-        "MD-1_M-4_MI-2": [("MD-1_A-3", "2"), ("MD-1_A-7", "0")],
-    }
-
-    project_svc, recorded = _project_svc(device, values)
-    programmer = _PanelFakeProgrammer()
-    pending_ops: list[tuple[Any, Callable[[], None], bool]] = []
-
-    def runner(
-        _dev: Any, op: Any, _text: str, ended: Callable[[], None], writes: bool
-    ) -> None:
-        pending_ops.append((op, ended, writes))
-
-    panel = GiraDaliPanel(runner, cast(Any, project_svc))
-
-    # Full 8-bit status details
-    full_live = GiraEvgLiveState(
-        line=0,
-        short_address=0,
-        status_flags=(
-            GiraEvgStatusFlag.LAMP_ON
-            | GiraEvgStatusFlag.LIMIT_ERROR
-            | GiraEvgStatusFlag.FADE_RUNNING
-            | GiraEvgStatusFlag.RESET_STATE
-            | GiraEvgStatusFlag.POWER_CYCLE_SEEN
-        ),
-        state_complete=True,
-        state_error=False,
-        brightness=120,
-    )
-    details = live_status_details(full_live)
-    for token in (
-        S.GIRA_DALI_LAMP_ON,
-        S.GIRA_DALI_FLAG_LIMIT_ERROR,
-        S.GIRA_DALI_FLAG_FADE_RUNNING,
-        S.GIRA_DALI_FLAG_RESET_STATE,
-        S.GIRA_DALI_FLAG_POWER_CYCLE,
-    ):
-        assert token in details
-
-    assert _confirm_message("search_new") == S.GIRA_DALI_CONFIRM_SEARCH_NEW
-
-    # Auto-blink lifecycle: enable -> switch SA -> disable -> disconnect
-    state = panel._state(device)
-    state.auto_blink = True
-    state.selected_sa = 0
-    panel._sync_auto_blink(device, state, 0, can_bus=True, busy=False)
-    assert len(pending_ops) == 1
-    op, ended, writes = pending_ops.pop()
-    assert writes is True
-    await op(programmer)
-    ended()
-    assert state.blinking_sa == (0, 0)
-    assert len(programmer.funcs) == 1  # start SA 0
-
-    state.selected_sa = 2
-    panel._sync_auto_blink(device, state, 0, can_bus=True, busy=False)
-    op, ended, _w = pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert state.blinking_sa == (0, 2)
-    assert len(programmer.funcs) == 3  # stop SA 0 + start SA 2
-
-    state.auto_blink = False
-    panel._sync_auto_blink(device, state, 0, can_bus=True, busy=False)
-    op, ended, _w = pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert state.blinking_sa is None
-    assert len(programmer.funcs) == 4  # stop SA 2
-
-    # Disconnecting clears blinking_sa without issuing a bus op
-    state.blinking_sa = (0, 2)
-    panel._sync_auto_blink(device, state, 0, can_bus=False, busy=False)
-    assert state.blinking_sa is None
-    assert not pending_ops
-
-    # Validated group assignment via panel helper
-    proj = read_project_line(device, 0)
-    assert proj is not None
-    ecg_tw = proj.ecg_by_short_address(0)
-    ecg_led = proj.ecg_by_short_address(1)
-    assert ecg_tw is not None and ecg_led is not None
-    panel._assign_ecg_to_group(
-        device,
-        proj,
-        ecg_led,
-        GiraConfiguredGroup(2, "TW Group", GiraGroupScope.TW),
-        allow_multiple_groups=True,
-    )
-    assert "TW" in state.error
-    assert not recorded
-
-    panel._assign_ecg_to_group(
-        device,
-        proj,
-        ecg_tw,
-        GiraConfiguredGroup(2, "TW Group", GiraGroupScope.TW),
-        allow_multiple_groups=True,
-    )
-    assert state.error == ""
-    assert len(recorded) == 1
-    assert state.needs_download is True
-
-    # Commissioning program_groups queues pending_auto_sync, flushed on GUI thread
-    proj_after = read_project_line(device, 0)
-    assert proj_after is not None
-    panel._run_commissioning_action(device, 0, "program_groups", proj_after)
-    op, ended, _w = pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert state.pending_auto_sync is not None
-    prev_edits = len(recorded)
-    panel._flush_pending_auto_sync(device, state)
-    assert state.pending_auto_sync is None
-    assert len(recorded) == prev_edits + 1
-
-    # RGB mode read/set colour
-    panel._read_colour(device, 0, 0, colour_type=GiraColourType.RGB)
-    op, ended, _w = pending_ops.pop()
-    await op(programmer)
-    ended()
-    panel._set_colour(
-        device, 0, 0, (10, 20, 30, 99), 200, colour_type=GiraColourType.RGB
-    )
-    op, ended, _w = pending_ops.pop()
-    await op(programmer)
-    ended()
-    assert programmer.funcs[-1][2] == GiraColourType.RGB
-    assert programmer.funcs[-1][6] == 0  # white forced to 0 for RGB
-
-    # Channel brightness/CT/colour readbacks merge into channel_states
-    panel._merge_channel_state(
-        state,
-        0,
-        GiraChannelType.GROUP,
-        1,
-        GiraChannelState(
-            line=0,
-            channel_type=GiraChannelType.GROUP,
-            channel_no=1,
-            brightness=150,
-            kelvin=None,
-            colour=None,
-            colour_type=None,
-            complete=True,
-            error=False,
-        ),
-    )
-    panel._merge_channel_state(
-        state,
-        0,
-        GiraChannelType.GROUP,
-        1,
-        GiraChannelState(
-            line=0,
-            channel_type=GiraChannelType.GROUP,
-            channel_no=1,
-            brightness=None,
-            kelvin=3500,
-            colour=None,
-            colour_type=None,
-            complete=True,
-            error=False,
-        ),
-    )
-    merged = state.channel_states[(0, GiraChannelType.GROUP, 1)]
-    assert merged.brightness == 150
-    assert merged.kelvin == 3500
 
 
 def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
@@ -1025,113 +628,6 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
     assert len(recorded) == 3
     assert values["R_SA_1"] == "2"
     assert values["R_SA_2"] == "6"
-
-
-async def test_merged_ecgs_meta_cache_and_end_frame(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from editor_gui.plugins.project.ui import gira_dali as ui_mod
-    from xknxeditor.dali.gira import GiraDaliEcg, GiraDaliProjectLine
-
-    # _merged_ecgs keeps project_line authoritative over stale bus_scan while keeping bus-only ECGs
-    bus_line = GiraDaliBusLine(
-        line=0,
-        object_index=11,
-        commissioning=GiraCommissioningState(0, 0, 0, 0, b"\x00\x00\x00\x00"),
-        project_id=GiraProjectId(bytes(6)),
-        long_addresses_raw=encode_long_addresses(
-            [0x0BB930, 0x0BB931] + [UNASSIGNED_LONG_ADDRESS] * 62
-        ),
-        groups_raw=encode_group_assignments({1: (0,), 2: (1,)}),
-        device_types_raw=encode_device_types_table([[8], [6]] + [[]] * 62),
-        device_subinfo_raw=encode_device_types_table([[2], [0]] + [[]] * 62),
-        ecgs=(
-            GiraDaliEcg(0, 0x0BB930, (8,), (2,), (1,)),
-            GiraDaliEcg(1, 0x0BB931, (6,), (0,), (2,)),
-        ),
-    )
-    proj_line = GiraDaliProjectLine(
-        line=0,
-        project_id=GiraProjectId(bytes(6)),
-        long_addresses_raw=encode_long_addresses(
-            [0x0BB930] + [UNASSIGNED_LONG_ADDRESS] * 63
-        ),
-        groups_raw=encode_group_assignments({3: (0,)}),
-        device_types_raw=encode_device_types_table([[8]] + [[]] * 63),
-        device_subinfo_raw=encode_device_types_table([[2]] + [[]] * 63),
-        ecgs=(GiraDaliEcg(0, 0x0BB930, (8,), (2,), (3,)),),
-    )
-    merged = _merged_ecgs(bus_line, proj_line)
-    assert [(e.short_address, e.groups) for e in merged] == [(0, (3,)), (1, (2,))]
-
-    # Per-revision _load_line_meta caching
-    device, values = _fake_gira_device(line=0)
-    project_svc, _recorded = _project_svc(device, values)
-    read_calls = [0]
-    orig_read_project_line = ui_mod.read_project_line
-
-    def counting_read(dev: Any, line: int = 0) -> Any:
-        read_calls[0] += 1
-        return orig_read_project_line(dev, line)
-
-    monkeypatch.setattr(ui_mod, "read_project_line", counting_read)
-
-    pending_ops: list[tuple[Any, Callable[[], None], bool]] = []
-
-    def runner(
-        _dev: Any, op: Any, _text: str, ended: Callable[[], None], writes: bool
-    ) -> None:
-        pending_ops.append((op, ended, writes))
-
-    panel = GiraDaliPanel(runner, cast(Any, project_svc))
-    state = panel._state(device)
-    m1 = panel._load_line_meta(device, state, 0)
-    m2 = panel._load_line_meta(device, state, 0)
-    assert m1 is m2
-    assert read_calls[0] == 1
-
-    project_svc.revision = 2
-    m3 = panel._load_line_meta(device, state, 0)
-    assert m3 is not m1
-    assert read_calls[0] == 2
-
-    # end_frame stops auto-blink & auto-identify when tab did not render, and defers when busy
-    programmer = _PanelFakeProgrammer()
-    key = panel._key(device)
-    state.auto_blink = True
-    state.blinking_sa = (0, 0)
-    state.auto_identify_sensor = True
-    state.identifying_sensor_sa = (0, 2)
-
-    # Tab rendered this frame -> keep blinking/identifying
-    panel._rendered_keys.add(key)
-    panel.end_frame(connected=True)
-    assert not pending_ops
-    assert state.blinking_sa == (0, 0)
-    assert state.identifying_sensor_sa == (0, 2)
-
-    # Next frame: not rendered, but busy -> clears auto_* flags and defers stop op
-    state.busy = "Working"
-    panel.end_frame(connected=True)
-    assert not pending_ops
-    assert state.auto_blink is False
-    assert state.auto_identify_sensor is False
-    assert state.blinking_sa == (0, 0)
-    assert state.identifying_sensor_sa == (0, 2)
-
-    # Next frame: idle and not rendered -> stops both blink & sensor identify in one op
-    state.busy = ""
-    panel.end_frame(connected=True)
-    assert len(pending_ops) == 1
-    assert state.blinking_sa is None
-    assert state.identifying_sensor_sa is None
-    op, ended, writes = pending_ops.pop()
-    assert writes is True
-    await op(programmer)
-    ended()
-    assert len(programmer.funcs) == 2
-    assert programmer.funcs[0][0] == 2  # blink stop
-    assert programmer.funcs[1][0] == 80  # sensor identify stop
 
 
 def test_real_project_service_persistence_and_undo(tmp_path: Path) -> None:

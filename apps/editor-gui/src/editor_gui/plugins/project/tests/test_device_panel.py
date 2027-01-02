@@ -5,13 +5,14 @@ in them is in the project as one undo step, and what the project refuses is told
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
+from editor_gui.widgets.icon_button import ICON_COPY
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
     IpSecureSettings,
@@ -133,12 +134,38 @@ def interface(window: ParameterWindow, monkeypatch: pytest.MonkeyPatch) -> int:
     )
     monkeypatch.setattr(catalog, "hardware_is_ip_enabled", lambda _id: True)
     window.project.set_project_password("Project-1")
+    node_id = _add_interface(window, app)
+    window.select(node_id)
+    return node_id
+
+
+def _add_interface(window: ParameterWindow, app: ApplicationProgram) -> int:
     node_id = window.project.add_device(
         f"{_HW}_P-1", _program(_OLD).id, "Interface", app
     )
     assert node_id is not None
-    window.select(node_id)
     return node_id
+
+
+def _another_device(window: ParameterWindow, shown: int) -> None:
+    """Show another interface."""
+    app = window.device(shown).app
+    assert app is not None
+    window.select(_add_interface(window, app))
+
+
+def _project_opened_again(window: ParameterWindow, shown: int) -> None:
+    path = window.project.path
+    assert path is not None
+    window.project.open(path, "Project-1")
+    window.select(shown)
+
+
+_LEFT = pytest.mark.parametrize(
+    "leave",
+    [_another_device, _project_opened_again],
+    ids=["another device", "project opened again"],
+)
 
 
 def _settings(window: ParameterWindow, node_id: int) -> IpSecureSettings:
@@ -205,6 +232,44 @@ def test_a_refused_ip_secure_setting_is_told(
     assert window.steps == steps
 
 
+@_LEFT
+def test_shown_ip_secure_passwords_are_hidden_again(
+    window: ParameterWindow,
+    interface: int,
+    monkeypatch: pytest.MonkeyPatch,
+    leave: Callable[[ParameterWindow, int], None],
+) -> None:
+    hidden: dict[str, bool] = {}
+    draw = imgui.input_text
+
+    def noted(label: str, value: str, flags: int = 0) -> tuple[bool, str]:
+        hidden[label] = bool(flags & imgui.InputTextFlags_.password)
+        return draw(label, value, flags)
+
+    monkeypatch.setattr(imgui, "input_text", noted)
+    _open_ip_secure(window, interface)
+    field = "##ip_secure_commissioning_password"
+    assert hidden[field]
+    window.click(S.CONFIGURE_IP_SECURE_SHOW, x=0.02)
+    assert not hidden[field]
+    leave(window, interface)
+    device = window.project.selected_device
+    assert device is not None
+    window.project.set_secure_commissioning(device, True)
+    hidden.clear()
+    window.frames(3)
+    assert hidden[field]
+
+
+def test_an_ip_secure_password_is_copied(
+    window: ParameterWindow, interface: int
+) -> None:
+    settings = _open_ip_secure(window, interface)
+    window.click(f"{ICON_COPY}##copy_ip_secure_commissioning_password")
+    assert imgui.get_clipboard_text() == settings.commissioning_password != ""
+    assert window.notified == [S.CONFIGURE_COPIED]
+
+
 def test_additional_addresses_are_edited(
     window: ParameterWindow, interface: int
 ) -> None:
@@ -256,6 +321,24 @@ def test_ip_settings_are_edited(window: ParameterWindow, interface: int) -> None
     settings = window.project.ip_settings(interface)
     assert settings is not None
     assert settings.assign == "Auto"
+
+
+@_LEFT
+def test_a_refused_ip_address_goes_with_the_device_it_was_typed_for(
+    window: ParameterWindow,
+    interface: int,
+    leave: Callable[[ParameterWindow, int], None],
+) -> None:
+    window.click(M.CONFIGURE_IP_CONFIG, x=0.1)
+    window.click(S.CONFIGURE_IP_STATIC, x=0.02)
+    window.enter("##ip_subnet_mask", "lamp")
+    assert M.CONFIGURE_IP_INVALID in window.texts
+    leave(window, interface)
+    assert M.CONFIGURE_IP_CONFIG in window.rects
+    assert M.CONFIGURE_IP_INVALID not in window.texts
+    window.select(interface)
+    assert "##ip_subnet_mask" in window.rects
+    assert M.CONFIGURE_IP_INVALID not in window.texts
 
 
 # --- Actions and details -----------------------------------------------------------------------

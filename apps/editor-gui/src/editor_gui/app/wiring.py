@@ -97,7 +97,7 @@ from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 if TYPE_CHECKING:
     from editor_gui.classic import KnxGuiApp
     from editor_gui.integration_plugin import IntegrationPlugin
-    from editor_gui.plugins.project.ui.configure import DeviceTab
+    from editor_gui.plugins.project.ui.configure import IntegrationTab
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
@@ -724,7 +724,7 @@ class WiringMixin(Declared):
         for integration in self._integrations:
             integration.render_group_address(raw)
 
-    def _integration_tabs(self, device: "Device") -> list["DeviceTab"]:
+    def _integration_tabs(self, device: "Device") -> list["IntegrationTab"]:
         return [
             (label, integration)
             for integration in self._integrations

@@ -7405,3 +7405,6 @@ msgstr "Grupet nuk u shkruan: porta i ka këta ECG të projektit në adresa të 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupet nuk u shkruan: porta nuk i njeh këta ECG të projektit: {addresses}. Skanoni busin dhe sinkronizojeni me projektin, pastaj kontrolloni grupet, emrat dhe pajisjet e vetme."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Porta mund të ketë tani grupe të tjera. Skanoni busin para se ta sinkronizoni me projektin."

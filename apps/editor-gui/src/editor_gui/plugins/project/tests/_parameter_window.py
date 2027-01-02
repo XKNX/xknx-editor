@@ -12,7 +12,11 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.ui import configure
+from editor_gui.plugins.project.ui import (
+    configure,
+    ip_secure_section,
+    ip_settings_section,
+)
 from editor_gui.widgets import module_table, parameter_widgets
 from editor_gui.widgets.tests._tree_input import LEFT, RIGHT, input_context
 from xknxeditor.app.device import Device
@@ -385,8 +389,13 @@ def open_window(
     monkeypatch.setattr(
         module_table, "collapsing_header", noted(module_table.collapsing_header)
     )
-    for name in ("begin_combo", "checkbox", "collapsing_header", "radio_button"):
-        monkeypatch.setattr(configure, name, noted(getattr(configure, name)))
+    for module, *names in (
+        (configure, "begin_combo", "checkbox", "collapsing_header"),
+        (ip_secure_section, "checkbox", "collapsing_header"),
+        (ip_settings_section, "radio_button", "collapsing_header"),
+    ):
+        for name in names:
+            monkeypatch.setattr(module, name, noted(getattr(module, name)))
     # What the pages of a test before are kept as, by the same device ids.
     for name in ("_selected_pages", "_page_cache", "_display_width_cache"):
         monkeypatch.setattr(parameter_widgets, name, {})

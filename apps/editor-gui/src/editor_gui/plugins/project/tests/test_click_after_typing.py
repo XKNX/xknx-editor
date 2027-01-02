@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.ui import configure
+from editor_gui.plugins.project.ui import configure, ip_secure_section
 from xknxeditor.app import device as device_module
 from xknxeditor.app.plugins.project import device_loading
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
@@ -103,13 +103,14 @@ def test_a_click_in_the_tree_stores_what_was_typed_in_the_device_panel(
         window.project.set_resident_devices(1)
         panel = window.panel
         edits: list[tuple[object, ...]] = []
-        panel._get_ip_secure = lambda _d: IpSecureSettings("auth", "comm", False, [])
-        panel._on_ip_secure_change = lambda d, *edit: edits.append((d.node_id, *edit))
+        panel._ip_secure._get = lambda _d: IpSecureSettings("auth", "comm", False, [])
+        panel._ip_secure._change = lambda d, *edit: edits.append((d.node_id, *edit))
         panel._get_additional_address_count = lambda _d: 2
         panel._on_additional_address_change = lambda d, *edit: edits.append(
             (d.node_id, *edit)
         )
-        monkeypatch.setattr(configure, "collapsing_header", lambda *_a, **_k: True)
+        for module in (configure, ip_secure_section):
+            monkeypatch.setattr(module, "collapsing_header", lambda *_a, **_k: True)
         window.draw = panel.render_device
         window.select(a)
         window.frames(3)

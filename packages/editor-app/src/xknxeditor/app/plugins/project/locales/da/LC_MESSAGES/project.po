@@ -7399,3 +7399,6 @@ msgstr "Grupper ikke skrevet: gatewayen har disse forkoblinger fra projektet på
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupper ikke skrevet: gatewayen kender ikke disse forkoblinger fra projektet: {addresses}. Scan bussen, og synkroniser den til projektet, og kontrollér derefter grupper, navne og enkeltenheder."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Gatewayen har måske andre grupper nu. Scan bussen, før du synkroniserer den til projektet."

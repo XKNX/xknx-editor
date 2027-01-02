@@ -7399,3 +7399,6 @@ msgstr "Grupper skrevs inte: gatewayen har dessa driftdon i projektet på andra 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupper skrevs inte: gatewayen känner inte till dessa driftdon i projektet: {addresses}. Skanna bussen och synkronisera den till projektet, kontrollera sedan grupper, namn och enskilda enheter."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Gatewayen kan ha andra grupper nu. Skanna bussen innan du synkroniserar den till projektet."

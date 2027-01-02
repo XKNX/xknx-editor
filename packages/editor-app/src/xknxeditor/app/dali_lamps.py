@@ -22,6 +22,9 @@ class LampNumbers:
         self._count = itertools.count(1)
         self._versions: dict[tuple[int, int], int] = {}
         self._own_types: dict[tuple[int, int], frozenset[int]] = {}
+        # By gateway and line, None for all its lines.
+        self._tables: dict[tuple[int, int | None], int] = {}
+        self._downloads: dict[int, int] = {}
 
     def version(self, node_id: int, line: int) -> int:
         return self._versions.get((node_id, line), 0)
@@ -30,6 +33,27 @@ class LampNumbers:
         """The lamps of the line may have other numbers from now on. Returns the new version."""
         version = self._versions[node_id, line] = next(self._count)
         return version
+
+    def tables_version(self, node_id: int, line: int) -> int:
+        """What a scan tells about the groups in the gateway is good as long as this is what it
+        was when the scan began."""
+        return max(
+            self._tables.get((node_id, line), 0), self._tables.get((node_id, None), 0)
+        )
+
+    def tables_written(self, node_id: int, line: int | None = None) -> int:
+        """The gateway may have other groups on the line, or on all its lines, from now on. The
+        lamps keep their numbers, so groups can still be programmed. Returns the new version."""
+        version = self._tables[node_id, line] = next(self._count)
+        return version
+
+    def downloads(self, node_id: int) -> int:
+        """Another number after each download of the parameters."""
+        return self._downloads.get(node_id, 0)
+
+    def downloaded(self, node_id: int) -> None:
+        """The parameters were loaded: the gateway has the tables of the project now."""
+        self._downloads[node_id] = self.tables_written(node_id)
 
     def own_types(self, node_id: int, line: int) -> frozenset[int]:
         """The long addresses of the lamps for which the project's types count, not those a
@@ -51,6 +75,18 @@ class LampNumbers:
 
         async def run(programmer: P) -> T:
             self.changed(node_id, line)
+            return await op(programmer)
+
+        return run
+
+    def writing_tables[P, T](
+        self, node_id: int, line: int, op: Callable[[P], Awaitable[T]]
+    ) -> Callable[[P], Coroutine[Any, Any, T]]:
+        """``op``, which writes the groups in the gateway, see :meth:`tables_written`. They may
+        be written also when ``op`` fails; one that never starts changes nothing."""
+
+        async def run(programmer: P) -> T:
+            self.tables_written(node_id, line)
             return await op(programmer)
 
         return run
