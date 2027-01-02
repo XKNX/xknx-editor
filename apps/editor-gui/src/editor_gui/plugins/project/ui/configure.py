@@ -818,7 +818,8 @@ class ConfigurePanel:
         later. When that happens by changing the selection, the device shown so far stays shown
         until then, with those edited together with it (see _joint_devices), so the edit is
         stored for them and not dropped or given to others. A field that kept the focus (an MCP
-        client changes the selection) loses it here."""
+        client changes the selection) loses it here; a slider that is still dragged has no value to
+        store yet."""
         devices = self._get_devices()
         if not devices:
             return None
@@ -839,8 +840,12 @@ class ConfigurePanel:
             # The current object of that device: storing the edit may have rebuilt it.
             current = next((d for d in devices if d.node_id == shown.node_id), None)
             if self._field_in_use():
-                if current is None:
-                    drop_active_edit()  # its device was deleted
+                typing = imgui.internal.get_input_text_state(
+                    current_context().active_id
+                )
+                # The bindings type the state as non-optional, but it is None without a text field.
+                if current is None or typing is None:  # pyright: ignore[reportUnnecessaryComparison]
+                    drop_active_edit()  # its device was deleted, or a slider is dragged
                 else:
                     imgui.internal.clear_active_id()
             if current is not None and edit_being_stored():

@@ -227,6 +227,61 @@ def test_a_channel_whose_pages_sit_in_an_inline_list_opens_its_first_page() -> N
     assert [c.label for c in page.children] == ["Allgemein", "Erweitert"]
 
 
+def _groups() -> list[UiNode]:
+    """A page that only groups others, one of them with a group in it, and a page after it."""
+    return [
+        _block(
+            "G-1",
+            "Inputs",
+            _block("G-2", "Left", _block("B-1", "Input A", _param("P-1", "Mode"))),
+            _block("B-2", "Input B", _param("P-2", "Delay")),
+        ),
+        _block("B-3", "Outputs", _param("P-3", "Mode")),
+    ]
+
+
+def test_a_page_that_only_groups_others_is_not_selectable() -> None:
+    group, outputs = build_pages(_groups(), "1")
+    assert not group.selectable
+    left, input_b = group.children
+    assert not left.selectable
+    assert [p.selectable for p in (*left.children, input_b, outputs)] == [True] * 3
+
+
+@pytest.mark.parametrize(
+    ("chosen", "shown"),
+    [("", "P-1"), ("1_G-1", "P-1"), ("1_B-3", "P-3"), ("1_G-4", "P-4")],
+)
+def test_the_first_page_with_content_opens_instead_of_a_group(
+    monkeypatch: pytest.MonkeyPatch, chosen: str, shown: str
+) -> None:
+    """``chosen``: the page selected before, such as one whose parameters an edit has hidden."""
+    nodes = [*_groups(), _block("G-4", "More", _block("B-4", "X", _param("P-4", "X")))]
+    monkeypatch.setattr(parameter_widgets, "_selected_pages", {1: chosen})
+    drawn: list[str] = []
+    real = parameter_widgets._render_param_table  # pyright: ignore[reportPrivateUsage]
+
+    def record(device: Device, params: list[UiParameter], *args: object) -> object:
+        drawn.extend(p.ref_id for p in params)
+        return real(device, params, *args)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(parameter_widgets, "_render_param_table", record)
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1000, 700)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        imgui.new_frame()
+        imgui.set_next_window_size(imgui.ImVec2(900, 600))
+        imgui.begin("Parameters")
+        render_ui_tree(Device(1, "Device", None, "1.1.1"), nodes, lambda *_: None)
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)
+    assert drawn == [shown]
+
+
 def test_an_inline_block_with_parameters_keeps_its_channel_selectable() -> None:
     channel = UiTab(
         id="ch",

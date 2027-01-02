@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from editor_gui.widgets import parameter_widgets
+from editor_gui.widgets.tests._tree_input import LEFT
 from xknxeditor.app.device import Device
 from xknxeditor.app.native_pages import NativeConfirmationRequired
 from xknxeditor.app.plugins.project import device_loading
@@ -274,6 +275,63 @@ def test_a_field_of_another_window_keeps_the_keyboard(
     imgui.get_io().add_input_characters_utf8("c")
     window.frames(2)
     assert text == ["abc"]
+
+
+def _other_device(window: ParameterWindow, nodes: list[int]) -> None:
+    _select_elsewhere(window, nodes[1])
+
+
+def _other_page(window: ParameterWindow, nodes: list[int]) -> None:
+    window.panel._parameter_jump.show(nodes[0], TITLE)
+    window.frames(4)
+
+
+def _other_project(window: ParameterWindow, nodes: list[int]) -> None:
+    """One whose devices and parameters have the same numbers."""
+    window.project.new(window.project.path.with_name("other.xknx"))
+    app = application(sliders=True)
+    assert [window.add(name, app) for name in ("A", "B", "C")] == nodes
+    window.project.set_multi_selection(nodes[0], [nodes[0]])
+    window.frames(4)
+
+
+@pytest.mark.parametrize("switch", [_other_device, _other_page, _other_project])
+@pytest.mark.parametrize("released", [False, True])
+def test_a_slider_dragged_when_something_else_is_shown_stores_nothing(
+    window: ParameterWindow,
+    switch: Callable[[ParameterWindow, list[int]], None],
+    released: bool,
+) -> None:
+    """``released``: the mouse button, before the slider is shown again."""
+    app = application(sliders=True)
+    nodes = [window.add(name, app) for name in ("A", "B", "C")]
+    window.select(nodes[0])
+    slider = window.field(nodes[0], OTHER)
+    window.press(slider, 0.2)
+    left, top, right, bottom = window.rects[slider]
+    io = imgui.get_io()
+    io.add_mouse_pos_event(left + (right - left) * 0.7, (top + bottom) / 2)
+    window.frames(2)
+    assert parameter_widgets._slider_values
+    switch(window, nodes)
+    steps = window.steps
+    if released:
+        io.add_mouse_button_event(LEFT, False)
+        window.frames(3)
+    window.select(nodes[0])
+    if switch is _other_page:
+        window.panel._parameter_jump.show(nodes[0], OTHER)
+        window.frames(4)
+    io.add_mouse_pos_event(left + (right - left) * 0.9, (top + bottom) / 2)
+    window.frames(2)
+    io.add_mouse_button_event(LEFT, False)
+    window.frames(3)
+    assert window.values(OTHER) == ["0", "0", "0"]
+    assert not parameter_widgets._slider_values
+    # Nor with the next click on it, which is at the end for 0.
+    window.click(slider, 0.01)
+    assert window.values(OTHER) == ["0", "0", "0"]
+    assert window.steps == steps
 
 
 # --- Search ------------------------------------------------------------------

@@ -202,6 +202,10 @@ class _Editor:
     def set_payload(self, payload: Payload) -> None:
         return None
 
+    def clear(self) -> None:
+        """Leave every field empty, also those that start with a choice."""
+        raise NotImplementedError
+
 
 @dataclass
 class _Choice(_Editor):
@@ -238,6 +242,9 @@ class _Choice(_Editor):
         self.selected = _index_of(
             payload.value, [option.value for _, option in self.options]
         )
+
+    def clear(self) -> None:
+        self.selected = -1
 
 
 @dataclass
@@ -281,6 +288,9 @@ class _Number(_Editor):
             _number_text(float(value)) if isinstance(value, float) else str(value)
         )
 
+    def clear(self) -> None:
+        self.text = ""
+
 
 @dataclass
 class _Text(_Editor):
@@ -307,6 +317,9 @@ class _Text(_Editor):
 
     def set_payload(self, payload: Payload) -> None:
         self.text = str(self.transcoder.from_knx(payload))
+
+    def clear(self) -> None:
+        self.text = ""
 
 
 @dataclass
@@ -348,6 +361,9 @@ class _Free(_Editor):
         else:
             self.text = str(value)
 
+    def clear(self) -> None:
+        self.text = ""
+
 
 # The states of a switch that can be not valid, in the order of its drop-down.
 _SWITCH_STATES = (None, False, True)
@@ -359,8 +375,9 @@ class _Field(CompoundField):
     :data:`_SWITCH_STATES`."""
 
     text: str = ""
-    selected: int = 0  # -1: a value from the bus that is none of the options
-    checked: bool = False
+    # -1: nothing chosen, or a value from the bus that is none of the options.
+    selected: int = 0
+    checked: bool | None = False  # None: neither on nor off is chosen
     # Instead of the texts made from the English names, where there are translated ones.
     label: str = ""
     option_labels: list[str] = field(default_factory=list[str])
@@ -376,18 +393,21 @@ class _Field(CompoundField):
 
     def value(self) -> Any:
         """The entered value for :func:`encode_fields`, None when it is left out."""
+        # "": not left out, but nothing of what there is to choose, which is refused.
         if self.kind == "enum":
-            # Not left out, but none of the options: refused.
             return "" if self.selected < 0 else self.choices[self.selected]
         if self.kind == "switch":
-            return _SWITCH_STATES[self.selected]
+            return "" if self.selected < 0 else _SWITCH_STATES[self.selected]
         if self.kind == "boolean":
-            return self.checked
+            return "" if self.checked is None else self.checked
         if not self.text.strip():
             return None
         number = _parse_number(self.text)
         # A text that is no number is refused as one.
         return self.text if number is None else number
+
+    def clear(self) -> None:
+        self.text, self.selected, self.checked = "", -1, None
 
 
 def _field_error_text(error: FieldError, fields: Sequence[_Field]) -> str:
@@ -402,7 +422,11 @@ def _field_error_text(error: FieldError, fields: Sequence[_Field]) -> str:
         text = S.DPT_VALUE_NOT_A_NUMBER
     elif error.problem is FieldProblem.NOT_WHOLE:
         text = S.DPT_VALUE_WHOLE_NUMBER
-    elif error.problem in (FieldProblem.REQUIRED, FieldProblem.NOT_AN_OPTION):
+    elif error.problem in (
+        FieldProblem.REQUIRED,
+        FieldProblem.NOT_AN_OPTION,
+        FieldProblem.NOT_ON_OR_OFF,
+    ):
         text = S.DPT_VALUE_REQUIRED
     else:
         return S.DPT_VALUE_INVALID
@@ -463,7 +487,11 @@ class _Fields(_Editor):
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
-                item.checked = checkbox(item_id, item.checked)[1]
+                imgui.push_item_flag(imgui.ItemFlags_.mixed_value, item.checked is None)
+                changed, checked = checkbox(item_id, bool(item.checked))
+                imgui.pop_item_flag()
+                if changed:
+                    item.checked = checked
             else:
                 hint = _range_hint(item.minimum, item.maximum)
                 imgui.set_next_item_width(px(60.0 if inline else 180.0))
@@ -494,6 +522,10 @@ class _Fields(_Editor):
                 item.text = (
                     _number_text(value) if isinstance(value, float) else str(value)
                 )
+
+    def clear(self) -> None:
+        for item in self.fields:
+            item.clear()
 
 
 # Field values when an "Edit Value" dialog opened, by widget id, restored on Cancel.
@@ -540,7 +572,8 @@ class _MasterField:
     fmt: FieldFormat
     label: str = ""
     text: str = ""
-    selected: int = 0  # -1: a value from the bus that is none of the texts
+    # -1: nothing chosen, or a value from the bus that is none of the texts.
+    selected: int = 0
 
     @property
     def whole(self) -> bool:
@@ -618,12 +651,12 @@ class _MasterField:
         kind = self.fmt.kind
         if kind == "reserved":
             return 0
+        prefix = f"{self.label}: " if self.label else ""
+        if kind in ("bit", "enum") and self.selected < 0:
+            raise ValueError(prefix + S.DPT_VALUE_REQUIRED)
         if kind == "bit":
             return self.selected
-        prefix = f"{self.label}: " if self.label else ""
         if kind == "enum":
-            if self.selected < 0:
-                raise ValueError(prefix + S.DPT_VALUE_REQUIRED)
             return self.fmt.texts[self.selected][0] if self.fmt.texts else 0
         value = _parse_number(self.text)
         if value is None:
@@ -680,6 +713,11 @@ class _MasterField:
         self.text = data.rstrip(b"\x00").decode(
             self.fmt.encoding or "us-ascii", errors="replace"
         )
+
+    def clear(self) -> None:
+        self.text = ""
+        # Without texts there is nothing to choose.
+        self.selected = 0 if self.fmt.kind == "enum" and not self.fmt.texts else -1
 
 
 def _master_fields(fmt: CompositeFormat) -> list[_MasterField]:
@@ -778,6 +816,10 @@ class _Master(_Editor):
             end = position + item.fmt.width
             item.show_bits((raw_bits >> (total - end)) & ((1 << item.fmt.width) - 1))
             position = end
+
+    def clear(self) -> None:
+        for item in self.fields:
+            item.clear()
 
 
 def _complex_fields(transcoder: type[DPTComplex[Any]]) -> list[_Field] | None:
@@ -890,6 +932,8 @@ def _takes(editor: _Editor, payload: Payload, same_main: bool) -> bool:
     they are only taken from a type with the same main number (``same_main``)."""
     if isinstance(payload, DPTBinary):
         return same_main
+    if isinstance(editor, _Choice):
+        return True  # it only takes one of its options
     size = len(payload.value)
     if isinstance(editor, _Master):
         if any(item.fmt.kind == "string" for item in editor.fields):
@@ -913,6 +957,8 @@ class KeptValue:
     editor: _Editor
     payload: Payload | None
     """The value encoded, None when it was not (yet) one of the type."""
+    cleared: _Editor | None = None
+    """The empty fields while nothing was entered in them (see :class:`DptValueInput`)."""
 
     def same(self, other: KeptValue) -> bool:
         """Whether both are the same value of the same type."""
@@ -940,24 +986,63 @@ class DptValueInput:
     _made: int = 0
     error: str = ""
     _locale: str = ""
+    # The editor as it was left empty for a value that does not fit its type: nothing is written
+    # until something is entered, also where empty fields are a value (a text).
+    _cleared: _Editor | None = None
+
+    @property
+    def _nothing_entered(self) -> bool:
+        return self._cleared is not None and self._editor == self._cleared
 
     def _sync(self, token: str | None, formats: Mapping[str, DptFormat]) -> None:
         key = (token, id(formats))
         locale = get_locale()
         if key == self._key and locale != self._locale:
             self._locale = locale
-            _translate_again(self._editor, _editor_for(token, formats))
+            new = _editor_for(token, formats)
+            _translate_again(self._editor, new)
+            _translate_again(self._cleared, new)
         elif key != self._key:
+            same_type = self._key is not None and self._key[0] == token
+            before, empty = self._editor, self._nothing_entered
             self._key = key
             self._locale = locale
             self._editor = _editor_for(token, formats)
+            if same_type and before is not None and self._editor is not None:
+                self._carry_over(before, empty)
+                return
+            self._cleared = None
             self._made += 1
             self.error = ""
+
+    def _carry_over(self, before: _Editor, empty: bool) -> None:
+        """The master data was loaded again while ``before`` was shown: keep what is entered in
+        it, or that nothing is (``empty``), rather than start with the defaults of the new editor.
+        They would be written although nobody chose them."""
+        new = self._editor
+        assert new is not None
+        blank, new_blank = copy.deepcopy(before), copy.deepcopy(new)
+        blank.clear()
+        new_blank.clear()
+        if blank == new_blank:
+            # The same fields: also what is only half entered stays.
+            self._editor = before
+            if self._cleared is not None:
+                self._cleared = new_blank
+            return
+        self._made += 1
+        self.error = ""
+        payload = None if empty else _payload_of(before)
+        new.clear()
+        self._cleared = new_blank
+        if payload is not None and _takes(new, payload, same_main=True):
+            self._show(new, payload)
 
     def reset(self) -> None:
         """Start empty the next time it is shown."""
         self._key = None
         self._editor = None
+        self._cleared = None
         self.error = ""
 
     def keep(self, token: str) -> KeptValue | None:
@@ -971,7 +1056,8 @@ class DptValueInput:
             _separators(),
             self._locale,
             copy.deepcopy(self._editor),
-            _payload_of(self._editor),
+            None if self._nothing_entered else _payload_of(self._editor),
+            copy.deepcopy(self._cleared),
         )
 
     def bring_back(
@@ -981,7 +1067,8 @@ class DptValueInput:
         kept: KeptValue | None,
     ) -> None:
         """Show what was ``kept`` as a value of the type ``token``: as it was entered while that
-        is still the type, else the same octets. Empty when they do not fit ``token``."""
+        is still the type, else the same octets. Empty when they do not fit ``token``: nothing can
+        be written then until a value is entered."""
         # Always a new editor: imgui would keep the text of a field that has the keyboard.
         self.reset()
         if token is None:
@@ -991,20 +1078,23 @@ class DptValueInput:
             return
         if self._key == (kept.token, kept.formats) and kept.separators == _separators():
             self._editor = copy.deepcopy(kept.editor)
+            self._cleared = copy.deepcopy(kept.cleared)
             self._locale = kept.locale
             self._sync(token, formats)
-        elif isinstance(self._editor, _Choice):
-            self._editor.selected = -1
-            if kept.payload is not None:
-                self._editor.set_payload(kept.payload)
-        elif kept.payload is not None:
-            same_main = dpt_from_token(token).major == dpt_from_token(kept.token).major
-            if _takes(self._editor, kept.payload, same_main):
-                self.set_payload(token, formats, kept.payload)
+            return
+        self._editor.clear()
+        self._cleared = copy.deepcopy(self._editor)
+        if kept.payload is None:
+            return
+        same_main = dpt_from_token(token).major == dpt_from_token(kept.token).major
+        if _takes(self._editor, kept.payload, same_main):
+            self.set_payload(token, formats, kept.payload)
 
     def can_write(self, token: str | None, formats: Mapping[str, DptFormat]) -> bool:
+        """Whether there is a field for a value, and not one left empty for want of a value that
+        fits (see :meth:`bring_back`)."""
         self._sync(token, formats)
-        return self._editor is not None
+        return self._editor is not None and not self._nothing_entered
 
     def field_labels(
         self, token: str | None, formats: Mapping[str, DptFormat]
@@ -1048,6 +1138,9 @@ class DptValueInput:
         if self._editor is None:
             self.error = S.DPT_VALUE_UNSUPPORTED
             return None
+        if self._nothing_entered:
+            self.error = S.DPT_VALUE_REQUIRED
+            return None
         try:
             payload = self._editor.payload()
         except (ConversionError, OverflowError):
@@ -1064,9 +1157,13 @@ class DptValueInput:
     ) -> None:
         """Show ``payload`` (e.g. a value seen on the bus) as the entered value."""
         self._sync(token, formats)
-        if self._editor is None:
-            return
+        if self._editor is not None:
+            self._show(self._editor, payload)
+
+    def _show(self, editor: _Editor, payload: Payload) -> None:
         try:
-            self._editor.set_payload(payload)
+            editor.set_payload(payload)
         except Exception:
             return
+        if _payload_of(editor) is not None:
+            self._cleared = None

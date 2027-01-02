@@ -1199,13 +1199,14 @@ class TelegramView:
             self._copy()
 
     def _copy(self) -> None:
-        """Copy the selected rows (all shown rows if none is selected) as tab-separated text."""
+        """Copy the selected rows, also hidden ones (all shown rows if none is selected), as
+        tab-separated text."""
         imgui.set_clipboard_text(self.copy_text())
 
     def copy_text(self) -> str:
-        """The selected rows (all shown rows if none is selected) with a header line, one row
-        per line, the shown columns separated by tabs."""
-        records = [r for r in self._view if r.number in self.selected] or self._view
+        """The selected rows, also those a filter hides (all shown rows if none is selected), with
+        a header line, one row per line, the shown columns separated by tabs."""
+        records = self.selected_records() or self._view
         columns = self._enabled_columns
         index = self._get_current_index()
         key = _cells_key(index)
