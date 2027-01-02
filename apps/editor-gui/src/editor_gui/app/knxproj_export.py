@@ -40,7 +40,7 @@ from xknxeditor.app.export_outcome import (
 )
 from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
 from xknxeditor.app.file_names import file_name
-from xknxeditor.app.import_note_texts import notes_intro
+from xknxeditor.app.import_note_texts import notes_as_text, notes_intro
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.project.knxproj_manufacturer import (
     collect_manufacturer_bundle,
@@ -1218,6 +1218,9 @@ class KnxprojExportMixin(Declared):
                     )
                     done = S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
                     message = f"{through_ets(target).text}\n\n{done}"
+                if result.import_notes:
+                    intro = notes_intro(result.import_notes, exported=True)
+                    message += f"\n\n{notes_as_text(result.import_notes, intro)}"
                 if result.missing_products:
                     message += f"\n\n{missing_products_notice(result.missing_products)}"
                 if result.cleaned_texts:

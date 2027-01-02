@@ -15,7 +15,9 @@ from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.import_note_texts import note_text
 from xknxeditor.proj import EtsExportError
+from xknxeditor.proj.core.import_notes import MULTI_SEGMENT, ImportLoss
 
 
 @pytest.mark.parametrize("password", [None, "", "project-password"])
@@ -56,6 +58,7 @@ def test_local_export_forwards_password(
             missing_products=[],
             unverifiable_files=[],
             cleaned_texts=[],
+            import_notes=[ImportLoss(MULTI_SEGMENT, 2)],
         )
     )
     signer = Mock(
@@ -94,6 +97,8 @@ def test_local_export_forwards_password(
     else:
         app._show_export_failure.assert_not_called()
         app._show_ets_result.assert_called_once()
+        (shown,) = app._show_ets_result.call_args.args
+        assert shown.endswith(f"\n\n- {note_text(ImportLoss(MULTI_SEGMENT, 2))}")
 
 
 def test_a_failed_local_export_names_the_files_without_a_reliable_signature(

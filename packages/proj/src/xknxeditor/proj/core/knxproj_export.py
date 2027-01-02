@@ -49,7 +49,7 @@ round-trip merges or drops:
   :class:`~..models.Segment` per raw ``<Segment>`` (project/22+23), so each segment's own
   ``DomainAddress`` and device membership survive a project/22+23 round-trip. But project/14+20 is
   line-level (no ``<Segment>`` element), so a project/14+20 *export* of a multi-segment line
-  necessarily merges it back to the line — a schema limitation, reported at import.
+  necessarily merges it back to the line — a schema limitation, reported by that export only.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ from xknxeditor.proj.core.file_references import (
 )
 from xknxeditor.proj.core.function_roles import function_roles
 from xknxeditor.proj.core.ga_security import exports_key, secured_group_addresses
-from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.import_notes import MULTI_SEGMENT, ImportLoss
 from xknxeditor.proj.core.knxproj_protect import protect_project_folder
 from xknxeditor.proj.core.knxproj_signing import (
     SignatureAudit,
@@ -256,7 +256,8 @@ class ExportResult:
     the devices whose product the bundled data lacks, e.g. a color the catalog has no file of; the
     program can be there all the same. ``import_notes``: the
     lossy-import notes carried on the project (see core.import_notes), echoed so the caller can
-    remind the user what a round-trip already merged or dropped. Empty for a lossless import.
+    remind the user what a round-trip already merged or dropped, and the lines whose segments the
+    schema of this export cannot hold. Empty when nothing was lost.
 
     The remaining fields describe the archive just written, for a success summary: ``file_size``
     (bytes on disk), ``device_count``/``building_count``/``group_address_count`` (project contents),
@@ -1112,7 +1113,7 @@ def export_knxproj(
         if snapshot is not None:
             snapshot.cleanup()
         raise
-    import_notes_raw = ""
+    notes: list[ImportLoss] = []
     effective_extra = PackedMembers()
     prune_report: ProductPruneReport | None = None
     try:
@@ -1127,7 +1128,7 @@ def export_knxproj(
             project = session.query(Project).first()
             if project is None:
                 raise ValueError(f"{source} is not a project (no project row)")
-            import_notes_raw = project.import_notes
+            notes = import_notes.loads(project.import_notes)
             cipher: ProjectCipher | None = None
             if project.password_salt:
                 if not password:
@@ -1177,6 +1178,13 @@ def export_knxproj(
             group_address_count = session.query(GroupAddress).count()
             area_count = session.query(Area).count()
             line_count = session.query(Line).count()
+            if schema not in _SEGMENT_SCHEMAS:
+                split = sum(
+                    len(line.segments) > 1
+                    for line in session.query(Line).options(selectinload(Line.segments))
+                )
+                if split:
+                    notes.append(ImportLoss(MULTI_SEGMENT, split))
             com_object_link_count = session.query(ComObjectLink).count()
             function_count = session.query(Function).count()
             project_name_out = project.name
@@ -1289,7 +1297,7 @@ def export_knxproj(
         missing_references=missing_refs,
         missing_products=without_product,
         schema_incompatible_products=schema_incompatible,
-        import_notes=import_notes.loads(import_notes_raw),
+        import_notes=notes,
         file_size=file_size,
         device_count=device_count,
         building_count=building_count,

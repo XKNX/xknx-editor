@@ -102,7 +102,10 @@ def notes_title(notes: Sequence[ImportLoss]) -> str:
 
 
 def notes_intro(notes: Sequence[ImportLoss], *, exported: bool) -> str:
-    """The text above ``notes``, after an import or (``exported``) an export."""
+    """The text above ``notes``, after an import or (``exported``) an export. Empty when an export
+    only tells of segments: they are no details the editor left out of an imported file."""
+    if exported and all(note.code == import_notes.MULTI_SEGMENT for note in notes):
+        return ""
     if _data_missing(notes):
         return (
             S.IMPORT_NOTES_INTRO_EXPORT_MISSING

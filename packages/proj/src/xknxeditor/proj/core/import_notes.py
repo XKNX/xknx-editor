@@ -22,6 +22,8 @@ MULTIPLE_INSTALLATIONS = "multiple_installations"
 UNASSIGNED_DEVICES = "unassigned_devices"
 COM_OBJECT_TEXT_OVERRIDES = "com_object_text_overrides"
 IP_CONFIG = "ip_config"
+# Lines with several segments, in an export to a format without segments. The import keeps them, so
+# only the export tells this (see ``knxproj_export``). Older versions stored it on import.
 MULTI_SEGMENT = "multi_segment"
 DROPPED_DUPLICATE_LINES = "dropped_duplicate_lines"
 # The project itself has a newer schema than the editor knows; ``detail`` is that schema ("24").
@@ -100,7 +102,8 @@ def dumps(losses: list[ImportLoss]) -> str:
 
 
 def loads(raw: str | None) -> list[ImportLoss]:
-    """Parse the JSON string from ``Project.import_notes`` back into notes. Empty/invalid -> []."""
+    """Parse the JSON string from ``Project.import_notes`` back into notes. Empty/invalid -> [].
+    Leaves out MULTI_SEGMENT, which older versions stored though nothing was lost."""
     if not raw:
         return []
     try:
@@ -114,7 +117,7 @@ def loads(raw: str | None) -> list[ImportLoss]:
         if not isinstance(item, dict):
             continue
         entry = cast(dict[str, object], item)
-        if "code" not in entry:
+        if "code" not in entry or entry["code"] == MULTI_SEGMENT:
             continue
         count = entry.get("count", 0)
         more = entry.get("more", 0)

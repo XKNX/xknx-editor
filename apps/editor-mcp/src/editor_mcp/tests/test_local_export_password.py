@@ -13,6 +13,7 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
 from xknxeditor.app.export_snapshot import ExportSnapshot
 from xknxeditor.proj import EtsExportError
+from xknxeditor.proj.core.import_notes import MULTI_SEGMENT, ImportLoss
 
 
 @pytest.mark.parametrize("password", [None, "project-password"])
@@ -47,6 +48,7 @@ async def test_local_export_forwards_password(
             missing_products=[],
             unverifiable_files=[],
             cleaned_texts=[],
+            import_notes=[] if ets6 else [ImportLoss(MULTI_SEGMENT, 2)],
         )
     )
     signer = Mock(
@@ -85,6 +87,10 @@ async def test_local_export_forwards_password(
             else:
                 result = await _data(client, "project_export_via_ets", dest=dest)
                 assert result["status"] == "exported"
+                notes = result.get("import_notes", [])
+                assert [(note["code"], note["count"]) for note in notes] == (
+                    [] if ets6 else [("multi_segment", 2)]
+                )
         stage.assert_called_once()
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == ("23" if ets6 else "20")

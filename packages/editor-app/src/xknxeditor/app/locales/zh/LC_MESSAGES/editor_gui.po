@@ -1912,9 +1912,9 @@ msgid "{count} IP or function setting from the original file is not used here."
 msgid_plural "{count} IP or function settings from the original file are not used here."
 msgstr[0] "原始文件中有 {count} 项 IP 或功能设置在此未使用。"
 
-msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
-msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
-msgstr[0] "有 {count} 条支线使用了多个段。在 schema 14/20 导出中，它们仅在支线级别显示。"
+msgid "{count} line has several segments. ETS 5 does not know segments, so in this file the devices are directly on the line."
+msgid_plural "{count} lines have several segments. ETS 5 does not know segments, so in this file the devices are directly on the lines."
+msgstr[0] "有 {count} 条支线包含多个段。ETS 5 不支持段，因此在此文件中，设备直接位于支线上。"
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
