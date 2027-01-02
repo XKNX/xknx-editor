@@ -1003,12 +1003,40 @@ class DptValueInput:
             _translate_again(self._editor, new)
             _translate_again(self._cleared, new)
         elif key != self._key:
+            same_type = self._key is not None and self._key[0] == token
+            before, empty = self._editor, self._nothing_entered
             self._key = key
             self._locale = locale
             self._editor = _editor_for(token, formats)
+            if same_type and before is not None and self._editor is not None:
+                self._carry_over(before, empty)
+                return
             self._cleared = None
             self._made += 1
             self.error = ""
+
+    def _carry_over(self, before: _Editor, empty: bool) -> None:
+        """The master data was loaded again while ``before`` was shown: keep what is entered in
+        it, or that nothing is (``empty``), rather than start with the defaults of the new editor.
+        They would be written although nobody chose them."""
+        new = self._editor
+        assert new is not None
+        blank, new_blank = copy.deepcopy(before), copy.deepcopy(new)
+        blank.clear()
+        new_blank.clear()
+        if blank == new_blank:
+            # The same fields: also what is only half entered stays.
+            self._editor = before
+            if self._cleared is not None:
+                self._cleared = new_blank
+            return
+        self._made += 1
+        self.error = ""
+        payload = None if empty else _payload_of(before)
+        new.clear()
+        self._cleared = new_blank
+        if payload is not None and _takes(new, payload, same_main=True):
+            self._show(new, payload)
 
     def reset(self) -> None:
         """Start empty the next time it is shown."""
@@ -1129,11 +1157,13 @@ class DptValueInput:
     ) -> None:
         """Show ``payload`` (e.g. a value seen on the bus) as the entered value."""
         self._sync(token, formats)
-        if self._editor is None:
-            return
+        if self._editor is not None:
+            self._show(self._editor, payload)
+
+    def _show(self, editor: _Editor, payload: Payload) -> None:
         try:
-            self._editor.set_payload(payload)
+            editor.set_payload(payload)
         except Exception:
             return
-        if _payload_of(self._editor) is not None:
+        if _payload_of(editor) is not None:
             self._cleared = None

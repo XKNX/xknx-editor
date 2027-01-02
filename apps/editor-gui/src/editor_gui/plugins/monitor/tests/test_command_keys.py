@@ -23,8 +23,8 @@ from editor_gui.widgets import dpt_value
 from editor_gui.widgets.dpt_value import DptValueInput
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests.typing_support import Typist
+from xknxeditor.app.dpt_formats import BitFormat, DptFormat, EnumFormat, FieldFormat
 from xknxeditor.app.dpt_formats import CompositeFormat as Composite
-from xknxeditor.app.dpt_formats import DptFormat, FieldFormat
 from xknxeditor.app.i18n import get_locale, set_locale
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.regional import RegionalFormat
@@ -570,6 +570,74 @@ def test_a_field_left_empty_stays_so_in_another_language() -> None:
         assert not value.can_write("DPST-2-1", formats)
     finally:
         set_locale(before)
+
+
+@pytest.mark.parametrize("new", ["DPST-2-1", "DPST-1-1", "DPST-16-0", "DPST-250-1"])
+def test_a_field_left_empty_stays_so_with_new_master_data(new: str) -> None:
+    def formats() -> dict[str, DptFormat]:
+        return {"DPST-250-1": Composite((_BIT, FieldFormat("unsigned", 23, name="v")))}
+
+    known = formats()
+    value = _value("DPST-9-1", known)
+    cast(dpt_value._Number, value._editor).text = "21"
+    value.bring_back(new, known, value.keep("DPST-9-1"))
+    # The same master data, loaded again, then other texts and no layout of their own.
+    other: dict[str, DptFormat] = {
+        "DPST-1-1": BitFormat(cleared="Aus", set="An"),
+        "DPST-250-1": Composite((FieldFormat("unsigned", 24, name="w"),)),
+    }
+    for again in (formats(), other):
+        assert not value.can_write(new, again)
+        assert value.payload() is None and value.error == WIDGET_S.DPT_VALUE_REQUIRED
+    _enter(value._editor)
+    assert value.can_write(new, other)
+
+
+def test_what_is_entered_stays_with_new_master_data() -> None:
+    """The value, not its place in a list that has another order or other entries now."""
+    some: dict[str, DptFormat] = {"DPST-20-102": EnumFormat({0: "Auto", 2: "Standby"})}
+    value = _value("DPST-20-102", some)
+    value.set_payload("DPST-20-102", some, DPTArray((2,)))
+    more: dict[str, DptFormat] = {
+        "DPST-20-102": EnumFormat({0: "Auto", 1: "Comfort", 2: "Standby"})
+    }
+    assert value.can_write("DPST-20-102", more)
+    assert value.payload() == DPTArray((2,))
+    less: dict[str, DptFormat] = {"DPST-20-102": EnumFormat({0: "Auto", 1: "Comfort"})}
+    assert not value.can_write("DPST-20-102", less)
+    assert value.payload() is None
+
+
+def test_a_half_entered_value_stays_so_with_new_master_data() -> None:
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-9-1", formats)
+    cast(dpt_value._Number, value._editor).text = "21"
+    value.bring_back("DPST-2-1", formats, value.keep("DPST-9-1"))
+    fields = cast(dpt_value._Fields, value._editor).fields
+    fields[0].checked, fields[0].selected = True, 1
+    again: dict[str, DptFormat] = {}
+    value.can_write("DPST-2-1", again)
+    assert value.payload() is None
+    fields = cast(dpt_value._Fields, value._editor).fields
+    fields[1].checked, fields[1].selected = True, 1
+    assert value.payload() == DPTBinary(3)
+
+
+def test_what_no_longer_fits_new_master_data_is_not_written() -> None:
+    formats: dict[str, DptFormat] = {"DPST-250-1": _bits(8, 8)}
+    value = _value("DPST-250-1", formats)
+    value.set_payload("DPST-250-1", formats, DPTArray((1, 2)))
+    wider: dict[str, DptFormat] = {"DPST-250-1": _bits(8, 16)}
+    assert not value.can_write("DPST-250-1", wider)
+    assert value.payload() is None
+
+
+def test_an_empty_text_can_still_be_sent_with_new_master_data() -> None:
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-16-0", formats)
+    again: dict[str, DptFormat] = {}
+    assert value.can_write("DPST-16-0", again)
+    assert value.payload() == DPTArray((0,) * 14)
 
 
 @pytest.mark.parametrize("token", [None, "DPST-9-1"])
