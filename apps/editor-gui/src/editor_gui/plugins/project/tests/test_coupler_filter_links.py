@@ -18,6 +18,7 @@ from xknxeditor.download.filter_table import (
     addresses_in_filter_table,
     compute_coupler_filter_table,
 )
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _SHARED, _TUNNEL, _SPARE, _OWN = 0x0801, 0x0A03, 0x0A04, 0x0A05
 _COUPLER = 0x1100  # 1.1.0
@@ -238,6 +239,7 @@ def _segment_service(segment_coupler: bool) -> Any:
         ),
         GroupAddressInfo(id=3, address="1/2/5", name="Own", raw=_OWN),
     ]
+    service.group_address_style = GroupAddressStyle.THREE_LEVEL
     service.is_coupler = lambda node: ProjectService.is_coupler(service, node)
     service.revision = 0
     service._revision_cache = {}
@@ -346,11 +348,21 @@ def test_is_coupler_distinguishes_couplers_from_devices() -> None:
     assert service.is_coupler(5) is False  # sensor 1.2.3
 
 
-def test_a_routed_address_without_a_project_group_address_falls_back() -> None:
+@pytest.mark.parametrize(
+    ("style", "address"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/2/3"),
+        (GroupAddressStyle.TWO_LEVEL, "1/515"),
+        (GroupAddressStyle.FREE, "2563"),
+    ],
+)
+def test_a_routed_address_the_project_lacks_is_shown_in_its_style(
+    style: GroupAddressStyle, address: str
+) -> None:
     service = _segment_service(segment_coupler=True)
-    # Drop the project group address for 1/2/3: the routed entry keeps a three-level address.
+    service.group_address_style = style
     service.group_addresses = [g for g in service.group_addresses if g.raw != _TUNNEL]
     table = service.coupler_filter_table(3)
     assert table is not None
     tunnel = next(e for e in table.entries if e.raw == _TUNNEL)
-    assert (tunnel.address, tunnel.name, tunnel.datapoint_type) == ("1/2/3", "", None)
+    assert (tunnel.address, tunnel.name, tunnel.datapoint_type) == (address, "", None)
