@@ -368,7 +368,7 @@ class FunctionSuggestions:
 
     def _follow_sorting(self) -> None:
         specs = imgui.table_get_sort_specs()
-        if not specs.specs_dirty:
+        if specs is None or not specs.specs_dirty:
             return
         specs.specs_dirty = False
         self._sort = None

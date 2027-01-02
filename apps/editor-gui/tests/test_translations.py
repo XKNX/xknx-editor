@@ -20,6 +20,7 @@ _PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 # Integrations, each with the texts of its window in the plugin of the same name.
 _INTEGRATIONS = (
     _PACKAGES / "home-assistant/src/xknxeditor/home_assistant",
+    _PACKAGES / "config-app-host/src/xknxeditor/config_app_host",
     _PACKAGES / "gira-x1/src/xknxeditor/gira_x1",
 )
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
@@ -151,6 +152,7 @@ def test_all_strings_modules_found() -> None:
         "monitor",
         "home_assistant",
         "gira_x1",
+        "config_app_host",
     }
     assert wanted <= domains
 

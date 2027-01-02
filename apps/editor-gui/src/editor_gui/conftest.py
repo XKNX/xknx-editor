@@ -5,7 +5,7 @@ never follows another one."""
 
 import shutil
 from collections.abc import Iterator
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
@@ -38,7 +38,7 @@ def _no_ini_file(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def create_context(*args: Any, **kwargs: Any) -> imgui.internal.Context:
         # A new context only becomes the current one when there was none.
-        previous = cast("imgui.internal.Context | None", imgui.get_current_context())
+        previous = imgui.get_current_context()
         ctx = real_create_context(*args, **kwargs)
         imgui.set_current_context(ctx)
         imgui.get_io().set_ini_filename(None)

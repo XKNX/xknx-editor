@@ -1756,8 +1756,8 @@ msgstr "El fabricante gestiona parte de los datos de este dispositivo con su pro
 msgid "The manufacturer plugin is not available here:"
 msgstr "El plugin del fabricante no está disponible aquí:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor no puede ejecutar el plugin del fabricante, pero sus funciones están disponibles aquí en la pestaña {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "La pestaña {tab} ofrece todas las funciones."
 
 msgid "Only it can program the device."
 msgstr "Solo el plugin puede programar el dispositivo."
@@ -1777,11 +1777,11 @@ msgstr "Este dispositivo también se configura con un software independiente del
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que XKNX Editor no puede ejecutar. Los parámetros estándar del dispositivo se pueden programar igualmente, pero no la funcionalidad adicional que aporta esa aplicación."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor no puede ejecutar el plugin del fabricante, pero una parte de sus funciones está disponible aquí en la pestaña {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "La pestaña {tab} ofrece algunas funciones."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor no puede ejecutar el plugin del fabricante. Aquí los datos solo se muestran, en la pestaña {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Los datos de la pestaña {tab} son de solo lectura."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que no se puede ejecutar directamente en XKNX Editor, pero una parte de sus funciones está disponible aquí en la pestaña {tab}."
@@ -7498,3 +7498,12 @@ msgstr "{needed} de {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (corriente de la fuente de alimentación desconocida)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Abra la aplicación en la pestaña {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp está disponible en el editor independiente."
+
+msgid "Apply ETSApp changes"
+msgstr "Aplicar los cambios de ETSApp"

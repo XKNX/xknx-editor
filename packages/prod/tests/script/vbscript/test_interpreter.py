@@ -179,6 +179,26 @@ def test_literal_types() -> None:
     assert values[4] == -1 and values[5] == -32768
 
 
+@pytest.mark.parametrize(
+    ("literal", "value", "kind"),
+    [
+        ("&hFF&", 255, "Integer"),
+        ("&h8000&", 32768, "Long"),
+        ("&hFFFF&", 65535, "Long"),
+        ("&o177777&", 65535, "Long"),
+        ("&hFFFFFFFF&", -1, "Integer"),
+    ],
+)
+def test_a_radix_literal_with_the_long_suffix_has_no_16_bit_sign(
+    literal: str, value: int, kind: str
+) -> None:
+    (token, *_end) = tokenize(literal)
+    assert (token.value, type_name(token.value)) == (value, kind)
+    assert run_script(f"y = x And {literal}", {"x": 74565}, ["y"]) == {
+        "y": 74565 & value
+    }
+
+
 def test_precedence() -> None:
     (stmt,) = parse("r = -2 ^ 2 + 3 * 4 = 16 And Not x").body
     expr = stmt.expr  # type: ignore[attr-defined]

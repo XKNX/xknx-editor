@@ -187,7 +187,7 @@ def _forget_tab_order(params: hello_imgui.DockingParams) -> None:
     """Let the tabs of a rebuilt layout come in the order of the dockable windows: imgui keeps
     the place a window's tab had in a section whose id the rebuilt layout uses again. Before
     imgui runs (the start) there are no windows yet."""
-    if cast("object | None", imgui.get_current_context()) is None:
+    if imgui.get_current_context() is None:
         return
     for w in params.dockable_windows:
         window = imgui.internal.find_window_by_name(w.label)

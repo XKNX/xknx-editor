@@ -206,8 +206,9 @@ def _sort_direction(column: int) -> imgui.SortDirection | None:
     """The direction the current table is sorted by ``column`` in, None when not by it."""
     if not imgui.table_get_column_flags(column) & imgui.TableColumnFlags_.is_sorted:
         return None
-    # A sorted column: the table sorts, so it has sort specs.
     specs = imgui.table_get_sort_specs()
+    if specs is None:
+        return None
     for index in range(specs.specs_count):
         spec = specs.get_specs(index)
         if spec.column_index == column:
