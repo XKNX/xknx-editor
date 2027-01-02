@@ -224,6 +224,7 @@ class Declared:
         _linking_actions: list[None]
         type_names: Callable[[], Mapping[str, str]]
         _removed_links_seen: list[RemovedLink] | None
+        _lost_links_seen: list[dict[str, Any]] | None
         _revision_cache: dict[str, tuple[int, object]]
         _labelled_history: tuple[object, list[HistoryEntry]] | None
         # The group address file imported last, and where the history was right after it.

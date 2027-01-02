@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable
 from contextlib import nullcontext, suppress
+from dataclasses import asdict
 from pathlib import Path
 from threading import Event, Timer
 from typing import TYPE_CHECKING, Any, cast, get_args
@@ -959,8 +960,14 @@ def _operations(
 
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
-        item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
-        return {"node_id": device.node_id, "id": item}
+        # Named as the project_smarttouch_* tools do.
+        with project.collect_removed_links() as removed:
+            item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
+        return {
+            "node_id": device.node_id,
+            "id": item,
+            "removed_links": [asdict(link) for link in removed],
+        }
 
     def _op_mdt_visucontrol(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
@@ -1384,7 +1391,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "set_scene" (dali_device, scene, level or remove=true), "set_device_number"
           (dali_device, device_number or remove=true), "set_location" (dali_device, location) or "set_gateway" ([name]
           [description]).
-        - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
+        - edit_smarttouch: device, action -> {node_id, id, removed_links}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
           name), "move" (item_id, index [parent_id]), "move_control" (control_id, position),
@@ -1395,7 +1402,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "delete_favourite" (index), "place_favourite" (index, page_id, position),
           "set_mounting" (vertical) or "repair". id is the added or changed item's (a
           favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
-          repair).
+          repair). removed_links: the group address links that went with their group objects,
+          [{group_object, group_address}] as the single tools return them.
         - set_parameter: device, optional confirm=true to approve a reported native association loss,
           (parameter_ref_id | parameter_id | label [subtree_id tree_token]
           [value_label]), value? -> {node_id, ref_id, requested, value, value_text?, active, tree_token,
@@ -1506,7 +1514,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the failed one was to create fails too). Returns {dry_run, valid, results, changes}: each
         result has {index, op, valid}, plus issue when invalid, else what the operation would also
         do, when it does: lost_links, removed_groups, removed_group_addresses, removed_links and
-        used_elsewhere (of remove_group_range, those above 0), devices_with_loaded_key (as for
+        used_elsewhere (numbers of remove_group_range, those above 0; removed_links of
+        edit_smarttouch is the list of the links), devices_with_loaded_key (as for
         project_remove_device: tell the user), dpt_mismatch, hidden, already_linked,
         replaced_sending_group_address_ids, unsecured_group_address_ids,
         security_tables_too_small, size_mismatches, and rejected_associations with message for an import into a
