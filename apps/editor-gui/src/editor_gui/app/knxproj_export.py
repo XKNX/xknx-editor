@@ -4,12 +4,12 @@ import sys
 import tempfile
 import threading
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
-from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
@@ -37,40 +37,32 @@ from xknxeditor.app.export_outcome import (
     result_outcome,
     through_ets,
 )
-from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
+from xknxeditor.app.export_snapshot import (
+    ExportSnapshot,
+    OtherProjectOpen,
+    capture_export,
+)
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
 from xknxeditor.app.local_time import date_time_text
-from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-    collect_manufacturer_bundle,
-)
-from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import (
     EtsExportError,
     ExportCancelled,
-    InvalidProjectPassword,
+    ExportInputs,
     MyKnxError,
-    ProjectPasswordRequired,
     ets5_local_sign,
     ets_local_add,
     ets_local_sign,
     signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
-from xknxeditor.proj.core.compact import device_products
 from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
-from xknxeditor.proj.core.damaged_files import DamagedProductFiles, imported_members
-from xknxeditor.proj.core.knxproj_export import ExportResult, heal_extra_files
-from xknxeditor.proj.core.manufacturer_xml import (
-    combine_product_members,
-    merge_members,
-)
+from xknxeditor.proj.core.damaged_files import DamagedProductFiles
+from xknxeditor.proj.core.knxproj_export import CertificateSigner, ExportResult
 from xknxeditor.proj.core.missing_products import MissingProduct
-from xknxeditor.proj.core.packed_members import PackedMembers
-from xknxeditor.proj.core.product_data import stored_members
-from xknxeditor.proj.core.project_secrets import ProjectCipher
 from xknxeditor.proj.core.project_store_exchange import (
     ProjectFolderInUse,
     ProjectInTwoPlaces,
@@ -79,12 +71,8 @@ from xknxeditor.proj.core.project_store_exchange import (
 )
 from xknxeditor.proj.core.project_store_serialize import (
     MissingStoreReferences,
-    next_free_pid,
     store_pid_exists,
-    write_project_store,
 )
-from xknxeditor.proj.db import make_engine, url_for
-from xknxeditor.proj.models import Installation, Project
 
 
 def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
@@ -157,6 +145,64 @@ def _projectstore_dir(store_format: project_store.StoreFormat) -> Path:
     return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
 
 
+@dataclass(frozen=True)
+class _ExportRun:
+    """An export that runs: the copy of the project it writes, whether it was cancelled, and how it
+    shows its steps and hides Cancel in the progress window."""
+
+    prepared: ExportSnapshot
+    cancel: threading.Event
+    report: Callable[[float | None, str], None]
+    hide_cancel: Callable[[], None]
+
+    def stage(self, text: str) -> None:
+        """Show the step ``text``, unless the window says that the export is being cancelled."""
+        if not self.cancel.is_set():
+            self.report(None, text)
+
+    def no_longer_cancellable(self) -> None:
+        """What follows runs to its end. Cancel goes away, one pressed until now still counts."""
+        self.hide_cancel()
+        if self.cancel.is_set():
+            raise ExportCancelled
+
+    def evaluate(self) -> ExportInputs:
+        return self.prepared.evaluate(self.cancel, self.report)
+
+    def write_knxproj(
+        self,
+        dest: Path,
+        *,
+        schema: str,
+        remove_unused_products: bool,
+        log: Logger,
+        certificate_signer: CertificateSigner | None = None,
+    ) -> ExportResult:
+        """Evaluate the devices and write the ``.knxproj`` file ``dest``, and show each step."""
+        inputs = self.evaluate()
+        self.stage(S.EXPORT_STAGE_BUNDLE)
+        return self.prepared.write_knxproj(
+            dest,
+            inputs,
+            schema=schema,
+            certificate_signer=certificate_signer,
+            remove_unused_products=remove_unused_products,
+            cancel=self.cancel,
+            on_collected=lambda: self.stage(S.EXPORT_STAGE_WRITE),
+            log=log,
+        )
+
+
+def _signer_with_stage(signer: CertificateSigner, run: _ExportRun) -> CertificateSigner:
+    """``signer``, which shows its step in the progress window."""
+
+    def sign(pid: str, signature: bytes, name: str) -> bytes | None:
+        run.stage(S.EXPORT_STAGE_CERTIFICATE)
+        return signer(pid, signature, name)
+
+    return sign
+
+
 class KnxprojExportMixin(Declared):
     def _export_knxproj(self) -> None:
         if not self._project_service.is_open or not self._can_launch_file_dialog():
@@ -211,7 +257,7 @@ class KnxprojExportMixin(Declared):
         When ``signer`` is given (the MyKnx certificate signer), the export also requests a project
         certificate and embeds it. Runs off the UI thread because signing does blocking network I/O.
         """
-        if self._myknx_thread and self._myknx_thread.is_alive():
+        if self._export_running():
             return
         # Warn once per session before signing with a placeholder key: the folder signature would
         # be invalid and ETS rejects the import. Defer this export until the warning is confirmed.
@@ -224,49 +270,10 @@ class KnxprojExportMixin(Declared):
         ):
             self._signing_warning_pending = (dest, session, signer, leave_out)
             return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(dest)
-            return
-        except Exception as e:
-            self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, _failure_reason(e))
-            return
         remove_unused = self._export_remove_unused
         schema = self._export_schema
-        # Set by the progress window's Cancel; the export stops at its next step.
-        cancel_requested = threading.Event()
 
-        def stage(text: str) -> None:
-            if not cancel_requested.is_set():
-                self.set_progress(None, text)
-
-        # The signer shows its step in the progress window.
-        certificate_signer: Callable[[str, bytes, str], bytes | None] | None = None
-        if signer is not None:
-            sign = signer
-
-            def sign_with_stage(pid: str, signature: bytes, name: str) -> bytes | None:
-                stage(S.EXPORT_STAGE_CERTIFICATE)
-                return sign(pid, signature, name)
-
-            certificate_signer = sign_with_stage
-
-        def cancel_export() -> None:
-            cancel_requested.set()
-            self.set_progress(None, S.EXPORT_STAGE_CANCELLING)
-
-        def _run() -> None:
-            try:
-                _export()
-            finally:
-                self._progress_running = False
-                prepared.finish(self._ui_executor)
-
-        def _export() -> None:
+        def work(run: _ExportRun) -> None:
             self._log.debug(
                 "export knxproj",
                 dest=dest,
@@ -276,17 +283,14 @@ class KnxprojExportMixin(Declared):
                 left_out=", ".join(leave_out),
             )
             try:
-                left_out = prepared.leave_out(leave_out) if leave_out else []
-                inputs = prepared.evaluate(cancel_requested, self.set_progress)
-                stage(S.EXPORT_STAGE_BUNDLE)
-                result = prepared.write_knxproj(
+                left_out = run.prepared.leave_out(leave_out) if leave_out else []
+                result = run.write_knxproj(
                     Path(dest),
-                    inputs,
                     schema=schema,
-                    certificate_signer=certificate_signer,
+                    certificate_signer=_signer_with_stage(signer, run)
+                    if signer is not None
+                    else None,
                     remove_unused_products=remove_unused,
-                    cancel=cancel_requested,
-                    on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
                     log=self._log,
                 )
                 used_schema = result.schema
@@ -295,7 +299,7 @@ class KnxprojExportMixin(Declared):
                 # Read from what was exported, another project may be open by now.
                 incompatible = result.schema_incompatible_products
                 self._export_summary_incompat_rows = (
-                    devices_of_manufacturers(prepared.source, incompatible)
+                    devices_of_manufacturers(run.prepared.source, incompatible)
                     if incompatible
                     else []
                 )
@@ -355,21 +359,7 @@ class KnxprojExportMixin(Declared):
                         path=dest,
                     )
                 if result.missing_references:
-                    # The installation references manufacturer data absent from the bundle; the
-                    # import converter aborts with "The given key was not present in the dictionary".
-                    # Surface as an error log record -> the toast system alerts the user.
-                    self._log.error(
-                        "export: references missing from the manufacturer bundle; ETS will reject "
-                        "the import (add the missing product to the catalog)",
-                        references=", ".join(result.missing_references),
-                        path=dest,
-                        shown="dialog",
-                    )
-                    self._show_export_failure(
-                        dest,
-                        _missing_reason(result),
-                        heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
-                    )
+                    self._tell_not_importable(dest, result)
                 if result.schema_incompatible_products:
                     # A product is only available at a newer schema than the chosen ETS version
                     # (e.g. an ETS6 product in an ETS5 export). The target ETS rejects the whole
@@ -390,9 +380,6 @@ class KnxprojExportMixin(Declared):
                     self._export_summary_at = date_time_text(datetime.now())
                     self._export_summary_signer = signer
                     self._export_summary_requested = True
-            except ExportCancelled:
-                self._log.info("export cancelled", path=dest)
-                self._flash_toast(S.EXPORT_CANCELLED)
             except MyKnxError as e:
                 # Clean, actionable text goes to the toast (error=); full server detail + HTTP
                 # status stay in the Log record for debugging.
@@ -406,30 +393,111 @@ class KnxprojExportMixin(Declared):
                     shown="dialog",
                 )
                 self._show_export_failure(dest, e.user_message, signing=True)
-            except (
-                Exception
-            ) as e:  # OSError/ValueError from export, or other HTTP errors
+
+        self._start_export(dest, session, work)
+
+    def _export_running(self) -> bool:
+        return self._myknx_thread is not None and self._myknx_thread.is_alive()
+
+    def _start_export(
+        self,
+        dest: str,
+        session: int,
+        work: Callable[[_ExportRun], None],
+        *,
+        into_store: bool = False,
+    ) -> None:
+        """Copy the project of ``session`` and run ``work``, which writes the copy to ``dest``, on a
+        worker thread. Nothing happens while another export runs. ``work`` tells its result, and
+        the failures it knows more about than the reason of the exception.
+
+        Another task can have started while the user chose ``dest``. An export ``into_store``, the
+        project store, then leaves the progress window to that task. The other exports take the
+        window over, without it they could not be cancelled."""
+        if self._export_running():
+            return
+        # The log entries of both kinds keep the names and fields they always had: "export
+        # preparation failed", "export start failed" and "export failed", with "ProjectStore" in
+        # front and no path for an export into the store.
+        export = "ProjectStore export" if into_store else "export"
+        where = {} if into_store else {"path": dest}
+        told = {"shown": "dialog"} if into_store else {}
+
+        def not_started(step: str, e: Exception) -> None:
+            self._log.error(f"{export} {step} failed", **where, error=str(e), **told)
+            self._show_export_failure(dest, _failure_reason(e))
+
+        try:
+            prepared = capture_export(
+                self._project_service, self._catalog_service, session
+            )
+        except OtherProjectOpen:
+            self._refuse_export(dest)
+            return
+        except Exception as e:
+            not_started("preparation", e)
+            return
+        window = not (into_store and self._progress_running)
+        # Set by the Cancel of the progress window. The export stops at its next step.
+        cancel = threading.Event()
+
+        def report(fraction: float | None, text: str) -> None:
+            if window:
+                self.set_progress(fraction, text)
+
+        def hide_cancel() -> None:
+            if window:
+                self._cancel_no_longer_possible()
+
+        run = _ExportRun(prepared, cancel, report, hide_cancel)
+
+        def run_to_the_end() -> None:
+            try:
+                work(run)
+            except ExportCancelled:
+                self._log.info("export cancelled", path=dest)
+                self._flash_toast(S.EXPORT_CANCELLED)
+            except Exception as e:
                 self._log.error(
-                    "export failed",
-                    path=dest,
+                    f"{export} failed",
+                    **where,
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
                 self._show_export_failure(dest, _failure_reason(e))
+            finally:
+                # The window closes first, removing the copy can take a while.
+                if window:
+                    self._progress_running = False
+                prepared.finish(self._ui_executor)
 
+        text = S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
         try:
-            self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
-            self._progress_cancel = cancel_export
+            if window:
+                self._begin_progress(text)
+                self._offer_cancel(cancel)
             self._myknx_thread = running_tasks.start(
-                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
-                _run,
-                name="project-export",
+                text, run_to_the_end, name="project-export"
             )
         except Exception as e:
-            self._progress_running = False
+            if window:
+                self._progress_running = False
             prepared.cleanup()
-            self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, _failure_reason(e))
+            not_started("start", e)
+
+    def _tell_not_importable(self, dest: str, result: ExportResult) -> None:
+        """Tell that the file refers to product data it does not have: the import of ETS stops with
+        "The given key was not present in the dictionary"."""
+        self._log.error(
+            "export: references missing from the manufacturer bundle; ETS will reject "
+            "the import (add the missing product to the catalog)",
+            references=", ".join(result.missing_references),
+            path=dest,
+            shown="dialog",
+        )
+        self._show_export_failure(
+            dest, _missing_reason(result), heading=S.EXPORT_FAILED_NOT_IMPORTABLE
+        )
 
     def _show_export_failure(
         self,
@@ -580,135 +648,21 @@ class KnxprojExportMixin(Declared):
         ``create_copy`` writes to a fresh id with a tagged name instead of replacing the existing
         folder, so an export can sit next to the original in the store.
         """
-        if self._myknx_thread and self._myknx_thread.is_alive():
-            return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(str(store))
-            return
-        except Exception as e:
-            self._log.error(
-                "ProjectStore export preparation failed", error=str(e), shown="dialog"
-            )
-            self._show_export_failure(str(store), _failure_reason(e))
-            return
         store_format = self._projectstore_format
-        cancel_requested = threading.Event()
-        # Another task can have started while the folder picker was open: it keeps the window.
-        window = not self._progress_running
 
-        def show(fraction: float | None, text: str) -> None:
-            if window:
-                self.set_progress(fraction, text)
-
-        def cancel_export() -> None:
-            cancel_requested.set()
-            self.set_progress(None, S.EXPORT_STAGE_CANCELLING)
-
-        def _run() -> None:
+        def work(run: _ExportRun) -> None:
             try:
-                inputs = prepared.evaluate(cancel_requested, show)
-                # From here on it runs to the end.
-                if window:
-                    self._progress_cancel = None
-                if cancel_requested.is_set():
-                    raise ExportCancelled
-                show(None, S.EXPORT_STAGE_BUNDLE)
-                catalog_members = PackedMembers()
-                try:
-                    bundle = collect_manufacturer_bundle(
-                        prepared.program_refs, prepared.catalog
-                    )
-                    catalog_members = bundle.extra_files.select(
-                        name
-                        for name in bundle.extra_files
-                        if "/" in name and name.split("/", 1)[0].startswith("M-")
-                    )
-                except Exception as e:
-                    self._log.warning(
-                        "manufacturer bundle failed",
-                        error=f"{type(e).__name__}: {e}",
-                    )
-                prepared.products.check()
-                engine = make_engine(url_for(prepared.source))
-                try:
-                    with Session(engine, autoflush=False) as session:
-                        project = session.query(Project).first()
-                        if project is None:
-                            self._log.error("ProjectStore export: no project row")
-                            return
-                        reveal = None
-                        if project.password_salt:
-                            if not prepared.password:
-                                raise ProjectPasswordRequired(
-                                    "the project is password-protected"
-                                )
-                            cipher = ProjectCipher.derive(
-                                prepared.password, project.password_salt
-                            )
-                            if not cipher.verify(project.password_check or ""):
-                                raise InvalidProjectPassword("wrong project password")
-                            reveal = cipher.reveal
-                        installation = (
-                            session.query(Installation)
-                            .order_by(Installation.index)
-                            .first()
-                        )
-                        # Imported manufacturer data wins; stored rows and catalog sources are
-                        # merged in (combining Hardware.xml/Catalog.xml/Baggages.xml across sources
-                        # rather than dropping same-manufacturer additions) and healed to the store
-                        # schema, matching export_knxproj.
-                        own = imported_members(project)
-                        sources = stored_members(session)
-                        if catalog_members:
-                            sources = merge_members(sources, catalog_members)
-                        combined = (
-                            combine_product_members(
-                                own, sources, device_products(session)
-                            )
-                            if (sources or catalog_members)
-                            else own
-                        )
-                        members = combined.select(
-                            name
-                            for name in combined
-                            if "/" in name and name.split("/", 1)[0].startswith("M-")
-                        )
-                        store_schema = (
-                            "20"
-                            if store_format is project_store.StoreFormat.ETS5
-                            else "23"
-                        )
-                        heal_extra_files(members, store_schema, lambda: None)
-                        if create_copy:
-                            # A separate copy: free id, name tagged so it is distinguishable in ETS.
-                            pid = next_free_pid(store)
-                            project_name = (
-                                f"{project.name} ({S.MYKNX_DONGLE_COPY_SUFFIX})"
-                            )
-                        else:
-                            pid, project_name = project.id, None
-                        built = write_project_store(
-                            store / pid,
-                            project,
-                            installation,
-                            installer_guid,
-                            pid=pid,
-                            project_name=project_name,
-                            product_members=members,
-                            overwrite=not create_copy,
-                            reveal=reveal,
-                            store_format=store_format,
-                            module_arguments=inputs.module_arguments,
-                            group_object_trees=inputs.group_object_trees,
-                            binary_data_transform=binary_data_for_export,
-                            require_references=True,
-                        )
-                finally:
-                    engine.dispose()
+                inputs = run.evaluate()
+                run.no_longer_cancellable()
+                run.stage(S.EXPORT_STAGE_BUNDLE)
+                built = run.prepared.write_to_store(
+                    store,
+                    inputs,
+                    installer_guid=installer_guid,
+                    store_format=store_format,
+                    copy_suffix=S.MYKNX_DONGLE_COPY_SUFFIX if create_copy else None,
+                    log=self._log,
+                )
                 ets = (
                     "ETS 5"
                     if store_format is project_store.StoreFormat.ETS5
@@ -746,9 +700,6 @@ class KnxprojExportMixin(Declared):
                     self._show_ets_result("\n\n".join(messages))
                 if built.cleaned_texts:
                     self._warn_toast(cleaned_notice(built.cleaned_texts))
-            except ExportCancelled:
-                self._log.info("export cancelled", path=str(store))
-                self._flash_toast(S.EXPORT_CANCELLED)
             except MissingStoreReferences as e:
                 self._log.error(
                     "export: references missing from the manufacturer bundle; ETS will reject "
@@ -761,35 +712,8 @@ class KnxprojExportMixin(Declared):
                     str(store),
                     S.PROJECTSTORE_MISSING.format(references=", ".join(e.references)),
                 )
-            except Exception as e:
-                self._log.error(
-                    "ProjectStore export failed",
-                    error=f"{type(e).__name__}: {e}",
-                    shown="dialog",
-                )
-                self._show_export_failure(str(store), _failure_reason(e))
-            finally:
-                if window:
-                    self._progress_running = False
-                prepared.finish(self._ui_executor)
 
-        try:
-            if window:
-                self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=store.name))
-                self._progress_cancel = cancel_export
-            self._myknx_thread = running_tasks.start(
-                S.EXPORT_PROGRESS_TEXT.format(name=store.name),
-                _run,
-                name="project-export",
-            )
-        except Exception as e:
-            if window:
-                self._progress_running = False
-            prepared.cleanup()
-            self._log.error(
-                "ProjectStore export start failed", error=str(e), shown="dialog"
-            )
-            self._show_export_failure(str(store), _failure_reason(e))
+        self._start_export(str(store), session, work, into_store=True)
 
     def _render_export_summary_modal(self) -> None:
         """A window shown after a completed .knxproj export: first whether ETS will open the file, in
@@ -1074,86 +998,38 @@ class KnxprojExportMixin(Declared):
         The installed tool uses the user's licence; a file must carry a validated certificate.
         Runs off the UI thread because a run can take minutes.
         """
-        if self._myknx_thread and self._myknx_thread.is_alive():
-            return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(dest)
-            return
-        except Exception as e:
-            self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, _failure_reason(e))
-            return
         remove_unused = self._export_remove_unused
         # ETS 5 reads only project/20; stage at 20 for it regardless of the chosen export format.
         schema = "20" if self._ets_is5 else self._export_schema
         target = ExportTarget.ETS5 if self._ets_is5 else ExportTarget.ETS6
         # Pick the matching helper for the detected version (captured on the UI thread).
         sign_local = ets5_local_sign if self._ets_is5 else ets_local_sign
-        cancel_requested = threading.Event()
 
-        def stage(text: str) -> None:
-            if not cancel_requested.is_set():
-                self.set_progress(None, text)
-
-        def cancel_export() -> None:
-            cancel_requested.set()
-            self.set_progress(None, S.EXPORT_STAGE_CANCELLING)
-
-        def _run() -> None:
-            try:
-                _export()
-            finally:
-                self._progress_running = False
-                prepared.finish(self._ui_executor)
-
-        def _export() -> None:
-            work: Path | None = None
+        def work(run: _ExportRun) -> None:
+            folder = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
             unsigned_files: list[str] = []
             try:
-                inputs = prepared.evaluate(cancel_requested, self.set_progress)
-                stage(S.EXPORT_STAGE_BUNDLE)
-                work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
-                staged = work / Path(dest).name
-                result = prepared.write_knxproj(
+                staged = folder / Path(dest).name
+                result = run.write_knxproj(
                     staged,
-                    inputs,
                     schema=schema,
                     remove_unused_products=remove_unused,
-                    cancel=cancel_requested,
-                    on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
                     log=self._log,
                 )
                 if result.missing_references:
-                    self._log.error(
-                        "export: references missing from the manufacturer bundle; ETS will reject "
-                        "the import (add the missing product to the catalog)",
-                        references=", ".join(result.missing_references),
-                        path=dest,
-                        shown="dialog",
-                    )
-                    self._show_export_failure(
-                        dest,
-                        _missing_reason(result),
-                        heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
-                    )
+                    self._tell_not_importable(dest, result)
                     return
                 unsigned_files = result.unverifiable_files
                 # The ETS run itself cannot be interrupted; honour a cancel issued during the
                 # staging export before it starts.
-                self._progress_cancel = None
-                if cancel_requested.is_set():
-                    raise ExportCancelled
+                run.no_longer_cancellable()
                 if add_to_store:
                     added = ets_local_add(
                         staged,
                         build_dir=helper_build_dir(),
-                        password=prepared.password or None,
+                        password=run.prepared.password or None,
                         accept_untested=accept_untested,
-                        progress=stage,
+                        progress=run.stage,
                         replace=replace,
                     )
                     self._log.info(
@@ -1175,9 +1051,9 @@ class KnxprojExportMixin(Declared):
                         staged,
                         dest,
                         build_dir=helper_build_dir(),
-                        password=prepared.password or None,
+                        password=run.prepared.password or None,
                         accept_untested=accept_untested,
-                        progress=stage,
+                        progress=run.stage,
                     )
                     self._last_export_path = dest
                     file_dialogs.saved(dest)
@@ -1197,9 +1073,6 @@ class KnxprojExportMixin(Declared):
                 if result.cleaned_texts:
                     message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
                 self._show_ets_result(message)
-            except ExportCancelled:
-                self._log.info("export cancelled", path=dest)
-                self._flash_toast(S.EXPORT_CANCELLED)
             except EtsExportError as e:
                 self._log.error(
                     "ETS export failed",
@@ -1215,28 +1088,7 @@ class KnxprojExportMixin(Declared):
                         f"\n\n{S.EXPORT_SUMMARY_UNSIGNED}\n{', '.join(unsigned_files)}"
                     )
                 self._show_export_failure(dest, reason)
-            except Exception as e:
-                self._log.error(
-                    "export failed",
-                    path=dest,
-                    error=f"{type(e).__name__}: {e}",
-                    shown="dialog",
-                )
-                self._show_export_failure(dest, _failure_reason(e))
             finally:
-                if work is not None:
-                    shutil.rmtree(work, ignore_errors=True)
+                shutil.rmtree(folder, ignore_errors=True)
 
-        try:
-            self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
-            self._progress_cancel = cancel_export
-            self._myknx_thread = running_tasks.start(
-                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
-                _run,
-                name="project-export",
-            )
-        except Exception as e:
-            self._progress_running = False
-            prepared.cleanup()
-            self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, _failure_reason(e))
+        self._start_export(dest, session, work)

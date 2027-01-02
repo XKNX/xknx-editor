@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from editor_gui import classic as main
 from editor_gui.strings import S
-from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.tests.app_patch import patch_app_global, stub_app
 from xknxeditor.app import export_snapshot
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base import Logger
@@ -59,7 +59,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
         notes=(),
     )
     patch_app_global(monkeypatch, "ets_local_sign", lambda *_, **__: signed)
-    yield SimpleNamespace(
+    yield stub_app(
         _project_service=project,
         _catalog_service=project._catalog,  # pyright: ignore[reportPrivateUsage]
         _projectstore_format=StoreFormat.ETS6,

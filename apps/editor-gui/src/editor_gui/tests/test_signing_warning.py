@@ -8,7 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.classic import KnxGuiApp
-from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from editor_gui.tests.app_patch import NoDevices, patch_app_global, stub_app
 
 
 def _app(*, acknowledged: bool) -> SimpleNamespace:
@@ -21,12 +21,13 @@ def _app(*, acknowledged: bool) -> SimpleNamespace:
         project_password=None,
         download_generation=1,
     )
-    return SimpleNamespace(
+    return stub_app(
         _project_service=service,
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _log=Mock(),
         _show_export_failure=Mock(),
         _myknx_thread=None,
+        _export_remove_unused=False,
         _export_schema="23",
         _export_for_editor=False,
         _signing_warning_acknowledged=acknowledged,

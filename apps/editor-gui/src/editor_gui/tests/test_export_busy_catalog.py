@@ -17,7 +17,6 @@ from unittest.mock import MagicMock
 import pytest
 
 import xknxeditor.app.master_data
-from editor_gui.app import knxproj_export
 from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
@@ -154,9 +153,11 @@ def other_task(project: ProjectService, monkeypatch: pytest.MonkeyPatch) -> _Oth
     def export(source: Path, dest: Path, **options: Any) -> Any:
         return export_knxproj(source, dest, **{**options, "fetch_master": False})
 
-    collect = knxproj_export.collect_manufacturer_bundle
+    collect = export_snapshot.collect_manufacturer_bundle
     monkeypatch.setattr(export_snapshot, "export_knxproj", task.during(export))
-    patch_app_global(monkeypatch, "collect_manufacturer_bundle", task.during(collect))
+    monkeypatch.setattr(
+        export_snapshot, "collect_manufacturer_bundle", task.during(collect)
+    )
     return task
 
 
@@ -248,7 +249,7 @@ def test_a_product_deleted_during_the_export_fails_it(
     _add_button(project, tmp_path)
     app = _App(project, tmp_path, "23")
     module, name = (
-        (knxproj_export, "collect_manufacturer_bundle")
+        (export_snapshot, "collect_manufacturer_bundle")
         if mode == "store"
         else (export_snapshot, "export_knxproj")
     )

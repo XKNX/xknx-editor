@@ -999,10 +999,6 @@ class MenuStrings:
         return _("Getting the certificate from MyKNX…")
 
     @property
-    def EXPORT_STAGE_CANCELLING(self) -> str:
-        return _("Cancelling…")
-
-    @property
     def EXPORT_CLEANED_TEXTS(self) -> str:
         # A list of the texts follows.
         return _(

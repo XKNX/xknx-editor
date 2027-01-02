@@ -164,7 +164,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
 
     monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(monkeypatch, "ets_local_sign", sign)
-    patch_app_global(monkeypatch, "write_project_store", write_store)
+    monkeypatch.setattr(export_snapshot, "write_project_store", write_store)
     buttons = main.dialog_buttons
 
     def dialog_buttons(*labels: str, **options: Any) -> int | None:
