@@ -195,11 +195,13 @@
       const t = newTexture();
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       textures.set(id, t);
+      if (old) requestDraw();
     } else if (op === TEX_UPDATE) {
       const t = textures.get(id);
       if (!t) return;
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, rx, ry, rw, rh, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      requestDraw();
     } else if (op === TEX_DESTROY) {
       const t = textures.get(id);
       if (t) gl.deleteTexture(t);
@@ -405,8 +407,10 @@
     try {
       await onMessage(buffer);
     } finally {
-      if (new Uint8Array(buffer, 0, 1)[0] === KIND_FRAME && from.readyState === WebSocket.OPEN) {
-        from.send('[{"t":"got"}]');
+      if (from.readyState === WebSocket.OPEN) {
+        const kind = new Uint8Array(buffer, 0, 1)[0];
+        if (kind === KIND_FRAME) from.send('[{"t":"got"}]');
+        if (kind === KIND_TEXTURE) from.send('[{"t":"texture"}]');
       }
     }
   }

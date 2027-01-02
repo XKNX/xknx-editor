@@ -19,7 +19,7 @@ input of the controlling browser for the GUI thread.
   time (``alive``), and the page sends the last one it got with its input (``seen``). Input held up
   on the way is dropped instead of carried out on whatever the app shows by then.
 - **Frames**: every browser gets only the draw lists it does not have from its previous frame. A
-  browser that falls behind skips frames, never texture messages or page events. The page confirms
+  browser that falls behind skips frames and receives the latest pixels for each texture. The page confirms
   every frame it has taken (``got``). While too many are on the way, the next one is held back, and
   then only the newest is sent: otherwise they pile up in the buffers of the system and of every
   proxy in between, and the page shows what the app looked like seconds ago.
@@ -82,7 +82,9 @@ from editor_gui.web.frames import (
     KIND_CLIPBOARD,
     KIND_EVENT,
     KIND_FRAME,
+    TEX_DESTROY,
     Frame,
+    TextureMessage,
     TextureMirror,
     message,
 )
@@ -160,6 +162,10 @@ _FRAMING = {
 }
 
 
+_TEXTURE_BYTES = 4 * 1024 * 1024
+_TEXTURE_FLIGHT = 4
+
+
 @dataclass(eq=False)
 class _Client:
     """One connected browser: its ordered messages and the latest frame not sent yet."""
@@ -171,7 +177,16 @@ class _Client:
     page: str = field(default_factory=lambda: secrets.token_urlsafe(16))
     # Whether the page had control before it lost its connection (None: a newly loaded page).
     had_control: bool | None = None
-    ordered: deque[bytes] = field(default_factory=lambda: deque[bytes]())
+    ordered: deque[bytes | int] = field(default_factory=lambda: deque[bytes | int]())
+    # One slot per texture. None asks for the latest pixels when the browser catches up.
+    textures: dict[int, TextureMessage | None] = field(
+        default_factory=lambda: dict[int, TextureMessage | None]()
+    )
+    pending_bytes: int = 0
+    sending: deque[int] = field(default_factory=lambda: deque[int]())
+    # The first frame sent after each new texture must reach the page before a click.
+    sent: dict[int, int] = field(default_factory=lambda: dict[int, int]())
+    confirmed: int = 0
     frame: Frame | None = None
     # The draw lists of the last frame this browser got (it keeps exactly those).
     known: frozenset[bytes] = frozenset()
@@ -183,6 +198,30 @@ class _Client:
     # When the page last said something (the hub's clock), and whether it went silent since.
     heard: float = math.inf
     silent: bool = False
+
+    def queue_texture(self, texture_id: int, msg: TextureMessage | None = None) -> None:
+        pending = texture_id in self.textures
+        previous = self.textures.get(texture_id)
+        if previous is not None:
+            self.pending_bytes -= len(previous)
+        if msg is not None and msg.operation == TEX_DESTROY:
+            if texture_id not in self.sent:
+                if pending:
+                    self.ordered.remove(texture_id)
+                    del self.textures[texture_id]
+                return
+        elif pending or (msg and self.pending_bytes + len(msg) > _TEXTURE_BYTES):
+            msg = None
+        if not pending:
+            self.ordered.append(texture_id)
+        self.textures[texture_id] = msg
+        if msg is not None:
+            self.pending_bytes += len(msg)
+
+    def texture_confirmed(self) -> None:
+        if self.sending:
+            self.sending.popleft()
+            self.wake.set()
 
     def takes_frame(self) -> bool:
         """Whether to send another frame now. If not, a confirmation is still to come, which wakes
@@ -198,6 +237,7 @@ class _Client:
         """The page has taken the oldest frame on the way (they arrive in order)."""
         if not self.on_the_way:
             return
+        self.confirmed += 1
         took = time.monotonic() - self.on_the_way.popleft()
         self.fastest = took if self.fastest is None else min(self.fastest, took)
         self.wake.set()
@@ -350,7 +390,9 @@ class WebHub:
         self._controller_active = 0.0
         self._controller_left = 0.0
         self.textures = TextureMirror()
-        self.files = FileFolder(files)
+        self.files = FileFolder(files.absolute())
+        self.input_generation = 0
+        self.stage_keyboard = False
         self.downloads = Downloads()
         self.clipboard = ""
         self.last_input = 0.0
@@ -417,12 +459,29 @@ class WebHub:
 
     # GUI thread (and workers)
 
-    def publish(self, ordered: list[bytes], frame: Frame | None) -> None:
-        """Send texture messages (all of them, in order) and the latest frame to every browser."""
+    def texture_displayed(self, texture_id: int) -> bool:
+        controller = self._controller
+        if self._loop is None:
+            return True
+        if controller is None:
+            return False
+        first = controller.sent.get(texture_id)
+        return first is not None and first <= controller.confirmed
+
+    def publish(
+        self,
+        ordered: list[bytes],
+        frame: Frame | None,
+        *,
+        accepted: Callable[[], None] | None = None,
+    ) -> None:
+        """Acknowledge a producer once every browser has a bounded queue entry."""
         if frame is not None:
             self._frame = frame
         if (ordered or frame is not None) and self._loop is not None:
-            self._loop.call_soon_threadsafe(self._dispatch, ordered, frame)
+            self._loop.call_soon_threadsafe(self._dispatch, ordered, frame, accepted)
+        elif accepted:
+            accepted()
 
     def publish_clipboard(self, text: str) -> None:
         self.clipboard = text
@@ -687,12 +746,23 @@ class WebHub:
 
     # server thread
 
-    def _dispatch(self, ordered: list[bytes], frame: Frame | None) -> None:
+    def _dispatch(
+        self,
+        ordered: list[bytes],
+        frame: Frame | None,
+        accepted: Callable[[], None] | None = None,
+    ) -> None:
         for client in self._clients:
-            client.ordered.extend(ordered)
+            for msg in ordered:
+                if isinstance(msg, TextureMessage):
+                    client.queue_texture(msg.texture_id, msg)
+                else:
+                    client.ordered.append(msg)
             if frame is not None:
                 client.frame = frame
             client.wake.set()
+        if accepted:
+            accepted()
 
     def _dispatch_one(self, msg: bytes, all_: bool) -> None:
         for client in self._clients:
@@ -1071,7 +1141,8 @@ class WebHub:
         )
         if self.theme:
             client.ordered.append(event_message({"t": "theme", **self.theme}))
-        client.ordered.extend(self.textures.snapshot())
+        for texture_id in self.textures.ids():
+            client.queue_texture(texture_id)
         client.frame = self._frame
         self._clients.append(client)
         self._on_connect(client)
@@ -1133,8 +1204,49 @@ class WebHub:
             await client.wake.wait()
             client.wake.clear()
             while client.ordered:
-                await client.socket.send_bytes(client.ordered.popleft())
-            if client.frame is not None and client.takes_frame():
+                item = client.ordered[0]
+                if isinstance(item, bytes):
+                    client.ordered.popleft()
+                    await client.socket.send_bytes(item)
+                    continue
+                pending = client.textures[item]
+                if client.sending and (
+                    len(client.sending) >= _TEXTURE_FLIGHT
+                    or pending is None
+                    or sum(client.sending) + len(pending) > _TEXTURE_BYTES
+                ):
+                    # Control and heartbeat messages must not wait for texture acknowledgements.
+                    if len(client.ordered) > len(client.textures):
+                        messages = [m for m in client.ordered if isinstance(m, bytes)]
+                        client.ordered = deque(client.textures)
+                        for msg in messages:
+                            await client.socket.send_bytes(msg)
+                    break
+                client.ordered.popleft()
+                del client.textures[item]
+                if pending is not None and pending.operation == TEX_DESTROY:
+                    client.sent.pop(item, None)
+                else:
+                    client.sent.setdefault(
+                        item, client.confirmed + len(client.on_the_way) + 1
+                    )
+                if pending is None:
+                    data = await asyncio.to_thread(self.textures.replacement, item)
+                    if data is None:
+                        continue
+                else:
+                    client.pending_bytes -= len(pending)
+                    data = pending
+                client.sending.append(len(data))
+                await client.socket.send_bytes(data)
+            if (
+                client.frame is not None
+                and client.takes_frame()
+                and all(
+                    isinstance(item, int) and item in client.sent
+                    for item in client.ordered
+                )
+            ):
                 frame, client.frame = client.frame, None
                 body = frame.body(client.known)
                 client.known = frame.hashes
@@ -1165,6 +1277,9 @@ class WebHub:
             if event.get("t") == "ping":
                 client.ordered.append(event_message({"t": "alive", "at": now}))
                 client.wake.set()
+                continue
+            if event.get("t") == "texture":
+                client.texture_confirmed()
                 continue
             if event.get("t") == "got":
                 client.frame_confirmed()
@@ -1198,6 +1313,8 @@ class WebHub:
                 self.zoom = float(event.get("z", 1.0)) or 1.0
             elif event.get("t") == "clip":
                 self.clipboard = str(event.get("text", ""))
+            if event.get("t") == "focus" and not event.get("f"):
+                self.input_generation += 1
             self._input.append(event)
         if taken:
             self.last_input = time.monotonic()
@@ -1214,6 +1331,7 @@ class WebHub:
 
     def _release(self) -> None:
         """Nothing stays pressed: the browser cannot tell that a key, button or finger lifted."""
+        self.input_generation += 1
         self._input.append({"t": "focus", "f": False})
         self.wake.set()
 

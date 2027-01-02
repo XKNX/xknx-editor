@@ -9,6 +9,7 @@ from editor_gui import web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.open_edits import edit_open
+from editor_gui.imgui_context import current_context
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.strings import S
@@ -51,7 +52,7 @@ def _in_topmost_dialog(but: str) -> bool:
     """Whether a dialog opened now goes on top of all others: in the topmost open one, or outside
     any while none is open (not in one that closes in this frame). Never while the dialog whose
     title ends with ``but`` is open."""
-    context = imgui.get_current_context()
+    context = current_context()
     top = imgui.internal.get_top_most_popup_modal()
     # The bindings type it as non-optional, but it is None without a modal dialog.
     if top is None:  # pyright: ignore[reportUnnecessaryComparison]

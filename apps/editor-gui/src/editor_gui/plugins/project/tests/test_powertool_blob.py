@@ -7,6 +7,7 @@ from xknxeditor.app.plugin_providers.powertool import PROVIDER, configuration
 from xknxeditor.app.plugins.project.tests.powertool_blob_support import (
     host_blob,
     original_blob,
+    stored_blob_cases,
     stored_linked_project,
 )
 from xknxeditor.app.plugins.project.tests.powertool_support import (
@@ -296,10 +297,11 @@ def test_saved_read_preserves_links_and_first_edit_reports_detach_atomically(
 
 
 @pytest.mark.parametrize("action", ["import", "parameter", "function"])
+@stored_blob_cases()
 def test_first_conversion_preserves_compatible_links_and_undo(
-    tmp_path, monkeypatch, action
+    tmp_path, monkeypatch, action, case
 ):
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     device = current(project, nid)
     pid = project._pid
     before = project.cursor
@@ -376,8 +378,11 @@ def test_effective_project_flags_survive_conversion_and_explicit_override(
     project.close()
 
 
-def test_stored_live_overrides_convert_and_update_atomically(tmp_path, monkeypatch):
-    project, nid, original = stored_linked_project(tmp_path, monkeypatch)
+@stored_blob_cases()
+def test_stored_live_overrides_convert_and_update_atomically(
+    tmp_path, monkeypatch, case
+):
+    project, nid, original = stored_linked_project(tmp_path, monkeypatch, case=case)
     device = current(project, nid)
     reference = PROVIDER.read(device).objects[0].reference
     before = project.prepared_download(device)
@@ -401,10 +406,13 @@ def test_stored_live_overrides_convert_and_update_atomically(tmp_path, monkeypat
     project.close()
 
 
-def test_first_conversion_archive_roundtrip_preserves_links(tmp_path, monkeypatch):
+@stored_blob_cases()
+def test_first_conversion_archive_roundtrip_preserves_links(
+    tmp_path, monkeypatch, case
+):
     from xknxeditor.proj import export_knxproj, import_knxproj
 
-    project, nid, _ = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, _ = stored_linked_project(tmp_path, monkeypatch, case=case)
     before = project.prepared_download(current(project, nid))
     project.import_stored_plugin_config(current(project, nid))
     native = project.export_plugin_config(current(project, nid))
@@ -424,12 +432,13 @@ def test_first_conversion_archive_roundtrip_preserves_links(tmp_path, monkeypatc
 
 
 @pytest.mark.parametrize("mismatch", ["duplicate", "dpt", "unknown"])
+@stored_blob_cases()
 def test_stored_ambiguous_or_incompatible_links_block_preparation(
-    tmp_path, monkeypatch, mismatch
+    tmp_path, monkeypatch, mismatch, case
 ):
     from xknxeditor.proj.models import ComObject
 
-    project, nid, _ = stored_linked_project(tmp_path, monkeypatch)
+    project, nid, _ = stored_linked_project(tmp_path, monkeypatch, case=case)
     row = project._svc.devices(project._pid)[0]
     obj = row.com_objects[0]
     if mismatch == "duplicate":

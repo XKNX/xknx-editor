@@ -30,6 +30,7 @@ from typing import Any, Protocol
 
 from imgui_bundle import imgui
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets.tabs import shown_tab_bar_ids
 
 # How far a finger may move (app units) and still tap or hold.
@@ -334,7 +335,7 @@ def _tab_bars() -> Iterator[tuple[str, imgui.internal.TabBar]]:
     """The tab bars a finger can be on, with their scroll targets: those of the sections
     (docking) the windows are in, and the app's own ones."""
     nodes: set[int] = set()
-    for window in imgui.get_current_context().windows:
+    for window in current_context().windows:
         node = window.dock_node
         if (
             node is None  # pyright: ignore[reportUnnecessaryComparison]
@@ -356,7 +357,7 @@ def _find_tab_bar(target: str) -> imgui.internal.TabBar | None:
     name = target.removeprefix(_TAB_BAR)
     if name.startswith("dock:"):
         node = imgui.internal.dock_context_find_node_by_id(
-            imgui.get_current_context(), int(name.removeprefix("dock:"))
+            current_context(), int(name.removeprefix("dock:"))
         )
         return node.tab_bar if node is not None else None  # pyright: ignore[reportUnnecessaryComparison]
     return imgui.internal.tab_bar_find_by_id(int(name))
@@ -387,7 +388,7 @@ class ImGuiTouchUi:
 
     def scroll_target(self, vertical: bool, moved: float = 0.0) -> str | None:
         internal = imgui.internal
-        g = imgui.get_current_context()
+        g = current_context()
         # The bindings type these as non-optional, but they can be None.
         if g.drag_drop_active or g.moving_window is not None:  # pyright: ignore[reportUnnecessaryComparison]
             return None
@@ -444,7 +445,7 @@ class ImGuiTouchUi:
         imgui.internal.clear_drag_drop()
 
     def pointer_window(self) -> int:
-        window = imgui.get_current_context().hovered_window
+        window = current_context().hovered_window
         # The bindings type it as non-optional, but it can be None.
         if window is None:  # pyright: ignore[reportUnnecessaryComparison]
             return 0
