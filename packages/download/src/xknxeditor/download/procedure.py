@@ -127,6 +127,7 @@ from .errors import (
     LoadStateMachineInError,
     PropertyAccessRejected,
     PropertyAddressVoid,
+    PropertyDataTypeConflict,
     RestartDoubt,
     RestartNotTaken,
     SegmentNotAllocated,
@@ -182,6 +183,8 @@ from .scope import (
     target_object_type,
 )
 from .secure_config import (
+    FLAGS_PER_WRITE,
+    PID_GO_SECURITY_FLAGS,
     PID_SECURITY_INDIVIDUAL_ADDRESS_TABLE,
     PID_TOOL_KEY,
     SECURITY_OBJECT,
@@ -892,13 +895,61 @@ class LoadProcedureRunner:
                 PropertyAccessRejected,
                 InterfaceObjectNotFound,
             ) as error:
-                if not self._handle_control_error(control, error):
+                if not self._handle_control_error(
+                    control, error
+                ) and not await self._zero_fixed_security_flags(control, error):
                     raise
             else:
                 self._executed.append(control)
             if progress is not None:
                 progress(done, total)
         self._position = None
+
+    async def _zero_fixed_security_flags(
+        self,
+        control: object,
+        error: CompareMismatch | PropertyAccessRejected | InterfaceObjectNotFound,
+    ) -> bool:
+        """Empty a Group Object Security Flags table whose length the device does not let reset.
+
+        Some devices (seen on mask 0021) reject the reset of this array to 0 elements; it only
+        grows as flags are written. Every flag is set to 0 (not secured) instead, so none of
+        an earlier download stays; the flags of this one follow. ``False`` for any other
+        control or when the device does not tell the array's length."""
+        if not (
+            isinstance(error, PropertyDataTypeConflict)
+            and isinstance(control, LdCtrlWriteProp)
+            and control.obj_type == SECURITY_OBJECT
+            and control.prop_id == PID_GO_SECURITY_FLAGS
+            and control.start_element == 0
+            and control.inline_data == b"\x00\x00"
+        ):
+            return False
+        programmer = await self._bus()
+        instance = control.occurrence + 1
+        answer = await programmer.read_property_ext(
+            SECURITY_OBJECT, instance, PID_GO_SECURITY_FLAGS, start_index=0
+        )
+        if not answer:
+            return False  # the device does not tell its length
+        # 0: the table is empty already (a device never given flags rejects the reset too).
+        length = int.from_bytes(answer, "big")
+        for start in range(1, length + 1, FLAGS_PER_WRITE):
+            count = min(FLAGS_PER_WRITE, length + 1 - start)
+            await programmer.write_property_ext(
+                SECURITY_OBJECT,
+                instance,
+                PID_GO_SECURITY_FLAGS,
+                bytes(count),
+                count=count,
+                start_index=start,
+            )
+        logger.info(
+            "download: %s does not reset its %d group object security flags; all set to 0",
+            self._target(),
+            length,
+        )
+        return True
 
     async def _check_property_capacities(self, controls: Sequence[object]) -> None:
         """Refuse, before anything is written, a write past the number of elements the
@@ -1791,9 +1842,10 @@ class LoadProcedureRunner:
         when the mask has no LoadStatus resource for ``index`` (PEI on MV-0701);
         the control write still goes through memory, without a status poll.
         Property-mapped masks (MV-0705 included; it also lists the memory
-        address) and LSM index 0 return ``None``.
+        address), LSM index 0 and an object addressed over the extended property
+        services return ``None``.
         """
-        if index < 1:
+        if index < 1 or extended_object(index) is not None:
             return None
         if property_mapped_lsms(device_mask_version(self.application)):
             return None

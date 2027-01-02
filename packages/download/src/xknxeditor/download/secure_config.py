@@ -60,7 +60,7 @@ GO_AUTHENTICATION_AND_CONFIDENTIALITY: Final = 0x03
 _SECURITY_MODE_ON: Final = b"\x00\x00\x01"
 _SECURITY_MODE_OFF: Final = b"\x00\x00\x00"
 # Flags per write: a few elements stay within the shortest APDU a secure device negotiates.
-_FLAGS_PER_WRITE: Final = 8
+FLAGS_PER_WRITE: Final = 8
 _TABLES: Final = LdCtrlProcType.FULL_GRP
 
 
@@ -422,7 +422,7 @@ def table_controls(tables: SecurityTables, *, clear_p2p: bool = False) -> list[o
             controls.append(_write(PID_P2P_KEY_TABLE, index, element))
     controls.append(LdCtrlLoadCompleted(obj_type=SECURITY_OBJECT, applies_to=_TABLES))
     controls.append(_clear(PID_GO_SECURITY_FLAGS))
-    for start in range(0, len(tables.go_flags), _FLAGS_PER_WRITE):
-        chunk = tables.go_flags[start : start + _FLAGS_PER_WRITE]
+    for start in range(0, len(tables.go_flags), FLAGS_PER_WRITE):
+        chunk = tables.go_flags[start : start + FLAGS_PER_WRITE]
         controls.append(_write(PID_GO_SECURITY_FLAGS, start + 1, chunk, len(chunk)))
     return controls
