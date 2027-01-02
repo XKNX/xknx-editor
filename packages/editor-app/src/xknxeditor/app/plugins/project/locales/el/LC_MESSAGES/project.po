@@ -3346,6 +3346,9 @@ msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρ�
 msgid "There is no group for the new group addresses."
 msgstr "Δεν υπάρχει ομάδα για τις νέες διευθύνσεις ομάδας."
 
+msgid "Restored '{device}' from a backup."
+msgstr "Έγινε επαναφορά του '{device}' από αντίγραφο ασφαλείας."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "Το '{name}' αντιγράφηκε στο '{target}'."
 

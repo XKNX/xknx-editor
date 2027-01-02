@@ -3102,6 +3102,7 @@ async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
         "recover_import_snapshot",
         "recover_add_to_project",
         "backup_restore",
+        "backup_restore_device",
     ):
         schema = schemas[name][0]
         assert "project_status" in schema["properties"][key]["description"]

@@ -66,6 +66,9 @@ from xknxeditor.app.plugins.project.service_mixins.dali import DaliMixin
 from xknxeditor.app.plugins.project.service_mixins.device_compute import (
     _Recheck,
 )
+from xknxeditor.app.plugins.project.service_mixins.device_restore import (
+    DeviceRestoreMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.device_views import (
     DeviceViewsMixin,
 )
@@ -280,6 +283,7 @@ class ProjectService(
     AppChangeMixin,
     CarryOverMixin,
     PluginCopyMixin,
+    DeviceRestoreMixin,
     DownloadsMixin,
     SecurityMixin,
     ProjectInfoMixin,
