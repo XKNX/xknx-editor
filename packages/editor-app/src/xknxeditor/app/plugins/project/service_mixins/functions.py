@@ -9,7 +9,7 @@ from xknxeditor.app.concurrency import (
     io_guarded,
     keep_at_revision,
     known_at_revision,
-    raise_on_refusal,
+    refusals_raised,
     revision_cached,
 )
 from xknxeditor.app.device_channels import com_object_channels
@@ -216,27 +216,24 @@ class FunctionsMixin(Declared):
             )
         pid, request, name = self._pid, preview.request, preview.request.name.strip()
         # What cannot be edited now ends the step, instead of a message with a part of it made.
-        token = raise_on_refusal.set(True)
-        try:
-            with self.one_undo_step(
+        with (
+            refusals_raised(),
+            self.one_undo_step(
                 S.HISTORY_EV_CREATE_FUNCTION.format(name=repr(name)),
                 atomic=True,
                 structural=False,
-            ):
-                ids = {
-                    a.role: self._planned_address(request, a) for a in preview.addresses
-                }
-                for link in preview.links:
-                    self._make_planned_link(link, ids[link.role])
-                return self._svc.create_function_with_group_addresses(
-                    pid,
-                    request.space_id,
-                    request.function_type,
-                    name,
-                    [(ids[a.role], a.role) for a in preview.addresses if a.in_function],
-                )
-        finally:
-            raise_on_refusal.reset(token)
+            ),
+        ):
+            ids = {a.role: self._planned_address(request, a) for a in preview.addresses}
+            for link in preview.links:
+                self._make_planned_link(link, ids[link.role])
+            return self._svc.create_function_with_group_addresses(
+                pid,
+                request.space_id,
+                request.function_type,
+                name,
+                [(ids[a.role], a.role) for a in preview.addresses if a.in_function],
+            )
 
     def _planned_address(
         self, request: FunctionRequest, planned: PlannedAddress

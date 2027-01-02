@@ -192,7 +192,7 @@ async def test_group_addresses_by_address_and_group(tmp_path: Path) -> None:
                 client, "project_list_group_addresses", group_range=printed
             )
             assert _addresses(by_address) == expected, printed
-        with pytest.raises(Exception, match="no main or middle group '1/5'"):
+        with pytest.raises(Exception, match="no group range '1/5'"):
             await _data(client, "project_list_group_addresses", group_range="1/5")
         with pytest.raises(Exception, match="not both"):
             await _data(

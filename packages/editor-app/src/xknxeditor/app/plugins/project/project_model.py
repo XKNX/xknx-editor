@@ -66,6 +66,7 @@ class ProjectModelSnapshot:
     file: os.stat_result | None = field(default=None, repr=False)
     # Why there is no copy at ``path``: evaluating the project raises it.
     error: BackupError | None = None
+    scratch: Path | None = None
 
     def with_own_copy(self, copy_to: Callable[[Path], None]) -> ProjectModelSnapshot:
         """This snapshot with a copy of the project written by ``copy_to``, which is deleted
@@ -73,7 +74,7 @@ class ProjectModelSnapshot:
         from xknxeditor.app.plugins.backups.store import BackupError
 
         try:
-            folder = Path(mkdtemp(prefix="xknx_model_"))
+            folder = Path(mkdtemp(prefix="xknx_model_", dir=self.scratch))
             own = replace(self, path=folder / "project.xknx", file=None)
             weakref.finalize(own, shutil.rmtree, folder, ignore_errors=True)
             copy_to(own.path)
@@ -164,7 +165,7 @@ class ProjectModelSnapshot:
         (``current`` is before them, ``other`` after). ``busy`` tells which devices are being
         programmed, and why an edit of theirs is refused (None: that any is). The snapshot must
         have a copy of its own (:meth:`settled`), which the edits are compared with."""
-        from xknxeditor.app.concurrency import raise_on_refusal
+        from xknxeditor.app.concurrency import refusals_raised
         from xknxeditor.app.plugins.project.project_diff import DiffCanceled
         from xknxeditor.proj import ProjectService as CoreProjectService
 
@@ -172,11 +173,8 @@ class ProjectModelSnapshot:
             assert self.file is None
             project.set_programming_guard(busy.get)
             project.keep_ids_unique()
-            token = raise_on_refusal.set(True)
-            try:
+            with refusals_raised():
                 made = edit(project)
-            finally:
-                raise_on_refusal.reset(token)
             check_cancelled(cancel)
             before = CoreProjectService()
             before_id = before.open(self.path, self.password)
@@ -212,7 +210,7 @@ class ProjectModelSnapshot:
 
         if self.error is not None:
             raise self.error
-        with TemporaryDirectory(prefix="xknx_model_") as folder:
+        with TemporaryDirectory(prefix="xknx_model_", dir=self.scratch) as folder:
             path = Path(folder) / "project.xknx"
             self._copy_file(path, cancel)
             catalog = self.catalog()

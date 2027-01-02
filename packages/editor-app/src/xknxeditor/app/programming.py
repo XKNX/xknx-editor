@@ -680,6 +680,21 @@ def _forgetting_route_on_failure(
         raise
 
 
+async def over_route[T](
+    xknx: XKNX,
+    couplers: Sequence[IndividualAddress],
+    interface_max_apdu_length: int | None,
+    kept: route.KeptAnswers | None,
+    operation: Callable[[int | None], Awaitable[T]],
+) -> T:
+    """Run ``operation`` on a device behind ``couplers`` with the maximum APDU length of the
+    interface, lowered to what they pass. As for a download, what they told is ``kept`` for the
+    next operation, and they are asked again after one that failed."""
+    limit = await _route_limited(xknx, couplers, interface_max_apdu_length, kept)
+    with _forgetting_route_on_failure(couplers, kept):
+        return await operation(limit)
+
+
 def _standard_frames_only(interface_max_apdu_length: int | None) -> bool:
     """Whether the interface takes no longer frames than the standard ones. No coupler is asked
     then: these pass every one, and a secured question does not fit in them."""
@@ -821,6 +836,7 @@ async def eval_device(
     master: MasterData | None = None,
     security: DeviceSecurity | None = None,
     ip_config: IpDeviceConfig | None = None,
+    memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
     factory_image: FactoryData | None = None,
     second_application: Application | None = None,
@@ -834,7 +850,9 @@ async def eval_device(
     an ``UNLOAD`` scope and for applications with a default/merged procedure style.
     ``security`` (KNX Data Secure tool key) secures the point-to-point reads when the
     device is commissioned secure; ``None`` reads in the clear.
-    ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
+    ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames,
+    ``memory_service_count`` is the learned limit it starts with (see
+    :mod:`xknxeditor.app.memory_cap_cache`).
     ``factory_image`` is the product's ``LoadedImage`` (see ``Device.factory_image``),
     ``second_application`` its second application program (``Device.second_application``),
     ``access_key`` the project's access key. ``route_couplers`` are the couplers between
@@ -864,6 +882,7 @@ async def eval_device(
             scope=scope,
             security=security,
             ip_config=ip_config,
+            memory_service_count=memory_service_count,
             interface_max_apdu_length=interface_max_apdu_length,
             application2=second_application,
             access_key=access_key,

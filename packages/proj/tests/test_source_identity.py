@@ -259,6 +259,44 @@ def test_project_20_has_no_project_type_and_the_bus_access_on_the_line(
     assert [a.get("Parameter") for a in access] == [_BUS_ACCESS]
 
 
+def test_an_older_bus_access_of_a_project_20_stays_as_it_was(tmp_path: Path) -> None:
+    """ETS 5 stores a connection as ``IpAddr`` without a ``Type``, and an ``Edi`` beside it."""
+    stored = {
+        "Name": "Example",
+        "Edi": "{13BEC8E3-969D-4604-83F4-5EBF418E54F6}",
+        "Parameter": "Name=Example;IpAddr=192.0.2.10;Port=3671;",
+    }
+    first = tmp_path / "first.knxproj"
+    export_knxproj(_created(tmp_path), first, schema="20")
+    source = tmp_path / "source.knxproj"
+    with zipfile.ZipFile(source, "w") as zf:
+        for name, data in _members(first).items():
+            if name.endswith("/0.xml"):
+                root = ET.fromstring(data)
+                ns = root.tag[1:].split("}", 1)[0]
+                assert ns == "http://knx.org/xml/project/20"
+                line = _element(root, "Line", Name="Line 2")
+                devices = [
+                    i
+                    for i, child in enumerate(line)
+                    if _localname(child.tag) == "DeviceInstance"
+                ]
+                line.insert(devices[-1] + 1, ET.Element(f"{{{ns}}}BusAccess", stored))
+                ET.register_namespace("", ns)
+                data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+            zf.writestr(name, data)
+    imported = tmp_path / "imported.xknx"
+    import_knxproj(source, imported)
+    out = tmp_path / "out.knxproj"
+    export_knxproj(imported, out, schema="20")
+
+    zero = _zero(out)
+    assert zero.tag == "{http://knx.org/xml/project/20}KNX"
+    line = _element(zero, "Line", Name="Line 2")
+    access = [c for c in line if _localname(c.tag) == "BusAccess"]
+    assert [dict(a.attrib) for a in access] == [stored]
+
+
 def _installation(root: ET.Element) -> ET.Element:
     return _element(root, "Installation")
 

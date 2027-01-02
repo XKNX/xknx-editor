@@ -1204,11 +1204,11 @@ msgstr "Þetta tæki er einnig stillt með sérstökum hugbúnaði frá framlei�
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Samt er hægt að forrita hefðbundnar færibreytur tækisins, en ekki þá viðbótarvirkni sem forritið veitir."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en hluti aðgerða hennar er tiltækur hér á flipanum {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Sumar aðgerðir eru í boði á flipanum {tab}."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans. Gögnin eru aðeins sýnd hér, á flipanum {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Gögn á flipanum {tab} eru skrifvarin."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en hluti aðgerða þess er tiltækur hér á flipanum {tab}."
@@ -2035,8 +2035,8 @@ msgstr "Opnaðu verkefni með að minnsta kosti tveimur tækjum til að bera sam
 msgid "The manufacturer plugin is not available here:"
 msgstr "Viðbót framleiðandans er ekki tiltæk hér:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en aðgerðir hennar eru tiltækar hér á flipanum {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Allar aðgerðir eru í boði á flipanum {tab}."
 
 msgid "Only it can program the device."
 msgstr "Aðeins hún getur forritað tækið."
@@ -3371,6 +3371,9 @@ msgstr "Hámarksfjölda hópasviða hefur verið náð."
 
 msgid "There is no group for the new group addresses."
 msgstr "Enginn hópur er til fyrir nýju hópvistföngin."
+
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' endurheimt úr öryggisafriti."
 
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' afritað í '{target}'."
@@ -7407,3 +7410,18 @@ msgstr "{needed} af {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (straumur aflgjafa óþekktur)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Opnaðu forritið á flipanum {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp er í boði í sjálfstæða ritlinum."
+
+msgid "Apply ETSApp changes"
+msgstr "Nota breytingar úr ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Hópar ekki skrifaðir: gáttin er með þessa straumfesta verkefnisins á öðrum stuttum vistföngum: {addresses}. Forritaðu stuttu vistföngin fyrst."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Hópar ekki skrifaðir: gáttin þekkir ekki þessa straumfesta verkefnisins: {addresses}. Skannaðu brautina og samstilltu hana við verkefnið, athugaðu síðan hópa, heiti og stök tæki."

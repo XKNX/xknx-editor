@@ -320,6 +320,27 @@ class ProjectInfoMixin(Declared):
         )
         return format_ga(value, style)
 
+    @io_guarded(lambda: None)
+    def next_free_in_middle_group(self, main: int, middle: int) -> int | None:
+        """The lowest free last number (0 to 255) in the middle group ``main/middle`` of a project
+        with three levels, which does not need to have the group yet. None when the group is full
+        and when there is no project. The reserved 0/0/0 is never free."""
+        if self._pid is None:
+            return None
+        from xknxeditor.proj.core.addressing import (
+            GroupAddressStyle,
+            free_block,
+            in_same_group,
+        )
+
+        style = GroupAddressStyle.THREE_LEVEL
+        start = (main << 11) | (middle << 8)
+        used = self._svc.used_group_addresses(self._pid, _INSTALLATION)
+        address = free_block(used, start, 1, style)
+        if address is None or not in_same_group(start, address, style):
+            return None
+        return address - start
+
     def manufacturer_help(
         self, device: Device, filenames: Mapping[str, str], language: str
     ) -> "HelpFile":

@@ -13,11 +13,18 @@ from xknx.exceptions import CommunicationError
 from xknx.telegram import IndividualAddress, tpci
 from xknx.telegram.apci import Restart
 
+from packages.download.tests.communication_path_support import _couplers
+from packages.download.tests.conftest import FakeDevice
 from xknxeditor.app.cemi_diagnostics import DiagnosticCEMIHandler
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.tests.simulated_device import SimulatedDevice
-from xknxeditor.download import management_transport, secure_session
+from xknxeditor.download import management_transport, secure_session, session
+from xknxeditor.download.communication_path import (
+    Coupler,
+    Installation,
+    set_installation,
+)
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.errors import ConnectionNotTaken, RestartUnconfirmed
 
@@ -130,3 +137,40 @@ async def test_an_interface_that_acknowledged_its_restart_and_is_gone(
     monkeypatch.setattr(device, "send_cemi", send_cemi)
     assert await setup.restart() is None
     await setup.assert_restarted()
+
+
+@pytest.mark.parametrize("secured", [True, False])
+async def test_a_coupler_that_blocks_point_to_point_messages_passes_the_restart(
+    monkeypatch: pytest.MonkeyPatch, secured: bool
+) -> None:
+    """The blocked frames are confirmed, so the lost restart would count as sent."""
+    setup = _Setup(secured=secured)
+    setup.xknx.current_address = IndividualAddress("1.2.250")
+    line_coupler = IndividualAddress("1.1.0")
+    coupler = FakeDevice()
+    to_the_device = session.management_session
+    _couplers(monkeypatch, {line_coupler: coupler})
+    to_the_coupler = session.management_session
+    monkeypatch.setattr(
+        session,
+        "management_session",
+        lambda *args, routed=True: (
+            to_the_device(*args) if routed else to_the_coupler(*args, routed=False)
+        ),
+    )
+    set_installation(
+        setup.xknx,
+        Installation({line_coupler: Coupler(line_coupler, block_unicast=True)}),
+    )
+    react = setup.device._react  # pyright: ignore[reportPrivateUsage]
+
+    def behind_the_coupler(frame: CEMILData) -> None:
+        # Its white list: 00h adds the device, 01h revokes it.
+        commands = [data[1] for *_, data in coupler.ext_function_commands]
+        if commands and commands[-1] == 0x00:
+            react(frame)
+
+    monkeypatch.setattr(setup.device, "_react", behind_the_coupler)
+    assert await setup.restart() is None
+    await setup.assert_restarted()
+    assert [data[1] for *_, data in coupler.ext_function_commands] == [0x00, 0x01]

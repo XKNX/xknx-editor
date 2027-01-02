@@ -28,14 +28,18 @@ from xknxeditor.dali.gira_codecs import (
     encode_project_id,
     encode_short_address_bitmap,
     generate_project_id,
+    groups_with_ecg_of,
+    misplaced_ecgs,
     move_or_swap_ecg,
     remove_ecg,
     with_ecg_groups,
     with_group_members,
+    with_new_ecgs,
     with_project_id,
     with_project_types,
 )
 from xknxeditor.dali.gira_commissioning import (
+    GiraMisplacedEcgsError,
     commissioning_lock,
     delete_group_assignments,
     program_group_assignments,
@@ -1139,13 +1143,15 @@ async def test_pid209_commands_errors_and_high_level_flows() -> None:
     bus2 = await program_group_assignments(
         prog_flow,
         groups_raw_2,
+        long_addresses_raw=long_addrs_raw,
         project_id=pid2,
         short_address=1,
         include_sensors=False,
         poll_interval=0.0,
     )
     assert bus2.project_id == pid2
-    assert bus2.groups == {3: (1,)}
+    # The ECG at 0 keeps its groups.
+    assert bus2.groups == {1: (0,), 2: (0,), 3: (1,)}
 
 
 def _sample_project_line() -> GiraDaliProjectLine:
@@ -1272,3 +1278,128 @@ def test_offline_project_line_mutations() -> None:
         move_or_swap_ecg(proj, -1, 0)
     with pytest.raises(ValueError):
         remove_ecg(proj, 64)
+
+
+@pytest.mark.parametrize(
+    ("gateway", "groups", "misplaced"),
+    [
+        # Short address -> ECG in the gateway; the project has 0x111111 at 0 and 0x222222 at 1.
+        ({0: 0x111111, 1: 0x222222}, {1: (0,)}, ((), ())),
+        # They changed places, as after a full search, or only one has another place.
+        ({0: 0x222222, 1: 0x111111}, {1: (0,)}, ((0, 1), ())),
+        ({0: 0x111111, 9: 0x222222}, {}, ((1,), ())),
+        # Another ECG in place of one, or none: then it matters whether it has groups.
+        ({0: 0x111111, 1: 0x999999}, {}, ((), (1,))),
+        ({0: 0x111111}, {1: (1,)}, ((), (1,))),
+        ({0: 0x111111}, {1: (0,)}, ((), ())),
+        # An ECG found by a search for new ones, not in the project yet, but with groups there,
+        # and groups planned for a short address without an ECG.
+        ({0: 0x111111, 1: 0x222222, 5: 0x999999}, {1: (5,), 2: (40,)}, ((), ())),
+    ],
+)
+def test_the_ecgs_that_keep_the_groups_from_being_written(
+    gateway: dict[int, int],
+    groups: dict[int, tuple[int, ...]],
+    misplaced: tuple[tuple[int, ...], tuple[int, ...]],
+) -> None:
+    held = encode_long_addresses(
+        [gateway.get(sa, UNASSIGNED_LONG_ADDRESS) for sa in range(64)]
+    )
+    project = _sample_project_line().long_addresses_raw
+    assert misplaced_ecgs(held, project, encode_group_assignments(groups)) == misplaced
+
+
+def test_only_what_matters_for_one_ecg_keeps_its_groups_from_being_written() -> None:
+    project = _sample_project_line()
+    held = encode_long_addresses(
+        [0x111111, 0x999999, 0x222222] + [UNASSIGNED_LONG_ADDRESS] * 61
+    )
+    # The ECG of 1 is at 2 in the gateway, so the groups of neither can be written.
+    for sa, moved in ((0, ()), (1, (1,)), (2, (1,)), (3, ())):
+        found = misplaced_ecgs(
+            held, project.long_addresses_raw, project.groups_raw, short_address=sa
+        )
+        assert found == (moved, ())
+
+
+def test_groups_of_one_ecg_are_taken_over() -> None:
+    held = encode_group_assignments({1: (0, 1), 2: (63,)})
+    planned = encode_group_assignments({1: (5,), 2: (0,), 32: (0, 63)})
+    assert decode_group_assignments(groups_with_ecg_of(held, planned, 0)) == {
+        1: (1,),
+        2: (0, 63),
+        32: (0,),
+    }
+    for wrong in (bytes(255), bytes(257)):
+        with pytest.raises(ValueError, match="256"):
+            groups_with_ecg_of(held, wrong, 0)
+        with pytest.raises(ValueError, match="256"):
+            groups_with_ecg_of(wrong, planned, 0)
+
+
+async def test_groups_for_other_ecgs_are_not_written() -> None:
+    project = _sample_project_line()
+    programmer = _WritableFakeProgrammer()
+    programmer.set_table(11, PID_COMMISSIONING, bytes([0, 0, 0, 0]), 4)
+    programmer.set_table(
+        11, PID_EVG_ADDRESSES, move_or_swap_ecg(project, 0, 1).long_addresses_raw, 3
+    )
+    programmer.queue_comm_read(
+        bytes([6, 0, 0, GiraLockState.ACTIVE]), bytes([6, 0, 0, GiraLockState.FREE])
+    )
+    with pytest.raises(GiraMisplacedEcgsError) as told:
+        await program_group_assignments(
+            programmer,
+            project.groups_raw,
+            long_addresses_raw=project.long_addresses_raw,
+            project_id=generate_project_id(),
+            poll_interval=0.0,
+        )
+    assert (told.value.moved, told.value.unknown) == ((0, 1), ())
+    # Only the lock was taken and released.
+    assert [(write[1], write[-1]) for write in programmer.writes] == [
+        (PID_COMMISSIONING, bytes([6, 0, 0, state])) for state in (1, 0)
+    ]
+
+
+def _line_of(
+    ecgs: dict[int, int], groups: dict[int, tuple[int, ...]]
+) -> GiraDaliProjectLine:
+    return replace(
+        _sample_project_line(),
+        long_addresses_raw=encode_long_addresses(
+            [ecgs.get(sa, UNASSIGNED_LONG_ADDRESS) for sa in range(64)]
+        ),
+        groups_raw=encode_group_assignments(groups),
+    )
+
+
+def test_only_ecgs_new_to_the_project_are_taken_over() -> None:
+    project = _line_of({0: 0x111111, 1: 0x222222}, {1: (0, 1), 2: (5,)})
+    scan = replace(
+        # The first is gone, the second elsewhere, and two are new, one at a place taken.
+        _line_of({0: 0x999999, 3: 0x222222, 5: 0x555555, 6: 0x666666}, {9: (5,)}),
+        device_types_raw=encode_device_types_table(
+            [[8] if sa in (5, 6) else [] for sa in range(64)]
+        ),
+    )
+    line = with_new_ecgs(project, scan, project)
+    assert {
+        ecg.short_address: (ecg.long_address, ecg.device_types, ecg.groups)
+        for ecg in line.ecgs
+    } == {
+        0: (0x111111, (8,), (1,)),
+        1: (0x222222, (6,), (1,)),
+        5: (0x555555, (8,), (2,)),
+        6: (0x666666, (8,), ()),
+    }
+    assert line.groups_raw == project.groups_raw
+    one = with_new_ecgs(project, scan, project, short_address=5)
+    assert [ecg.short_address for ecg in one.ecgs] == [0, 1, 5]
+    assert with_new_ecgs(project, scan, project, short_address=3) == with_new_ecgs(
+        project, project, project
+    )
+    # One of them was in the project before.
+    sent = _line_of({5: 0x555555}, {})
+    line = with_new_ecgs(project, scan, sent)
+    assert [ecg.short_address for ecg in line.ecgs if ecg.present] == [0, 1, 6]

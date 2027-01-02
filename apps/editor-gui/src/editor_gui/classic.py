@@ -36,7 +36,6 @@ _screenshot_patch._get_caller_filename = lambda depth: ""  # type: ignore[assign
 
 from imgui_bundle import hello_imgui, imgui
 from sqlalchemy.exc import SQLAlchemyError as SQLAlchemyError
-from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
     file_dialogs as file_dialogs,
@@ -268,7 +267,6 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar as begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection as TextSelection
 from editor_gui.widgets.text_util import fit_text as fit_text
-from editor_gui.widgets.text_util import human_size as human_size
 from editor_gui.widgets.text_util import text_clipped_tooltip as text_clipped_tooltip
 from editor_gui.widgets.toasts import Toasts as Toasts
 from editor_gui.widgets.toasts import log_toast as log_toast
@@ -372,15 +370,9 @@ from xknxeditor.app.plugins.monitor import persistence as persistence
 from xknxeditor.app.plugins.project.knxproj_manufacturer import (
     catalog_export_sources as catalog_export_sources,
 )
-from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-    collect_manufacturer_bundle as collect_manufacturer_bundle,
-)
 from xknxeditor.app.plugins.project.local_copy import Choice as Choice
 from xknxeditor.app.plugins.project.local_copy import (
     LocalCopyConflict as LocalCopyConflict,
-)
-from xknxeditor.app.plugins.project.plugin_export import (
-    binary_data_for_export as binary_data_for_export,
 )
 from xknxeditor.app.plugins.project.program_queue import (
     operations_pending as operations_pending,
@@ -452,9 +444,6 @@ from xknxeditor.proj import (
     ExportResult as ExportResult,
 )
 from xknxeditor.proj import (
-    InvalidProjectPassword as InvalidProjectPassword,
-)
-from xknxeditor.proj import (
     MyKnxError as MyKnxError,
 )
 from xknxeditor.proj import (
@@ -488,9 +477,6 @@ from xknxeditor.proj import (
     ets_local_sign as ets_local_sign,
 )
 from xknxeditor.proj import (
-    export_knxproj as export_knxproj,
-)
-from xknxeditor.proj import (
     extract_oauth_credentials as extract_oauth_credentials,
 )
 from xknxeditor.proj import (
@@ -514,7 +500,6 @@ from xknxeditor.proj.core.ga_export import CSV_LAYOUTS as CSV_LAYOUTS
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS as CSV_SEPARATORS
 from xknxeditor.proj.core.ga_export import GaCsvExport as GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss as ImportLoss
-from xknxeditor.proj.core.product_data import stored_members as stored_members
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES as STEP_DEVICES,
 )
@@ -527,27 +512,16 @@ from xknxeditor.proj.core.product_prune import (
 from xknxeditor.proj.core.product_prune import (
     STEP_VACUUM as STEP_VACUUM,
 )
-from xknxeditor.proj.core.project_secrets import ProjectCipher as ProjectCipher
-from xknxeditor.proj.core.project_store_serialize import (
-    next_free_pid as next_free_pid,
-)
 from xknxeditor.proj.core.project_store_serialize import (
     store_pid_exists as store_pid_exists,
 )
 from xknxeditor.proj.core.project_store_serialize import (
     unzip_members as unzip_members,
 )
-from xknxeditor.proj.core.project_store_serialize import (
-    write_project_store as write_project_store,
-)
 from xknxeditor.proj.core.repeat_index_cache import (
     repeat_index_cache as repeat_index_cache,
 )
 from xknxeditor.proj.db import frame_db_profiler
-from xknxeditor.proj.db import make_engine as make_engine
-from xknxeditor.proj.db import url_for as url_for
-from xknxeditor.proj.models import Installation as Installation
-from xknxeditor.proj.models import Project as Project
 
 if _collecting:
     gc.enable()
@@ -713,7 +687,8 @@ def start(start: Start) -> None:
     catalog_path.parent.mkdir(parents=True, exist_ok=True)
     # Parsed product data was kept in the data folder before, now in the cache folder.
     remove_old_product_cache(config_dir() / "ir_cache")
-    app = KnxGuiApp(catalog_path)
+    options = web_options(argv)
+    app = KnxGuiApp(catalog_path, browser=options is not None)
     app.tell_start_options(start.messages)
     app.startup_file = startup_file(argv)
     app.startup_password_file = startup_password_file(argv)
@@ -835,7 +810,6 @@ def start(start: Start) -> None:
     app.protect_drawing(runner_params)
 
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
-    options = web_options(argv)
     if options is not None:
         from editor_gui.app.integrations import program_sockets
 

@@ -61,6 +61,7 @@ from xknxeditor.app import trace_key as trace_key_store
 from xknxeditor.app.cache import repeat_index_dir
 from xknxeditor.app.exit_notes import ExitNote
 from xknxeditor.app.export_outcome import ExportTarget, stored_for_editor
+from xknxeditor.app.export_summary import ExportSummary
 from xknxeditor.app.instances import (
     Instance,
     Registry,
@@ -85,7 +86,6 @@ from xknxeditor.prod.parse_cache import set_tree_code
 from xknxeditor.proj import (
     CompactResult,
     EtsDetection,
-    ExportResult,
     MyKnxSession,
     NewerProject,
 )
@@ -161,7 +161,7 @@ def configure_app_window(params: hello_imgui.AppWindowParams) -> None:
 
 
 class WiringMixin(Declared):
-    def __init__(self, catalog_path: Path) -> None:
+    def __init__(self, catalog_path: Path, *, browser: bool = False) -> None:
         self._catalog_service_path = catalog_path
 
         self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
@@ -400,10 +400,7 @@ class WiringMixin(Declared):
         self._toast_seen_ts = time.time()
         # Set by the export worker on success; the render loop opens a summary window with the
         # archive's details (size, counts, signing). Worker->render handoff via the request flag.
-        self._export_summary: ExportResult | None = None
-        self._export_summary_path = ""
-        self._export_summary_schema = ""
-        self._export_summary_at = ""
+        self._export_summary: ExportSummary | None = None
         self._export_summary_requested = False
         # A failed .knxproj export: (heading, reason, whether getting the certificate
         # failed). Set by the export worker; the Export Failed window shows it.
@@ -424,19 +421,6 @@ class WiringMixin(Declared):
             ]
             | None
         ) = None
-        # The certificate signer used for the export, kept so the export-complete window can
-        # export again without the devices whose product data is too new for the chosen ETS.
-        self._export_summary_signer: (
-            Callable[[str, bytes, str], bytes | None] | None
-        ) = None
-        # Devices (node_id, label) the summary flags as incompatible with the chosen ETS version,
-        # and the project session they were exported in: their ids are only valid there.
-        self._export_summary_incompat_rows: list[tuple[int, str]] = []
-        self._export_summary_session = 0
-        self._export_summary_target = ExportTarget.ETS6
-        # The devices missing in the file, and the manufacturers to leave out of the next one.
-        self._export_summary_left_out: list[tuple[int, str]] = []
-        self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
@@ -563,6 +547,11 @@ class WiringMixin(Declared):
                 connect_unasked=options.home_assistant,
             ),
         )
+        from xknxeditor.app.integrations import find_integration
+        from xknxeditor.config_app_host.service import ConfigAppService
+
+        if apps := find_integration(rt.integrations, ConfigAppService):
+            apps.browser = browser
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
         self._connection_session = rt.connection_session
@@ -737,7 +726,7 @@ class WiringMixin(Declared):
 
     def _integration_tabs(self, device: "Device") -> list["DeviceTab"]:
         return [
-            (label, integration.name, integration.render_device_tab)
+            (label, integration)
             for integration in self._integrations
             if (label := integration.device_tab(device)) is not None
         ]

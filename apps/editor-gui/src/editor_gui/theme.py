@@ -23,7 +23,7 @@ from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.hint_colors import BoxColors, HintColors, set_hint_colors
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 
 # Display names of the themes; one missing here (a newer imgui_bundle) shows its own name.
 _THEME_NAMES: dict[hello_imgui.ImGuiTheme_, str] = {
@@ -312,9 +312,7 @@ def set_font_scale(scale: float) -> None:
     """Show all texts at ``scale`` (kept within the slider's range), also after a restart."""
     scale = min(max(scale, _FONT_SCALE_MIN), _FONT_SCALE_MAX)
     imgui.get_style().font_scale_main = scale
-    data = load_settings("app")
-    data[_FONT_SCALE_KEY] = scale
-    save_settings("app", data)
+    change_settings("app", **{_FONT_SCALE_KEY: scale})
 
 
 def _apply_resize_lines(style: imgui.Style) -> None:

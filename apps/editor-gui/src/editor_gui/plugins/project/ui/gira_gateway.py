@@ -1402,8 +1402,8 @@ class GiraGatewayPanel:
                 (M.E64_COLOR_TEMPERATURE, "group_colour", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE, "group_read_brightness", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "group_read_colour", 0),
-                (S.GIRA_DALI_DIM_UP, "group_dim", 9),
-                (S.GIRA_DALI_DIM_DOWN, "group_dim", 1),
+                (M.GIRA_DALI_DIM_UP, "group_dim", 9),
+                (M.GIRA_DALI_DIM_DOWN, "group_dim", 1),
                 (M.DALI_STOP, "group_dim", 0),
             ):
                 if "colour" in action and not state.profile.tunable_white:

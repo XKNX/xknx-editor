@@ -650,6 +650,120 @@ def test_editor_can_follow_an_address_download_with_an_application() -> None:
     assert not h.queue.programming(1)
 
 
+@pytest.mark.parametrize("bus_is_busy", [False, True])
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("INDIVIDUAL_ADDRESS", "APPLICATION"),
+        ("INDIVIDUAL_ADDRESS", "PARTIAL"),
+        # A full download writes the address only when no device answers there, and does not
+        # wait for the programming button.
+        ("INDIVIDUAL_ADDRESS", "FULL"),
+        ("OVERWRITE_INDIVIDUAL_ADDRESS", "FULL"),
+        ("FULL", "INDIVIDUAL_ADDRESS"),
+        ("UNLOAD", "PARAMETERS"),
+        ("UNLOAD_ALL", "FULL"),
+        ("FULL", "UNLOAD"),
+        ("UNLOAD", "INDIVIDUAL_ADDRESS"),
+    ],
+)
+def test_downloads_that_do_different_things_run_one_after_the_other(
+    bus_is_busy: bool, first: str, second: str
+) -> None:
+    h = _Harness()
+    if bus_is_busy:
+        h.queue.enqueue(_item(9))
+    for scope in (first, second):
+        h.queue.enqueue(_item(1, scope))
+    if bus_is_busy:
+        h.finish(9)
+    h.finish(1)
+    h.finish(1)
+    ended = [i.scope.name for i in h.queue.history if i.scope and i.node_id == 1]
+    assert ended == [second, first]
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("PARAMETERS", "APPLICATION"),
+        ("APPLICATION", "FULL"),
+        ("INDIVIDUAL_ADDRESS", "OVERWRITE_INDIVIDUAL_ADDRESS"),
+        ("UNLOAD", "UNLOAD_ALL"),
+        ("UNLOAD_ALL", "UNLOAD"),
+    ],
+)
+def test_the_last_press_of_the_same_kind_counts(first: str, second: str) -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(9))
+    waiting, press = _item(1, first), _item(1, second)
+    press.current_address = "1.1.2"
+    h.queue.enqueue(waiting)
+    h.queue.enqueue(press)
+    assert h.queue.queued == [waiting]
+    assert waiting.scope is DownloadScope[second]
+    assert waiting.current_address == "1.1.2"
+
+
+@pytest.mark.parametrize(
+    ("presses", "waiting"),
+    [
+        (
+            ["INDIVIDUAL_ADDRESS", "APPLICATION", "PARAMETERS"],
+            ["INDIVIDUAL_ADDRESS", "PARAMETERS"],
+        ),
+        # Updating the first unload would leave the device loaded.
+        (["UNLOAD", "FULL", "UNLOAD"], ["UNLOAD", "FULL", "UNLOAD"]),
+    ],
+)
+def test_a_press_updates_only_the_last_waiting_download(
+    presses: list[str], waiting: list[str]
+) -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(9))
+    for scope in presses:
+        h.queue.enqueue(_item(1, scope))
+    assert [i.scope.name for i in h.queue.queued if i.scope] == waiting
+
+
+def test_a_download_that_starts_again_runs_before_what_waits_for_it() -> None:
+    """After a taken over serial number the address still comes before the application."""
+    h = _Harness()
+    address, other, application = (
+        _item(1, "INDIVIDUAL_ADDRESS"),
+        _item(2),
+        _item(1, "APPLICATION"),
+    )
+    for item in (address, other, application):
+        h.queue.enqueue(item)
+    again = _item(1, "INDIVIDUAL_ADDRESS")
+    again.reservation = address.reservation
+    h.queue.enqueue(again)
+    assert h.queue.queued == [other, again, application]
+
+
+@pytest.mark.parametrize("end", ["failed", "canceled"])
+@pytest.mark.parametrize("bus_is_busy", [False, True])
+def test_the_application_follows_an_address_download_that_did_not_finish(
+    bus_is_busy: bool, end: str
+) -> None:
+    h = _Harness()
+    if bus_is_busy:
+        h.queue.enqueue(_item(9))
+    address, application = _item(1, "INDIVIDUAL_ADDRESS"), _item(1, "APPLICATION")
+    h.queue.enqueue(address)
+    h.queue.enqueue(application)
+    if bus_is_busy:
+        h.finish(9)
+    if end == "failed":
+        h.finish(1, error=True)
+    else:
+        h.queue.cancel_item(address)
+        h.finish(1, cancelled=True)
+    assert address.state.value == end
+    assert h.queue.current is application
+
+
 def test_scope_update_cannot_steal_another_target() -> None:
     h = _Harness()
     h.queue.enqueue(_item(9))

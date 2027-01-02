@@ -495,6 +495,25 @@ def test_another_item_or_channel_does_not_show_the_values(shown: Window) -> None
     assert shown.device.requests[2] == "read detail 1 0"
 
 
+@pytest.mark.parametrize(
+    ("field", "first", "second"),
+    [((S.CHANNEL,), "A", "B"), (("##group", "groups", "item"), "First", "Second")],
+)
+def test_a_number_out_of_range_stays_with_its_channel_and_item(
+    shown: Window, field: tuple[str, ...], first: str, second: str
+) -> None:
+    shown.allow_changes()
+    shown.open("Groups")
+    shown.read()
+    shown.type("101", "##level", "0", "level")
+    shown.choose(second, *field)
+    shown.read()
+    assert shown.numbers == ["5"]
+    shown.type("102", "##level", "0", "level")
+    shown.choose(first, *field)
+    assert shown.numbers == ["101"]
+
+
 def test_the_channel_cannot_change_while_an_operation_runs(shown: Window) -> None:
     shown.device.hold = True
     shown.click(S.READ)

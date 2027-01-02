@@ -125,7 +125,7 @@ _START_WITH = f"{S.PASTE_START_WITH}##add"
 
 
 def _allowed(name: str, low: object, high: object) -> str:
-    return S.RANGE_ALLOWED.format(field=name, low=low, high=high)
+    return M.RANGE_ALLOWED.format(field=name, low=low, high=high)
 
 
 def _open(user: TreeUser, dialog: str) -> Any:

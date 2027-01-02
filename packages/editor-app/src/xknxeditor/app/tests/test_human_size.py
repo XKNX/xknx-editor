@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from editor_gui.strings import get_locale, set_locale
-from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import regional
+from xknxeditor.app.file_size import human_size
+from xknxeditor.app.i18n import get_locale, set_locale
 from xknxeditor.app.regional import RegionalFormat
 
 

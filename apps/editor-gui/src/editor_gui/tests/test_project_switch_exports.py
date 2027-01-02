@@ -14,7 +14,6 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import classic as main
 from editor_gui import file_dialogs
 from editor_gui.app import knxproj_export
 from editor_gui.classic import KnxGuiApp
@@ -31,6 +30,7 @@ from editor_gui.tests.project_switch_exports_support import (
     dialogs,
     target,
 )
+from xknxeditor.app import export_snapshot
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.models import GroupAddress
 
@@ -323,14 +323,14 @@ def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
 def incompatible(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> None:
     """The export says that the ETS version chosen cannot read device 7."""
     patch_app_global(monkeypatch, "devices_of_manufacturers", lambda *_: [(7, "1.1.7")])
-    export = main.export_knxproj
+    export = export_snapshot.export_knxproj
 
     def export_incompatible(*args: Any, **options: Any) -> ExportResult:
         result = export(*args, **options)
         result.schema_incompatible_products = ["M-0001"]
         return result
 
-    patch_app_global(monkeypatch, "export_knxproj", export_incompatible)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export_incompatible)
 
 
 def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
