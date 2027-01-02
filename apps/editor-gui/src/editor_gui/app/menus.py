@@ -162,6 +162,8 @@ def _bar_menu(label: str) -> bool:
 
 class MenusMixin(Declared):
     def _handle_shortcuts(self) -> None:
+        if web.active_hub is not None and web.active_hub.stage_keyboard:
+            return
         io = imgui.get_io()
         ctrl = io.key_ctrl or io.key_super
         working = self._progress_in_front()
@@ -284,7 +286,7 @@ class MenusMixin(Declared):
             *(
                 (label, plugin.render_menu)
                 for plugin in self._integrations
-                if (label := plugin.menu_label) is not None
+                if plugin.in_menu_bar and (label := plugin.menu_label) is not None
             ),
             (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
             (S.MENU_HELP, self._render_help_menu),

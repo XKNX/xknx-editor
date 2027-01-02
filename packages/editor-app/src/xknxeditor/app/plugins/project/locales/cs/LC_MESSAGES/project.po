@@ -1756,8 +1756,8 @@ msgstr "Výrobce spravuje část dat tohoto zařízení vlastním pluginem, kter
 msgid "The manufacturer plugin is not available here:"
 msgstr "Plugin výrobce zde není k dispozici:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor nemůže spustit plugin výrobce, jeho funkce jsou však k dispozici zde na kartě {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Karta {tab} nabízí všechny funkce."
 
 msgid "Only it can program the device."
 msgstr "Zařízení může naprogramovat jen on."
@@ -1777,11 +1777,11 @@ msgstr "Toto zařízení se navíc konfiguruje samostatným softwarem výrobce."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Standardní parametry zařízení lze nadále programovat, ale ne doplňkové funkce, které tato aplikace poskytuje."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor nemůže spustit plugin výrobce, část jeho funkcí je však k dispozici zde na kartě {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Karta {tab} nabízí některé funkce."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor nemůže spustit plugin výrobce. Data jsou zde pouze zobrazena, na kartě {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Data na kartě {tab} jsou jen pro čtení."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo, část jejích funkcí je však k dispozici zde na kartě {tab}."
@@ -7496,3 +7496,12 @@ msgstr "{needed} z {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (proud napájecího zdroje neznámý)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Otevřete aplikaci na kartě {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp je dostupný v samostatném editoru."
+
+msgid "Apply ETSApp changes"
+msgstr "Použít změny z ETSApp"
