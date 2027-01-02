@@ -14,7 +14,8 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
-from xknxeditor.dali.model import EcgAssignment, Scene, SceneValue
+from xknxeditor.dali.configuration import compile_configuration
+from xknxeditor.dali.model import GROUP_SINGLE, EcgAssignment, Scene, SceneValue
 from xknxeditor.dali.profiles import backup_blob_name, profile_for
 from xknxeditor.dali.project_persistence import (
     patch_assignments_in_blob,
@@ -201,3 +202,35 @@ def test_completed_assignments_store_commissioned_status(name, group, flag):
     logical.set("short-address", "5")
     logical.set("flags", flag)
     assert ET.tostring(after) == ET.tostring(before)
+
+
+@pytest.mark.parametrize("group", [3, GROUP_SINGLE])
+def test_an_ecg_put_in_a_group_leaves_the_scenes_effects_and_templates(
+    group: int,
+) -> None:
+    """Programming refuses an ECG of a group there, so the data could not be programmed."""
+    root = ET.fromstring(
+        (_FIXTURES / "ipas_e64pro_backup.dat").read_bytes().decode("utf-16-le")
+    )
+    places = {
+        "scenes/Scene[@index='0']": "SceneItem",
+        "effects/Effect[@index='0']": "EffectStep",
+        "templates/Tpl[@index='0']/Members": "TplItem",
+    }
+    for path, tag in places.items():
+        parent = root.find(path)
+        assert parent is not None
+        for index in ("9", "10"):
+            ET.SubElement(parent, tag, itemtype="Dalie64.DcaApp.ECG", itemindex=index)
+    before = {path: len(root.findall(f"{path}/*")) for path in places}
+    patched = patch_assignments_in_blob(
+        ET.tostring(root, encoding="unicode").encode("utf-16-le"),
+        [EcgAssignment(slot=5, ets_index=9, group_index=group)],
+    )
+    after = ET.fromstring(patched.decode("utf-16-le"))
+    gone = int(group != GROUP_SINGLE)
+    for path in places:
+        assert len(after.findall(f"{path}/*")) == before[path] - gone
+        ecgs = after.findall(f"{path}/*[@itemtype='Dalie64.DcaApp.ECG']")
+        assert [e.get("itemindex") for e in ecgs] == ["9", "10"][gone:]
+    compile_configuration(patched)

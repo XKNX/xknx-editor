@@ -69,7 +69,7 @@ async def test_an_operation_reads_only_its_own_group_address(
             "ThreeLevel",
             "1/0/1",
             # "1/8/1" and "0/8/1" have the bits of another address.
-            ["1/0/2", "1/8/1", "0/8/1", "01/0/1", " 1/0/1", "1/1", "2049", "x", ""],
+            ["1/0/2", "1/8/1", "0/8/1", "01/0/1", "1/1", "2049", "x", ""],
         ),
         ("TwoLevel", "1/1", ["1/2", "0/2049", "1/0/1", "2049", "-1/1"]),
         ("Free", "2049", ["2050", "2049/1", "1/0/1", "-1", "9" * 30]),
@@ -88,6 +88,8 @@ async def test_only_the_printed_address_is_found(
         )
         project.create_group_address(existing, "Hall")
         assert await _errors(client, {"group_address": existing}) == [""]
+        # Spaces around it are allowed, as when it is created.
+        assert await _errors(client, {"group_address": f" {existing} "}) == [""]
         for address in unknown:
             (error,) = await _errors(client, {"group_address": address})
             assert f"no group address {address!r}" in error

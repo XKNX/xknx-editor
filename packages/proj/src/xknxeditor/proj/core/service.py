@@ -27,6 +27,7 @@ from collections import Counter
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from json import JSONDecodeError
 from pathlib import Path
 from typing import Any, NamedTuple, cast
@@ -1385,12 +1386,13 @@ def _sequence_timestamp() -> str:
     return f"{now:%Y-%m-%dT%H:%M:%S}.{now.microsecond:06d}0Z"
 
 
-def _backbone_secured(attributes: Mapping[str, str]) -> bool:
-    """Whether devices route with the installation's backbone key."""
-    return (
-        bool(attributes.get("IPRoutingBackboneKey"))
-        and attributes.get("IPRoutingBackboneSecurity") != "Off"
-    )
+def _backbone_secured(attributes: Mapping[str, str]) -> bool | None:
+    """What a download tells the devices that can secure their routing: to route with the
+    installation's backbone key, or (switched off) without security. ``None``: nothing, without a
+    key."""
+    if attributes.get("IPRoutingBackboneSecurity") == "Off":
+        return False
+    return True if attributes.get("IPRoutingBackboneKey") else None
 
 
 def _key(value: str | None) -> bytes | None:
@@ -1473,6 +1475,32 @@ class GroupAddressInUseError(ValueError):
         self.address = address
         self.group_address_id = group_address_id
         self.name = name
+
+
+class GroupMoveRefusal(StrEnum):
+    """Why a group address or a group cannot go to another place or get another number."""
+
+    NO_FREE_ADDRESS = "no_free_address"
+    NO_FREE_GROUP = "no_free_group"
+    NO_ROOM = "no_room"
+    INTO_ITSELF = "into_itself"
+    # Another group beside it has the number.
+    NUMBER_IN_USE = "number_in_use"
+    # A group address outside the group has the address one of its own would get.
+    ADDRESS_TAKEN = "address_taken"
+    HOLDS_NO_ADDRESSES = "holds_no_addresses"
+
+
+class GroupMoveError(ValueError):
+    """A group address or a group cannot be moved or renumbered: ``reason`` tells why,
+    ``address`` the group number in use as the project prints it (``NUMBER_IN_USE``)."""
+
+    def __init__(
+        self, reason: GroupMoveRefusal, message: str, address: str = ""
+    ) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.address = address
 
 
 _UNSECURED_ASSIGNMENT = (
@@ -3703,7 +3731,8 @@ class ProjectService:
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
         not commissioned securely, or the group address is assigned to a bus interface that is not
         secured. Below a group that forces its Security, the mode is kept for
-        when the group no longer does, and changes nothing until then."""
+        when the group no longer does, and changes nothing until then. The mode set already
+        records nothing, unless a secured group address has no key yet."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
         state = self._state(project_id)
@@ -3722,6 +3751,12 @@ class ProjectService:
             self._check_assignments(state.session, {ga.id})
         secured = is_secured(effective, devices, commissioned)
         key = ga.security_key
+        # The stored data_secure can differ, as links and groups change what counts without
+        # setting it. That alone is no reason to load the devices again.
+        if (ga.security_mode or "Auto") == (mode or "Auto") and not (
+            secured and key is None
+        ):
+            return
         if secured and key is None:
             key = self._new_group_key(state)
         state.store.append(
@@ -5294,8 +5329,8 @@ class ProjectService:
         gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
         project password it is refused. Stored directly: devices may hold the key. It changes the
         project's "Last Modified". ``devices`` are those whose download writes the backbone key:
-        once the backbone is secured, they do not hold it, so their medium configuration counts
-        as not loaded. When it no longer is, a download writes nothing for it."""
+        once the backbone is secured or switched off, they do not have it so, and their medium
+        configuration counts as not loaded."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -5315,15 +5350,15 @@ class ProjectService:
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
             attributes["IPRoutingBackboneSecurity"] = mode
-        if _backbone_secured(attributes) and not secured:
-            self._backbone_key_changed(state, devices)
+        if (now := _backbone_secured(attributes)) is not None and now != secured:
+            self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
         state.store.commit_history()
         if mode == "On":
             self.ensure_backbone_key(project_id, devices)
 
-    def _backbone_key_changed(self, state: _Open, devices: Iterable[int]) -> None:
+    def _backbone_security_changed(self, state: _Open, devices: Iterable[int]) -> None:
         for device_id in devices:
             device = state.session.get(Device, device_id)
             if device is not None:
@@ -5351,7 +5386,7 @@ class ProjectService:
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
-        self._backbone_key_changed(state, devices)
+        self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         state.session.commit()
         return True
@@ -6290,11 +6325,13 @@ class ProjectService:
         backbone_key: bytes | None = None,
         authentication_code_hash: bytes | None = None,
         management_password_hash: bytes | None = None,
+        routing_unsecured: bool = False,
     ) -> None:
         """Record the KNX IP Secure settings a secure download wrote: the backbone key
         (``@LoadedIPRoutingBackboneKey``) and the hashes of the device authentication code and the
         management password, all encrypted (a hash is what a client authenticates with). Stored
-        directly, like the Tool Keys."""
+        directly, like the Tool Keys. With ``routing_unsecured`` the device routes without
+        security now: the backbone key it had is forgotten."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -6311,6 +6348,8 @@ class ProjectService:
                 security.set(
                     name, state.cipher.seal(base64.b64encode(value).decode("ascii"))
                 )
+        if routing_unsecured:
+            security.attrib.pop("LoadedIPRoutingBackboneKey", None)
         self._store_security(state, device_id, security)
 
     def secure_commissioning(self, project_id: str, device_id: int) -> bool:
@@ -7103,9 +7142,10 @@ class ProjectService:
         """Renumber a group address to ``new_address``, moving it (and its com-object links) under
         the range chain for the new address. Mirrors ETS's "change address": links are preserved
         because they reference the group address by id. Raises ``ValueError`` if the group address
-        is unknown, ``new_address`` is outside the valid 1..65535 range, or another group address in
-        the same installation already uses it, and ``GroupAddressSecurityError`` when its devices
-        cannot take the Security of its new groups (see :meth:`move_group_address`).
+        is unknown or ``new_address`` is outside the valid 1..65535 range,
+        :class:`GroupAddressInUseError` if another group address in the same installation already
+        uses it, and ``GroupAddressSecurityError`` when its devices cannot take the Security of its
+        new groups (see :meth:`move_group_address`).
         """
         self.set_group_address_addresses(
             project_id,
@@ -7147,7 +7187,7 @@ class ProjectService:
             tuple[int, tuple[int, ...]], tuple[list[list[Any]], GroupRange | None]
         ] = {}
         events: list[Event] = []
-        for ga_id, new_address in addresses:
+        for index, (ga_id, new_address) in enumerate(addresses):
             if (ga := rows.get(ga_id)) is None:
                 raise ValueError(f"unknown group address {ga_id}")
             if new_address == ga.address:
@@ -7160,7 +7200,25 @@ class ProjectService:
             used = in_use.setdefault(installation_id, Counter())
             used[ga.address] -= 1
             if used[new_address] > 0:
-                raise ValueError(f"address {new_address} is already in use")
+                at_address = (
+                    state.session.query(GroupAddress)
+                    .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+                    .filter(
+                        GroupRange.installation_id == installation_id,
+                        GroupAddress.address == new_address,
+                    )
+                )
+                # Those before this one in the step count with their new address.
+                changed = dict(addresses[:index])
+                user = next(
+                    other
+                    for other in [*at_address, *rows.values()]
+                    if changed.get(other.id, other.address) == new_address
+                    and other.group_range.installation_id == installation_id
+                )
+                raise GroupAddressInUseError(
+                    format_ga(new_address, style), user.id, user.name
+                )
             used[new_address] += 1
             stored: list[list[Any]] = []
             if not free:
@@ -7285,8 +7343,13 @@ class ProjectService:
         self, project_id: str, kind: str, element_id: int, description: str
     ) -> None:
         """The description of a group range or a group address (``kind`` "group_range" or
-        "group_address"); undoable."""
-        self._state(project_id).store.append(
+        "group_address"); undoable. The description already set records nothing."""
+        state = self._state(project_id)
+        model = GroupRange if kind == "group_range" else GroupAddress
+        element = state.session.get(model, element_id)
+        if element is not None and element.description == description:
+            return
+        state.store.append(
             SetGroupDescription(
                 kind=kind, element_id=element_id, description=description
             )
@@ -7328,7 +7391,11 @@ class ProjectService:
             GroupRange.id != group_range.id,
         )
         if any(s.range_start <= end and start <= s.range_end for s in siblings):
-            raise ValueError(f"group {number} is in use")
+            raise GroupMoveError(
+                GroupMoveRefusal.NUMBER_IN_USE,
+                f"group {number} is in use",
+                format_group_range(start, style, 0 if parent is None else 1),
+            )
         if self._holds_address(group_range, -offset):
             raise ReservedGroupAddressError(
                 format_ga(-offset, style), format_ga(0, style)
@@ -7391,7 +7458,10 @@ class ProjectService:
         own = (group_range.range_start >> 8) & 7
         free = [own] if own not in used else [n for n in range(8) if n not in used]
         if not free:
-            raise ValueError("the main group has no free middle group")
+            raise GroupMoveError(
+                GroupMoveRefusal.NO_FREE_GROUP,
+                "the main group has no free middle group",
+            )
         start = (target.range_start & ~0x7FF) | (free[0] << 8)
         offset = start - old_start
         self._check_moved_addresses(state, group_range, offset)
@@ -7430,7 +7500,9 @@ class ProjectService:
         node = parent
         while node is not None:
             if node.id == range_id:
-                raise ValueError("a group range cannot go into itself")
+                raise GroupMoveError(
+                    GroupMoveRefusal.INTO_ITSELF, "a group range cannot go into itself"
+                )
             node = node.parent
         # A range can start at 0, but no group address is there.
         low, high = (
@@ -7458,7 +7530,9 @@ class ProjectService:
             old_start,
         )
         if start is None:
-            raise ValueError("the group range does not fit there")
+            raise GroupMoveError(
+                GroupMoveRefusal.NO_ROOM, "the group range does not fit there"
+            )
         offset = start - old_start
         self._check_moved_addresses(state, group_range, offset)
         self._check_new_place(state, group_range, parent, requires_security)
@@ -7487,7 +7561,9 @@ class ProjectService:
             moving.update((ga.id, ga.address + offset) for ga in node.group_addresses)
             nodes.extend(node.children)
         if not all(is_group_address(address) for address in moving.values()):
-            raise ValueError("the group range does not fit there")
+            raise GroupMoveError(
+                GroupMoveRefusal.NO_ROOM, "the group range does not fit there"
+            )
         used = {
             address
             for (ga_id, address) in state.session.query(
@@ -7498,7 +7574,9 @@ class ProjectService:
             if ga_id not in moving
         }
         if not used.isdisjoint(moving.values()):
-            raise ValueError("a group address it moves to is taken")
+            raise GroupMoveError(
+                GroupMoveRefusal.ADDRESS_TAKEN, "a group address it moves to is taken"
+            )
 
     def move_group_address(
         self,
@@ -7531,7 +7609,10 @@ class ProjectService:
             style is GroupAddressStyle.THREE_LEVEL and target.parent is not None
         ) or (style is GroupAddressStyle.TWO_LEVEL and target.parent is None)
         if not holds:
-            raise ValueError("this group holds no group addresses")
+            raise GroupMoveError(
+                GroupMoveRefusal.HOLDS_NO_ADDRESSES,
+                "this group holds no group addresses",
+            )
         if ga.group_range_id == target.id:
             return
         used = {
@@ -7560,7 +7641,9 @@ class ProjectService:
         candidates += range(max(target.range_start, 1), target.range_end + 1)
         address = next((a for a in candidates if a not in used), None)
         if address is None:
-            raise ValueError("the group has no free group address")
+            raise GroupMoveError(
+                GroupMoveRefusal.NO_FREE_ADDRESS, "the group has no free group address"
+            )
         self._check_new_place(state, ga, target, requires_security)
         state.store.append(
             SetGroupAddressAddress(
@@ -7599,7 +7682,9 @@ class ProjectService:
         candidates += range(max(target.range_start, 1), target.range_end + 1)
         address = next((a for a in candidates if a not in used), None)
         if address is None:
-            raise ValueError("the group has no free group address")
+            raise GroupMoveError(
+                GroupMoveRefusal.NO_FREE_ADDRESS, "the group has no free group address"
+            )
         self._check_new_place(state, ga, target, requires_security)
         state.store.append(
             SetGroupAddressAddress(

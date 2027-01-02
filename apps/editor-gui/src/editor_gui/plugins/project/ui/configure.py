@@ -466,7 +466,7 @@ class ConfigurePanel:
         on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
         | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
-        next_free_sub: Callable[[int, int], int] | None = None,
+        next_free_sub: Callable[[int, int], int | None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         object_drop: RowDrop | None = None,

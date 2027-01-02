@@ -578,15 +578,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the rules of project_set_medium apply); ``latency_ms`` the network latency (400 LAN,
         1000 WLAN, 2000 WAN, 4000 Mobile, 8000 Satellite); ``multicast_address`` of the IP
         routing (224.0.0.0 to 239.255.255.255); ``security`` of the IP routing (On needs a
-        project password: it creates the backbone key); ``bus_connection`` "" for Automatic, or
+        project password: it creates the backbone key, as Auto does for a router commissioned
+        securely); ``bus_connection`` "" for Automatic, or
         the parameter of one of project_get_backbone's configured_connections or
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.
         All changes are one undo step (project_undo), except the security, which is not undone;
-        when one is refused, none is made. The devices whose
-        download writes the new latency, multicast address or backbone key get medium_config
-        among their pending_download_parts (project_list_devices). Returns
-        what project_get_backbone returns."""
+        when one is refused, none is made. The devices whose download writes the new latency,
+        multicast address, backbone key or that the routing is not secured any more get
+        medium_config among their pending_download_parts (project_list_devices). Returns what
+        project_get_backbone returns."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
@@ -657,9 +658,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         table of a device would outgrow what its application allows (the error names the
         device); group_range: the number of a main
         (0-31) or middle group (0-7); group_address: the whole address in the project's style
-        ("1/2/3"), its links move with it (refused when the Security forced on its new group
-        does not allow them); space: the space's number, a free text. Undoable with
-        project_undo. Returns project_get_element's fields, or {kind, element_id, number} for a
+        ("1/2/3"), its links move with it (refused when another one has it, which the error
+        names, or when the Security forced on its new group does not allow them); space: the
+        space's number, a free text. Undoable with project_undo. Returns project_get_element's fields, or {kind, element_id, number} for a
         space."""
         require_project(ctx)
 

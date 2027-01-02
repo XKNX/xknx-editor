@@ -23,6 +23,7 @@ from editor_gui.tests.project_switch_dialogs_support import (
     _FileDialog,
     _type_password,
 )
+from xknxeditor.app import export_snapshot
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -425,7 +426,7 @@ def exported(app: _App, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list
         names.append(_name_in(source, tmp_path) or "")
         return ExportResult(schema="20", schema_incompatible_products=["M-0001"])
 
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
     for letter in "BA":
         app.switch(letter)

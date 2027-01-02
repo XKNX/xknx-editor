@@ -146,3 +146,34 @@ def test_the_bus_connection_choices() -> None:
     )
     assert current == usb
     assert stored == [("", "Automatic"), (usb, "USB")]
+
+
+def test_a_bus_connection_in_the_older_notation_is_offered_once() -> None:
+    """The backbone's connection as ETS 5 stores it (#2296)."""
+    from editor_gui.plugins.project.ui.element_details import bus_connection_choices
+
+    old = "Name=Example;IpAddr=192.0.2.10;Port=3671;"
+    text = "Example (192.0.2.10:3671)"
+    same = "Type=IpTunneling;HostAddress=192.0.2.10;ProtocolType=Udp;Name=Same"
+    other = [("Type=IpTunneling;HostAddress=192.0.2.10;IpPort=3700;Name=Z", "Z")]
+    automatic = ("", "Automatic")
+    # Neither configured nor found: listed as it is stored.
+    assert bus_connection_choices(old, text, [], other) == (
+        old,
+        [automatic, (old, text)],
+        [],
+        other,
+    )
+    choice = [(same, "Same")]
+    assert bus_connection_choices(old, text, choice, other) == (
+        same,
+        [automatic],
+        choice,
+        other,
+    )
+    assert bus_connection_choices(old, text, [], choice) == (
+        same,
+        [automatic],
+        [],
+        choice,
+    )

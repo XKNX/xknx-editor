@@ -20,6 +20,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.spinner import loading
+from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app import running_tasks
 from xknxeditor.app.integrations import find_integration
 from xknxeditor.config_app_host.cache import Refused
@@ -177,7 +178,7 @@ class ConfigAppPlugin(IntegrationPlugin):
                     service.discard(session.run_id)
                 return
             for kind, entries in report["changes"].items():
-                if imgui.collapsing_header(f"{S.CATEGORIES[kind]} ({len(entries)})"):
+                if collapsing_header(f"{S.CATEGORIES[kind]} ({len(entries)})"):
                     for entry in entries:
                         imgui.text_unformatted(entry)
             if report["outside"]:

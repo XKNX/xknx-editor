@@ -51,8 +51,12 @@ class _Form(_Window):
             on_create_and_link=self._create,
             suggest_ga=lambda *_: ("5/0/1", "Suggested"),
             group_style=lambda: self.style,
-            next_free_sub=lambda main, middle: main * 10 + middle,
+            next_free_sub=self._next_free,
         )
+
+    def _next_free(self, main: int, middle: int) -> int | None:
+        """Main group 3 is full."""
+        return None if main == 3 else main * 10 + middle
 
     def _note(self, monkeypatch: pytest.MonkeyPatch) -> None:
         def noted(real: Callable[..., Any]) -> Callable[..., Any]:
@@ -248,6 +252,24 @@ def test_the_next_free_address_follows_a_corrected_group(
     form.now += 2
     form.frames(2)
     assert form.typed == ("4", "0", "40")
+    form.press()
+    assert form.created == ["4/0/40"]
+
+
+def test_a_full_group_leaves_the_number_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    form = _Form(monkeypatch)
+    form.enter(0, "3")
+    form.now += 2
+    form.frames(2)
+    assert form.typed == ("3", "0", "")
+    form.press()
+    assert form.asked == [] and form.is_open
+    assert form.told == [S.GA_CREATE_SUB_INVALID]
+    form.enter(0, "4")
+    form.now += 2
+    form.frames(2)
     form.press()
     assert form.created == ["4/0/40"]
 
