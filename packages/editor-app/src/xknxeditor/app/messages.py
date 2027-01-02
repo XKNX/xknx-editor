@@ -267,10 +267,10 @@ class EditorMessages:
 
     def IMPORT_NOTE_MULTI_SEGMENT(self, count: int) -> str:
         return _.plural(
-            "{count} line uses several segments. In a schema 14/20 export it is shown "
-            "at line level only.",
-            "{count} lines use several segments. In a schema 14/20 export they are "
-            "shown at line level only.",
+            "{count} line has several segments. ETS 5 does not know segments, so in this "
+            "file the devices are directly on the line.",
+            "{count} lines have several segments. ETS 5 does not know segments, so in this "
+            "file the devices are directly on the lines.",
             count,
         )
 

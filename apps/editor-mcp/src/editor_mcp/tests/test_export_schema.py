@@ -115,6 +115,7 @@ async def test_local_export_uses_the_export_format(
             missing_products=[],
             unverifiable_files=[],
             cleaned_texts=[],
+            import_notes=[],
         )
     )
     asked: list[str] = []
@@ -173,6 +174,7 @@ async def test_a_project_is_added_to_ets_instead_of_a_file(
             missing_products=[],
             unverifiable_files=[],
             cleaned_texts=[],
+            import_notes=[],
         )
     )
     added = EtsAddResult(
@@ -391,6 +393,7 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
                 missing_products=[],
                 unverifiable_files=["P-1/UserFiles/план.pdf"],
                 cleaned_texts=[],
+                import_notes=[],
             )
         ),
     )

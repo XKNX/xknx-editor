@@ -3361,7 +3361,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         rooms stay. The open project keeps the devices. ``left_out_devices`` (only when not empty)
         lists {node_id, name} of the devices missing in the file for this reason: tell the user.
         ``import_notes`` (only when not empty) lists what the import of the project could not take
-        over, as in project_import_knxproj: the export can lack it too.
+        over, as in project_import_knxproj: the export can lack it too. "multi_segment" counts the
+        lines with several segments in a project/20 export, which has the devices directly on the
+        line.
         ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
         names (also numbers, roles and texts) longer than a KNX project allows, e.g. kind "device
         name" (element_id is null for the project's own); they are exported unchanged, and ETS may
@@ -3510,7 +3512,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project/20 for version 5, with the same project history entry as project_export_knxproj.
         Returns {status, dest, certificate, validation, license,
         devices, ets_result as in project_export_knxproj} and, only when not empty,
-        cleaned_texts and missing_products as in project_export_knxproj.
+        cleaned_texts, missing_products and import_notes as in project_export_knxproj.
 
         ``add_to_ets=True`` (ETS 6 only, ``dest`` is ignored) puts the project into the project
         store of the installed ETS 6 instead of writing a file, after the same licence check; ETS
@@ -3521,7 +3523,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         state, and what was changed in ETS since is lost, also the keys of KNX Secure devices
         programmed there; another project with the ID still stops it. Returns {status:
         "added_to_ets", project_id, project_path, license, devices, replaced} plus notes,
-        cleaned_texts and missing_products as above."""
+        cleaned_texts, missing_products and import_notes as above."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3564,6 +3566,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         unsigned_files: list[str] = []
         cleaned_texts: list[dict[str, str]] = []
         without_product: list[dict[str, Any]] = []
+        import_notes: list[dict[str, Any]] = []
 
         try:
             with running_tasks.running(
@@ -3583,6 +3586,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 cleaned_texts.extend(cleaned_data(staged_export.cleaned_texts))
+                import_notes.extend(notes_data(staged_export.import_notes))
                 without_product.extend(
                     missing_products_data(staged_export.missing_products)
                 )
@@ -3629,6 +3633,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 result["missing_products"] = without_product
             if cleaned_texts:
                 result["cleaned_texts"] = cleaned_texts
+            if import_notes:
+                result["import_notes"] = import_notes
             return result
         sign = outcome
         result = {
@@ -3647,6 +3653,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["missing_products"] = without_product
         if cleaned_texts:
             result["cleaned_texts"] = cleaned_texts
+        if import_notes:
+            result["import_notes"] = import_notes
         if not (sign.certificate_written and sign.validation_ok):
             result["warning"] = "no validated licence certificate was written"
         return result

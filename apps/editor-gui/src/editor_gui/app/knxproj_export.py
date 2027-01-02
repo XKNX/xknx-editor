@@ -48,7 +48,7 @@ from xknxeditor.app.export_summary import (
     summary_rows,
 )
 from xknxeditor.app.file_names import file_name
-from xknxeditor.app.import_note_texts import notes_intro
+from xknxeditor.app.import_note_texts import notes_as_text, notes_intro
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
@@ -967,6 +967,9 @@ class KnxprojExportMixin(Declared):
                     )
                     done = S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
                     message = f"{through_ets(target).text}\n\n{done}"
+                if result.import_notes:
+                    intro = notes_intro(result.import_notes, exported=True)
+                    message += f"\n\n{notes_as_text(result.import_notes, intro)}"
                 if result.missing_products:
                     message += f"\n\n{missing_products_notice(result.missing_products)}"
                 if result.cleaned_texts:

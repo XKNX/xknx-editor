@@ -2053,12 +2053,12 @@ msgstr[1] "{count} nastavitvi IP ali funkcij iz izvirne datoteke se tukaj ne upo
 msgstr[2] "{count} nastavitve IP ali funkcij iz izvirne datoteke se tukaj ne uporabljajo."
 msgstr[3] "{count} nastavitev IP ali funkcij iz izvirne datoteke se tukaj ne uporablja."
 
-msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
-msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
-msgstr[0] "{count} linija uporablja več segmentov. Pri izvozu s shemo 14/20 je prikazana samo na ravni linije."
-msgstr[1] "{count} liniji uporabljata več segmentov. Pri izvozu s shemo 14/20 sta prikazani samo na ravni linije."
-msgstr[2] "{count} linije uporabljajo več segmentov. Pri izvozu s shemo 14/20 so prikazane samo na ravni linije."
-msgstr[3] "{count} linij uporablja več segmentov. Pri izvozu s shemo 14/20 so prikazane samo na ravni linije."
+msgid "{count} line has several segments. ETS 5 does not know segments, so in this file the devices are directly on the line."
+msgid_plural "{count} lines have several segments. ETS 5 does not know segments, so in this file the devices are directly on the lines."
+msgstr[0] "{count} linija ima več segmentov. ETS 5 ne pozna segmentov, zato so naprave v tej datoteki neposredno na liniji."
+msgstr[1] "{count} liniji imata več segmentov. ETS 5 ne pozna segmentov, zato so naprave v tej datoteki neposredno na linijah."
+msgstr[2] "{count} linije imajo več segmentov. ETS 5 ne pozna segmentov, zato so naprave v tej datoteki neposredno na linijah."
+msgstr[3] "{count} linij ima več segmentov. ETS 5 ne pozna segmentov, zato so naprave v tej datoteki neposredno na linijah."
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
