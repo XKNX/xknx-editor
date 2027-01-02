@@ -222,6 +222,96 @@ def test_a_link_of_the_other_kind_is_unclear() -> None:
     assert (row.state, row.unclear) == (AreaState.RENAMED, "link")
 
 
+def _states(
+    rooms: list[SpaceInfo], state: dict[str, object]
+) -> list[tuple[AreaState, str | None, str | None]]:
+    rows = compare(plan_spaces(rooms, "g"), state)
+    return [(r.state, r.unclear, r.linked_id) for r in rows]
+
+
+def test_a_linked_area_is_not_suggested_for_another_room() -> None:
+    rooms = [_room("Kitchen", 1, 7), _room("kitchen", 2, 8)]
+    # Whichever of the two is linked.
+    assert _states(rooms, _state({"g:p7": "kitchen"}, "Kitchen")) == [
+        (AreaState.LINKED, None, "kitchen"),
+        (AreaState.MATCH, "name", None),
+    ]
+    assert _states(rooms, _state({"g:p8": "kitchen"}, "Kitchen")) == [
+        (AreaState.MATCH, "name", None),
+        (AreaState.RENAMED, None, "kitchen"),
+    ]
+    # Linked by an earlier version of the editor.
+    assert _states(rooms, _state({"g:2": "kitchen"}, "Kitchen")) == [
+        (AreaState.MATCH, "name", None),
+        (AreaState.MATCH, None, "kitchen"),
+    ]
+    # Such a link does not count beside a lasting one of another room.
+    links = {"g:p7": "kitchen", "g:2": "kitchen"}
+    assert _states(rooms, _state(links, "Kitchen")) == [
+        (AreaState.LINKED, None, "kitchen"),
+        (AreaState.MATCH, "name", None),
+    ]
+
+
+def test_an_area_of_a_renamed_room_is_not_suggested_for_another_one() -> None:
+    # Not renamed in Home Assistant yet: a new room has the name the area still has there.
+    rooms = [_room("Kitchen", 1, 7), _room("Studio", 2, 8)]
+    assert _states(rooms, _state({"g:p8": "kitchen"}, "Kitchen")) == [
+        (AreaState.MATCH, "name", None),
+        (AreaState.RENAMED, None, "kitchen"),
+    ]
+    # Or the name the area is about to get.
+    assert _states(rooms[::-1], _state({"g:p7": "office"}, "Office")) == [
+        (AreaState.NEW, None, None),
+        (AreaState.RENAMED, None, "office"),
+    ]
+    rooms = [_room("Kitchen", 1, 7), _room("Kitchen", 2, 8)]
+    assert _states(rooms, _state({"g:p8": "office"}, "Office")) == [
+        (AreaState.NEW, "name", None),
+        (AreaState.RENAMED, None, "office"),
+    ]
+
+
+def test_only_one_of_two_rooms_gets_the_area_of_their_name() -> None:
+    rooms = [_room("Kitchen", 1, 7), _room("Kitchen", 2, 8), _room("Hall", 3, 9)]
+    assert _states(rooms, _state({}, "Kitchen")) == [
+        (AreaState.MATCH, None, None),
+        (AreaState.MATCH, "name", None),
+        (AreaState.NEW, None, None),
+    ]
+    # Also when Home Assistant has none yet: the second would get that of the first.
+    assert [s[:2] for s in _states(rooms, _state({}))] == [
+        (AreaState.NEW, None),
+        (AreaState.NEW, "name"),
+        (AreaState.NEW, None),
+    ]
+    # One that may be linked to another area does not hold the name.
+    assert _states(rooms, _state({"g:1": "attic"}, "Attic"))[:2] == [
+        (AreaState.RENAMED, "link", "attic"),
+        (AreaState.NEW, None, None),
+    ]
+
+
+def test_a_room_that_is_certain_goes_before_one_on_an_unclear_floor() -> None:
+    floor = _space(1, "Ground", "Floor", _room("Kitchen", 2, 7), numbered=False)
+    planned = plan_spaces([floor, _room("Kitchen", 3, 8)], "g")
+    state = _state({"g:1": "attic"}, floors="Attic")
+    assert [(r.planned.space_id, r.unclear) for r in compare(planned, state)] == [
+        (1, "link"),
+        (2, "name"),
+        (3, None),
+    ]
+
+
+def test_rooms_that_share_an_area_already_stay_linked() -> None:
+    rooms = [_room("Kitchen", 1, 7), _room("Kitchen", 2, 8)]
+    links = {"g:p7": "kitchen", "g:p8": "kitchen"}
+    assert (
+        _states(rooms, _state(links, "Kitchen"))
+        == [(AreaState.LINKED, None, "kitchen")] * 2
+    )
+
+
 def test_spaces_without_a_number_of_their_own_keep_the_old_key() -> None:
     # The same number twice tells none of them.
     rooms = [_room("A", 1), _room("B", 2, 7), _room("C", 3, 7), _room("D", 4, 8)]

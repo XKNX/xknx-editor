@@ -241,6 +241,15 @@ msgstr "Jej adres jest używany przez {entities}"
 msgid "Being checked…"
 msgstr "Sprawdzanie…"
 
+msgid "Not checked"
+msgstr "Niesprawdzone"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant nie sprawdził encji: {error}"
+
+msgid "Check Again"
+msgstr "Sprawdź Ponownie"
+
 msgid "Not taken: {error}"
 msgstr "Nie przyjęto: {error}"
 
@@ -378,6 +387,9 @@ msgstr[2] "{count} telegramów z Home Assistant w Monitorze grup"
 
 msgid "Unclear which floor it belongs on"
 msgstr "Nie wiadomo, do którego piętra należy"
+
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Inne pomieszczenie ma lub otrzyma ten obszar: zmień nazwę jednego z nich lub zaznacz tylko wtedy, gdy oba mają wspólny obszar"
 
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "To, co niejasne, nie jest zaznaczone: pomieszczenia i funkcje otrzymują nowe numery po ponownym wczytaniu projektu i mogą wtedy być powiązane z niewłaściwym elementem w Home Assistant. Zaznacz tylko wtedy, gdy jest właściwy."

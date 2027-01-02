@@ -7,7 +7,8 @@ one home: with more than one building, a floor's name starts with its building's
 
 Each space is known to the integration by a key of the project and the space; the integration
 remembers which floor or area a key became (its "links"), so a renamed space renames its floor
-or area. A space whose key is not linked yet is matched to a floor or area of the same name.
+or area. A space whose key is not linked yet is matched to a floor or area of the same name; an
+area belongs to one room, so only one of several rooms is matched to it (:func:`_one_room_each`).
 
 The key holds the space's ``Puid``, the number that stays with it through export, import and ETS.
 Earlier versions of the editor linked by the space's row number in the project (:func:`old_space_key`),
@@ -79,8 +80,9 @@ class AreaRow:
     current_name: str = ""
     # What is not certain, so that it is only applied when the user chooses it: whether the link
     # is that of this space ("link"; also when it is one to a floor for an area, or the other way
-    # round), or whether that of its floor is ("floor": a new area would go to the linked floor).
-    unclear: Literal["link", "floor"] | None = None
+    # round), whether that of its floor is ("floor": a new area would go to the linked floor), or
+    # whether it shares the area of its name, which another room has or gets ("name").
+    unclear: Literal["link", "floor", "name"] | None = None
     # The floor_id or area_id it is linked to, also by its old key alone (None: not linked).
     linked_id: str | None = None
     # Linked by its old key alone.
@@ -240,7 +242,49 @@ def compare(
         rows.append(row)
         if space.kind == "floor":
             floor_rows[space.space_id] = row
-    return rows
+    return _one_room_each(rows, {ha_id for kind, ha_id in taken if kind == "area"})
+
+
+def _one_room_each(rows: Sequence[AreaRow], taken: Set[str]) -> list[AreaRow]:
+    """``rows`` with each area for one room only: the integration finds an area by its name, so
+    a second room of that name would get the same one. ``taken``: the areas linked by a lasting
+    key. Two rooms that are both linked to one area stay so."""
+    areas = [row for row in rows if row.planned.kind == "area"]
+    # An old link to an area that is another room's by now does not count.
+    stale = {
+        row.planned.space_id for row in areas if row.old_link and row.linked_id in taken
+    }
+    taken_names = {
+        row.current_name.casefold() for row in areas if row.linked_id in taken
+    }
+
+    def rank(row: AreaRow) -> int:
+        if row.linked_id is not None:
+            return 1 if row.old_link else 0
+        return 2 if row.unclear is None else 3
+
+    # The room that has or gets the area of a name: a linked one, else the first that is certain.
+    owners: dict[str, int] = {}
+    for row in sorted(areas, key=rank):
+        # With an unclear link it may not get that name at all.
+        uncertain = row.unclear == "link" and rank(row) > 0
+        if row.planned.space_id not in stale and not uncertain:
+            owners.setdefault(row.planned.name.casefold(), row.planned.space_id)
+
+    def checked(row: AreaRow) -> AreaRow:
+        space = row.planned
+        if space.kind != "area":
+            return row
+        if space.space_id in stale:
+            return replace(row, unclear="name", linked_id=None, old_link=False)
+        if row.linked_id is not None:
+            return row
+        name = space.name.casefold()
+        if name in taken_names or owners.get(name, space.space_id) != space.space_id:
+            return replace(row, unclear="name")
+        return row
+
+    return [checked(row) for row in rows]
 
 
 def _compared(

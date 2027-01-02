@@ -83,10 +83,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ha
 
     def wait[A](
-        generation: int, answer: Callable[[HomeAssistantService], A | None]
+        generation: int,
+        answer: Callable[[HomeAssistantService], A | None],
+        *,
+        with_project: bool = True,
     ) -> A:
         """What ``answer`` returns once it is not None, asked again and again; ``generation``
-        is the connection (``link_generation``) the request was sent over."""
+        is the connection (``link_generation``) the request was sent over. An ``answer`` that
+        does not read the project is asked ``with_project=False``, so neither a busy project nor
+        an edit meanwhile matters."""
 
         def ask() -> A | None:
             ha = service()
@@ -98,11 +103,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             return answer(ha)
 
+        run = ctx.run_locked if with_project else ctx.run_on_ui
         deadline = time.monotonic() + _SEND_TIMEOUT
         while time.monotonic() < deadline:
             # The request is sent already: a busy project only delays the answer.
             with contextlib.suppress(ProjectBusyError):
-                if (found := ctx.run_locked(ask)) is not None:
+                if (found := run(ask)) is not None:
                     return found
             time.sleep(_POLL_SECONDS)
         raise ToolError("Home Assistant did not answer in time")
@@ -340,8 +346,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its space when the project is exported and read in again. unclear (null: nothing) tells
         what is not certain: "link" (with "renamed", an earlier version of the editor made the
         link, which can be that of another space; with "new" or "match", the space was linked as a
-        floor and is an area now, or the other way round) or "floor" (not there or not linked yet,
-        and the link of its floor is unclear: it could get on a wrong floor)."""
+        floor and is an area now, or the other way round), "floor" (not there or not linked yet,
+        and the link of its floor is unclear: it could get on a wrong floor) or "name" (another
+        room of the project has the area of this name, or gets it: applied, both share it; rename
+        one of them with project_rename_space for an area of its own)."""
         require_project(ctx)
         return _items(
             ctx.run_locked(lambda: [area_row(r) for r in service().area_rows()])
@@ -355,8 +363,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         to ones of the same name, or rename linked ones as here (Floors and Areas…, Apply);
         without space_ids every one not linked as it is here, except the unclear ones (see
         home_assistant_areas): pass their space_ids only if name_in_home_assistant is the right
-        one, as applying renames it. Links of an earlier version of the editor are replaced by
-        ones that last. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
+        one, as applying renames it, or, with unclear "name", if the rooms are to share the area.
+        Links of an earlier version of the editor are replaced by ones that last. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
         home_assistant_areas gives them."""
         require_project(ctx)
         applied: list[int] = []
@@ -446,12 +454,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         named like Home Assistant's home when the project has none), with their level as
         number, areas as rooms on the floor they are on there (on no floor: in the building).
         One undo step. Then each space is linked to the floor or area it was made from, which
-        keeps its name in Home Assistant. Returns {added} and what is left to add, as
-        home_assistant_spaces_to_add gives it."""
+        keeps its name in Home Assistant; waits until Home Assistant did that. Refused, with
+        nothing added, while Home Assistant still works on earlier floors and areas. Returns
+        {added, linked, link_error} and what is left to add, as home_assistant_spaces_to_add
+        gives it. linked is false when the spaces were added but Home Assistant did not link
+        them; link_error (else null) says why, and home_assistant_apply_areas links them."""
         require_project(ctx)
 
-        def _add() -> dict[str, Any]:
+        def _add() -> tuple[int, int | None, set[str], dict[str, Any]]:
             ha = service()
+            if not ha.connected:
+                raise ToolError("Home Assistant's integration is not connected")
+            if ha.areas_applying:
+                raise ToolError(
+                    "nothing added: Home Assistant still works on earlier floors and areas; "
+                    "try again in a moment"
+                )
             missing = ha.spaces_to_add()
             _refuse_unknown(
                 ha_ids,
@@ -468,9 +486,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }:
                 raise ToolError(f"no building with space_id {building_space_id}")
             added = ha.add_spaces(spaces, building_space_id)
-            return {"added": added, **spaces_to_add()}
+            generation = ha.link_generation if ha.areas_applying else None
+            return added, generation, {s.ha_id for s in spaces}, spaces_to_add()
 
-        return ctx.run_locked(_add)
+        def _linked(ha: HomeAssistantService) -> tuple[str | None] | None:
+            return None if ha.areas_applying else (ha.areas_error,)
+
+        added, generation, ha_ids_added, left = ctx.run_locked(_add)
+        # The spaces are in the project now, so what goes wrong from here on is no error.
+        link_error: str | None = "Home Assistant's integration is not connected"
+        if generation is not None:
+            try:
+                (link_error,) = wait(generation, _linked, with_project=False)
+            except ToolError as exc:
+                link_error = str(exc)
+        items = left["items"]
+        if link_error is None:
+            # Named otherwise here (a floor with its building's name), one is found by its link.
+            items = [item for item in items if item["ha_id"] not in ha_ids_added]
+        return {
+            "added": added,
+            "linked": link_error is None,
+            "link_error": link_error,
+            **left,
+            **_items(items),
+        }
 
     def address_to_add(address: HomeAssistantAddress) -> dict[str, Any]:
         style = ctx.api.project.group_address_style
@@ -667,20 +707,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     def checked_rows() -> list[EntityRow]:
-        """The rows once Home Assistant has checked them."""
+        """The rows once Home Assistant has checked them; a check that failed before is
+        repeated."""
 
         def checked(ha: HomeAssistantService) -> list[EntityRow] | None:
             rows = ha.entity_rows()
             # Those of Home Assistant's suggestions once they are there.
             if not ha.function_suggestions_pending:
                 ha.check_entities(rows)
+                if rows and ha.entity_check_error is not None:
+                    raise ToolError(
+                        "Home Assistant did not check the entities: "
+                        f"{ha.entity_check_error}"
+                    )
                 if not rows or ha.entities_checked(rows):
                     return rows
                 if not ha.connected:
                     raise ToolError("Home Assistant's integration is not connected")
             return None
 
-        return wait(ctx.run_locked(lambda: service().link_generation), checked)
+        def start() -> int:
+            ha = service()
+            ha.check_entities_again()
+            return ha.link_generation
+
+        return wait(ctx.run_locked(start), checked)
 
     def refuse_unknown_functions(
         function_ids: list[int] | None, rows: list[EntityRow]
@@ -703,6 +754,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         makes them instead while it holds the open project: its platform, configuration and
         name (prefixed with the room where names repeat); a function it suggests nothing for
         keeps the editor's own (source "editor").
+        Fails with Home Assistant's reason when it does not check them (e.g. its KNX integration
+        is not loaded yet); calling again checks again.
         Returns {items, count, without_entity, suggestions}; each item has {function_id, name, path,
         platform, knx (the configuration), group_addresses, area_id, state, entity_id,
         existing_entity_ids, reason, source ("home_assistant" or "editor": who made it),

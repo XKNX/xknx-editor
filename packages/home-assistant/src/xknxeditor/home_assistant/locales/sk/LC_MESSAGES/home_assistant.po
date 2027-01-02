@@ -241,6 +241,15 @@ msgstr "Jej adresu používa {entities}"
 msgid "Being checked…"
 msgstr "Prebieha kontrola…"
 
+msgid "Not checked"
+msgstr "Nekontrolované"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant entity neskontroloval: {error}"
+
+msgid "Check Again"
+msgstr "Skontrolovať Znova"
+
 msgid "Not taken: {error}"
 msgstr "Neprevzaté: {error}"
 
@@ -378,6 +387,9 @@ msgstr[2] "{count} telegramov z Home Assistantu v Skupinovom monitore"
 
 msgid "Unclear which floor it belongs on"
 msgstr "Nie je jasné, na ktoré poschodie patrí"
+
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Túto oblasť má alebo dostane iná miestnosť: jednu z nich premenujte alebo ju začiarknite, len ak oblasť zdieľajú obe"
 
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Čo nie je jasné, nie je začiarknuté: miestnosti a funkcie dostanú pri novom načítaní projektu nové čísla a v Home Assistant potom môžu byť prepojené s nesprávnou položkou. Začiarknite ju, len ak je správna."

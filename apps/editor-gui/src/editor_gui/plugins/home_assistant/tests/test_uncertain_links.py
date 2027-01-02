@@ -240,6 +240,37 @@ def test_nothing_new_goes_to_an_unclear_floor_or_area_by_default(
     assert [e["key"] for e in message["entities"]] == [light]
 
 
+def test_an_area_is_ticked_for_one_room_only(env: _Env) -> None:
+    first, second = env.space("Room", "Kitchen"), env.space("Room", "Kitchen")
+    lamp = env.light(second, "Lamp", 0x0901)
+    env.connect()
+    screen = env.screen
+    screen.choose_in_menu(S.MENU_AREAS)
+    # Home Assistant has none yet, has one, and has one that is linked.
+    area = {"area_id": "kitchen", "name": "Kitchen"}
+    env.report("areas", floors=[], areas=[], links={})
+    assert screen.ticked() == {first}
+    env.report("areas", floors=[], areas=[area], links={})
+    assert screen.ticked() == {first}
+    assert S.AREAS_UNCLEAR_NAME in screen.rows[second]
+    assert S.AREAS_UNCLEAR_NAME not in screen.rows[first]
+    # That hint is about links which are not certain.
+    assert not env.shows(S.UNCLEAR_HINT)
+    screen.click(S.BTN_APPLY)
+    assert _applied(env.sent[0]) == {first}
+    env.answer(changed=1)
+    env.report("areas", floors=[], areas=[area], links={first: "kitchen"})
+    assert screen.ticked() == set()
+    assert S.AREAS_UNCLEAR_NAME in screen.rows[second]
+    # An entity of the second room does not go into the area of the first.
+    (row,) = env.service.entity_rows()
+    assert (row.candidate.key, row.area_id) == (lamp, None)
+    # The user can still let both share it.
+    screen.tick(second)
+    screen.click(S.BTN_APPLY)
+    assert _applied(env.sent[-1]) == {second}
+
+
 def test_a_choice_made_before_it_became_unclear_does_not_count(
     env: _Env,
 ) -> None:

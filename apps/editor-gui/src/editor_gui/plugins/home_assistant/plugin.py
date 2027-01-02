@@ -409,6 +409,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             self._entities_choice.clear()
             self._orphans_chosen.clear()
             self._forget_request_error()
+            self._service.check_entities_again()
             imgui.open_popup(_entities_title())
         self._render_entities()
         if self._time_requested:
@@ -602,7 +603,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
                 else:
                     imgui.text_disabled(S.ENTITIES_NO_AREA)
                 imgui.table_next_column()
-                for text in _entity_state_texts(row):
+                for text in _entity_state_texts(row, service.entities_checking):
                     imgui.text_wrapped(text)
                 imgui.pop_id()
             imgui.end_table()
@@ -630,6 +631,15 @@ class HomeAssistantPlugin(IntegrationPlugin):
                         )
                     )
         self._render_connection_lost()
+        if rows and service.entity_check_error is not None:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(
+                status_color("error"),
+                S.ENTITIES_CHECK_FAILED.format(error=service.entity_check_error),
+            )
+            imgui.pop_text_wrap_pos()
+            if imgui.button(S.BTN_CHECK_AGAIN):
+                service.check_entities_again()
         busy = service.entities_creating or service.requesting
         if busy:
             imgui.text_disabled(S.AREAS_APPLYING)
@@ -745,9 +755,11 @@ class HomeAssistantPlugin(IntegrationPlugin):
                 imgui.text_wrapped(_area_state_text(row))
                 if row.unclear == "floor":
                     imgui.text_wrapped(S.AREAS_UNCLEAR_FLOOR)
+                elif row.unclear == "name":
+                    imgui.text_wrapped(S.AREAS_UNCLEAR_NAME)
                 imgui.pop_id()
             imgui.end_table()
-        if any(row.unclear for row in rows):
+        if any(row.unclear in ("link", "floor") for row in rows):
             imgui.text_wrapped(S.UNCLEAR_HINT)
         self._render_spaces_from_home_assistant()
         self._render_connection_lost()
@@ -897,6 +909,16 @@ class HomeAssistantPlugin(IntegrationPlugin):
         service = self._service
         if self._question_answered():
             imgui.close_current_popup()
+            end_dialog()
+            return
+        if not service.connected:
+            # What Home Assistant holds is not known until it is connected again.
+            self._render_connection_lost()
+            clicked = dialog_buttons(
+                S.BTN_REPLACE, S.BTN_NOT_NOW, enabled=[False, True]
+            )
+            if clicked == 1:
+                imgui.close_current_popup()
             end_dialog()
             return
         held = service.knx_project
@@ -1095,25 +1117,26 @@ def _no_entity_text(function: FunctionWithoutEntity) -> str:
     )
 
 
-def _entity_state_texts(row: EntityRow) -> list[str]:
-    """What Home Assistant has of ``row``, and what is unclear about it."""
-    texts = _entity_link_texts(row)
+def _entity_state_texts(row: EntityRow, checking: bool) -> list[str]:
+    """What Home Assistant has of ``row``, and what is unclear about it; ``checking``: it is
+    being asked whether it takes the entities."""
+    texts = _entity_link_texts(row, checking)
     if row.candidate.unclear_roles:
         texts.append(S.ENTITIES_UNCLEAR_ROLES)
     return texts
 
 
-def _entity_link_texts(row: EntityRow) -> list[str]:
+def _entity_link_texts(row: EntityRow, checking: bool) -> list[str]:
     if row.unclear == "link":
         text = S.ENTITIES_UNCLEAR.format(entity=row.created)
         return [text] if row.downloaded else [text, S.ENTITIES_CHANGED_WAIT]
-    text = _entity_state_text(row)
+    text = _entity_state_text(row, checking)
     # Only what can be created goes into an area.
     unclear_area = row.unclear == "area" and _actionable(row)
     return [text, S.ENTITIES_UNCLEAR_AREA] if unclear_area else [text]
 
 
-def _entity_state_text(row: EntityRow) -> str:
+def _entity_state_text(row: EntityRow, checking: bool) -> str:
     if row.created is not None and row.changed:
         if not row.downloaded:
             return S.ENTITIES_CHANGED_WAIT
@@ -1123,7 +1146,7 @@ def _entity_state_text(row: EntityRow) -> str:
     if row.existing:
         return S.ENTITIES_EXISTING.format(entities=", ".join(row.existing))
     if row.check is None:
-        return S.ENTITIES_CHECKING
+        return S.ENTITIES_CHECKING if checking else S.ENTITIES_NOT_CHECKED
     if row.check:
         return S.ENTITIES_NOT_POSSIBLE.format(error=row.check)
     return S.AREAS_NEW

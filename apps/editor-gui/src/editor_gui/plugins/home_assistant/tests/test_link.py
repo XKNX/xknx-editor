@@ -140,7 +140,7 @@ _REQUESTS = {
     "check_entities": _Request(
         lambda s: s.check_entities([_ENTITY]),
         lambda s: s.entities_checking,
-        {"checks": {}},
+        {"checks": {"guid-1:function:1": None}},
         tells=False,
     ),
     "create_entities": _Request(

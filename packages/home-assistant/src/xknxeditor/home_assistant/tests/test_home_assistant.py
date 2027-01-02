@@ -451,6 +451,80 @@ async def test_the_buildings_become_floors_and_areas(
     assert service.home_assistant_areas is not None
 
 
+async def test_an_area_is_applied_to_one_room(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _service, link = _server(tmp_path, monkeypatch)
+    applied: list[dict[str, Any]] = []
+    home = _Areas()
+
+    def send(message: dict[str, Any]) -> bool:
+        if message["type"] != "apply_areas":
+            return _Link.send(link, message)
+        applied.append(message)
+        changed = home.apply(message)
+        link.inbox += [
+            {"type": "areas", **home.report()},
+            {"type": "result", "id": message["id"], "error": None, "changed": changed},
+        ]
+        return True
+
+    monkeypatch.setattr(link, "send", send)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        (house,) = (await _data(client, "project_spaces"))["items"]
+        for _ in range(2):
+            kitchen = await _data(
+                client,
+                "project_create_space",
+                space_type="Room",
+                name="Kitchen",
+                parent_id=house["id"],
+            )
+        result = await _data(client, "home_assistant_apply_areas")
+        assert [len(message["areas"]) for message in applied] == [1]
+        assert [(r["state"], r["unclear"]) for r in result["items"]] == [
+            ("linked", None),
+            ("match", "name"),
+        ]
+        with pytest.raises(Exception, match="nothing certain to apply"):
+            await client.call_tool("home_assistant_apply_areas", {})
+        assert len(applied) == 1
+
+        # With a name of its own it gets an area of its own.
+        await _data(
+            client,
+            "project_rename_space",
+            space_id=kitchen["space_id"],
+            name="Kitchenette",
+        )
+        result = await _data(client, "home_assistant_apply_areas")
+        assert {r["state"] for r in result["items"]} == {"linked"}
+        assert set(home.names()) == {"Kitchen", "Kitchenette"}
+        assert len(set(home.links.values())) == 2
+
+
+def _takes_areas(
+    link: _Link, monkeypatch: pytest.MonkeyPatch, **answer: Any
+) -> list[dict[str, Any]]:
+    """The integration answers ``apply_areas`` with ``answer`` (none: it linked them); the
+    requests it got."""
+    applied: list[dict[str, Any]] = []
+    send = link.send
+
+    def take(message: dict[str, Any]) -> bool:
+        if message["type"] != "apply_areas":
+            return send(message)
+        applied.append(message)
+        link.inbox.append(
+            {"type": "result", "id": message["id"], **(answer or {"changed": 1})}
+        )
+        return True
+
+    monkeypatch.setattr(link, "send", take)
+    return applied
+
+
 async def test_home_assistants_floors_and_areas_become_spaces(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -512,6 +586,7 @@ async def test_home_assistants_floors_and_areas_become_spaces(
 
         result = await _data(client, "home_assistant_add_spaces")
         assert result["added"] == 3
+        assert (result["linked"], result["link_error"]) == (True, None)
         (house,) = (await _data(client, "project_spaces"))["items"]
         floors = {f["name"]: f for f in house["children"]}
         assert set(floors) == {"EG", "OG"}
@@ -536,6 +611,7 @@ async def test_without_a_building_one_is_made_like_home_assistants_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mcp, service, link = _server(tmp_path, monkeypatch)
+    _takes_areas(link, monkeypatch)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         (house,) = (await _data(client, "project_spaces"))["items"]
@@ -1444,3 +1520,121 @@ async def test_what_is_not_offered_is_refused_and_nothing_is_done(
         )
         assert (added["added"], added["items"]) == (1, [])
         assert len(project.history()) == len(before) + 1
+
+
+async def test_a_check_home_assistant_refuses_ends_at_once_and_is_repeated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _service, link = _server(tmp_path, monkeypatch)
+    answers: list[dict[str, Any]] = [{"error": "KNX not loaded"}, {"error": None}]
+    asked: list[dict[str, Any]] = []
+
+    def send(message: dict[str, Any]) -> bool:
+        asked.append(message)
+        answer = answers.pop(0) if answers else {}
+        if not answer:
+            answer["checks"] = {e["key"]: None for e in message["entities"]}
+        link.inbox.append({"type": "result", "id": message["id"], **answer})
+        return True
+
+    monkeypatch.setattr(link, "send", send)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _room_with_a_socket(client)
+        for tool, reason in (
+            ("home_assistant_entities", "KNX not loaded"),
+            ("home_assistant_create_entities", "no verdict"),
+        ):
+            with pytest.raises(
+                Exception, match=f"did not check the entities: {reason}"
+            ):
+                await client.call_tool(tool, {})
+        result = await _data(client, "home_assistant_entities")
+        assert [item["state"] for item in result["items"]] == ["new"]
+    assert len(asked) == 3
+
+
+def _floors(*names: str) -> dict[str, Any]:
+    floors = [{"floor_id": n.lower(), "name": n, "level": None} for n in names]
+    return {"type": "areas", "floors": floors, "areas": [], "links": {}}
+
+
+async def test_floors_added_one_after_the_other_are_all_linked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    applied = _takes_areas(link, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        # With two buildings, a floor is named with its building's in front.
+        await _data(client, "project_create_space", space_type="Building", name="B")
+        link.inbox.append(_floors("EG", "OG"))
+        service.poll()
+        revision = (await _data(client, "project_status"))["project_revision"]
+        first = await _data(
+            client,
+            "home_assistant_add_spaces",
+            ha_ids=["eg"],
+            expected_project_revision=revision,
+        )
+        assert (first["added"], first["linked"]) == (1, True)
+        assert [item["ha_id"] for item in first["items"]] == ["og"]
+        second = await _data(client, "home_assistant_add_spaces", ha_ids=["og"])
+        assert (second["added"], second["linked"]) == (1, True)
+    assert [f["floor_id"] for m in applied for f in m["floors"]] == ["eg", "og"]
+
+
+async def test_floors_are_not_added_while_earlier_ones_are_being_linked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        link.inbox.append(_floors("EG", "OG"))
+        service.poll()
+        # The window's button; the integration has not answered yet.
+        eg, og = service.spaces_to_add()
+        assert service.add_spaces([eg]) == 1
+        assert service.areas_applying
+        with pytest.raises(Exception, match="nothing added"):
+            await client.call_tool("home_assistant_add_spaces", {})
+        assert service.add_spaces([og]) == 0
+        (house,) = (await _data(client, "project_spaces"))["items"]
+        assert [f["name"] for f in house["children"]] == ["EG"]
+
+
+async def test_floors_that_were_added_but_not_linked_say_why(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+
+        async def add(floor: str) -> tuple[int, bool, str]:
+            link.inbox.append(_floors("EG", "OG", "DG"))
+            service.poll()
+            result = await _data(
+                client, "home_assistant_add_spaces", ha_ids=[floor.lower()]
+            )
+            return result["added"], result["linked"], result["link_error"]
+
+        _takes_areas(link, monkeypatch, error="registry is read-only")
+        assert await add("EG") == (1, False, "registry is read-only")
+        # The connection is lost before the answer, or already when it is asked.
+        monkeypatch.setattr(link, "send", _reconnects(link, "apply_areas"))
+        added, linked, reason = await add("OG")
+        assert (added, linked) == (1, False) and "connection" in reason
+        monkeypatch.setattr(link, "send", lambda _message: False)
+        added, linked, reason = await add("DG")
+        assert (added, linked) == (1, False) and "not connected" in reason
+
+        link.connected = False
+        link.generation += 1
+        service.poll()
+        with pytest.raises(Exception, match="not connected"):
+            await client.call_tool("home_assistant_add_spaces", {})
+        status = await _data(client, "home_assistant_status")
+        assert (status["knx_loaded"], status["project_in_home_assistant"]) == (
+            False,
+            None,
+        )

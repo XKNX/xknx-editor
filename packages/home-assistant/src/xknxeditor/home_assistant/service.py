@@ -306,6 +306,12 @@ class HomeAssistantService(Integration):
         # (project generation, revision) last sent with success, and the one being sent.
         self._sent: tuple[int, int] | None = None
         self._sending: tuple[int, tuple[int, int]] | None = None
+        # The time the project being sent has, and whether the integration reported it since.
+        self._sending_as = ""
+        self._sending_reported = False
+        # The times the integration can report the project last sent with: with another one, it
+        # holds a version of another editor.
+        self._sent_as: frozenset[str] = frozenset()
         self._next_id = 0
         # When the project last changed (a change waits DEBOUNCE_SECONDS), and as which state.
         self._seen: tuple[int, int] | None = None
@@ -346,6 +352,8 @@ class HomeAssistantService(Integration):
         self.entity_checks: dict[str, str] = {}
         self._checked: list[dict[str, Any]] | None = None
         self._check_request: int | None = None
+        # Why the last check gave no verdicts (None: it did, or none was asked for).
+        self.entity_check_error: str | None = None
         # The entities created for candidates, by their key (the integration remembers them).
         self.entity_links: dict[str, str] = {}
         self._create_request: int | None = None
@@ -534,7 +542,7 @@ class HomeAssistantService(Integration):
             return LinkState.FAILED
         if not self.linked:
             return LinkState.NOT_LINKED
-        if self._sent != self._key():
+        if self._sent != self._key() or self.held_last_modified not in self._sent_as:
             return LinkState.OLDER_COPY if self.older_copy else LinkState.PENDING
         return LinkState.UP_TO_DATE
 
@@ -691,8 +699,9 @@ class HomeAssistantService(Integration):
             return False
         self._sending = (self._next_id, key)
         # What the integration holds then is this version, whatever the clock said.
-        last_modified = model["info"].get("last_modified")
-        self._older[key[0], last_modified or ""] = False
+        self._sending_as = str(model["info"].get("last_modified") or "")
+        self._sending_reported = False
+        self._older[key[0], self._sending_as] = False
         self.error = None
         if self._log is not None:
             self._log.info(
@@ -767,9 +776,15 @@ class HomeAssistantService(Integration):
         and its areas as rooms on their floors (on no floor, or one only linked to a floor of
         another name here and unclear: in the building), one undo step;
         then link them to the floors and areas they were made from. Returns how many spaces
-        were added."""
+        were added: none without a connection or while apply_areas waits for its answer, as they
+        could not be linked then."""
         guid = self.project_guid()
-        if guid is None or not spaces:
+        if (
+            guid is None
+            or not spaces
+            or not self.connected
+            or self._areas_request is not None
+        ):
             return 0
         tree = self._project.get_space_tree()
         rows = self.area_rows()
@@ -1052,7 +1067,7 @@ class HomeAssistantService(Integration):
 
     def check_entities(self, rows: list[EntityRow]) -> None:
         """Ask Home Assistant whether it takes the candidates of ``rows``, unless they were
-        asked for as they are."""
+        asked for as they are (also when that failed: see check_entities_again)."""
         link = self._link()
         requests = [entity_request(r.candidate, r.area_id) for r in rows]
         if (
@@ -1068,6 +1083,13 @@ class HomeAssistantService(Integration):
         ):
             self._check_request = self._next_id
             self._checked = requests
+            self.entity_check_error = None
+
+    def check_entities_again(self) -> None:
+        """Let the next check_entities ask again after a check that failed."""
+        if self.entity_check_error is not None:
+            self.entity_check_error = None
+            self._checked = None
 
     @property
     def entities_checking(self) -> bool:
@@ -1283,6 +1305,45 @@ class HomeAssistantService(Integration):
         self.history_error = None
         return True
 
+    def _forget_connection(self) -> None:
+        """Nothing the integration reported, and no request or error of the connection to it,
+        outlives the connection."""
+        self.home_assistant_version = ""
+        self.xknxproject_version = None
+        self._knx_known = False
+        self.knx_loaded = False
+        self.knx_project = None
+        self.connection = None
+        self.cancel_build()
+        self._wanted = None
+        self._sending = None
+        self._sent = None
+        self.error = None
+        self.usage = {}
+        self._history_request = None
+        self.history_error = None
+        self.home_assistant_areas = None
+        self._areas_request = None
+        self.areas_error = None
+        self.entity_checks = {}
+        self._checked = None
+        self._check_request = None
+        self.entity_check_error = None
+        self.entity_links = {}
+        self._create_request = None
+        self.entity_errors = {}
+        self.entity_configs = {}
+        self.time_server = None
+        self.keyring_refused = None
+        self._requests = {}
+        self.request_error = None
+        self.function_suggestions_supported = False
+        self.function_suggestions = None
+        self.function_suggestion_hints = {}
+        self._suggested_for = None
+        self._suggestion_request = None
+        self.suggestions_error = None
+
     def poll(self) -> None:
         """Handle the integration's messages and send a changed, linked project (each frame)."""
         # Noted before the first edit.
@@ -1297,32 +1358,7 @@ class HomeAssistantService(Integration):
         if link.generation != self._link_generation:
             # A new connection (or none): nothing is known until the integration reports.
             self._link_generation = link.generation
-            self._knx_known = False
-            self.xknxproject_version = None
-            self._sending = None
-            self.cancel_build()
-            self._wanted = None
-            self._sent = None
-            self.error = None
-            self.usage = {}
-            self.connection = None
-            self._history_request = None
-            self.home_assistant_areas = None
-            self._areas_request = None
-            self.entity_checks = {}
-            self._checked = None
-            self._check_request = None
-            self.entity_links = {}
-            self._create_request = None
-            self.entity_configs = {}
-            self.time_server = None
-            self.keyring_refused = None
-            self._requests = {}
-            self.function_suggestions_supported = False
-            self.function_suggestions = None
-            self.function_suggestion_hints = {}
-            self._suggested_for = None
-            self._suggestion_request = None
+            self._forget_connection()
         for message in link.receive(self._link_generation):
             try:
                 self._handle(message)
@@ -1396,6 +1432,11 @@ class HomeAssistantService(Integration):
             if not self.linked:
                 # Another project replaced ours (e.g. an upload in the KNX panel).
                 self._sent = None
+            elif self.held_last_modified == self._sending_as:
+                self._sending_reported = True
+            if self.knx_loaded:
+                # A check can have failed because it was not.
+                self.check_entities_again()
         elif kind == "usage":
             self.usage = _usage(message.get("group_addresses"))
         elif kind == "areas":
@@ -1430,6 +1471,15 @@ class HomeAssistantService(Integration):
         elif kind == "result" and message.get("id") == self._check_request:
             self._check_request = None
             self.entity_checks = _texts(message.get("checks"))
+            if (error := message.get("error")) is not None:
+                self.entity_check_error = str(error)
+            elif any(e["key"] not in self.entity_checks for e in self._checked or ()):
+                self.entity_check_error = "no verdict"
+            if self.entity_check_error is not None and self._log is not None:
+                self._log.warning(
+                    "entities not checked by Home Assistant",
+                    error=self.entity_check_error,
+                )
         elif kind == "result" and message.get("id") == self._create_request:
             self._create_request = None
             self.entity_errors = _texts(message.get("errors"))
@@ -1488,4 +1538,10 @@ class HomeAssistantService(Integration):
                     )
             else:
                 self._sent = key
+                # The new project is reported first. Unless it was with its own time, whatever
+                # is reported now is that project.
+                held = self._sending_as
+                if not self._sending_reported:
+                    held = self.held_last_modified
+                self._sent_as = frozenset((self._sending_as, held))
                 self.error = None

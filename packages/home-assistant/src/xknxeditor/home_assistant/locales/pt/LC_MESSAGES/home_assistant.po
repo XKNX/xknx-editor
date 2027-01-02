@@ -241,6 +241,15 @@ msgstr "O seu endereço é usado por {entities}"
 msgid "Being checked…"
 msgstr "A verificar…"
 
+msgid "Not checked"
+msgstr "Não verificado"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "O Home Assistant não verificou as entidades: {error}"
+
+msgid "Check Again"
+msgstr "Verificar Novamente"
+
 msgid "Not taken: {error}"
 msgstr "Não aceite: {error}"
 
@@ -378,6 +387,9 @@ msgstr[2] "{count} telegramas do Home Assistant no Monitor de Grupos"
 
 msgid "Unclear which floor it belongs on"
 msgstr "Não é claro a que piso pertence"
+
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Outra divisão tem ou recebe esta área: mude o nome de uma delas ou assinale apenas se ambas partilharem a área"
 
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "O que não é claro não está assinalado: as divisões e as funções recebem novos números quando um projeto é lido de novo e podem então estar associadas ao elemento errado no Home Assistant. Assinale apenas se for o correto."

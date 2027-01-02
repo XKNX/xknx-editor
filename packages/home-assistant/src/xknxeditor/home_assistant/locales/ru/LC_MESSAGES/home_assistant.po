@@ -241,6 +241,15 @@ msgstr "Её адрес используется: {entities}"
 msgid "Being checked…"
 msgstr "Проверяется…"
 
+msgid "Not checked"
+msgstr "Не проверено"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant не проверил объекты: {error}"
+
+msgid "Check Again"
+msgstr "Проверить Снова"
+
 msgid "Not taken: {error}"
 msgstr "Не принято: {error}"
 
@@ -378,6 +387,9 @@ msgstr[2] "{count} телеграмм из Home Assistant в окне «Груп
 
 msgid "Unclear which floor it belongs on"
 msgstr "Неясно, к какому этажу относится"
+
+msgid "Another room has or gets this area: rename one of them, or only tick it if both share the area"
+msgstr "Это пространство уже есть у другого помещения или достанется ему: переименуйте одно из них или отмечайте, только если пространство у них общее"
 
 msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
 msgstr "Неясное не отмечено: при повторном чтении проекта помещения и функции получают новые номера и могут оказаться связаны не с тем элементом в Home Assistant. Отмечайте, только если элемент верный."
