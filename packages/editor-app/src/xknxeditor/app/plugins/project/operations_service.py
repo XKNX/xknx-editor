@@ -67,6 +67,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.app.programming_led import Led
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_secure import IpSecureConfig
@@ -1666,7 +1667,7 @@ class OperationsService:
         node_id = item.node_id
         scope_value = getattr(item.scope, "value", "full")
 
-        def _on_done(f: "Future[Any]") -> None:
+        def _on_done(f: "Future[DownloadResult]") -> None:
             from xknxeditor.download.errors import (
                 PartialDownloadError,
                 SerialNumberTakenOver,
@@ -1720,18 +1721,11 @@ class OperationsService:
             self._api.log.debug(
                 "program: succeeded", plugin="project", device=item.address or item.name
             )
-            result = f.result()
             self._record_commissioning(
                 node_id,
                 scope_value,
-                # the serial number read from the device the address went to (also over another
-                # one stored for it)
-                result
-                if isinstance(result, bytes)
-                else getattr(result, "serial_number", None),
-                getattr(result, "mac_address", None),
+                f.result(),
                 target=item.download_target,
-                result=result,
                 tool_key=tool_key,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
@@ -1773,11 +1767,9 @@ class OperationsService:
         self,
         node_id: int,
         scope_value: str,
-        serial: bytes | None = None,
-        mac_address: bytes | None = None,
+        result: "DownloadResult",
         *,
         target: DownloadTarget | None,
-        result: object = None,
         tool_key: bytes | None = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
@@ -1790,8 +1782,9 @@ class OperationsService:
             self._api.project.record_download(
                 node_id,
                 scope_value,
-                serial,
-                mac_address,
+                # Read from the device the address went to, also over another one stored for it.
+                result.serial_number,
+                result.mac_address,
                 medium_config=medium_config,
                 result=result,
                 filter_table=filter_table,
@@ -1800,14 +1793,10 @@ class OperationsService:
             # After it, as the keys go with the serial number it records. Also when it is refused
             # because another editor has changed the project: without the Tool Key it uses, the
             # device could not be reached any more.
-            if result is not None and device is not None:
+            if device is not None:
                 self._api.project.record_secure_download(device, result, tool_key)
         # IP Secure settings are only written over a secured connection.
-        if (
-            device is not None
-            and ip_secure is not None
-            and getattr(result, "secured", False)
-        ):
+        if device is not None and ip_secure is not None and result.secured:
             self._api.project.record_ip_secure_download(device, ip_secure)
         if scope_value not in ("unload", "unload_all"):
             self._find_ip_after_download(node_id)

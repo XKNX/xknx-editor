@@ -37,6 +37,7 @@ from xknxeditor.proj.core.modified import project_timestamp
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.keyring.service import KeyringService
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.ip_config import IpDeviceConfig
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.scope import DownloadScope, PartialDownload
@@ -800,7 +801,7 @@ class DownloadsMixin(Declared):
         mac_address: bytes | None = None,
         *,
         medium_config: bool = False,
-        result: object = None,
+        result: "DownloadResult | None" = None,
         filter_table: bytes | None = None,
     ) -> None:
         """Record a successful download of ``scope_value`` (a DownloadScope value): its loaded
@@ -815,8 +816,10 @@ class DownloadsMixin(Declared):
         address went into the device: with another serial number than the project has for it, it
         is another one, which holds nothing else of it. ``filter_table``: the one the download
         was given for a coupler; it is written with the group communication."""
+        from xknxeditor.download.download import DownloadResult
         from xknxeditor.download.serial_numbers import suspicious_serial_number
 
+        result = result or DownloadResult()
         flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
         if flags is None:
             return
@@ -830,7 +833,7 @@ class DownloadsMixin(Declared):
         )
         if other:
             flags = {**dict.fromkeys(_ALL_LOADED, False), **flags}
-        answering = getattr(result, "answering_serial_number", None)
+        answering = result.answering_serial_number
         if serial is None and answering:
             serial = self._serial_to_complete(node_id, answering)
         recorded = serial is not None and not suspicious_serial_number(serial)
@@ -846,9 +849,8 @@ class DownloadsMixin(Declared):
             download=True,
             ip_address=None,
             clear_load_data=unload or other,
-            clear_network=scope_value == "unload_all"
-            and not getattr(result, "reset_unconfirmed", False),
-            binary_updates=getattr(result, "binary_updates", None),
+            clear_network=scope_value == "unload_all" and not result.reset_unconfirmed,
+            binary_updates=result.binary_updates,
             filter_table_digest=_filter_table_digest(filter_table)
             if filter_table is not None and flags.get("communication_part_loaded")
             else None,

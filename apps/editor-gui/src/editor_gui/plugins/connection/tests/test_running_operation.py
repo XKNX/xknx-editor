@@ -26,6 +26,7 @@ from xknxeditor.app.plugins.connection.service import BusmonitorState, Connectio
 from xknxeditor.app.plugins.monitor.formatting import ProjectIndex
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.scope import DownloadScope
 
 from .downloading_editor import DownloadingEditor, downloading_editor
@@ -321,12 +322,13 @@ def test_the_download_of_the_interfaces_own_address_opens_it_again(
     plugin._usb_target = MagicMock()
     opened: list[str] = []
 
-    async def write(_session: int, address: object) -> None:
+    async def write(_session: int, address: object, result: object) -> object:
         opened.append(str(address))
+        return result
 
     plugin._write_usb_address = write
     # The operation itself, holding the bus while it opens the connection again.
     future = editor.service._write_local_device_address("1.1.20", "Actuator")  # pyright: ignore[reportPrivateUsage]
     assert future is not None
-    future.result(60)
+    assert future.result(60) == DownloadResult()
     assert opened == ["1.1.20"]

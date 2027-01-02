@@ -2287,7 +2287,7 @@ async def test_programming_tools_record_the_download(
 
         def program(*args: Any, **kwargs: Any) -> Future[Any]:
             compared.append(kwargs["project_serial_number"])
-            return done(read.pop(0))
+            return done(DownloadResult(serial_number=read.pop(0)))
 
         read = [b"\x00\xfa\x01\x02\x03\x04", b"\x00\xfa\x01\x02\x03\x05"]
         monkeypatch.setattr(connection, "program_device", program)
@@ -2492,7 +2492,11 @@ async def test_programming_runs_in_the_operations_queue(
     monkeypatch.setattr(connection, "program_device", program_device)
     monkeypatch.setattr(connection, "evaluate_device", evaluate_device)
     queued: list[QueueItem] = []
-    outcome: dict[str, Any] = {"state": OperationState.FINISHED, "message": None}
+    outcome: dict[str, Any] = {
+        "state": OperationState.FINISHED,
+        "message": None,
+        "result": DownloadResult(),
+    }
     load_states = (
         PartLoadState(LoadablePart.APPLICATION_PROGRAM, LoadState.LOADING),
         PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.LOADED),
@@ -2515,7 +2519,7 @@ async def test_programming_runs_in_the_operations_queue(
         if outcome["state"] is not None:
             item.state = outcome["state"]
             item.message = outcome["message"]
-            item.result = outcome.get("result")
+            item.result = outcome["result"]
             if item.test:
                 item.result = PreflightReport(
                     segments=(), properties=(), load_states=load_states
@@ -2576,7 +2580,7 @@ async def test_programming_runs_in_the_operations_queue(
             )
             assert assigned["status"] == status
             queued.pop()
-        outcome.update(result=None)
+        outcome.update(result=DownloadResult())
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id
         )

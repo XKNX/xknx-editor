@@ -108,7 +108,7 @@ def test_the_filter_table_recorded_is_the_one_written() -> None:
     project.group_communication_for.return_value = SimpleNamespace(
         filter_table=b"later"
     )
-    future.set_result(None)
+    future.set_result(DownloadResult())
     service.tick()
     assert connection.program_device.call_args.args[2] is written
     recorded = project.record_download.call_args.kwargs
@@ -206,7 +206,7 @@ def test_a_refused_device_does_not_stop_the_downloads_behind_it(
     first.set_exception(error)
     service.tick()
     assert connection.program_device.call_args.args[0] is other
-    second.set_result(None)
+    second.set_result(DownloadResult())
     service.tick()
     assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
     assert loaded.state is OperationState.FINISHED
@@ -776,7 +776,7 @@ def test_ip_discovery_after_download_updates_only_on_a_matching_answer(
     connection.program_device.return_value = download
     connection.find_device_ip.return_value = discovery
     item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
-    download.set_result(None)
+    download.set_result(DownloadResult())
     assert item is not None and item.state is OperationState.FINISHED
     connection.find_device_ip.assert_called_once_with(b"123456")
     if change == "project":

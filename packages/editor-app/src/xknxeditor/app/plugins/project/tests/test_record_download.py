@@ -64,7 +64,7 @@ def test_partial_scopes_set_only_their_part() -> None:
         # Only an unload clears what the device no longer holds.
         "clear_load_data": False,
         "clear_network": False,
-        "binary_updates": None,
+        "binary_updates": {},
         "filter_table_digest": None,
     }
     ((_, kwargs),) = _record("ia").call_args_list
@@ -90,14 +90,13 @@ def test_unload_clears_the_download_time() -> None:
 
 
 def test_a_factory_reset_by_an_unload_gives_the_device_its_fdsk_back() -> None:
-    from types import SimpleNamespace
 
     service = MagicMock()
     device = object()
     ProjectService.record_secure_download(
         service,
         device,
-        SimpleNamespace(factory_reset=True, tool_key_loaded=False),
+        DownloadResult(factory_reset=True),
         None,
     )
     service.record_factory_reset.assert_called_once_with(device)
@@ -433,10 +432,10 @@ def test_an_unload_by_a_factory_reset_keeps_the_keys_until_it_is_confirmed(
     operations._record_commissioning(
         node,
         "unload_all",
-        target=SimpleNamespace(matches=lambda project: True),
-        result=DownloadResult(
+        DownloadResult(
             secured=True, factory_reset=confirmed, reset_unconfirmed=not confirmed
         ),
+        target=SimpleNamespace(matches=lambda project: True),
     )
 
     # Either way everything has to be loaded again.
@@ -791,9 +790,12 @@ def test_the_tool_key_of_a_replacement_stays_with_its_serial_number(
     operations._record_commissioning(
         device.node_id,
         "full",
-        b"\x00\xfa\x09\x09\x09\x09",
+        DownloadResult(
+            serial_number=b"\x00\xfa\x09\x09\x09\x09",
+            tool_key_loaded=True,
+            secured=True,
+        ),
         target=SimpleNamespace(matches=lambda project: True),
-        result=DownloadResult(tool_key_loaded=True, secured=True),
         tool_key=keys.tool_key,
     )
     after = service.device_keys(device)

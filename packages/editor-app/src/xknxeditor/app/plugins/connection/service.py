@@ -76,6 +76,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
     from xknxeditor.download.data_secure import DeviceSecurity
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import RestartDoubt, RestartUnconfirmed
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_config import IpDeviceConfig
@@ -564,7 +565,9 @@ class ConnectionService(ConnectionStateMonitor):
         self.local_device: LocalDevice | None = None
         # What keeps the connection opened for operations open while a programming LED is on.
         self._led_connection: OperationConnector | None = None
-        self._local_address_writer: Callable[[str], Future[None]] | None = None
+        self._local_address_writer: Callable[[str], Future[DownloadResult]] | None = (
+            None
+        )
         # Why the last operation was refused before it started, and when (take_refusal).
         self._refusal: _Refusal | None = None
         # Shows the user a message (callable from any thread); None without a UI.
@@ -833,7 +836,9 @@ class ConnectionService(ConnectionStateMonitor):
             self._not_connected_notice = time.monotonic()
         return True
 
-    def set_local_address_writer(self, write: Callable[[str], Future[None]]) -> None:
+    def set_local_address_writer(
+        self, write: Callable[[str], Future[DownloadResult]]
+    ) -> None:
         """How the individual address of the USB interface's own device is written while the
         connection reaches only it (local device access): the future ends once it is written."""
         self._local_address_writer = write
@@ -2267,7 +2272,7 @@ class ConnectionService(ConnectionStateMonitor):
         project_serial_number: bytes | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         """Download the device's configured application/parameters onto the bus.
 
         ``scope`` selects a full or partial download (defaults to full).
@@ -2460,7 +2465,7 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _remember_memory_cap(
         self,
-        future: Future[Any],
+        future: Future[DownloadResult],
         *,
         application_id: str | None,
         path: str | None,
@@ -2477,8 +2482,8 @@ class ConnectionService(ConnectionStateMonitor):
             application_id,
             path,
             started=started,
-            used=getattr(result, "memory_service_count", None),
-            longest_frame=getattr(result, "longest_frame", 0),
+            used=result.memory_service_count,
+            longest_frame=result.longest_frame,
         )
         if cap is None:
             return
@@ -2507,7 +2512,7 @@ class ConnectionService(ConnectionStateMonitor):
         serial_number: bytes | None,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         from xknxeditor.download.commissioning import download_individual_address
         from xknxeditor.download.download import DownloadResult
         from xknxeditor.download.mask_check import DeviceMaskCheck
@@ -2552,19 +2557,17 @@ class ConnectionService(ConnectionStateMonitor):
         app = getattr(device, "app", None)
         doubts: list[RestartDoubt] = []
 
-        async def with_doubts(
-            download: Awaitable[bytes | None],
-        ) -> bytes | DownloadResult | None:
+        async def as_result(download: Awaitable[bytes | None]) -> DownloadResult:
             serial = await download
-            if not doubts:
-                return serial
-            return DownloadResult(serial_number=serial, restart_doubt=doubts[-1])
+            return DownloadResult(
+                serial_number=serial, restart_doubt=doubts[-1] if doubts else None
+            )
 
         future = self._run_with_led_off(
             _in_rf_domain(
                 self._connected_xknx,
                 self._interface_domain_address(device),
-                with_doubts(
+                as_result(
                     download_individual_address(
                         self._connected_xknx,
                         device.individual_address,
@@ -2604,7 +2607,7 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _write_local_device_address(
         self, address: str, name: str
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         """Download the individual address ``address`` (of the project's device ``name``) to the
         USB interface's own device while the connection reaches only it: it is written as the
         interface's own address, the connection being opened again with it (no broadcast can
@@ -2865,7 +2868,7 @@ class ConnectionService(ConnectionStateMonitor):
 
         return DeviceSecurity(IndividualAddress(current_address), security.tool_key)
 
-    def _log_program_result(self, future: Future[Any]) -> None:
+    def _log_program_result(self, future: Future[DownloadResult]) -> None:
         self._clear_busy()
         if future.cancelled():
             return
@@ -2942,14 +2945,14 @@ class ConnectionService(ConnectionStateMonitor):
                         shown=SHOWN_IN_OPERATIONS,
                     )
             self._set_program_notice(False)
-        elif getattr(future.result(), "reset_unconfirmed", False):
+        elif future.result().reset_unconfirmed:
             # An unload by a Master Reset, neither failed nor known to be complete.
             self._log.warning(
                 "Master reset sent, but not confirmed by the device",
                 shown=SHOWN_IN_OPERATIONS,
             )
             self._set_program_notice(None)
-        elif (doubt := getattr(future.result(), "restart_doubt", None)) is not None:
+        elif (doubt := future.result().restart_doubt) is not None:
             self._log.warning(
                 "Programming complete, but the device may still need a restart",
                 reason=str(doubt),
