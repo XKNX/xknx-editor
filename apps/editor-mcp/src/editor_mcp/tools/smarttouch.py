@@ -70,6 +70,21 @@ EDIT_PARAMS: dict[str, tuple[str, ...]] = {
     "repair": (),
     "set_mounting": ("vertical",),
 }
+_OPTIONAL_PARAMS: dict[str, tuple[str, ...]] = {
+    "add": ("parent_id", "name", "function_code", "position"),
+    "move": ("parent_id",),
+    "resize_control": ("rows",),
+    "copy": ("position",),
+    "cut": ("position",),
+    "add_favourite": ("name",),
+}
+# All each action takes besides the device.
+ACTION_PARAMS = {
+    action: (*required, *_OPTIONAL_PARAMS.get(action, ()))
+    for action, required in EDIT_PARAMS.items()
+}
+# The param of an action that is true or false (project_batch refuses anything else).
+BOOLEANS = {"set_alarms_enabled": "enabled", "set_mounting": "vertical"}
 
 
 def add_item(
@@ -212,10 +227,10 @@ def edit(
             project.smarttouch_repair(node_id)
             return None
         case "set_mounting":
-            project.smarttouch_set_mounting(node_id, bool(p["vertical"]))
+            project.smarttouch_set_mounting(node_id, p["vertical"])
             return None
         case _:
-            project.smarttouch_set_alarms_enabled(node_id, bool(p["enabled"]))
+            project.smarttouch_set_alarms_enabled(node_id, p["enabled"])
             return None
 
 

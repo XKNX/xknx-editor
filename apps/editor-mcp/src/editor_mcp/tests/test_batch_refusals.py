@@ -188,12 +188,13 @@ async def test_what_no_tool_takes(editor: _Editor) -> None:
     """The schema of a tool refuses these before it runs, or reads the number in the text."""
     ga = editor.project.create_group_address("0/0/1", "A")
     hint = "; {!r} in the op list stands for that pair, it is not a param of its own"
-    assert await editor.batch(
-        "rename_device", device="1.1.1", name="B"
-    ) == _EXACTLY_ONE_DEVICE + hint.format("device")
-    assert await editor.batch(
-        "rename_group_address", ga="0/0/1", name="B"
-    ) == _EXACTLY_ONE_ADDRESS + hint.format("ga")
+    for op, name, address in (
+        ("rename_device", "device", "1.1.1"),
+        ("rename_group_address", "ga", "0/0/1"),
+    ):
+        error = await editor.batch(op, **{name: address}, name="B")
+        assert error.startswith(f"unknown params: {name}; allowed: ")
+        assert error.endswith(hint.format(name))
     assert (
         await editor.batch("rename_group_address", group_address=1, name="B")
         == "no group address 1"

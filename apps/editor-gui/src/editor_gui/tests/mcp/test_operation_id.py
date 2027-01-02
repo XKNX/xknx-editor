@@ -153,10 +153,13 @@ async def test_force_stop_takes_the_id(tmp_path: Path) -> None:
         for item in (script, waiting):
             plugin.program_queue.enqueue(item)
         run.cancel_requested_at = time.monotonic() - 11
-        with pytest.raises(ToolError, match="not a canceled parameter script"):
-            await client.call_tool(
-                _CANCEL, {"operation_ids": [waiting.operation_id], "force": True}
-            )
+        refused = await _data(
+            client, _CANCEL, operation_ids=[waiting.operation_id], force=True
+        )
+        assert refused["canceled"] == 0
+        (left,) = refused["not_stopped"]
+        assert left["operation_id"] == waiting.operation_id
+        assert "not a canceled parameter script" in left["reason"]
         assert not run.abort.requested
         assert await _data(
             client, _CANCEL, operation_ids=[script.operation_id], force=True

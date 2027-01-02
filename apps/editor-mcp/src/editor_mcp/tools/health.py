@@ -324,8 +324,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address below it, also one added later, then counts as having a value source in
         project_health. Kept in the project only, never exported. Identify the group by
         ``group_range_id`` (from project_list_group_ranges) OR ``group_range`` (its printed
-        address, "1" for a main group, "1/2" for a middle group). Undoable with project_undo.
-        Returns {id, address, name, written_by_another_program, written_by_another_program_from}
+        address, "1" for a main group, "1/2" for a middle group; groups in free style have none). Undoable with
+        project_undo. Returns {id, address, name, written_by_another_program, written_by_another_program_from}
         as project_list_group_ranges lists them."""
         require_project(ctx)
 

@@ -267,3 +267,53 @@ async def test_group_objects_and_channels(tmp_path: Path) -> None:
         await _error(
             client, "project_link_graph", "channel needs its device", channel="x"
         )
+
+
+@pytest.mark.parametrize("named", [True, False])
+async def test_devices_without_product_data_are_named(
+    tmp_path: Path, named: bool
+) -> None:
+    """A device whose product is missing has its address and its name, without a name of its own
+    that of its product, as the trees show it."""
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0][
+            "product_ref_id"
+        ]
+        sender = await _device(client, product, communication=True, transmit=True)
+        receiver = await _device(client, product, communication=True, write=True)
+        for (node_id, _ref), address, name in (
+            (sender, "1.1.1", "Button"),
+            (receiver, "1.1.2", "Actuator"),
+        ):
+            await _data(
+                client,
+                "project_set_individual_address",
+                node_id=node_id,
+                address=address,
+            )
+            await _data(
+                client,
+                "project_rename_device",
+                node_id=node_id,
+                name=name if named else "",
+            )
+        await _data(client, "project_create_group_address", address="1/1/1")
+        await _link(client, sender, "1/1/1", sending=True)
+        await _link(client, receiver, "1/1/1")
+        await _data(client, "catalog_delete_product", product_ref_id=product)
+        assert project.devices == []
+        graph = await _data(client, "project_link_graph")
+        (item,) = graph["items"]
+        shown = {
+            d["node_id"]: (d["individual_address"], d["name"])
+            for d in item["senders"] + item["receivers"]
+        }
+        names = {d.node_id: d.display_name for d in project.unloaded_devices}
+        assert all(names.values())
+        assert shown == {
+            sender[0]: ("1.1.1", "Button" if named else names[sender[0]]),
+            receiver[0]: ("1.1.2", "Actuator" if named else names[receiver[0]]),
+        }

@@ -430,3 +430,69 @@ async def test_a_placeholder_of_the_op_list_is_named(tmp_path: Path) -> None:
             )
             text = str(batch)
             assert "in the op list stands for that pair" in text, text
+
+
+async def _batch_value(
+    client: Client, node_id: int, value: object, *, dry_run: bool = False
+) -> dict[str, Any]:
+    params = {"node_id": node_id, "parameter_ref_id": _COMBINE, "value": value}
+    result = await _data(
+        client,
+        "project_batch",
+        operations=[{"op": "set_parameter", "params": params}],
+        dry_run=dry_run,
+    )
+    return result["results"][0]
+
+
+async def test_a_batch_takes_a_number_as_its_text(tmp_path: Path) -> None:
+    """A JSON number crashed the batch with an internal error."""
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        as_text = await _batch_value(client, node_id, "1")
+        assert as_text["status"] == "ok"
+        shown = await _visible(client, node_id)
+        await _data(client, "project_undo")
+        before = project.cursor
+
+        assert (await _batch_value(client, node_id, 1, dry_run=True))["valid"]
+        assert project.cursor == before
+        as_number = await _batch_value(client, node_id, 1)
+        assert as_number["status"] == "ok"
+        assert as_number["result"]["value"] == "1"
+        assert as_number["result"]["requested"] == "1"
+        assert as_number["result"]["changed"] == as_text["result"]["changed"]
+        assert await _visible(client, node_id) == shown
+
+
+@pytest.mark.parametrize("number", [7, 1.5])
+async def test_a_batch_refuses_a_number_as_it_refuses_its_text(
+    tmp_path: Path, number: float
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        before = project.cursor
+        as_text = await _batch_value(client, node_id, str(number))
+        as_number = await _batch_value(client, node_id, number)
+        assert as_number["status"] == "error"
+        assert as_number["error"]
+        assert as_number["error"] == as_text["error"]
+        assert project.cursor == before
+
+
+@pytest.mark.parametrize("value", [True, ["1"], {"value": 1}])
+async def test_a_batch_refuses_a_value_that_is_no_text_or_number(
+    tmp_path: Path, value: object
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        before = project.cursor
+        reason = f"value must be a text or a number, not {value!r}"
+        checked = await _batch_value(client, node_id, value, dry_run=True)
+        assert (checked["valid"], checked["issue"]) == (False, reason)
+        refused = await _batch_value(client, node_id, value)
+        assert (refused["status"], refused["error"]) == ("error", reason)
+        assert project.cursor == before
