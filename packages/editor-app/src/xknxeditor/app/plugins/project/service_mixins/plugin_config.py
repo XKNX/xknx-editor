@@ -14,6 +14,7 @@ from xknxeditor.app.device import (
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.security_rules import SENDING_FLAGS
+from xknxeditor.proj.core.addressing import format_ga
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 
@@ -706,8 +707,6 @@ class PluginConfigMixin(Declared):
     def _link_address_ids(self, objects: Sequence["NativeObject"]) -> dict[int, int]:
         """The project's group address id for each group address the objects' configuration
         links them to; raises ValueError naming those the project lacks."""
-        from xknx.telegram import GroupAddress
-
         wanted = {address for role in objects for address, _sending in role.links}
         if not wanted or self._pid is None:
             return {}
@@ -717,11 +716,10 @@ class PluginConfigMixin(Declared):
                 found.setdefault(ga.address, ga.id)
         missing = sorted(wanted - found.keys())
         if missing:
+            style = self.group_address_style
             raise MissingGroupAddresses(
                 S.PLUGIN_MISSING_GROUP_ADDRESSES.format(
-                    addresses=", ".join(
-                        str(GroupAddress(address)) for address in missing
-                    )
+                    addresses=", ".join(format_ga(a, style) for a in missing)
                 ),
                 missing,
             )

@@ -99,6 +99,10 @@ def _keep(dst):
 _datas = [(src, dst) for (src, dst) in _datas if _keep(dst)]
 _binaries = [(src, dst) for (src, dst) in _binaries if _keep(dst)]
 
+_config_relative = _Path("xknxeditor/config_app_host/_prebuilt")
+_config_root = _Path(SPECPATH).parents[1] / "packages/config-app-host/src" / _config_relative
+_datas = [(src, dst) for src, dst in _datas if not _Path(src).resolve().is_relative_to(_config_root.resolve())]
+
 block_cipher = None
 
 a = Analysis(
@@ -142,6 +146,12 @@ if sys.platform == "linux":
     a.binaries = [
         b for b in a.binaries if not _host_cxx.match(_os.path.basename(b[0]))
     ]
+
+# Keep the private runtime together, outside dependency analysis.
+for _file in _config_root.rglob("*"):
+    if _file.is_file():
+        _dest = _config_relative / _file.relative_to(_config_root)
+        a.datas.append((str(_dest), str(_file), "DATA"))
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 

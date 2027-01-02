@@ -80,12 +80,33 @@ async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_
         application2=pei,
     )
     report = await runner.preflight()
-    # Each object's memory is previewed, but for what the allocation fills it with (zeros).
-    for index, data in prepared.image.object_segments.items():
-        base = fake.table_references[index]
-        assert any(
-            base <= s.address < base + len(data) for s in report.segments
-        ) == any(data)
+    # Each object's memory is previewed as far as the image writes it, also what the allocation
+    # fills it with (zeros): until then the device holds what an earlier download wrote.
+    for segment in prepared.image.application_segments:
+        previewed = {
+            s.relative_address[1] + n: octet
+            for s in report.segments
+            if s.relative_address is not None
+            and s.relative_address[0] == segment.object_index
+            for n, octet in enumerate(s.planned)
+        }
+        memory = segment.memory
+        assert previewed == {
+            n: octet
+            for n, (octet, mask) in enumerate(
+                zip(memory.data, memory.mask, strict=True)
+            )
+            if mask
+        }
+    # The empty association table takes away what an earlier download left.
+    assert not any(prepared.image.object_segments[2])
+    fake.memory[fake.table_references[2] + 1] = 1
+    (table,) = (
+        s
+        for s in (await runner.preflight()).segments
+        if s.relative_address is not None and s.relative_address[0] == 2
+    )
+    assert table.changed
     assert not any(
         isinstance(p, (MemoryWrite, UserMemoryWrite, PropertyValueWrite))
         for p in fake.sent

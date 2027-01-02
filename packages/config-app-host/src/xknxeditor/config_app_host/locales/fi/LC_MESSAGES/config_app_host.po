@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Käytä ja sulje"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Add App File…"
+msgstr "Lisää sovellustiedosto…"
+
+msgid "Open in ETSApp…"
+msgstr "Avaa ETSAppissa…"
+
+msgid "Approve and Open"
+msgstr "Hyväksy ja avaa"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Kokeellinen toiminto. Editori ei tarjoa väyläyhteyttä."
+
+msgid "In the project"
+msgstr "Projektissa"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Sovellus muutti seuraavia kohteita tämän laitteen ulkopuolella. Näitä muutoksia ei oteta käyttöön."
+
+msgid "Discard"
+msgstr "Hylkää"
+
+msgid "Apply"
+msgstr "Käytä"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "The app is open in its own window."
+msgstr "Sovellus on auki omassa ikkunassaan."
+
+msgid "Starting the app…"
+msgstr "Sovellusta käynnistetään…"
+
+msgid "Checking…"
+msgstr "Tarkistetaan…"
+
+msgid "Changes"
+msgstr "Muutokset"
+
+msgid "No changes"
+msgstr "Ei muutoksia"
+
+msgid "Canceled"
+msgstr "Peruutettu"
+
+msgid "Blocked"
+msgstr "Estetty"
+
+msgid "Version unknown"
+msgstr "Tuntematon versio"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Parameters"
+msgstr "Parametrit"
+
+msgid "Module Instances"
+msgstr "Moduuli-instanssit"
+
+msgid "Binary Data"
+msgstr "Binaaritiedot"
+
+msgid "Group Objects"
+msgstr "Ryhmäobjektit"
+
+msgid "Could not add the app file."
+msgstr "Sovellustiedostoa ei voitu lisätä."
+
+msgid "MCP is controlling the app."
+msgstr "MCP ohjaa sovellusta."
+
+msgid "Take Over"
+msgstr "Ota ohjaus"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "App added."
+msgstr "Sovellus lisätty."
+
+msgid "From the app cache"
+msgstr "Sovellusten välimuistista"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Käytä ensin välilehteä {tab}. ETSApp on vaihtoehto."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Sovellusta ei voitu avata tai sen muutoksia ottaa käyttöön."
+
+msgid "The project changed. Reopen the app."
+msgstr "Projekti on muuttunut. Avaa sovellus uudelleen."
+
+msgid "The result contains protected data."
+msgstr "Tulos sisältää suojattuja tietoja."
+
+msgid "Product data is missing."
+msgstr "Tuotetietoja puuttuu."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Esikatselu ei pystynyt toistamaan muutoksia."
+
+msgid "Unsupported changes in {category}."
+msgstr "Luokassa {category} on muutoksia, joita ei tueta."
+
+msgid "BCU Key"
+msgstr "BCU-avain"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Laitteiden BCU-avain (8 heksadesimaalinumeroa)"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "Ohjetiedosto"
+
+msgid "The app has no help."
+msgstr "Sovelluksella ei ole ohjetta."
+
+msgid "Exporting the project…"
+msgstr "Projektia viedään…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "”{name}” on koko projektin sovellus, ei laitteen määrittämiseen. Sitä ei voi avata tässä."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "”{name}” ei nimeä yhtään sovellusohjelmaa, jonka se määrittää."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Tiedosto ei ole kelvollinen sovellustiedosto (.etsapp)."

@@ -416,6 +416,97 @@ def _rebuild_project_line(
     )
 
 
+def groups_with_ecg_of(
+    groups_raw: bytes, source_raw: bytes, short_address: int
+) -> bytes:
+    """``groups_raw``, in which ``short_address`` has the groups it has in ``source_raw``."""
+    validate_short_address(short_address)
+    bit = 1 << short_address
+    size = MAX_GROUPS_PER_LINE * GROUP_BITMAP_BYTES
+    if len(groups_raw) != size or len(source_raw) != size:
+        raise ValueError(
+            f"Expected {size} bytes for group assignments, "
+            f"got {len(groups_raw)} and {len(source_raw)}"
+        )
+    result = bytearray()
+    for offset in range(0, size, GROUP_BITMAP_BYTES):
+        entry = slice(offset, offset + GROUP_BITMAP_BYTES)
+        mask = int.from_bytes(groups_raw[entry], "big") & ~bit
+        mask |= int.from_bytes(source_raw[entry], "big") & bit
+        result += mask.to_bytes(GROUP_BITMAP_BYTES, "big")
+    return bytes(result)
+
+
+def with_new_ecgs(
+    project_line: GiraDaliProjectLine,
+    scan: GiraDaliLineData,
+    sent: GiraDaliLineData,
+    *,
+    short_address: int | None = None,
+) -> GiraDaliProjectLine:
+    """``project_line`` with the ECGs of ``scan`` that it does not know, at the short addresses
+    without one, or only with that at ``short_address``. Groups given to these stay. One it had
+    before (``sent``) was removed from the project, so it is not new."""
+    gateway = decode_long_addresses(scan.long_addresses_raw)
+    removed = set(decode_long_addresses(sent.long_addresses_raw))
+    project = decode_long_addresses(project_line.long_addresses_raw)
+    tables = (
+        (scan.long_addresses_raw, bytearray(project_line.long_addresses_raw)),
+        (scan.device_types_raw, bytearray(project_line.device_types_raw)),
+        (scan.device_subinfo_raw, bytearray(project_line.device_subinfo_raw)),
+    )
+    for sa, long_address in enumerate(gateway):
+        if (
+            short_address not in (None, sa)
+            or project[sa] != UNASSIGNED_LONG_ADDRESS
+            or long_address in project
+            or long_address in removed
+        ):
+            continue
+        for source, table in tables:
+            size = len(source) // MAX_ECG_PER_LINE
+            row = slice(sa * size, (sa + 1) * size)
+            table[row] = source[row]
+    addresses, types, subinfo = (bytes(table) for _, table in tables)
+    return _rebuild_project_line(
+        project_line,
+        long_addresses_raw=addresses,
+        device_types_raw=types,
+        device_subinfo_raw=subinfo,
+    )
+
+
+def misplaced_ecgs(
+    gateway_addresses_raw: bytes,
+    project_addresses_raw: bytes,
+    groups_raw: bytes,
+    *,
+    short_address: int | None = None,
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """The project's ECGs, by their short addresses there, that keep its ``groups_raw`` from
+    being written, as the gateway would give the groups to others: those the gateway has at
+    another short address, and those it does not know although they have groups or another ECG
+    is at their place.
+
+    An ECG the project does not know yet is none of them, nor are groups planned for a short
+    address without an ECG. ``short_address``: only what matters for the groups of this one."""
+    gateway = decode_long_addresses(gateway_addresses_raw)
+    project = decode_long_addresses(project_addresses_raw)
+    grouped = _groups_by_short_address(decode_group_assignments(groups_raw))
+    moved: list[int] = []
+    unknown: list[int] = []
+    for sa, long_address in enumerate(project):
+        if long_address in (UNASSIGNED_LONG_ADDRESS, gateway[sa]):
+            continue
+        if short_address not in (None, sa) and gateway[short_address] != long_address:
+            continue
+        if long_address in gateway:
+            moved.append(sa)
+        elif gateway[sa] != UNASSIGNED_LONG_ADDRESS or sa in grouped:
+            unknown.append(sa)
+    return tuple(moved), tuple(unknown)
+
+
 def with_ecg_groups(
     project_line: GiraDaliProjectLine,
     short_address: int,

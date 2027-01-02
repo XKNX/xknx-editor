@@ -15,6 +15,7 @@ class NoDevices:
     """What a stub of the project service captures for an export: nothing to evaluate."""
 
     path: Path | None = None
+    scratch: Path | None = None
 
     def evaluate_export(
         self, _cancel: Event, _progress: Callable[[int, int], None]

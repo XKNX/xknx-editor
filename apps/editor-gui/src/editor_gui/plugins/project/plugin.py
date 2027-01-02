@@ -452,7 +452,7 @@ class ProjectPlugin(ParamEdits):
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
-            next_free_sub=self._next_free_sub,
+            next_free_sub=api.project.next_free_in_middle_group,
             get_ga_range_tree=api.project.get_group_range_tree,
             dpt_names=lambda: shown_master_names(api.connection.master),
             object_drop=GroupObjectDrop(
@@ -1410,25 +1410,6 @@ class ProjectPlugin(ParamEdits):
         data = load_settings("app")
         data["keep_link_window"] = keep
         save_settings("app", data)
-
-    def _next_free_sub(self, main: int, middle: int) -> int:
-        """First free sub-group (0..255) within a 3-level main/middle block, so entering "2/1"
-        auto-fills the next free third value. Skips 0/0/0."""
-        block = (main << 11) | (middle << 8)
-        used: set[int] = set()
-
-        def walk(nodes: list[Any]) -> None:
-            for node in nodes:
-                walk(node.children)
-                for ga in node.group_addresses:
-                    if block <= ga.address <= block + 255:
-                        used.add(ga.address - block)
-
-        walk(self._api.project.get_group_range_tree())
-        for sub in range(256):
-            if (block | sub) != 0 and sub not in used:
-                return sub
-        return 0
 
     def _group_address_in_use(self, error: GroupAddressInUseError) -> str:
         """Tell the user which group address has the address, and return that text."""
@@ -2696,6 +2677,7 @@ class ProjectPlugin(ParamEdits):
         appended to the programming queue (dedupe per device) and drained one at a time."""
         from xknxeditor.download.scope import DownloadScope
 
+        self._api.project.prepare_backbone_key()
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
         target = DownloadTarget.capture(self._api.project, device)

@@ -20,10 +20,12 @@ from xknxeditor.dali.gira_codecs import (
     remove_ecg,
     with_ecg_groups,
     with_group_members,
+    with_new_ecgs,
     with_project_id,
     with_project_types,
 )
 from xknxeditor.dali.gira_commissioning import (
+    GiraMisplacedEcgsError,
     delete_group_assignments,
     line_may_be_locked,
     program_group_assignments,
@@ -53,6 +55,7 @@ from xknxeditor.dali.gira_model import (
     GiraEvgColour,
     GiraEvgColourTemp,
     GiraEvgLiveState,
+    GiraProjectId,
     GiraSearchResult,
     is_gira_dali,
     line_count,
@@ -103,6 +106,8 @@ __all__ = [
     "GiraEvgColour",
     "GiraEvgColourTemp",
     "GiraEvgLiveState",
+    "GiraMisplacedEcgsError",
+    "GiraProjectId",
     "GiraSearchResult",
     "activate_scene",
     "blink_selected_evgs",
@@ -148,6 +153,7 @@ __all__ = [
     "switch_selected_evgs",
     "with_ecg_groups",
     "with_group_members",
+    "with_new_ecgs",
     "with_project_id",
     "with_project_types",
 ]

@@ -12,6 +12,8 @@ from xknxeditor.app.device import Device
 from xknxeditor.app.gira_gateway import (
     configuration,
     edit_configuration,
+    export_xml,
+    import_xml,
     parameter_refs,
     sync_inventory,
     sync_scene,
@@ -27,6 +29,7 @@ from xknxeditor.dali.gira_gateway_model import (
     RETAIN_COLOUR,
     GiraGatewayEcg,
     GiraGatewaySceneValue,
+    read_ecgs,
 )
 from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, GiraGatewayProfile
 from xknxeditor.prod.parser_v2.ui import UiParameter, UiParameterBlock, UiTab
@@ -157,6 +160,45 @@ def test_hager_gateway_is_edited_and_exports_its_own_manufacturer(
     assert configuration(device) == values
     with pytest.raises(ValueError, match="does not match"):
         import_xml(project, device, serialize(replace(document, manufacturer=8)))
+
+
+@pytest.mark.parametrize(
+    ("datapoint_type", "object_size", "linked"),
+    [
+        ("DPST-1-1", "1 Bit", True),
+        ("DPST-2-1", "2 Bit", True),
+        ("DPST-3-7", "4 Bit", True),
+        ("DPST-5-1", "1 Byte", True),
+        ("DPST-9-1", "2 Bytes", True),
+        ("DPST-2-1", "1 Byte", False),
+        ("DPST-3-7", "1 Byte", False),
+    ],
+)
+def test_xml_import_checks_the_size_of_the_group_address_type(
+    project: ProjectService, datapoint_type: str, object_size: str, linked: bool
+) -> None:
+    from xknxeditor.app.gira_gateway import import_xml
+    from xknxeditor.dali.gira_xml import GatewayXml, ObjectAssociation, serialize
+
+    node_id = project.add_device(
+        "P-1",
+        "HP-1",
+        "TW",
+        synthetic_application(objects=True, object_size=object_size),
+    )
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    co = device.get_visible_com_objects()[0]
+    assert co.db_id is not None
+    ga = project.create_group_address_value(2051)
+    assert ga is not None
+    project.set_group_address_dpt(ga, datapoint_type)
+    entry = ObjectAssociation(co.number, 4, ("1/0/3",))
+    document = GatewayXml(49184, 18, 8, {"Group1": {1101: "Imported"}}, (entry,))
+    result = import_xml(project, device, serialize(document))
+    assert result.rejected_associations == (() if linked else (f"{co.number}: 1/0/3",))
+    links = project.get_links_for_com_object(co.db_id)
+    assert [link.group_address_id for link in links] == ([ga] if linked else [])
 
 
 @pytest.mark.parametrize("conflict_from_link", [False, True])
@@ -344,6 +386,66 @@ def test_renumber_is_one_undo_step(project: ProjectService) -> None:
     assert project.undo()
     after = project.find_device_by_node_id(device.node_id)
     assert after is not None and configuration(after) == before
+
+
+def _ecgs_of(project: ProjectService, node_id: int) -> list[GiraGatewayEcg]:
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    return list(read_ecgs(configuration(device))[:2])
+
+
+def _single_and_grouped(project: ProjectService, single: int, grouped: int) -> int:
+    """A gateway with the ECG "Desk" controlled on its own and "Window" in group 1."""
+    node_id = project.add_device(
+        "P-1", "HP-1", "TW", synthetic_application({1141: "", 2141: ""})
+    )
+    assert node_id is not None
+    for number, name, kind in ((single, "Desk", 8), (grouped, "Window", 6)):
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        edit_configuration(
+            project,
+            device,
+            action="ecg",
+            number=number,
+            name=name,
+            single=number == single,
+            groups=[1] if number == grouped else [],
+            device_type=kind,
+        )
+    return node_id
+
+
+def test_an_ecg_moved_to_the_slot_of_a_single_one_keeps_its_settings(
+    project: ProjectService,
+) -> None:
+    node_id = _single_and_grouped(project, 1, 2)
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    before = configuration(device)
+    edit_configuration(project, device, action="renumber_ecg", number=1, target=2)
+    assert [(e.name, e.device_type, e.groups) for e in _ecgs_of(project, node_id)] == [
+        ("Window", 6, (1,)),
+        ("Desk", 8, ()),
+    ]
+    assert project.undo()
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None and configuration(device) == before
+
+
+def test_an_import_over_a_single_ecg_keeps_the_ecg_of_the_file(
+    project: ProjectService,
+) -> None:
+    source = project.find_device_by_node_id(_single_and_grouped(project, 2, 1))
+    assert source is not None
+    target = _single_and_grouped(project, 1, 2)
+    device = project.find_device_by_node_id(target)
+    assert device is not None
+    import_xml(project, device, export_xml(project, source))
+    assert [(e.name, e.device_type, e.groups) for e in _ecgs_of(project, target)] == [
+        ("Window", 6, (1,)),
+        ("Desk", 8, ()),
+    ]
 
 
 def test_visible_pages_do_not_modify_shared_template() -> None:

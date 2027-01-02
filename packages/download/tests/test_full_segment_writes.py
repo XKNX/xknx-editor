@@ -229,7 +229,29 @@ async def test_a_segment_without_data_writes_its_parameters_alone(
     # The parameter of 0x55 at 11 ends in a run of the fill of 0x55 and is held already.
     expected = set(_PARAMETERS) - ({11} if fill else set())
     assert _written(device) == expected
-    assert await _preview(app, image, controls) == expected
+    # The device may still have another value at 11: the preview allocates nothing.
+    assert await _preview(app, image, controls) == set(_PARAMETERS)
+
+
+@pytest.mark.parametrize("data", [None, _ZERO])
+@pytest.mark.parametrize("mode", [0, 1])
+async def test_the_preview_shows_a_parameter_set_back_to_the_fill(
+    monkeypatch: pytest.MonkeyPatch, mode: int, data: bytes | None
+) -> None:
+    """The allocation writes it, so no write of its own does: the preview has to compare it."""
+    monkeypatch.setitem(_PARAMETERS, 40, 0x00)
+    app, ui, controls = _application(mode=mode, data=data)
+    image = build_image(app, ui=ui)
+    runner, device = _runner(app, image, controls)
+    await runner.run()
+    for n, value in enumerate(_encoded()[0]):
+        device.memory[_BASE + n] = value
+    runner, held = _runner(app, image, controls)
+    held.memory = dict(device.memory)
+    assert not (await runner.preflight()).has_changes
+    runner, held = _runner(app, image, controls)
+    held.memory = {**device.memory, _BASE + 40: 0x2A}
+    assert (await runner.preflight()).total_changed_bytes == 1
 
 
 @pytest.mark.parametrize("mode", [0, 1])

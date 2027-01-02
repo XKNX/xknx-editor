@@ -14,6 +14,17 @@ This file provides guidance to AI coding agents when working with code in this r
 
 A new feature usually has a service, a window and MCP tools: it touches all three and needs all three files.
 
+## What Matters
+
+Users trust the editor with real buildings. Never lose or silently change project data. The editor must not write to a device while it is uncertain what belongs there. Mark guesses as guesses, also about ETS.
+
+- **Do what was asked, not more:** a clear request is enough to start. The tests, translations and MCP access required below belong to it, refactoring and extras do not. If your change already holds more, tell the developer first and let them decide, before you commit it or write the pull request. If nobody can answer, take it out.
+- **Cause before UI:** prefer a better default to a new setting, dialog or warning, unless it was asked for or prevents harm to data or devices.
+- **Real bus:** connect, write or download only when asked to. Otherwise start the editor only with `--new-instance --no-connect --no-bus-writes`, as it may connect by itself.
+- **Files:** experiment on copies of project files. Never commit, discard or overwrite others' changes. Keep keys and private projects out of commits and public texts.
+- **`.xknx` format:** after a change, test that a project in the old format opens and its history can be undone.
+- **Say plainly** what gets slower, changes by default or reaches devices differently, and what was not tried.
+
 ## Features
 
 What ALREADY exists. Before every change to one of these features, bug fixes too, read the file its line names, if it names one: it tells why something works the way it does. Before you build a feature, assume it may already exist: look here and grep first.
@@ -51,6 +62,7 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Gira SmartSensor** (`packages/vendor/src/xknxeditor/vendor/lkext`): Plugin Config — [gira-smartsensor.md](docs/features/gira-smartsensor.md)
 - **Griesser Actuators** (`packages/vendor/src/xknxeditor/vendor/griesser`): device tab — [griesser.md](docs/features/griesser.md)
 - **Griesser JAX** (`packages/vendor/src/xknxeditor/vendor/griesser/jax`): device tab, read only — [griesser-jax.md](docs/features/griesser-jax.md)
+- **ETSApp** (`config_app_host/`): desktop and browser fallback for a device configuration app, [config-app-host.md](docs/features/config-app-host.md)
 - **Gira X1** (`packages/gira-x1`, `gira_x1/`): device tab, the X1's logic, data points and tiles (.gpa) beside the project; copy of gira-gpa-mcp — [gira-x1.md](docs/features/gira-x1.md)
 - **Other Manufacturers' Tools** (`packages/vendor`, `plugin_providers/` in `packages/editor-app`): PowerTool, MDT, SMARTtouch (RCP), Siemens, triton
 
@@ -92,6 +104,7 @@ UV monorepo: `packages/` holds nine core libraries, the editor's services and th
 - `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on namespaces, prod, catalog and download
 - `xknx-editor-app` (`packages/editor-app`) — the editor's services without a user interface (project editing, connection, monitor, backups, recover, integrations interface, …), used by both apps; depends on all packages above
 - `xknx-editor-mcp` (`apps/editor-mcp`) — the MCP server; depends on the services
+- `xknxeditor-config-app-host` (`packages/config-app-host`) handles manufacturer apps and depends on the services, MCP and proj
 - `xknxeditor-gira-x1` (`packages/gira-x1`) — the logic of a Gira X1 (an unchanged copy of gira-gpa-mcp in `gira_logic`), the data points and tiles of its .gpa (`content`, `edits`), its service and MCP tools; depends on the services, MCP and proj
 - `xknxeditor-home-assistant` (`packages/home-assistant`) — Home Assistant service, host link and MCP tools, depends on the services, MCP and proj
 - `apps/editor-gui` — project editor GUI app; consumes all packages; see `apps/editor-gui/AGENTS.md` (also for the browser UI, `--web`, which every GUI feature has to support)

@@ -8,6 +8,9 @@ The image `ghcr.io/xknx/xknx-editor-web` is built from [`docker/Dockerfile`](./D
 It runs the editor's browser UI (`--web`) with no desktop and carries the .NET 10 runtime used for
 signing-key extraction. The KNX authoring assembly is never shipped — you provide your own (below).
 
+Both platforms include the experimental [ETSApp](../docs/features/config-app-host.md)
+host. The tab uses the browser UI's existing connection and sign-in.
+
 For Home Assistant, use the
 [XKNX Editor integration](https://github.com/XKNX/xknx-editor-ha-integration) instead: it runs the
 editor on the Home Assistant server and shows it in the sidebar.

@@ -89,6 +89,7 @@ def test_app_construction_defers_features(tmp_path: Path) -> None:
         "xknxeditor.proj.core.knxproj_import",
         "xknxeditor.gira_x1.gira_logic",
         "xknxeditor.gira_x1.mcp_tools",
+        "xknxeditor.config_app_host.mcp_tools",
         "xknxeditor.dali.commissioning",
         "xknxeditor.dali.connection",
         "xknxeditor.dali.gira",
@@ -117,10 +118,11 @@ from editor_gui.classic import KnxGuiApp
 
 with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
-# Only the Gira X1 is offered outside Home Assistant; its tab shows on a Gira X1 alone.
-assert [i.name for i in app._integrations] == ["gira_x1"]
+from xknxeditor.config_app_host.binary import binary
+expected = ["gira_x1"] + (["config_app_host"] if binary() else [])
+assert [i.name for i in app._integrations] == expected
 assert app._mcp._context_args["integrations"] == app._runtime.integrations
-assert [i.name for i in app._runtime.integrations] == ["gira_x1"]
+assert [i.name for i in app._runtime.integrations] == expected
 assert "fastmcp" not in sys.modules and "editor_mcp.tools" not in sys.modules
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session
@@ -141,6 +143,20 @@ packages = [
     and not name.startswith("_sysconfigdata_")
 ]
 loaded = [name for name in {deferred!r} if name in sys.modules]
+from editor_gui import classic
+from types import SimpleNamespace
+class Checked(Exception): pass
+def verify_browser(instance, messages):
+    assert [i.name for i in instance._runtime.integrations] == ["gira_x1", "config_app_host"]
+    assert instance._runtime.integrations[-1].browser
+    assert [i.name for i in instance._integrations] == ["gira_x1", "config_app_host"]
+    assert instance._mcp._context_args["integrations"] == instance._runtime.integrations
+    raise Checked
+with patch("xknxeditor.app.runtime.load_master", side_effect=OSError), patch("editor_gui.app.integrations.binary", return_value=Path("host")), patch.object(KnxGuiApp,"tell_start_options",verify_browser):
+    try:
+        classic.start(SimpleNamespace(argv=["editor","--web","--web-no-browser"], messages=[]))
+    except Checked:
+        pass
 print(json.dumps([loaded, packages]))
 """
     env = os.environ | {

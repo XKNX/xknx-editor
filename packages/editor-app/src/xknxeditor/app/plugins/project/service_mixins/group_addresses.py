@@ -30,7 +30,6 @@ from xknxeditor.app.plugins.project.service_mixins.project_info import (
 )
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
-    format_ga,
     parse_ga,
 )
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
@@ -219,19 +218,10 @@ class GroupAddressesMixin(Declared):
         """The raw values of addresses as typed; ``ValueError`` when one is not valid."""
         assert self._pid is not None
         style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
-        values: list[int] = []
-        for address in addresses:
-            try:
-                value = parse_ga(address, style)
-            except (ValueError, IndexError):
-                raise ValueError("invalid group address") from None
-            # parse_ga composes bits leniently (e.g. "1/8/1" silently becomes "1/0/1", "32/0/1"
-            # overflows). Reject anything that does not round-trip back to the typed string, so a
-            # malformed address is refused rather than quietly stored as a different one.
-            if format_ga(value, style) != address.strip():
-                raise ValueError("malformed group address")
-            values.append(value)
-        return values
+        try:
+            return [parse_ga(address, style) for address in addresses]
+        except ValueError:
+            raise ValueError("invalid group address") from None
 
     def move_group_address(self, ga_id: int, range_id: int) -> str | None:
         """Put a group address into another group ("Move to"): it keeps its number within the
