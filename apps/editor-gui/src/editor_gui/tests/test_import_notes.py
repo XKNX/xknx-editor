@@ -40,7 +40,7 @@ from xknxeditor.proj.core.import_notes import (
     ImportLoss,
 )
 
-_DETAIL = ImportLoss(MULTI_SEGMENT, 2)
+_DETAIL = ImportLoss(IP_CONFIG, 2)
 _MISSING = [
     ImportLoss(NEWER_PROJECT_SCHEMA, 1, "99"),
     ImportLoss(NEWER_PRODUCT_SCHEMA, 3, "99"),
@@ -91,6 +91,18 @@ def test_the_title_and_intro_with_details_only() -> None:
     assert notes_title([_DETAIL]) == S.IMPORT_NOTES_TITLE
     assert notes_intro([_DETAIL], exported=False) == S.IMPORT_NOTES_INTRO_IMPORT
     assert notes_intro([_DETAIL], exported=True) == S.IMPORT_NOTES_INTRO_EXPORT
+
+
+def test_segments_missing_in_an_export_are_told_without_an_intro() -> None:
+    """They are no details of an imported file the editor does not use."""
+    segments = ImportLoss(MULTI_SEGMENT, 2)
+    assert notes_title([segments]) == S.IMPORT_NOTES_TITLE
+    assert notes_intro([segments], exported=True) == ""
+    assert notes_intro([_DETAIL, segments], exported=True) == (
+        S.IMPORT_NOTES_INTRO_EXPORT
+    )
+    assert note_text(segments).startswith("2 lines have several segments. ETS 5 ")
+    assert note_text(ImportLoss(MULTI_SEGMENT, 1)).startswith("1 line has several ")
 
 
 def test_the_data_for_mcp_has_the_text() -> None:

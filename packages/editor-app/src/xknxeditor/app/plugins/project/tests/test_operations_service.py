@@ -108,7 +108,7 @@ def test_the_filter_table_recorded_is_the_one_written() -> None:
     project.group_communication_for.return_value = SimpleNamespace(
         filter_table=b"later"
     )
-    future.set_result(None)
+    future.set_result(DownloadResult())
     service.tick()
     assert connection.program_device.call_args.args[2] is written
     recorded = project.record_download.call_args.kwargs
@@ -206,7 +206,7 @@ def test_a_refused_device_does_not_stop_the_downloads_behind_it(
     first.set_exception(error)
     service.tick()
     assert connection.program_device.call_args.args[0] is other
-    second.set_result(None)
+    second.set_result(DownloadResult())
     service.tick()
     assert refused.state in (OperationState.FAILED, OperationState.CANCELED)
     assert loaded.state is OperationState.FINISHED
@@ -408,6 +408,92 @@ def test_changed_address_prevents_a_waiting_device_info_read() -> None:
     service.tick()
     assert item is not None and item.message == S.DEVICE_CHANGED
     connection.device_info.assert_not_called()
+
+
+# Each kind of ``enqueue_action`` that acts on the project's device, with what it needs and the
+# method of the connection that starts it.
+_ACTIONS: dict[str, tuple[dict[str, Any], str]] = {
+    "restart": ({}, "restart_device"),
+    "reset": ({"erase_code": 2}, "master_reset_device"),
+    "programming_mode_on": ({}, "switch_programming_led_on"),
+    "dali": ({"op": Mock(), "text": "Scan"}, "run_dali"),
+    "gira_dali": ({"op": Mock(), "text": "Scan"}, "run_gira_dali"),
+    "siemens_dali": ({"op": Mock(), "text": "Scan"}, "run_siemens_dali"),
+    "abb_ibus": ({"op": Mock(), "text": "Read"}, "run_abb_ibus"),
+    "siemens_dca": ({"data": b"<x/>"}, "run_siemens_dca_program"),
+    "mdt_firmware": ({}, "read_mdt_firmware"),
+    "read_mdt_symbols": ({}, "read_mdt_symbols"),
+    "mdt_symbols": ({"symbols": {}}, "run_mdt_symbols"),
+    "read_memory": ({"request": Mock()}, "read_memory"),
+    "read_plugin_memory": ({"request": Mock()}, "read_memory"),
+}
+
+
+@pytest.mark.parametrize(
+    ("kind", "change"),
+    [
+        (kind, change)
+        for kind in _ACTIONS
+        for change in ("address", "no address", "application", "project")
+        # These act on the device at the address, whatever its application is.
+        if change != "application" or kind not in ("restart", "reset")
+    ],
+)
+def test_a_waiting_action_never_goes_to_another_device(kind: str, change: str) -> None:
+    service, project, connection = _setup()
+    (device,) = project.devices
+    options, method = _ACTIONS[kind]
+    ended = Mock()
+    connection.busy_for_queue.return_value = True
+    item = service.enqueue_action(7, kind, ended=ended, **options)
+    following = service.queue_device_info(7, False)
+    assert item is not None and item.state is OperationState.WAITING
+    match change:
+        case "address":
+            device.individual_address = "1.1.99"
+        case "no address":
+            device.individual_address = ""
+        case "application":
+            device.app = SimpleNamespace(id="other")
+        case _:
+            project.download_generation += 1
+    connection.busy_for_queue.return_value = False
+    service.tick()
+    service.tick()
+    assert (item.state, item.message) == (OperationState.FAILED, S.DEVICE_CHANGED)
+    assert item.address == "1.1.7"
+    getattr(connection, method).assert_not_called()
+    ended.assert_called_once_with()
+    # The queue goes on.
+    assert following is not None and following.state is not OperationState.WAITING
+
+
+@pytest.mark.parametrize(
+    ("kind", "change"),
+    [
+        ("restart", "application"),
+        ("reset", "application"),
+        ("restart", "save as"),
+        ("reset", "save as"),
+        ("siemens_dca", "save as"),
+    ],
+)
+def test_a_waiting_action_still_reaches_the_same_device(kind: str, change: str) -> None:
+    service, project, connection = _setup()
+    (device,) = project.devices
+    options, method = _ACTIONS[kind]
+    project.generation = 1
+    connection.busy_for_queue.return_value = True
+    item = service.enqueue_action(7, kind, **options)
+    if change == "application":
+        device.app = SimpleNamespace(id="other")
+    else:
+        project.generation += 1
+    connection.busy_for_queue.return_value = False
+    getattr(connection, method).return_value = Future[Any]()
+    service.tick()
+    assert item is not None and item.state is OperationState.RUNNING
+    assert getattr(connection, method).call_args.args[0] is device
 
 
 @pytest.mark.parametrize(
@@ -776,7 +862,7 @@ def test_ip_discovery_after_download_updates_only_on_a_matching_answer(
     connection.program_device.return_value = download
     connection.find_device_ip.return_value = discovery
     item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
-    download.set_result(None)
+    download.set_result(DownloadResult())
     assert item is not None and item.state is OperationState.FINISHED
     connection.find_device_ip.assert_called_once_with(b"123456")
     if change == "project":

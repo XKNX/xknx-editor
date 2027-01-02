@@ -18,7 +18,7 @@ from xknxeditor.download.scope import DownloadScope
 
 
 def _recorded(
-    result: object, *, cancelled: bool = False
+    result: DownloadResult | None, *, cancelled: bool = False
 ) -> list[tuple[int, str, object]]:
     device = SimpleNamespace(
         app=None, node_id=7, individual_address="1.0.58", name="IP-Interface"
@@ -50,8 +50,8 @@ def _recorded(
     )
     plugin._group_communication_for = lambda d: None
     recorded: list[tuple[int, str, object]] = []
-    plugin._record_commissioning = lambda node_id, scope, serial, *args, **kwargs: (
-        recorded.append((node_id, scope, serial))
+    plugin._record_commissioning = lambda node_id, scope, result, **kwargs: (
+        recorded.append((node_id, scope, result.serial_number))
     )
     item = SimpleNamespace(
         script=None,
@@ -86,9 +86,6 @@ def test_cancelled_download_skips_the_commissioning_record() -> None:
 
 def test_no_serial_number_without_one_read() -> None:
     assert _recorded(DownloadResult()) == [(7, "full", None)]
-    # an address download returns the serial number itself
-    serial = bytes.fromhex("00FAD6B25D85")
-    assert _recorded(serial) == [(7, "full", serial)]
 
 
 @pytest.mark.parametrize("at_address", [False, True])
@@ -223,9 +220,8 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
         item.finish_download = lambda done: plugin._record_commissioning(
             7,
             "full",
-            b"123456",
+            done.result(),
             target=target,
-            result=done.result(),
             ip_secure=object(),
         )
         return bus
@@ -240,7 +236,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
             queue.enqueue(item)
             worker.submit(lock.acquire).result()
             try:
-                bus.set_result(SimpleNamespace(secured=True))
+                bus.set_result(DownloadResult(serial_number=b"123456", secured=True))
                 main.drain()
                 queue.tick()
                 assert item.ended is not None and not item.ended.done()

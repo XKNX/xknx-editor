@@ -6,9 +6,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from sqlalchemy.orm import Session
 
 from packages.proj.tests.exported_xml_support import local_name, zero_xml
 from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj.core.import_notes import MULTI_SEGMENT, ImportLoss
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
     MEDIUM_IOT,
@@ -29,6 +31,8 @@ from xknxeditor.proj.core.medium import (
     new_domain_address,
     parse_domain_address,
 )
+from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.models import Line, Project
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
@@ -715,3 +719,42 @@ def test_export_and_import_keep_the_backbone(tmp_path: Path) -> None:
     segment = svc2.topology(pid2, 0).areas[0].lines[0].segments[0]
     assert segment.bus_access == {"Name": "", "Parameter": parameter}
     svc2.close(pid2)
+
+
+@pytest.mark.parametrize(
+    ("schema", "told"),
+    [("14", True), ("20", True), ("22", False), ("23", False)],
+)
+def test_only_an_export_without_segments_tells_of_them(
+    tmp_path: Path, schema: str, told: bool
+) -> None:
+    svc, pid, line = _project(tmp_path)
+    svc.add_segment(pid, line)
+    svc.add_segment(pid, line)
+    svc.close(pid)
+    result = export_knxproj(
+        tmp_path / "p.xknx", tmp_path / "out.knxproj", schema=schema
+    )
+    # The line 2.1, not the main line with its one segment.
+    assert result.import_notes == ([ImportLoss(MULTI_SEGMENT, 1)] if told else [])
+
+
+def test_an_export_of_lines_with_one_segment_tells_nothing(tmp_path: Path) -> None:
+    svc, pid, _ = _project(tmp_path)
+    svc.close(pid)
+    result = export_knxproj(tmp_path / "p.xknx", tmp_path / "out.knxproj", schema="20")
+    assert result.import_notes == []
+
+
+def test_the_import_tells_nothing_of_segments_it_keeps(tmp_path: Path) -> None:
+    svc, pid, line = _project(tmp_path)
+    svc.add_segment(pid, line)
+    svc.close(pid)
+    archive = tmp_path / "out.knxproj"
+    export_knxproj(tmp_path / "p.xknx", archive, schema="23")
+    copy = tmp_path / "copy.xknx"
+    import_knxproj(archive, copy)
+    with Session(make_engine(url_for(copy))) as session:
+        assert MULTI_SEGMENT not in session.query(Project).one().import_notes
+        kept = {(ln.area.address, ln.address): ln for ln in session.query(Line)}
+        assert [segment.number for segment in kept[2, 1].segments] == [0, 1]

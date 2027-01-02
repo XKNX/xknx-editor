@@ -49,6 +49,10 @@ class _Editor:
             "xknxeditor.app.programming_dali.run_dali_operation",
             lambda _xknx, _address, _security, channel, op, **_: (op, channel),
         )
+        # No coupler on the way.
+        monkeypatch.setattr(
+            self.service, "_over_route", lambda _device, operation: operation(None)
+        )
         monkeypatch.setattr(self.service, "run_async", self._run)
         monkeypatch.setattr(
             "xknxeditor.app.programming_dali.persist_dali_backup", self._persist

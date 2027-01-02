@@ -162,6 +162,45 @@ def test_hager_gateway_is_edited_and_exports_its_own_manufacturer(
         import_xml(project, device, serialize(replace(document, manufacturer=8)))
 
 
+@pytest.mark.parametrize(
+    ("datapoint_type", "object_size", "linked"),
+    [
+        ("DPST-1-1", "1 Bit", True),
+        ("DPST-2-1", "2 Bit", True),
+        ("DPST-3-7", "4 Bit", True),
+        ("DPST-5-1", "1 Byte", True),
+        ("DPST-9-1", "2 Bytes", True),
+        ("DPST-2-1", "1 Byte", False),
+        ("DPST-3-7", "1 Byte", False),
+    ],
+)
+def test_xml_import_checks_the_size_of_the_group_address_type(
+    project: ProjectService, datapoint_type: str, object_size: str, linked: bool
+) -> None:
+    from xknxeditor.app.gira_gateway import import_xml
+    from xknxeditor.dali.gira_xml import GatewayXml, ObjectAssociation, serialize
+
+    node_id = project.add_device(
+        "P-1",
+        "HP-1",
+        "TW",
+        synthetic_application(objects=True, object_size=object_size),
+    )
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    co = device.get_visible_com_objects()[0]
+    assert co.db_id is not None
+    ga = project.create_group_address_value(2051)
+    assert ga is not None
+    project.set_group_address_dpt(ga, datapoint_type)
+    entry = ObjectAssociation(co.number, 4, ("1/0/3",))
+    document = GatewayXml(49184, 18, 8, {"Group1": {1101: "Imported"}}, (entry,))
+    result = import_xml(project, device, serialize(document))
+    assert result.rejected_associations == (() if linked else (f"{co.number}: 1/0/3",))
+    links = project.get_links_for_com_object(co.db_id)
+    assert [link.group_address_id for link in links] == ([ga] if linked else [])
+
+
 @pytest.mark.parametrize("conflict_from_link", [False, True])
 def test_xml_format_conflicts_keep_valid_links_and_undo(
     project: ProjectService, conflict_from_link: bool

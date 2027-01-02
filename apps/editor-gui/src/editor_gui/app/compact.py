@@ -12,9 +12,9 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px_vec2
-from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.cache import cache_has_files, clear_cache
+from xknxeditor.app.file_size import human_size
 from xknxeditor.proj import CompactCancelled, CompactChanged, ProjectWriteError
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES,

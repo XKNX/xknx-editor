@@ -138,6 +138,49 @@ def test_the_keyring_fills_in() -> None:
     assert tunnelling == [(4, 2)]
 
 
+def test_keyring_tunnels_with_the_same_password_share_a_user() -> None:
+    """A keyring names the same user for both (as ETS writes it, by address). The download gets
+    what the project that holds the passwords gives."""
+    ring = KeyringIpSecrets(
+        "auth",
+        "mgmt",
+        [(3, "1.1.249", "other"), (2, "1.1.250", "same"), (2, "1.1.251", "same")],
+    )
+    tunnels = {"M-1_A-1_BI-1": 1, "M-1_A-1_BI-2": 2, "M-1_A-1_BI-3": 3}
+    addresses = [251, 250, 249]
+    _, passwords, tunnelling = ip_secure_users(IpSecrets(), ring, tunnels, addresses)
+    project = IpSecrets(
+        management_password="mgmt",
+        bus_interfaces=[
+            IpBusInterface("M-1_A-1_BI-1", "same"),
+            IpBusInterface("M-1_A-1_BI-2", "same"),
+            IpBusInterface("M-1_A-1_BI-3", "other"),
+        ],
+    )
+    _, expected, expected_tunnelling = ip_secure_users(
+        project, None, tunnels, addresses
+    )
+    assert passwords == expected == {1: "mgmt", 2: "same", 3: "other"}
+    assert sorted(tunnelling) == expected_tunnelling == [(2, 1), (2, 2), (3, 3)]
+
+
+def test_a_keyring_tunnel_joins_the_users_of_the_project() -> None:
+    """Only with the password of that user: another one would open the tunnel to it."""
+    project = IpSecrets(
+        management_password="mgmt",
+        bus_interfaces=[
+            IpBusInterface("M-1_A-1_BI-1", "one"),
+            IpBusInterface("M-1_A-1_BI-2", None),
+        ],
+    )
+    for password, tunnelling in (("one", [(2, 1), (2, 2)]), ("old", [(2, 1)])):
+        ring = KeyringIpSecrets("auth", "mgmt", [(2, "1.1.251", password)])
+        assert ip_secure_users(project, ring, _TUNNELS, [250, 251])[1:] == (
+            {1: "mgmt", 2: "one"},
+            tunnelling,
+        )
+
+
 def test_no_passwords_without_the_management_password() -> None:
     project = IpSecrets(
         device_authentication_code="auth",

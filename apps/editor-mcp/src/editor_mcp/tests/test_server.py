@@ -2167,7 +2167,7 @@ async def test_project_compact(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
-async def test_another_device_at_the_address_is_refused_without_the_queue(
+async def test_another_device_at_the_address_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from concurrent.futures import Future
@@ -2207,12 +2207,16 @@ async def test_another_device_at_the_address_is_refused_without_the_queue(
             client, "project_set_serial_number", **node, serial_number=stored.hex()
         )
         calls = [
-            ("connection_program_device", {"scope": "PARAMETERS"}),
-            ("connection_program_device", {"scope": "UNLOAD"}),
-            ("connection_master_reset_device", {"reset": "RESET_LINKS"}),
+            ("connection_program_device", {"scope": "PARAMETERS"}, "00FA:12345678"),
+            ("connection_program_device", {"scope": "UNLOAD"}, "00FA:12345678"),
+            (
+                "connection_master_reset_device",
+                {"reset": "RESET_LINKS"},
+                "00FA12345678 instead",
+            ),
         ]
-        for tool, arguments in calls:
-            with pytest.raises(Exception, match="00FA12345678 instead"):
+        for tool, arguments, told in calls:
+            with pytest.raises(Exception, match=told):
                 await client.call_tool(tool, node | arguments)
     assert [o["project_serial_number"] for o in options] == [stored] * 3
     assert recorded == []
@@ -2250,14 +2254,6 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     monkeypatch.setattr(
         connection,
-        "assign_individual_address_for_device",
-        lambda device, serial: (
-            compared.append(serial),
-            done(b"\x00\xfa\x01\x02\x03\x05"),
-        )[1],
-    )
-    monkeypatch.setattr(
-        connection,
         "master_reset_device",
         lambda device, code, **_: done(MasterResetResult(confirmed=False)),
     )
@@ -2288,26 +2284,12 @@ async def test_programming_tools_record_the_download(
         await _data(
             client, "project_set_individual_address", node_id=node_id, address="1.1.5"
         )
-        # The bus write has already finished when I/O occupies the project.
-        # Retry only the completion, never the download.
-        attempts = 0
-        busy = False
 
         def program(*args: Any, **kwargs: Any) -> Future[Any]:
-            nonlocal attempts, busy
-            attempts += 1
-            busy = True
-            return done(b"\x00\xfa\x01\x02\x03\x04")
+            compared.append(kwargs["project_serial_number"])
+            return done(DownloadResult(serial_number=read.pop(0)))
 
-        def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
-            nonlocal busy
-            if busy:
-                busy = False
-                with _hold_project_lock(ctx):
-                    return fn()
-            return fn()
-
-        ctx.run_on_ui = run_on_ui
+        read = [b"\x00\xfa\x01\x02\x03\x04", b"\x00\xfa\x01\x02\x03\x05"]
         monkeypatch.setattr(connection, "program_device", program)
         with monkeypatch.context() as patch:
             patch.setattr(
@@ -2324,7 +2306,7 @@ async def test_programming_tools_record_the_download(
         )
         await _data(client, "connection_assign_individual_address", node_id=node_id)
         # The device in programming mode is compared with the project's.
-        assert compared == [bytes.fromhex("00FA01020306")]
+        assert compared == [None, bytes.fromhex("00FA01020306")]
         await _data(
             client,
             "connection_master_reset_device",
@@ -2332,21 +2314,8 @@ async def test_programming_tools_record_the_download(
             reset="RESET_LINKS",
         )
 
-        assert attempts == 1
-        # The filter table of a coupler is recorded with its download, none with its address.
+        # The filter table that was written is recorded with the download.
         assert tables == [b"table", None]
-
-        # A timeout waiting for the project must not suggest repeating the bus write.
-        with monkeypatch.context() as patch:
-            patch.setattr("editor_mcp.tools.connection._RECORD_TIMEOUT", 0)
-            with pytest.raises(
-                Exception,
-                match=r"device was programmed.*pending.*Do not retry.*bus again",
-            ):
-                await client.call_tool(
-                    "connection_program_device", {"node_id": node_id}
-                )
-        assert attempts == 2
 
         # An unload by a reset the device did not confirm.
         monkeypatch.setattr(
@@ -2423,22 +2392,21 @@ async def test_programming_tools_record_the_download(
         assert marked == [node_id]
         assert len(interrupted) == 1
 
-        # Without a queue the client gets the text of the error itself. A program that is not
-        # completely loaded is marked too, another one is not.
+        # A program that is not completely loaded is marked too, another one is not.
         for error, text, marks in (
             (
                 ProgramNotLoaded("load status=2", LoadState.LOADING),
-                r"application program.*\(load state: LOADING\).*whole application",
+                r"application program.*\(load state: Loading\).*whole application",
                 [node_id],
             ),
             (
                 ProgramNotLoaded("load status=3", LoadState.ERROR, pei_program=True),
-                r"PEI program.*\(load state: ERROR\).*whole application",
+                r"PEI program.*\(load state: Error\).*whole application",
                 [node_id],
             ),
             (
                 ProgramNotLoaded("load status=7", 7),
-                r"load state: unknown, 7",
+                r"load state: Unknown, 7",
                 [node_id],
             ),
             (DifferentProgramLoaded("other program"), "does not comply", []),
@@ -2457,8 +2425,8 @@ async def test_programming_tools_record_the_download(
             assert marked == marks
             assert len(interrupted) == 1
 
-        # The headless server has no queue. Never apply the first project's results
-        # to a second project opened before the bus operation finishes.
+        # Never apply the first project's results to a second project opened before the bus
+        # operation finishes.
         def refuse_in_another_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
             ctx.api.project.new(tmp_path / "third.xknx")
             future: Future[Any] = Future()
@@ -2484,7 +2452,7 @@ async def test_programming_tools_record_the_download(
     assert recorded == [
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
         # Another device than the project's when the serial number is another one.
-        (node_id, "ia", b"\x00\xfa\x01\x02\x03\x05"),
+        (node_id, "ia", b"\x00\xfa\x01\x02\x03\x05", None),
         (node_id, "reset", 6, False),
     ]
 
@@ -2518,19 +2486,17 @@ async def test_programming_runs_in_the_operations_queue(
     def program_device(*args: object, **kwargs: object) -> None:
         direct.append("program")
 
-    def assign_individual_address(*args: object) -> None:
-        direct.append("ia")
-
     def evaluate_device(*args: object) -> None:
         direct.append("test")
 
     monkeypatch.setattr(connection, "program_device", program_device)
-    monkeypatch.setattr(
-        connection, "assign_individual_address_for_device", assign_individual_address
-    )
     monkeypatch.setattr(connection, "evaluate_device", evaluate_device)
     queued: list[QueueItem] = []
-    outcome: dict[str, Any] = {"state": OperationState.FINISHED, "message": None}
+    outcome: dict[str, Any] = {
+        "state": OperationState.FINISHED,
+        "message": None,
+        "result": DownloadResult(),
+    }
     load_states = (
         PartLoadState(LoadablePart.APPLICATION_PROGRAM, LoadState.LOADING),
         PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.LOADED),
@@ -2553,7 +2519,7 @@ async def test_programming_runs_in_the_operations_queue(
         if outcome["state"] is not None:
             item.state = outcome["state"]
             item.message = outcome["message"]
-            item.result = outcome.get("result")
+            item.result = outcome["result"]
             if item.test:
                 item.result = PreflightReport(
                     segments=(), properties=(), load_states=load_states
@@ -2614,7 +2580,7 @@ async def test_programming_runs_in_the_operations_queue(
             )
             assert assigned["status"] == status
             queued.pop()
-        outcome.update(result=None)
+        outcome.update(result=DownloadResult())
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id
         )

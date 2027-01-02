@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from typing import Any
 
 import pytest
+from xknx import XKNX
 
 from xknxeditor.app import programming_dali
 from xknxeditor.app.plugins.connection.service import ConnectionService
@@ -95,7 +96,7 @@ def gira_bus(
 ) -> Iterator[None]:
     """Let ``service`` run its operations on ``programmer``."""
     hidden: Any = service
-    hidden._xknx = object()
+    hidden._xknx = XKNX()
     monkeypatch.setattr(service, "_update_installation", lambda: None)
     monkeypatch.setattr(service, "_security_for", lambda device: None)
     monkeypatch.setattr(service, "can_reach_bus", lambda: True)

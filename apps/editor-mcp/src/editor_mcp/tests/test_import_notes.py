@@ -30,7 +30,8 @@ async def test_what_is_missing_is_in_the_results(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     newer = str(NEWEST_SCHEMA + 1)
     source = knxproj_variant(
@@ -79,7 +80,8 @@ async def test_a_damaged_product_file_is_named_by_the_import_and_the_export(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     name = "M-0002/Baggages/help.bin"
     source = damaged_copy(

@@ -48,6 +48,11 @@ def test_loads_tolerates_bad_input(raw: str | None) -> None:
     assert notes.loads(raw) == []
 
 
+def test_loads_leaves_out_the_segments_an_older_version_noted() -> None:
+    other = ImportLoss(UNASSIGNED_DEVICES, 3)
+    assert notes.loads(notes.dumps([ImportLoss(MULTI_SEGMENT, 2), other])) == [other]
+
+
 def test_detect_losses_all_root_classes() -> None:
     root = ET.fromstring(
         """
@@ -83,7 +88,6 @@ def test_detect_losses_all_root_classes() -> None:
     assert UNASSIGNED_DEVICES not in losses
     assert IP_CONFIG not in losses
     assert COM_OBJECT_TEXT_OVERRIDES not in losses
-    assert MULTI_SEGMENT not in losses  # no multi-segment lines in extras
 
 
 def test_detect_unassigned_devices_from_extras() -> None:
@@ -106,20 +110,6 @@ def test_detect_unassigned_devices_from_extras() -> None:
     assert UNASSIGNED_DEVICES not in {
         loss.code for loss in knxproj_import._detect_import_losses(root, empty)
     }
-
-
-def test_detect_multi_segment_from_extras() -> None:
-    root = ET.fromstring("<Project><Installation /></Project>")
-    extras = knxproj_import._RawExtras()
-    extras.segments[(1, 1)] = [
-        knxproj_import._SegmentDesc(0, None, 100, ("D-1",)),
-        knxproj_import._SegmentDesc(1, None, 200, ("D-2",)),
-    ]
-    extras.segments[(1, 2)] = [knxproj_import._SegmentDesc(0, None, None, ("D-3",))]
-    losses = {
-        loss.code: loss for loss in knxproj_import._detect_import_losses(root, extras)
-    }
-    assert losses[MULTI_SEGMENT].count == 1  # only the two-segment line counts
 
 
 def _fake_device(identifier: str, address: int) -> SimpleNamespace:

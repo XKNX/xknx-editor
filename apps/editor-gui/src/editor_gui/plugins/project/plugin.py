@@ -52,7 +52,6 @@ from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, Obje
 from editor_gui.plugins.project.ui.linked_devices_menu import LinkedDownloads
 from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
-from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
@@ -91,7 +90,7 @@ from editor_gui.widgets.icons import (
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.device import (
     ComObject,
     com_object_display_name,
@@ -112,6 +111,10 @@ from xknxeditor.app.plugins.project.extended_copy import (
 from xknxeditor.app.plugins.project.function_search import FunctionSearcher
 from xknxeditor.app.plugins.project.ga_name_template import (
     render_name_template,
+)
+from xknxeditor.app.plugins.project.group_address_text import (
+    group_address_allowed,
+    group_address_in_use_text,
 )
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
@@ -453,7 +456,7 @@ class ProjectPlugin(ParamEdits):
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
-            next_free_sub=self._next_free_sub,
+            next_free_sub=api.project.next_free_in_middle_group,
             get_ga_range_tree=api.project.get_group_range_tree,
             dpt_names=lambda: shown_master_names(api.connection.master),
             object_drop=GroupObjectDrop(
@@ -1388,11 +1391,9 @@ class ProjectPlugin(ParamEdits):
 
     def _set_ga_name_template(self, template: str) -> None:
         """Persist the group-address name template program-wide (``app.json``)."""
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings("app")
-        data["ga_name_template"] = template
-        save_settings("app", data)
+        change_settings("app", ga_name_template=template)
 
     def _address_users(self, ga_id: int) -> LinkedAddressUsers | None:
         objects = self._api.project.linked_group_objects(ga_id)
@@ -1406,36 +1407,13 @@ class ProjectPlugin(ParamEdits):
         return load_settings("app").get("keep_link_window") is True
 
     def _set_keep_link_window(self, keep: bool) -> None:
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings("app")
-        data["keep_link_window"] = keep
-        save_settings("app", data)
-
-    def _next_free_sub(self, main: int, middle: int) -> int:
-        """First free sub-group (0..255) within a 3-level main/middle block, so entering "2/1"
-        auto-fills the next free third value. Skips 0/0/0."""
-        block = (main << 11) | (middle << 8)
-        used: set[int] = set()
-
-        def walk(nodes: list[Any]) -> None:
-            for node in nodes:
-                walk(node.children)
-                for ga in node.group_addresses:
-                    if block <= ga.address <= block + 255:
-                        used.add(ga.address - block)
-
-        walk(self._api.project.get_group_range_tree())
-        for sub in range(256):
-            if (block | sub) != 0 and sub not in used:
-                return sub
-        return 0
+        change_settings("app", keep_link_window=keep)
 
     def _group_address_in_use(self, error: GroupAddressInUseError) -> str:
         """Tell the user which group address has the address, and return that text."""
-        reason = M.TOPOLOGY_ADDRESS_IN_USE.format(
-            address=f"{error.address} {error.name}".strip()
-        )
+        reason = group_address_in_use_text(error)
         self._api.tell_refused(reason)
         return reason
 
@@ -1459,9 +1437,11 @@ class ProjectPlugin(ParamEdits):
             )
 
         # A device being programmed refuses the link: told below, like the other reasons.
-        token = raise_on_refusal.set(True)
         try:
-            with project.one_undo_step(label, atomic=True, structural=False):
+            with (
+                refusals_raised(),
+                project.one_undo_step(label, atomic=True, structural=False),
+            ):
                 ga_id = project.create_group_address(
                     address.strip() or None,
                     (name.strip() or com_object.name)[:MAX_NAME],
@@ -1486,8 +1466,6 @@ class ProjectPlugin(ParamEdits):
         except (NotLinked, ValueError) as error:
             self._api.tell_refused(str(error))
             return str(error)
-        finally:
-            raise_on_refusal.reset(token)
         self._api.log.info(
             "group address created and linked",
             plugin="project",
@@ -2323,11 +2301,8 @@ class ProjectPlugin(ParamEdits):
             return refused, []
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
-        token = raise_on_refusal.set(True)
-        try:
+        with refusals_raised():
             _, errors = link(pairs, lambda index, why: refused.append((index, why)))
-        finally:
-            raise_on_refusal.reset(token)
         return refused, errors
 
     def _tell_not_linked(self, refused: Sequence[tuple[str, str]]) -> None:
@@ -2451,7 +2426,7 @@ class ProjectPlugin(ParamEdits):
             if start_address:
                 parse_ga(start_address, style)
         except ValueError:
-            text = start_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
+            text = group_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
             self._api.tell_refused(text)
             return text
         try:
@@ -2711,7 +2686,7 @@ class ProjectPlugin(ParamEdits):
 
     def _program_device(self, device: "Device", request: ProgramRequest) -> None:
         """Program button: enqueue the device. Runs immediately if the bus is free, otherwise it is
-        appended to the programming queue (dedupe per device) and drained one at a time."""
+        appended to the programming queue (see ``enqueue``) and drained one at a time."""
         from xknxeditor.download.scope import DownloadScope
 
         self._api.project.prepare_backbone_key()
@@ -2841,11 +2816,9 @@ class ProjectPlugin(ParamEdits):
 
     @staticmethod
     def _dont_ask_certificate(dont_ask: bool) -> None:
-        from xknxeditor.app.settings import load_settings, save_settings
+        from xknxeditor.app.settings import change_settings
 
-        data = load_settings(_SECURITY_SETTINGS)
-        data["ask_certificate_on_add"] = not dont_ask
-        save_settings(_SECURITY_SETTINGS, data)
+        change_settings(_SECURITY_SETTINGS, ask_certificate_on_add=not dont_ask)
 
     def _add_project_certificate(self) -> None:
         """ "Add Device Certificate…" from the project's certificate list (no device chosen)."""
@@ -2906,15 +2879,13 @@ class ProjectPlugin(ParamEdits):
     ) -> str | None:
         """Assign group addresses to a tunnel of the device and take others from it, in one undo
         step; the message to show where it was changed when refused."""
-        token = raise_on_refusal.set(True)
         try:
-            self._api.project.change_bus_interface_group_addresses(
-                node_id, ref_id, add=add, remove=remove
-            )
+            with refusals_raised():
+                self._api.project.change_bus_interface_group_addresses(
+                    node_id, ref_id, add=add, remove=remove
+                )
         except ValueError as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def _assign_additional_addresses(self, device: "Device") -> str | None:

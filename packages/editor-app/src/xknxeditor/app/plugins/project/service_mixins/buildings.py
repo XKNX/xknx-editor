@@ -7,6 +7,11 @@ from xknxeditor.app.concurrency import (
     revision_cached,
 )
 from xknxeditor.app.plugins.project.element_status import usage_label
+from xknxeditor.app.plugins.project.group_address_text import (
+    InvalidGroupAddressError,
+    group_address_in_use_text,
+    group_move_error_text,
+)
 from xknxeditor.app.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
@@ -39,6 +44,9 @@ from xknxeditor.app.plugins.project.space_text import (
     space_label,
 )
 from xknxeditor.proj import (
+    GroupAddressInUseError,
+    GroupAddressSecurityError,
+    GroupMoveError,
     ReservedGroupAddressError,
 )
 from xknxeditor.proj.core.medium import (
@@ -560,8 +568,6 @@ class BuildingsMixin(Declared):
 
     def set_element_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give the element another address; the reason it cannot be, or None."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
         if kind in ("area", "line"):
             return self.set_topology_address(kind, element_id, text)
         details = self.element_details(kind, element_id)
@@ -570,7 +576,9 @@ class BuildingsMixin(Declared):
         if kind == "group_address":
             try:
                 ok = self.set_group_address_address(element_id, text.strip())
-            except GroupAddressSecurityError as error:
+            except GroupAddressInUseError as error:
+                return group_address_in_use_text(error)
+            except (GroupAddressSecurityError, InvalidGroupAddressError) as error:
                 return str(error)
             return None if ok else S.GA_RENUMBER_FAILED
         if self._range_blocked(element_id):
@@ -591,21 +599,18 @@ class BuildingsMixin(Declared):
         # Also a coupler used as Security Proxy, which is linked to none of the addresses.
         if self._step_blocked(step):
             return None
-        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"{details.prefix}{number}")
         try:
             with self._native_group_edit():
                 step()
-                # What fails now is a panel that cannot take the new addresses.
-                reason = S.GA_RENUMBER_FAILED
         except ReservedGroupAddressError as error:
             return S.GROUP_NUMBER_RESERVED.format(
                 address=error.address, reserved=error.reserved
             )
-        except ValueError as error:
-            # A group that holds a group address or a group beside its own.
-            if "is taken" in str(error):
-                return S.GROUP_MOVE_ADDRESS_TAKEN
-            return reason
+        except GroupMoveError as error:
+            return group_move_error_text(error)
+        except ValueError:
+            # A panel that cannot take the new addresses.
+            return S.GA_RENUMBER_FAILED
         self._bump()
         return None
 

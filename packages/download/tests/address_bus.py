@@ -69,7 +69,8 @@ class Device:
     ``key`` is its Tool Key (or FDSK). With ``security_mode`` it is loaded with KNX Data Secure
     and takes management only secured with it: in the clear it tells no mask, only its serial
     number. With ``ignores_plain_addresses`` it takes no address that is not secured. A device
-    with another ``domain`` than the installation's only hears system broadcasts."""
+    with another ``domain`` than the installation's only hears system broadcasts. With an
+    ``access_key`` it lets nobody write who did not show that key on the connection."""
 
     address: IndividualAddress
     serial: bytes
@@ -79,6 +80,8 @@ class Device:
     domain: bytes | None = None
     key: bytes | None = None
     security_mode: bool = False
+    access_key: int | None = None
+    access_level: int = 3
     ignores_plain_addresses: bool = False
     # Point-to-point: seconds until it answers; whether it acknowledges, and answers, at all.
     delay: float = 0.0
@@ -325,6 +328,7 @@ class AddressBus:
             self._note(to, "connect")
             for device in there:
                 device.answer_number = 0
+                device.access_level = 3
                 if device.busy:
                     # A frame takes about 20 ms on the bus.
                     self._send_control(device, tpci.TDisconnect(), 0.02)
@@ -438,6 +442,21 @@ class AddressBus:
             device.off_until = asyncio.get_running_loop().time() + device.restart_time
             device.release_the_button()
             return None
+        if isinstance(payload, apci.AuthorizeRequest):
+            right = 0xFFFFFFFF if device.access_key is None else device.access_key
+            device.access_level = 0 if payload.key == right else 3
+            return apci.AuthorizeResponse(level=device.access_level)
+        if device.access_key is not None and device.access_level:
+            if isinstance(payload, apci.MemoryWrite):
+                return None
+            if isinstance(payload, apci.PropertyValueWrite):
+                return apci.PropertyValueResponse(
+                    object_index=payload.object_index,
+                    property_id=payload.property_id,
+                    count=0,
+                    start_index=payload.start_index,
+                    data=b"",
+                )
         if isinstance(payload, apci.PropertyValueRead) and payload.property_id == 12:
             return apci.PropertyValueResponse(
                 object_index=0,

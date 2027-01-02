@@ -404,6 +404,15 @@ def _resolve_target(
     return None, ct, channel_no
 
 
+def _readable_line(device: Device, line: int) -> GiraDaliProjectLine:
+    """The line for the result of an edit that leaves its tables as they are. Read before the
+    edit: when that fails, nothing was changed."""
+    found = read_project_line(device, line)
+    if found is None:
+        raise ValueError(S.GIRA_DALI_ERR_NO_IBN_PARAMS)
+    return found
+
+
 def apply_gira_dali_edit(
     project: ProjectService,
     device: Device,
@@ -477,6 +486,7 @@ def apply_gira_dali_edit(
     elif action == "assign_single_device":
         if device_no is None:
             raise ValueError("assign_single_device requires device_no")
+        updated = _readable_line(device, line)
         assign_single_device_sa(
             project,
             device,
@@ -485,14 +495,10 @@ def apply_gira_dali_edit(
             short_address,
             label=S.GIRA_DALI_EDIT_LABEL,
         )
-        current_after = project.find_device_by_node_id(device.node_id) or device
-        read_after = read_project_line(current_after, line)
-        if read_after is None:
-            raise ValueError(S.GIRA_DALI_ERR_NO_IBN_PARAMS)
-        updated = read_after
     elif action == "rename_ecg":
         if short_address is None or name is None:
             raise ValueError("rename_ecg requires short_address and name")
+        updated = _readable_line(device, line)
         save_ecg_name(
             project,
             device,
@@ -501,14 +507,10 @@ def apply_gira_dali_edit(
             name,
             label=S.GIRA_DALI_EDIT_LABEL,
         )
-        current_after = project.find_device_by_node_id(device.node_id) or device
-        read_after = read_project_line(current_after, line)
-        if read_after is None:
-            raise ValueError(S.GIRA_DALI_ERR_NO_IBN_PARAMS)
-        updated = read_after
     elif action == "rename_sensor":
         if short_address is None or name is None:
             raise ValueError("rename_sensor requires short_address and name")
+        updated = _readable_line(device, line)
         save_sensor_name(
             project,
             device,
@@ -517,11 +519,6 @@ def apply_gira_dali_edit(
             name,
             label=S.GIRA_DALI_EDIT_LABEL,
         )
-        current_after = project.find_device_by_node_id(device.node_id) or device
-        read_after = read_project_line(current_after, line)
-        if read_after is None:
-            raise ValueError(S.GIRA_DALI_ERR_NO_IBN_PARAMS)
-        updated = read_after
     else:
         raise ValueError(f"Unsupported edit action: {action!r}")
 

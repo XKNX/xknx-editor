@@ -18,7 +18,7 @@ from xknxeditor.app.plugins.backups.store import project_folder
 from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, TelegramLog
 from xknxeditor.app.plugins.monitor.xmlio import document, export_row, import_xml
-from xknxeditor.app.settings import config_dir, load_settings, save_settings
+from xknxeditor.app.settings import change_settings, config_dir
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger, PluginAPI
@@ -316,12 +316,12 @@ class ProjectLog:
                     self._owner_name = name
             self.flush_current()
             self._persist = False
-            self._save_setting("persist", False)
+            change_settings(_SETTINGS, persist=False)
             return
         # Turn on: bind to the open project. Its persisted telegrams come first, then what is
         # recorded already, and both are written out.
         self._persist = True
-        self._save_setting("persist", True)
+        change_settings(_SETTINGS, persist=True)
         current = self._current_project()
         if current is None:
             self._owner_guid = ""
@@ -344,14 +344,7 @@ class ProjectLog:
         if value == self._max_file_mb:
             return
         self._max_file_mb = value
-        self._save_setting("max_file_mb", value)
-
-    @staticmethod
-    def _save_setting(key: str, value: bool | int) -> None:
-        """Only the setting changed: another editor may have changed the others."""
-        data = load_settings(_SETTINGS)
-        data[key] = value
-        save_settings(_SETTINGS, data)
+        change_settings(_SETTINGS, max_file_mb=value)
 
     def _current_project(self) -> tuple[str, str] | None:
         """The open project's ``(guid, name)`` while persisting, else None."""

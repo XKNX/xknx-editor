@@ -32,7 +32,7 @@ from editor_gui.plugins.project.tests.bulk_undo_support import (
 from editor_gui.plugins.project.tests.bulk_undo_support import proj as proj
 from editor_gui.plugins.project.ui import mass_linker
 from editor_gui.plugins.project.ui.mass_linker import _Row  # pyright: ignore[reportPrivateUsage]
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.device import ComObject
 from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, General
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
@@ -535,12 +535,8 @@ def test_a_group_address_shift_refused_midway_changes_nothing(
     monkeypatch.setattr(proj, "_step_conflict", conflict)
     shift = _plugin(proj).tools_shift_group_addresses
     if raising:
-        token = raise_on_refusal.set(True)
-        try:
-            with pytest.raises(ValueError, match="busy"):
-                shift([first, second], 1)
-        finally:
-            raise_on_refusal.reset(token)
+        with refusals_raised(), pytest.raises(ValueError, match="busy"):
+            shift([first, second], 1)
         assert told == []
     else:
         refused = f"0/0/2: {M.OPERATION_FAILED}"
@@ -989,6 +985,40 @@ def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
     assert proj.cursor == before
 
 
+def test_an_operation_fails_when_its_result_would_change_a_reserved_device(
+    proj: ProjectService,
+) -> None:
+    """Its reason is the one of the operation, not told on its own."""
+    from concurrent.futures import Future
+
+    from xknxeditor.app.plugins.project.program_queue import (
+        BusAction,
+        OperationState,
+        ProgramQueue,
+        QueueItem,
+    )
+
+    device = _device(proj)
+    future: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda _: future)
+    refused = _reserve(proj, device.node_id)
+    before = proj.cursor
+
+    def store(result: bytes) -> None:
+        proj.persist_device_blob(device, "DaliGC16-Backup-Store", result)
+
+    action = BusAction("dali", "Scan", lambda: future, finish=store)
+    item = QueueItem(device.node_id, "1.1.1", "Gateway", None, action=action)
+    queue.enqueue(item)
+    future.set_result(b"backup")
+    assert (item.state, item.message) == (OperationState.FAILED, "busy")
+    assert refused == []
+    assert proj.cursor == before
+    # What is refused after the operation is told again.
+    store(b"backup")
+    assert refused == ["busy"]
+
+
 def test_secure_peer_allows_line_medium_and_domain_changes_but_not_removal(
     proj: ProjectService,
     monkeypatch: pytest.MonkeyPatch,
@@ -1242,6 +1272,38 @@ def test_a_pasted_configuration_that_is_refused_is_told(proj: ProjectService) ->
     _reserve(proj, second)
     plugin._on_paste_config(first, True, False)
     assert told == ["busy"] and proj.cursor == before
+
+
+def test_a_refused_link_does_not_end_the_paste_of_a_configuration(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The link is told, and the parameters are pasted. Within an edit that wants refusals raised
+    (MCP) it ends the paste."""
+    source = _device(proj)
+    (target,) = proj.clone_device(source.node_id)
+    ga = proj.create_group_address("1/1/1", "Light")
+    assert ga is not None
+    proj.edit_params(source, [(_COMBINE, "1")])
+    source = _device(proj)
+    co = source.get_visible_com_objects()[0]
+    assert proj.link_com_object_to_ga(co.db_id, ga)
+    clip = proj.copy_device_config(source.node_id)
+    assert clip is not None
+    told: list[str] = []
+    proj.set_programming_guard(lambda _node: None, told.append)
+
+    def refuse(*_args: object, **_options: object) -> bool:
+        return not proj._refuse_edit("busy")  # pyright: ignore[reportPrivateUsage]
+
+    monkeypatch.setattr(proj, "replace_com_object_links", refuse)
+    before = proj.cursor
+    with refusals_raised(), pytest.raises(ValueError, match="busy"):
+        proj.paste_device_config(target, clip)
+    assert told == [] and proj.cursor == before
+    done, _params, links = proj.paste_device_config(target, clip)
+    assert (done, links, told) == (True, 0, ["busy"])
+    pasted = proj.find_device_by_node_id(target)
+    assert pasted is not None and pasted.get_param_value(_COMBINE) == "1"
 
 
 def test_a_configuration_pasted_to_several_devices_is_undone_in_one_step(
@@ -1596,16 +1658,12 @@ def test_a_copy_that_sends_to_a_peer_waits_for_it(
     assert proj.undo()
     before, history = proj.cursor, proj.history()
     refused = _reserve(proj, peer)
-    token = raise_on_refusal.set(raises)
-    try:
-        if raises:
-            with pytest.raises(ValueError, match="busy"):
-                copy()
-        else:
-            assert copy() == []
-            assert refused == ["busy"]
-    finally:
-        raise_on_refusal.reset(token)
+    if raises:
+        with refusals_raised(), pytest.raises(ValueError, match="busy"):
+            copy()
+    else:
+        assert copy() == []
+        assert refused == ["busy"]
     assert (proj.cursor, proj.history()) == (before, history)
     assert {device.node_id for device in proj.devices} == {source, peer}
     assert _loaded_groups(proj, source, peer) == [True, True]

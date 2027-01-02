@@ -110,7 +110,9 @@ def test_an_address_download_tells_that_the_device_may_need_a_restart(
 
     monkeypatch.setattr(commissioning, "download_individual_address", download)
     future = service.program_device(_device(), DownloadScope.INDIVIDUAL_ADDRESS)
-    assert future is not None and future.result() == serial
+    assert future is not None and future.result() == DownloadResult(
+        serial_number=serial
+    )
     doubts.append(RestartUnconfirmed(IndividualAddress("1.1.5")))
     future = service.program_device(_device(), DownloadScope.INDIVIDUAL_ADDRESS)
     assert future is not None

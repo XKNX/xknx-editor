@@ -165,7 +165,12 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
 )
 from xknxeditor.app.plugin_params import mapping_for_device
 from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
-from xknxeditor.app.settings import load_settings, number, save_settings
+from xknxeditor.app.settings import (
+    change_settings,
+    load_settings,
+    number,
+    save_settings,
+)
 
 _log = structlog.get_logger("configure")
 
@@ -466,7 +471,7 @@ class ConfigurePanel:
         on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
         | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
-        next_free_sub: Callable[[int, int], int] | None = None,
+        next_free_sub: Callable[[int, int], int | None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         object_drop: RowDrop | None = None,
@@ -2248,9 +2253,7 @@ class ConfigurePanel:
 
     def _save_help_height(self) -> None:
         key, _ = self._help_setting()
-        data = load_settings("app")
-        data[key] = round(self._help_pane_height() / px(1.0), 1)
-        save_settings("app", data)
+        change_settings("app", **{key: round(self._help_pane_height() / px(1.0), 1)})
 
     def _render_help_splitter(self) -> None:
         """The line above the help, which resizes the help when dragged."""

@@ -5,6 +5,7 @@ selects a connection ("Select Connection"), or cancels the operation."""
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from types import SimpleNamespace
@@ -34,6 +35,7 @@ from xknxeditor.app.plugins.connection.service import (
 )
 
 _BUS = 'Type=IpTunneling;HostAddress=192.168.16.88;ProtocolType=Udp;Name="IP-Interface"'
+_DEVICE = cast(Any, SimpleNamespace(individual_address="1.1.5", name="Dimmer"))
 
 
 def test_the_operation_runs_once_connected_and_releases_the_connection() -> None:
@@ -169,6 +171,47 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
         with pytest.raises(ValueError, match="changed while queued"):
             run(device, operation, writes=True)
         operation.validate_device.assert_called_once_with(device)
+    assert connector.users == 0
+
+
+@pytest.mark.parametrize(
+    ("method", "arguments"),
+    [
+        ("program_device", (_DEVICE,)),
+        ("restart_device", (_DEVICE,)),
+        ("master_reset_device", (_DEVICE, 2)),
+        ("assign_individual_address_by_serial", (bytes(6), "1.1.5")),
+        ("switch_programming_led_on", (_DEVICE,)),
+        ("switch_programming_led_off", ()),
+        ("run_siemens_dca_program", (_DEVICE, b"")),
+    ],
+)
+def test_blocked_writes_are_refused_before_connecting(
+    method: str, arguments: tuple[Any, ...]
+) -> None:
+    from unittest.mock import Mock
+
+    service, connector = _service()
+    log = Mock()
+    service.set_logger(log)
+    service.tell = Mock()
+    service.block_bus_writes = True
+    assert getattr(service, method)(*arguments) is None
+    assert connector.asked == 0
+    service.tell.assert_called_once_with(M.REFUSED_WRITES_BLOCKED)
+    log.error.assert_called_once()
+    assert "refused: Block Bus Writes is on" in log.error.call_args.args[0]
+    assert service.take_refusal() == M.REFUSED_WRITES_BLOCKED
+
+
+def test_writes_blocked_while_it_connects_are_refused() -> None:
+    service, connector = _service()
+    result = service.restart_device(_DEVICE)
+    assert result is not None and connector.users == 1
+    service.block_bus_writes = True
+    connector.opening.set_result(None)
+    with pytest.raises(OperationNotStarted, match=re.escape(M.REFUSED_WRITES_BLOCKED)):
+        result.result()
     assert connector.users == 0
 
 

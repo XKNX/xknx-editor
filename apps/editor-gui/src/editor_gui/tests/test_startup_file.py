@@ -18,6 +18,7 @@ from editor_gui.classic import (
     startup_password_file,
 )
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import settings
 
 
 def test_no_arguments_open_nothing():
@@ -301,17 +302,17 @@ def test_the_last_project_is_not_opened_when_another_editor_has_it(
     assert [call["path"] for call in calls] == [str(last)]
 
 
-def test_the_setting_is_kept_in_the_app_settings(monkeypatch: pytest.MonkeyPatch):
-    stored: dict[str, dict[str, Any]] = {"app": {"recent_files": ["Haus.xknx"]}}
-    patch_app_global(
-        monkeypatch, "load_settings", lambda name: dict(stored.get(name, {}))
-    )
-    patch_app_global(
-        monkeypatch, "save_settings", lambda name, data: stored.__setitem__(name, data)
-    )
+def test_the_setting_is_kept_in_the_app_settings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    settings.save_settings("app", {"recent_files": ["Haus.xknx"]})
     stub = SimpleNamespace()
     assert not KnxGuiApp._open_last_project_enabled(stub)  # type: ignore[arg-type]
     KnxGuiApp._set_open_last_project_enabled(stub, True)  # type: ignore[arg-type]
     assert KnxGuiApp._open_last_project_enabled(stub)  # type: ignore[arg-type]
     # The other app settings stay.
-    assert stored["app"] == {"recent_files": ["Haus.xknx"], "open_last_project": True}
+    assert settings.load_settings("app") == {
+        "recent_files": ["Haus.xknx"],
+        "open_last_project": True,
+    }

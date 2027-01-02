@@ -7,7 +7,7 @@ from functools import cache
 from importlib.metadata import entry_points
 
 from xknxeditor.app.messages import S
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.app.settings_model import Setting
 
 ENTRY_POINT_GROUP = "xknx_editor.interfaces"
@@ -80,11 +80,10 @@ def preference() -> str:
 
 
 def choose(name: str, notify: Callable[[str], None]) -> None:
-    data = load_settings("app")
-    if data.get("interface", CLASSIC) != name:
-        data["interface"] = name
-        if save_settings("app", data) and name != _running:
-            notify(S.INTERFACE_NEXT_START)
+    if load_settings("app").get("interface", CLASSIC) == name:
+        return
+    if change_settings("app", interface=name) and name != _running:
+        notify(S.INTERFACE_NEXT_START)
 
 
 def setting(notify: Callable[[str], None]) -> Setting:

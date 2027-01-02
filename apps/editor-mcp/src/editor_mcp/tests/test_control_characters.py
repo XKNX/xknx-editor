@@ -102,7 +102,8 @@ async def test_the_exports_name_the_texts_they_changed(
     server, project = _build(tmp_path)
     _with_a_control_character(project, tmp_path / "p.xknx")
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     results: list[dict[str, Any]] = []
     try:
