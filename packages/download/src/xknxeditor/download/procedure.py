@@ -249,6 +249,12 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
 _MEMORY_LOAD_STATES_MASK = "MV-0701"
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
+# The address spaces with services of their own (see _memory_space), as messages name them.
+_SPACE_NAMES = {
+    LdCtrlMemAddrSpace.STANDARD: "memory",
+    LdCtrlMemAddrSpace.USER: "user memory",
+    LdCtrlMemAddrSpace.LC_FILTER: "filter table",
+}
 
 # Top bit of a load-procedure error value (the Original/Mapped fields of
 # LdCtrlMapError): set means failure, clear means success. Mapping an error to a
@@ -812,10 +818,10 @@ class LoadProcedureRunner:
         self._procedure_steps: set[_PropertyKey] = set()
         self._memory_steps: set[tuple[bool, int, int]] = set()
         # What a preflight left unwritten so far: (object index, PID) of properties and
-        # (user memory, start, end) ranges of memory. A later compare there checks the
-        # device's reaction to the write, which a preview cannot see.
+        # (address space, start, end) ranges of memory (see _memory_space). A later compare
+        # there checks the device's reaction to the write, which a preview cannot see.
         self._preview_properties: set[tuple[int, int]] = set()
-        self._preview_memory: list[tuple[bool, int, int]] = []
+        self._preview_memory: list[tuple[LdCtrlMemAddrSpace, int, int]] = []
         # The function properties the preview left uncalled, each once and in their order.
         self._preview_calls: dict[FunctionCall, None] = {}
         # What the preview's first compare of each property element range expected (see
@@ -2160,8 +2166,8 @@ class LoadProcedureRunner:
             self._capture_memory(
                 control.address_space,
                 control.address,
-                await programmer.read_memory(
-                    control.address, control.size, user=_user_memory(control)
+                await _read_space(
+                    programmer, _memory_space(control), control.address, control.size
                 ),
             )
             return
@@ -2172,7 +2178,7 @@ class LoadProcedureRunner:
                     control.address,
                     self._memory_compare_data(control),
                     control.mask,
-                    user=_user_memory(control),
+                    space=_memory_space(control),
                 ),
             )
             return
@@ -2703,10 +2709,10 @@ class LoadProcedureRunner:
         expected: bytes | None,
         mask: bytes | None = None,
         *,
-        user: bool = False,
+        space: LdCtrlMemAddrSpace = LdCtrlMemAddrSpace.STANDARD,
     ) -> None:
         """Read memory and compare it against expected data (mask-aware, like _compare_prop);
-        ``None``: there is nothing to compare. ``user``: in the user memory."""
+        ``None``: there is nothing to compare. ``space``: see :func:`_memory_space`."""
         if expected is None:
             logger.info(
                 "download: %s compares memory %#06x without data to compare; not checked",
@@ -2715,11 +2721,11 @@ class LoadProcedureRunner:
             )
             return
         programmer = await self._bus()
-        read_back = await programmer.read_memory(address, len(expected), user=user)
+        read_back = await _read_space(programmer, space, address, len(expected))
         matched = _bytes_match(read_back, expected, mask, len(expected))
         logger.debug(
-            "compare_mem: user=%s addr=%#06x len=%d masked=%s -> %s",
-            user,
+            "compare_mem: space=%s addr=%#06x len=%d masked=%s -> %s",
+            space.value,
             address,
             len(expected),
             mask is not None,
@@ -2727,7 +2733,7 @@ class LoadProcedureRunner:
         )
         if not matched:
             raise CompareMismatch(
-                f"{'user ' if user else ''}memory compare failed at {address:#06x}: "
+                f"{_SPACE_NAMES[space]} compare failed at {address:#06x}: "
                 f"expected {expected.hex()} read {read_back.hex()}"
             )
 
@@ -3368,22 +3374,26 @@ class LoadProcedureRunner:
         return await programmer.locate_object(target[0], target[1] - 1)
 
     def _preview_wrote_memory(
-        self, address: int, size: int, *, user: bool = False
+        self,
+        address: int,
+        size: int,
+        *,
+        space: LdCtrlMemAddrSpace = LdCtrlMemAddrSpace.STANDARD,
     ) -> bool:
-        """Whether the preflight left a write into ``size`` bytes at ``address`` (of the user
-        memory with ``user``) out before, so a compare there is not checked (see
+        """Whether the preflight left a write into ``size`` bytes at ``address`` of ``space``
+        (see :func:`_memory_space`) out before, so a compare there is not checked (see
         :meth:`preflight`)."""
         end = address + size
         if not any(
-            space == user and start < end and address < stop
-            for space, start, stop in self._preview_memory
+            written == space and start < end and address < stop
+            for written, start, stop in self._preview_memory
         ):
             return False
         logger.info(
-            "preflight: %s compares %smemory %#06x..%#06x after a write the preview left "
+            "preflight: %s compares %s %#06x..%#06x after a write the preview left "
             "out; not checked",
             self._target(),
-            "user " if user else "",
+            _SPACE_NAMES[space],
             address,
             end,
         )
@@ -4291,8 +4301,6 @@ class LoadProcedureRunner:
                 and (user, control.address, control.size) in self._memory_steps
             )
             if control.address_space is LdCtrlMemAddrSpace.LC_FILTER:
-                # Not in ``_preview_memory``: that keeps standard and user memory addresses,
-                # and no later control reads the filter table.
                 programmer = await self._bus()
                 for address, planned in runs:
                     segments.append(
@@ -4306,12 +4314,17 @@ class LoadProcedureRunner:
                             filter_table=True,
                         )
                     )
+                    self._preview_memory.append(
+                        (control.address_space, address, address + len(planned))
+                    )
                 return
             for address, planned in runs:
                 await self._diff_memory(
                     address, planned, segments, procedure_step=step, user=user
                 )
-                self._preview_memory.append((user, address, address + len(planned)))
+                self._preview_memory.append(
+                    (_memory_space(control), address, address + len(planned))
+                )
             return
         if isinstance(control, LdCtrlWriteRelMem):
             index = await self._resolve_index(control)
@@ -4319,7 +4332,9 @@ class LoadProcedureRunner:
             await self._diff_masked_rel(base, control, segments, index=index)
             if base is not None:
                 start = base + control.offset
-                self._preview_memory.append((False, start, start + control.size))
+                self._preview_memory.append(
+                    (LdCtrlMemAddrSpace.STANDARD, start, start + control.size)
+                )
             return
         if isinstance(control, LdCtrlAbsSegment):
             # An allocation whose range the image covers is an image backed write;
@@ -4339,7 +4354,9 @@ class LoadProcedureRunner:
                     missing_ok=True,
                     include_initialized=self._writes_seed(segment=True),
                 )
-                self._preview_memory.append((False, address, address + size))
+                self._preview_memory.append(
+                    (LdCtrlMemAddrSpace.STANDARD, address, address + size)
+                )
             return
         if isinstance(control, LdCtrlWriteProp):
             index = await self._resolve_index(control, extended=True)
@@ -4367,8 +4384,8 @@ class LoadProcedureRunner:
             self._preview_properties.add((index, control.prop_id))
             return
         if isinstance(control, LdCtrlCompareMem):
-            user = _user_memory(control)
-            if self._preview_wrote_memory(control.address, control.size, user=user):
+            space = _memory_space(control)
+            if self._preview_wrote_memory(control.address, control.size, space=space):
                 return
             await self._polled_compare(
                 control,
@@ -4376,7 +4393,7 @@ class LoadProcedureRunner:
                     control.address,
                     self._memory_compare_data(control),
                     control.mask,
-                    user=user,
+                    space=space,
                 ),
                 poll=False,
             )
@@ -4433,6 +4450,11 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlLoadImageMem):
             await self._execute(control)
+            return
+        if isinstance(control, LdCtrlClearLcfilterTable):
+            # Not cleared, so a later compare of the filter table is not checked either.
+            if control.use_function_prop:
+                self._preview_memory.append((LdCtrlMemAddrSpace.LC_FILTER, 0, 0x10000))
             return
         if isinstance(control, LdCtrlRelSegment):
             # Nothing is allocated, but the writes after it are previewed as the download
@@ -4899,17 +4921,37 @@ def _final_memory_steps(segments: Sequence[SegmentDiff]) -> list[SegmentDiff]:
 
 
 def _user_memory(
-    control: LdCtrlWriteMem | LdCtrlWriteRelMem | LdCtrlCompareMem | LdCtrlLoadImageMem,
+    control: LdCtrlWriteMem | LdCtrlWriteRelMem,
 ) -> bool:
     """Whether ``control`` accesses the user memory (``AddressSpace="User"``): an address
     space of its own, read and written with A_UserMemory_Read/Write at every address (KNX
-    3/3/7 3.5.6). A coupler's filter table (``LcFilter``) is another space of its own, which
-    ``LdCtrlWriteMem`` handles where it is written and previewed. The standard space is flat
-    absolute memory of A_Memory_Read/Write (KNX 3/5/1); ``LcSlave`` is still treated as that,
-    though it has the A_RouterMemory services (KNX 3/3/7 3.6)."""
+    3/3/7 3.5.6)."""
     return (
         not isinstance(control, LdCtrlWriteRelMem)
-        and control.address_space is LdCtrlMemAddrSpace.USER
+        and _memory_space(control) is LdCtrlMemAddrSpace.USER
+    )
+
+
+def _memory_space(
+    control: LdCtrlWriteMem | LdCtrlCompareMem | LdCtrlLoadImageMem,
+) -> LdCtrlMemAddrSpace:
+    """The address space whose services ``control`` takes: the user memory (``User``), a
+    coupler's filter table (``LcFilter``), each a space of its own, or the standard memory.
+    That is flat absolute memory of A_Memory_Read/Write (KNX 3/5/1); ``LcSlave`` is still
+    treated as that, though it has the A_RouterMemory services (KNX 3/3/7 3.6)."""
+    space = control.address_space
+    return space if space in _SPACE_NAMES else LdCtrlMemAddrSpace.STANDARD
+
+
+async def _read_space(
+    programmer: DeviceProgrammer, space: LdCtrlMemAddrSpace, address: int, size: int
+) -> bytes:
+    """Read ``size`` octets from ``address`` with the services of ``space`` (see
+    :func:`_memory_space`)."""
+    if space is LdCtrlMemAddrSpace.LC_FILTER:
+        return await programmer.read_filter_table(address, size)
+    return await programmer.read_memory(
+        address, size, user=space is LdCtrlMemAddrSpace.USER
     )
 
 
