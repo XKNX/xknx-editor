@@ -146,7 +146,7 @@ def test_a_device_that_does_not_answer_holds_nothing_up_and_is_named(
     started = time.monotonic()
     with short_stop(monkeypatch):
         _CLOSINGS[closing](editor)
-    assert time.monotonic() - started < 3
+    assert time.monotonic() - started < _WAIT / 4
     # In the log at once: the window may be gone.
     (record,) = [r for r in editor.log.get_records() if "may still be on" in r.event]
     assert record.payload["address"] == _FIRST
