@@ -4,7 +4,7 @@
 
 - Made by hand, always.
 - Made on close (`ProjectService` emits `closing`/`closed` in `_teardown_current`) and at an interval, both off by default, only when `ProjectService.state_key()` differs from that of the newest backup of the file.
-- Made before something would be lost, also with automatic backups off: before a restore, before an import replaces a project file, and before the History goes back to an older step (`begin_step`), as the next change deletes the later steps. For the History and a restore, a backup that has all of it already is enough.
+- Made before something would be lost, also with automatic backups off: before a restore, before an import replaces a project file, and before the History goes back to an older step (`begin_step`), as the next change deletes the later steps. For the History and a restore, a backup that has all of it already is enough, once the backup thread has read it through and found it intact.
 - Written through a temp file and checked (SQLite `integrity_check`, ZIP CRC).
 - Pin = `<zip>.pinned`.
 - Old automatic ones expire (all but those made by hand), but for the newest `keep_newest` of each project file (`BackupInfo.source`; Save As and a second import share the GUID and so the folder).
@@ -20,6 +20,8 @@ Restore saves the current state first (see above) and carries what the devices h
 Keys of devices the backup lacks and certificates left out raise `KeysLost`, which asks first. The current state is always saved as a new, pinned backup then, as nothing else has them.
 
 A damaged open project cannot be saved first (`ProjectDamaged`): `restore_over_damaged` keeps its file under another name instead, and carries over what can still be read from it.
+
+A file put in the place of a damaged or missing one (`restore_file`) must not meet the `-journal` a crash left there: SQLite would apply it. `move_aside` renames it along with the old file, also when only the journal is left.
 
 ## Restore One Device
 

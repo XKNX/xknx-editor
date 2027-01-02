@@ -577,17 +577,45 @@ def expired(
 
 
 def damaged_name(path: Path, now: datetime) -> Path:
-    """A name beside the project file ``path`` that says it is damaged, with no file there yet."""
-    return unique(
-        path.with_name(
-            f"{path.stem} (damaged {now.astimezone():%Y-%m-%d %H-%M-%S}){path.suffix}"
-        )
+    """A name beside the project file ``path`` that says it is damaged, with no file there yet, nor
+    a journal SQLite would take for that of the file."""
+    wanted = path.with_name(
+        f"{path.stem} (damaged {now.astimezone():%Y-%m-%d %H-%M-%S}){path.suffix}"
     )
+    candidate, n = wanted, 2
+    while candidate.exists() or journal_of(candidate).exists():
+        candidate = wanted.with_name(f"{wanted.stem} ({n}){wanted.suffix}")
+        n += 1
+    return candidate
+
+
+def journal_of(path: Path) -> Path:
+    """The file beside the project file ``path`` from which SQLite undoes a write that a crash cut
+    off, also in another file put at ``path`` since, which that damages."""
+    return path.with_name(f"{path.name}-journal")
 
 
 def move_aside(path: Path, now: datetime) -> Path:
     """Rename the damaged project file ``path`` to a name beside it that says so, and return
-    that name; nothing is deleted."""
-    target = damaged_name(path, now)
-    shutil.move(path, target)
+    that name; nothing is deleted. The journal a crash left goes along, also when only that is
+    left. When one of them cannot be renamed, both stay (raises ``OSError``)."""
+    target, journal = damaged_name(path, now), journal_of(path)
+    has_journal = journal.exists()
+    moved = path.exists() or not has_journal
+    if moved:
+        shutil.move(path, target)
+    if has_journal:
+        try:
+            shutil.move(journal, journal_of(target))
+        except OSError:
+            if moved:
+                target.replace(path)
+            raise
     return target
+
+
+def put_back(kept: Path, path: Path) -> None:
+    """Undo :func:`move_aside`, which returned ``kept``."""
+    for source, target in ((kept, path), (journal_of(kept), journal_of(path))):
+        if source.exists():
+            source.replace(target)

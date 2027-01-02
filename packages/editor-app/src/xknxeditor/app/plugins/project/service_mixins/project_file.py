@@ -35,6 +35,7 @@ from xknxeditor.app.plugins.backups.store import (
     damaged_name,
     move_aside,
     project_damage,
+    put_back,
     unique,
 )
 from xknxeditor.app.plugins.project.code_page import (
@@ -1701,10 +1702,10 @@ class ProjectFileMixin(Declared):
         return kept
 
     def _put_back(self, kept: Path, working: Path) -> None:
-        """Put the damaged file ``kept`` back in the place of ``working``."""
+        """Put the damaged file ``kept`` back in the place of ``working``, with its journal."""
         try:
             try:
-                os.replace(kept, working)
+                put_back(kept, working)
             except OSError:
                 # A local copy can be kept on the network drive.
                 copy_atomic(kept, working)

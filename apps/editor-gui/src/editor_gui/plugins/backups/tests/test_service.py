@@ -10,6 +10,7 @@ import re
 import shutil
 import sqlite3
 import sys
+import threading
 import zipfile
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -190,6 +191,73 @@ def test_restore_without_a_change_saves_nothing_before(env: Env) -> None:
     backup = _wait(env.backups.create())
     env.backups.restore(backup)
     assert [b.info.kind for b in env.made()] == [KIND_MANUAL]
+
+
+def _damage(backup: Backup) -> None:
+    """Damage the project in ``backup``; the ZIP and its information still read fine, so the backup
+    is listed as before."""
+    with zipfile.ZipFile(backup.path) as z:
+        members = [(i.filename, z.read(i)) for i in z.infolist()]
+    with zipfile.ZipFile(backup.path, "w") as out:
+        for name, data in members:
+            out.writestr(name, b"no project" if name.endswith(".xknx") else data)
+
+
+def test_restore_saves_the_state_when_the_newest_backup_of_it_is_damaged(
+    env: Env,
+) -> None:
+    older = _wait(env.backups.create())
+    env.project.set_project_name("Changed")
+    env.later(minutes=5)
+    damaged = _wait(env.backups.create())
+    _damage(damaged)
+    env.later(minutes=5)
+
+    env.backups.restore(older)
+    assert _name(env) == "Home"
+    [before] = _before_restore(env)
+    assert damaged.path.is_file()
+
+    env.later(minutes=5)
+    env.backups.restore(before)
+    assert _name(env) == "Changed"
+
+
+def test_restore_reads_the_newest_backup_on_the_backup_thread(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    older = _wait(env.backups.create())
+    env.project.set_project_name("Changed")
+    env.later(minutes=5)
+    newest = _wait(env.backups.create())
+    read: list[tuple[Path, str]] = []
+    check = service_mod.check_backup
+
+    def checked(path: Path) -> str | None:
+        read.append((path, threading.current_thread().name))
+        return check(path)
+
+    monkeypatch.setattr(service_mod, "check_backup", checked)
+    env.backups.restore(older)
+    assert read == [(newest.path, "backups")]
+    assert _before_restore(env) == []
+
+
+def test_a_failed_check_before_a_restore_is_told_by_the_restore_alone(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backup = _wait(env.backups.create())
+    env.backups.take_finished()
+
+    def fails(_path: Path) -> str | None:
+        raise OSError("no space")
+
+    monkeypatch.setattr(service_mod, "check_backup", fails)
+    with pytest.raises(OSError, match="no space"):
+        env.backups.restore(backup)
+    assert env.project.is_open
+    env.backups.wait_idle(30)
+    assert env.backups.take_finished() == []
 
 
 def _name_undone(env: Env, *names: str) -> None:
@@ -416,6 +484,71 @@ def test_a_missing_project_file_is_restored(env: Env) -> None:
     env.path.unlink()
     assert env.backups.restore_file(backup, env.path) is None
     assert env.path.exists()
+
+
+def _crash_during_write(path: Path) -> bytes:
+    """Leave the project file ``path`` half written, with the journal that undoes that write, as a
+    crash does. Returns that journal."""
+    crashed = path.with_name("crashed")
+    journal = Path(f"{path}-journal")
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        # A tiny cache, so SQLite writes to the file before the transaction ends.
+        db.execute("PRAGMA cache_size = 5")
+        db.execute("CREATE TABLE filler (content TEXT)")
+        db.executemany("INSERT INTO filler VALUES (?)", [("a" * 1000,)] * 300)
+        db.execute("BEGIN")
+        db.execute("UPDATE filler SET content = replace(content, 'a', 'b')")
+        shutil.copyfile(path, crashed)
+        left = journal.read_bytes()
+        db.execute("ROLLBACK")
+    crashed.replace(path)
+    journal.write_bytes(left)
+    return left
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_a_journal_left_by_a_crash_does_not_get_into_the_restored_file(
+    env: Env, missing: bool
+) -> None:
+    backup = _wait(env.backups.create())
+    env.project.close()
+    left = _crash_during_write(env.path)
+    if missing:
+        env.path.unlink()
+
+    kept = env.backups.restore_file(backup, env.path)
+    with closing(sqlite3.connect(env.path)) as db:
+        assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    env.project.open(env.path)
+    assert _name(env) == "Home"
+
+    [journal] = env.path.parent.glob("*damaged*-journal")
+    assert journal.read_bytes() == left
+    assert (kept is None) == missing
+    if kept is not None:
+        # Beside the old file, which SQLite still restores with it.
+        assert journal == Path(f"{kept}-journal")
+        with closing(sqlite3.connect(kept)) as db:
+            assert db.execute("SELECT count(*) FROM filler").fetchone()[0] == 300
+            assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_the_journal_is_back_when_the_backup_cannot_be_written(
+    env: Env, missing: bool
+) -> None:
+    backup = _wait(env.backups.create())
+    env.project.close()
+    left = _crash_during_write(env.path)
+    if missing:
+        env.path.unlink()
+    backup.path.write_bytes(b"no ZIP")
+    before = sorted(env.path.parent.iterdir())
+
+    with pytest.raises(BackupError):
+        env.backups.restore_file(backup, env.path)
+    assert sorted(env.path.parent.iterdir()) == before
+    assert Path(f"{env.path}-journal").read_bytes() == left
 
 
 def test_export_writes_a_project_file_but_not_over_the_open_one(
