@@ -2332,3 +2332,6 @@ msgstr "Ruaj projektin e importuar si"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nuk u hap asgjë. Importimi ka nevojë për një vendndodhje për skedarin e ri të projektit."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integrimi {name} nuk është i disponueshëm."

@@ -10,6 +10,9 @@ dependencies = [
     "xknxeditor-proj",
 ]
 
+[project.entry-points."xknx_editor.integrations"]
+gira_x1 = "xknxeditor.gira_x1.wiring:integration"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

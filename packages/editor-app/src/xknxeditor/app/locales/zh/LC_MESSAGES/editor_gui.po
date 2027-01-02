@@ -2297,3 +2297,6 @@ msgstr "将导入的项目另存为"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "未打开任何文件。导入需要为新项目文件指定保存位置。"
+
+msgid "The {name} integration is unavailable."
+msgstr "{name} 集成不可用。"

@@ -2471,3 +2471,6 @@ msgstr "Shranjevanje uvoženega projekta kot"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integracija {name} ni na voljo."

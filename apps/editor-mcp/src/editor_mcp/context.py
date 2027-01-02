@@ -207,6 +207,7 @@ class McpContext:
     # The recovery of devices from the bus (the Recover window); None where no GUI runs it.
     recover: RecoverService | None = None
     integrations: tuple[Integration, ...] = ()
+    # Registrations from running integrations followed by the interface's own tools.
     integration_tools: tuple[RegisterTools, ...] = ()
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools

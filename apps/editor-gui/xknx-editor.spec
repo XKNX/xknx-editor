@@ -21,6 +21,9 @@ else:
     _icon = None
 
 _datas, _hiddenimports = collect_entry_point("xknx_editor.interfaces")
+d, h = collect_entry_point("xknx_editor.integrations")
+_datas += d
+_hiddenimports += h
 _binaries = []
 
 # Third-party packages that ship native libraries and/or data (fonts, schemas, templates) or do

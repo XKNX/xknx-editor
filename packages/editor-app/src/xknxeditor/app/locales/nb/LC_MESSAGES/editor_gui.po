@@ -2332,3 +2332,6 @@ msgstr "Lagre importert prosjekt som"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ingenting ble åpnet. Import trenger en plassering for den nye prosjektfilen."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integrasjonen {name} er ikke tilgjengelig."

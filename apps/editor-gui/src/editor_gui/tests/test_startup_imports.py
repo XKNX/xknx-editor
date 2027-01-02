@@ -90,6 +90,7 @@ def test_app_construction_defers_features(tmp_path: Path) -> None:
         "xknxeditor.gira_x1.gira_logic",
         "xknxeditor.gira_x1.mcp_tools",
         "xknxeditor.config_app_host.mcp_tools",
+        "xknxeditor.home_assistant.mcp_tools",
         "xknxeditor.dali.commissioning",
         "xknxeditor.dali.connection",
         "xknxeditor.dali.gira",
@@ -152,7 +153,7 @@ def verify_browser(instance, messages):
     assert [i.name for i in instance._integrations] == ["gira_x1", "config_app_host"]
     assert instance._mcp._context_args["integrations"] == instance._runtime.integrations
     raise Checked
-with patch("xknxeditor.app.runtime.load_master", side_effect=OSError), patch("editor_gui.app.integrations.binary", return_value=Path("host")), patch.object(KnxGuiApp,"tell_start_options",verify_browser):
+with patch("xknxeditor.app.runtime.load_master", side_effect=OSError), patch("xknxeditor.config_app_host.wiring.binary", return_value=Path("host")), patch.object(KnxGuiApp,"tell_start_options",verify_browser):
     try:
         classic.start(SimpleNamespace(argv=["editor","--web","--web-no-browser"], messages=[]))
     except Checked:

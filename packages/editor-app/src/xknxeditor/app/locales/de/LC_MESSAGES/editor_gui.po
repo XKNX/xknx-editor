@@ -2483,3 +2483,6 @@ msgstr "Importiertes Projekt speichern unter"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Es wurde nichts geöffnet. Für den Import wird ein Speicherort für die neue Projektdatei benötigt."
+
+msgid "The {name} integration is unavailable."
+msgstr "Die Integration {name} ist nicht verfügbar."

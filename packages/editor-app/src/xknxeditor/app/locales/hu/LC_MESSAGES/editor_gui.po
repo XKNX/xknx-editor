@@ -2401,3 +2401,6 @@ msgstr "Importált projekt mentése másként"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."
+
+msgid "The {name} integration is unavailable."
+msgstr "A(z) {name} integráció nem érhető el."

@@ -2401,3 +2401,6 @@ msgstr "Vista innflutt verkefni sem"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ekkert var opnað. Innflutningur þarf staðsetningu fyrir nýju verkefnaskrána."
+
+msgid "The {name} integration is unavailable."
+msgstr "Samþættingin {name} er ekki tiltæk."

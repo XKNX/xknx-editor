@@ -15,7 +15,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import cli, file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_ways import stored_way
-from editor_gui.app.integrations import INTEGRATIONS
+from editor_gui.app.integrations import WINDOWS
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
     _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
@@ -33,6 +33,7 @@ from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.health import HealthPlugin
+from editor_gui.plugins.home_assistant.plugin import active_host_link
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
@@ -66,6 +67,7 @@ from xknxeditor.app.instances import (
     Instance,
     Registry,
 )
+from xknxeditor.app.integrations.discovery import installed
 from xknxeditor.app.log_file import session_log
 from xknxeditor.app.master_data import MasterDataInfo
 from xknxeditor.app.myknx_oauth import (
@@ -80,6 +82,7 @@ from xknxeditor.app.settings_model import SettingsModel, SettingsPage
 from xknxeditor.app.update_check import (
     UpdateInfo,
 )
+from xknxeditor.home_assistant.wiring import HomeAssistantHost
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -538,12 +541,15 @@ class WiringMixin(Declared):
             request_vd_password=self._ask_vd_password,
         )
         options = host.current()
-        chosen = [i for i in INTEGRATIONS if i.enabled()]
+        chosen = installed(
+            HomeAssistantHost(active_host_link) if options.home_assistant else None,
+            bundled=WINDOWS,
+        )
         rt = build_runtime(
             catalog_path,
             hooks,
             options=RuntimeOptions(
-                integrations=tuple(i.build for i in chosen),
+                integrations=chosen,
                 connect_unasked=options.home_assistant,
             ),
         )
@@ -576,7 +582,6 @@ class WiringMixin(Declared):
         self._mcp = McpServerPlugin.attach(
             rt,
             self._mcp_config,
-            integration_tools=tuple(i.register_tools for i in chosen),
             settings=settings,
             browser_files=lambda: web.active_hub,
         )
@@ -602,7 +607,7 @@ class WiringMixin(Declared):
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
         self._integrations: tuple[IntegrationPlugin, ...] = tuple(
-            i.attach(rt) for i in chosen
+            WINDOWS[i.name].attach(rt) for i in rt.registrations if i.name in WINDOWS
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)

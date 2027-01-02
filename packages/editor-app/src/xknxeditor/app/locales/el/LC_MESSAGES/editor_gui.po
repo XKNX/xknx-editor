@@ -2332,3 +2332,6 @@ msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."
+
+msgid "The {name} integration is unavailable."
+msgstr "Η ενσωμάτωση {name} δεν είναι διαθέσιμη."

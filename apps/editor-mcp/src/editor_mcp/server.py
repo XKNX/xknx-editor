@@ -467,7 +467,7 @@ class ToolSearch(BM25SearchTransform):
 
 
 def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
-    """Build the FastMCP server with the general tools and the enabled integrations.
+    """Build the FastMCP server with general, integration and interface tools.
 
     ``auth`` is an optional FastMCP auth provider (e.g. a bearer-token verifier)."""
 

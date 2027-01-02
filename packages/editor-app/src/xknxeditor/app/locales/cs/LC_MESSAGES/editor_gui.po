@@ -2367,3 +2367,6 @@ msgstr "Uložit importovaný projekt jako"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nic nebylo otevřeno. Import potřebuje umístění pro nový soubor projektu."
+
+msgid "The {name} integration is unavailable."
+msgstr "Integrace {name} není k dispozici."

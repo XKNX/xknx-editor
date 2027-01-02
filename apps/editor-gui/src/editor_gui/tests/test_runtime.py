@@ -2,7 +2,6 @@
 
 from concurrent.futures import Future
 from dataclasses import fields
-from functools import partial
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -12,11 +11,12 @@ from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings
 from xknxeditor.app.integrations import Integration, find_integration
+from xknxeditor.app.integrations.discovery import installed
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.home_assistant.service import HomeAssistantService
-from xknxeditor.home_assistant.wiring import build_home_assistant
+from xknxeditor.home_assistant.wiring import HomeAssistantHost, build_home_assistant
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -183,11 +183,12 @@ def test_home_assistant_without_panels(tmp_path: Path, enabled: bool) -> None:
         {"type": "telegram", "telegram": telegram},
     ]
     current = None
-    build = partial(build_home_assistant, host_link=lambda: current)
+    host = HomeAssistantHost(lambda: current) if enabled else None
+    chosen = tuple(i for i in installed(host) if i.name == "home_assistant")
     rt = build_runtime(
         tmp_path / "c.xknxcatalog",
         RuntimeHooks(),
-        options=RuntimeOptions(integrations=(build,) if enabled else ()),
+        options=RuntimeOptions(integrations=chosen),
         master=MasterData(None),
     )
     rt.tick()

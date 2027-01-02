@@ -938,6 +938,16 @@ class ProjectService(
     def set_logger(self, log: "Logger") -> None:
         self._log = log
 
+    @contextlib.contextmanager
+    def adding_listeners(self) -> Generator[None]:
+        """Restore project event subscriptions if a plugin fails during startup."""
+        before = {event: handlers.copy() for event, handlers in self._listeners.items()}
+        try:
+            yield
+        except BaseException:
+            self._listeners = before
+            raise
+
     def subscribe(self, event: str, handler: Callable[..., Any]) -> Callable[[], None]:
         self._listeners.setdefault(event, []).append(handler)
         return lambda: self._listeners[event].remove(handler)
