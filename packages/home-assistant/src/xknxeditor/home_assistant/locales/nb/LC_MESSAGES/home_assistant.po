@@ -241,6 +241,15 @@ msgstr "Adressen brukes av {entities}"
 msgid "Being checked…"
 msgstr "Kontrolleres…"
 
+msgid "Not checked"
+msgstr "Ikke kontrollert"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant kontrollerte ikke entitetene: {error}"
+
+msgid "Check Again"
+msgstr "Kontroller Igjen"
+
 msgid "Not taken: {error}"
 msgstr "Ikke godtatt: {error}"
 

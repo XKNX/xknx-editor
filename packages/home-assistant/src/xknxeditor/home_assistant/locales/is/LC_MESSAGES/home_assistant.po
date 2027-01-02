@@ -241,6 +241,15 @@ msgstr "Vistfangið er notað af {entities}"
 msgid "Being checked…"
 msgstr "Í athugun…"
 
+msgid "Not checked"
+msgstr "Ekki athugað"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant athugaði ekki einingarnar: {error}"
+
+msgid "Check Again"
+msgstr "Athuga Aftur"
+
 msgid "Not taken: {error}"
 msgstr "Ekki samþykkt: {error}"
 

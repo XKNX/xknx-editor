@@ -241,6 +241,15 @@ msgstr "Son adresse est utilisée par {entities}"
 msgid "Being checked…"
 msgstr "Vérification…"
 
+msgid "Not checked"
+msgstr "Non vérifié"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Home Assistant n'a pas vérifié les entités : {error}"
+
+msgid "Check Again"
+msgstr "Vérifier à Nouveau"
+
 msgid "Not taken: {error}"
 msgstr "Non acceptée : {error}"
 

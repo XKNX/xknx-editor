@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.project.service import (
     GroupAddressInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.home_assistant import service as service_module
 from xknxeditor.home_assistant.service import (
     DEBOUNCE_SECONDS,
     HomeAssistantService,
@@ -899,3 +900,185 @@ def test_without_function_suggestions_the_editors_own_candidates(env: _Env) -> N
     env.link.generation += 1
     env.service.poll()
     assert not env.service.function_suggestions_supported
+
+
+def _theirs(last_modified: str) -> dict[str, Any]:
+    return {**_ours(), "last_modified": last_modified}
+
+
+def _send_as(env: _Env, last_modified: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The open project, changed at ``last_modified``, gets to Home Assistant."""
+    info = {"guid": "guid-1", "last_modified": last_modified}
+    monkeypatch.setattr(
+        env, "_build", lambda _project: {"info": info, "group_addresses": {}}
+    )
+    env.report(None)
+    assert env.service.send_now()
+    env.answer(project=_theirs(last_modified))
+
+
+def test_a_newer_version_of_another_editor_after_the_own_one_was_sent(
+    env: _Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    own = "2026-11-06T11:00:00Z"
+    _send_as(env, own, monkeypatch)
+    assert env.service.state is LinkState.UP_TO_DATE
+    # Reported again as it was sent: no question.
+    env.report(_theirs(own))
+    assert env.service.state is LinkState.UP_TO_DATE
+    assert not env.service.wants_question()
+
+    env.report(_theirs("2026-11-06T12:00:00Z"))
+    assert env.service.state is LinkState.OLDER_COPY
+    assert env.service.wants_question()
+    # An edit does not replace it either.
+    assert env.link is not None
+    sent = len(env.link.sent)
+    env.project.revision += 1
+    env.service.poll()
+    env.clock.now += DEBOUNCE_SECONDS
+    env.service.poll()
+    assert len(env.link.sent) == sent
+    # The user's yes does, and then it is this version again.
+    assert env.service.send_now()
+    env.answer(project=_theirs(own))
+    assert env.service.state is LinkState.UP_TO_DATE
+    assert not env.service.wants_question()
+
+
+def test_a_newer_version_that_arrives_before_the_answer(
+    env: _Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    own = "2026-11-06T11:00:00Z"
+    _send_as(env, own, monkeypatch)
+    assert env.service.send_now()
+    assert env.link is not None
+    for stamp in (own, "2026-11-06T12:00:00Z"):
+        env.link.inbox.append(
+            {"type": "knx", "loaded": True, "project": _theirs(stamp)}
+        )
+    env.link.inbox.append({"type": "result", "id": env.link.sent[-1]["id"]})
+    env.service.poll()
+    assert env.service.state is LinkState.OLDER_COPY
+
+
+def test_a_time_reported_otherwise_than_it_was_sent_does_not_send_again_and_again(
+    env: _Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _send_as(env, "2026-11-06T11:00:00Z", monkeypatch)
+    assert env.service.send_now()
+    env.answer(project=_theirs("2026-11-06 11:00"))
+    assert env.service.state is LinkState.UP_TO_DATE
+
+
+def _asks_for_entities(env: _Env, rows: list[Any]) -> int:
+    """The number of checks Home Assistant was asked for after a window drew ``rows``."""
+    env.service.check_entities(rows)
+    assert env.link is not None
+    return sum(m["type"] == "check_entities" for m in env.link.sent)
+
+
+@pytest.fixture
+def rows(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
+    """An entity row, as far as a check looks at it."""
+    monkeypatch.setattr(
+        service_module, "entity_request", lambda candidate, _area: dict(candidate)
+    )
+    return [SimpleNamespace(candidate={"key": "a"}, area_id=None, check=None)]
+
+
+@pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        ({"error": "KNX integration not loaded"}, "KNX integration not loaded"),
+        ({"error": None}, "no verdict"),
+        ({"checks": {"b": None}}, "no verdict"),
+    ],
+)
+def test_a_check_without_verdicts_ends_and_can_be_repeated(
+    env: _Env, rows: list[Any], answer: dict[str, Any], reason: str
+) -> None:
+    env.report(None)
+    assert _asks_for_entities(env, rows) == 1
+    assert env.service.entities_checking
+
+    def answered(**fields: Any) -> None:
+        assert env.link is not None
+        env.link.inbox.append(
+            {"type": "result", "id": env.link.sent[-1]["id"], **fields}
+        )
+        env.service.poll()
+
+    answered(**answer)
+    assert not env.service.entities_checking
+    assert env.service.entity_check_error == reason
+    # Not in every frame, but when the user asks for it ...
+    assert _asks_for_entities(env, rows) == 1
+    env.service.check_entities_again()
+    assert _asks_for_entities(env, rows) == 2
+    assert env.service.entity_check_error is None
+    answered(**answer)
+    # ... and once the KNX integration is loaded.
+    env.report(None, loaded=False)
+    assert env.service.entity_check_error == reason
+    assert _asks_for_entities(env, rows) == 2
+    env.report(None)
+    assert _asks_for_entities(env, rows) == 3
+    answered(checks={"a": None})
+    assert env.service.entity_check_error is None
+    assert env.service.entity_checks == {"a": ""}
+    # A check that gave verdicts is not repeated.
+    env.service.check_entities_again()
+    env.report(None)
+    assert _asks_for_entities(env, rows) == 3
+
+
+def test_nothing_of_an_earlier_connection_is_left(env: _Env, rows: list[Any]) -> None:
+    never_connected = _Env()
+    never_connected.link = None
+    never_connected.service.poll()
+    service = env.service
+    assert env.link is not None
+    env.link.inbox.append(
+        {"type": "hello", "home_assistant": "2026.11", "xknxproject": "3.9.0"}
+    )
+    env.report(_ours())
+    assert service.home_assistant_version == "2026.11" and service.knx_loaded
+    asked = (
+        lambda: service.request_history(),
+        lambda: service.check_entities(rows),
+        lambda: service.create_entities(rows),
+        lambda: service.set_time_server({}),
+    )
+    for ask in asked:
+        ask()
+        env.link.inbox.append(
+            {"type": "result", "id": env.link.sent[-1]["id"], "error": "no"}
+        )
+        service.poll()
+    service.areas_error = service.suggestions_error = "no"
+    told = (
+        "home_assistant_version",
+        "xknxproject_version",
+        "knx_loaded",
+        "knx_project",
+        "connection",
+        "error",
+        "history_error",
+        "areas_error",
+        "entity_check_error",
+        "entity_errors",
+        "request_error",
+        "suggestions_error",
+    )
+    errors = [name for name in told if name.endswith(("error", "errors"))]
+    assert [n for n in errors if not getattr(service, n)] == ["error"]
+
+    env.link.connected = False
+    env.link.generation += 1
+    service.poll()
+    assert {name: getattr(service, name) for name in told} == {
+        name: getattr(never_connected.service, name) for name in told
+    }
+    assert not service.linked
+    assert service.state is LinkState.UNAVAILABLE

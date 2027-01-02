@@ -241,6 +241,15 @@ msgstr "Η διεύθυνσή της χρησιμοποιείται από {enti
 msgid "Being checked…"
 msgstr "Ελέγχεται…"
 
+msgid "Not checked"
+msgstr "Χωρίς έλεγχο"
+
+msgid "Home Assistant did not check the entities: {error}"
+msgstr "Το Home Assistant δεν έλεγξε τις οντότητες: {error}"
+
+msgid "Check Again"
+msgstr "Νέος Έλεγχος"
+
 msgid "Not taken: {error}"
 msgstr "Δεν έγινε αποδεκτή: {error}"
 
