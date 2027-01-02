@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Применить и закрыть"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Add App File…"
+msgstr "Добавить файл приложения…"
+
+msgid "Open in ETSApp…"
+msgstr "Открыть в ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Разрешить и открыть"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Экспериментальная функция. Редактор не предоставляет подключение к шине."
+
+msgid "In the project"
+msgstr "В проекте"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Приложение изменило следующие элементы вне этого устройства. Эти изменения не будут применены."
+
+msgid "Discard"
+msgstr "Отбросить"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "The app is open in its own window."
+msgstr "Приложение открыто в отдельном окне."
+
+msgid "Starting the app…"
+msgstr "Запуск приложения…"
+
+msgid "Checking…"
+msgstr "Проверка…"
+
+msgid "Changes"
+msgstr "Изменения"
+
+msgid "No changes"
+msgstr "Нет изменений"
+
+msgid "Canceled"
+msgstr "Отменено"
+
+msgid "Blocked"
+msgstr "Заблокировано"
+
+msgid "Version unknown"
+msgstr "Версия неизвестна"
+
+msgid "Device"
+msgstr "Устройство"
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Module Instances"
+msgstr "Экземпляры модулей"
+
+msgid "Binary Data"
+msgstr "Двоичные данные"
+
+msgid "Group Objects"
+msgstr "Групповые объекты"
+
+msgid "Could not add the app file."
+msgstr "Не удалось добавить файл приложения."
+
+msgid "MCP is controlling the app."
+msgstr "MCP управляет приложением."
+
+msgid "Take Over"
+msgstr "Взять управление"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "App added."
+msgstr "Приложение добавлено."
+
+msgid "From the app cache"
+msgstr "Из кеша приложений"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Сначала откройте вкладку «{tab}». Также можно использовать ETSApp."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Не удалось открыть приложение или применить изменения."
+
+msgid "The project changed. Reopen the app."
+msgstr "Проект изменился. Откройте приложение заново."
+
+msgid "The result contains protected data."
+msgstr "Результат содержит защищённые данные."
+
+msgid "Product data is missing."
+msgstr "Отсутствуют данные продукта."
+
+msgid "The preview could not reproduce the changes."
+msgstr "В предварительном просмотре не удалось воспроизвести изменения."
+
+msgid "Unsupported changes in {category}."
+msgstr "Неподдерживаемые изменения в категории «{category}»."
+
+msgid "BCU Key"
+msgstr "Ключ BCU"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Ключ BCU устройств (8 шестнадцатеричных цифр)"
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Help File"
+msgstr "Файл справки"
+
+msgid "The app has no help."
+msgstr "Для приложения нет справки."
+
+msgid "Exporting the project…"
+msgstr "Экспорт проекта…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "«{name}» — приложение для всего проекта, а не для настройки устройства. Его нельзя открыть здесь."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "«{name}» не указывает ни одной прикладной программы, которую настраивает."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Файл не является допустимым файлом приложения (.etsapp)."

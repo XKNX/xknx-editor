@@ -1205,11 +1205,11 @@ msgstr "Ez a készülék a gyártó külön szoftverével is konfigurálandó."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. A készülék szabványos paraméterei továbbra is programozhatók, de az alkalmazás által nyújtott további funkciók nem."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+msgid "The {tab} tab provides some functions."
+msgstr "A(z) {tab} lapon néhány funkció elérhető."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult. Az adatok itt, a(z) {tab} lapon csak megtekinthetők."
+msgid "The {tab} tab shows the data read-only."
+msgstr "A(z) {tab} lapon az adatok csak olvashatók."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
@@ -2036,8 +2036,8 @@ msgstr "Az összehasonlításhoz nyisson meg egy legalább két készüléket ta
 msgid "The manufacturer plugin is not available here:"
 msgstr "A gyártói beépülő modul itt nem érhető el:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkciói itt, a(z) {tab} lapon elérhetők."
+msgid "The {tab} tab provides all functions."
+msgstr "A(z) {tab} lapon minden funkció elérhető."
 
 msgid "Only it can program the device."
 msgstr "Csak az tudja programozni a készüléket."
@@ -7409,3 +7409,12 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (a tápegység árama ismeretlen)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Nyissa meg az alkalmazást a(z) {tab} lapon."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "Az ETSApp az önálló szerkesztőben érhető el."
+
+msgid "Apply ETSApp changes"
+msgstr "Az ETSApp módosításainak alkalmazása"

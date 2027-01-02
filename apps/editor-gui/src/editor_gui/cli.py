@@ -37,8 +37,9 @@ _GENERAL = (
     (
         "--log-frames",
         "Log every frame sent to and received from the KNX interface, raw (for error "
-        "reports). The log can then contain keys and passwords, so do not post it "
-        "publicly.",
+        "reports). KNX Secure keys, access keys and authentication codes are shown as "
+        "zeros; the rest stays readable, such as group values, addresses and device "
+        "settings.",
     ),
     (
         "--interface=NAME",

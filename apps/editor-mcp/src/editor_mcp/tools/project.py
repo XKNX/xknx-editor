@@ -4347,7 +4347,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {ref_id, label, value, default_value, access, widget}; for an enum, widget includes
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
         A time has ``value_text`` and its widget ``unit`` and ``format``, a field with a unit
-        behind it ``suffix``, as in project_list_parameters.
+        behind it ``suffix``, as in project_list_parameters. The ``max_length`` of a text counts
+        bytes: an umlaut takes two where the product stores its texts as UTF-8.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
         the number of all choices. A parameter the current configuration hides comes as

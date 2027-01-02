@@ -66,6 +66,7 @@ SECRET_ATTRIBUTES = frozenset(
         "ProjectTracingPassword",
     }
 )
+CONFIG_SECRET_ATTRIBUTES = SECRET_ATTRIBUTES | {"ProjectPassword"}
 _NOT_SECURE = frozenset({"BCUKey", "ProjectTracingPassword"})
 #: The secrets that make a project a KNX Secure project, which then needs a password.
 SECURE_ATTRIBUTES = SECRET_ATTRIBUTES - _NOT_SECURE

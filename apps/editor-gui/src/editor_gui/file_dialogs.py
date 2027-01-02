@@ -50,6 +50,8 @@ def open_file(
     default_path: str = "",
     filters: list[str] | None = None,
     options: pfd.opt = pfd.opt.none,
+    *,
+    filter_index: int = 0,
 ) -> OpenFileDialog:
     """Ask for one file to open (several with ``pfd.opt.multiselect``)."""
     hub = web.active_hub
@@ -62,6 +64,7 @@ def open_file(
             default_path,
             filters,
             multiselect=bool(options & pfd.opt.multiselect),
+            filter_index=filter_index,
         )
     return _track(pfd.open_file(title, default_path, filters or [], options))
 
@@ -73,6 +76,8 @@ def save_file(
     options: pfd.opt = pfd.opt.none,
     *,
     beside_project: bool = True,
+    filter_index: int = 0,
+    offer_download: bool = True,
 ) -> SaveFileDialog:
     """Ask where to save a file. The dialog asks before the user picks an existing one, unless the
     caller does that itself (``pfd.opt.force_overwrite``). It asks about the path it returns: a
@@ -91,6 +96,8 @@ def save_file(
             filters,
             ask_replace=not options & pfd.opt.force_overwrite,
             beside_project=beside_project,
+            filter_index=filter_index,
+            offer_download=offer_download,
         )
     return _track(pfd.save_file(title, default_path, filters or [], options))
 
