@@ -7402,3 +7402,6 @@ msgstr "Οι ομάδες δεν γράφτηκαν: η πύλη έχει αυτ
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Οι ομάδες δεν γράφτηκαν: η πύλη δεν γνωρίζει αυτά τα στραγγαλιστικά του έργου: {addresses}. Σαρώστε το δίαυλο και συγχρονίστε τον με το έργο, έπειτα ελέγξτε τις ομάδες, τα ονόματα και τις μεμονωμένες συσκευές."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Η πύλη μπορεί να έχει πλέον άλλες ομάδες. Σαρώστε το δίαυλο πριν τον συγχρονίσετε με το έργο."

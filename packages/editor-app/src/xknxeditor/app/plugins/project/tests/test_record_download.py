@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 import pytest
 
@@ -855,3 +855,28 @@ def test_a_download_that_did_not_end_well_never_shows_as_loaded(
     assert bool(service.pending_downloads()) is pending
     info = service.get_device_info(device.node_id)
     assert info is not None and info.application_program_loaded is not pending
+
+
+@pytest.mark.parametrize(
+    ("scope", "told"),
+    [
+        ("full", [call.downloaded(7)]),
+        ("ap1", [call.downloaded(7)]),
+        ("par", [call.downloaded(7)]),
+        ("par,grp", [call.downloaded(7)]),
+        # The gateway does not have the types of the project then.
+        ("unload", [call.tables_written(7)]),
+        ("unload_all", [call.tables_written(7)]),
+        ("grp", []),
+    ],
+)
+def test_a_download_of_the_parameters_writes_the_tables_of_a_dali_gateway(
+    scope: str, told: list[Any]
+) -> None:
+    service = MagicMock()
+    ProjectService.record_download(service, 7, scope)
+    assert service.dali_lamps.method_calls == told
+    service.reset_mock()
+    # One that broke off may have written them, so the lamps' types are not known to be there.
+    ProjectService.record_interrupted_download(service, 7, scope)
+    assert service.dali_lamps.method_calls == ([call.tables_written(7)] if told else [])

@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import re
 import weakref
-from collections.abc import Iterable, Mapping
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -36,6 +37,7 @@ from xknxeditor.dali.gira import (
     remove_ecg,
     with_ecg_groups,
     with_group_members,
+    with_groups_after_programming,
     with_new_ecgs,
     with_project_id,
     with_project_types,
@@ -1316,34 +1318,76 @@ def build_line_edits(
     return edits
 
 
+def _edits_for_moved_ecgs(
+    device: Device, line: int, places: Mapping[int, int]
+) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """The edits that take the names and the single devices along with ECGs that move, by their
+    old short addresses in ``places``, each to another one. What was at a place taken goes where
+    one got free."""
+    places = dict(places)
+    for start in places.keys() - set(places.values()):
+        end = places[start]
+        while end in places:
+            end = places[end]
+        places[end] = start
+    refs = resolve_ecg_name_refs(device, line)
+    names = {
+        places[sa]: _read_text_param(device, ref, ref)
+        for sa, ref in refs.items()
+        if sa in places
+    }
+    name_edits = [
+        (refs[sa], name)
+        for sa, name in names.items()
+        if sa in refs and name != _read_text_param(device, refs[sa], refs[sa])
+    ]
+    single_edits = [
+        (single.short_address_ref, str(places[single.short_address] + 1))
+        for single in read_line_config(device, line).single_devices
+        if single.short_address_ref is not None
+        and single.short_address is not None
+        and places.get(single.short_address, single.short_address)
+        != single.short_address
+    ]
+    return name_edits, single_edits
+
+
 def save_project_line(
     project: ProjectService,
     device: Device,
     line_data: GiraDaliLineData,
     *,
     label: str,
+    places: Mapping[int, int] | None = None,
 ) -> int:
-    """Persist ``line_data`` into ``device``'s ``IBN.*`` project parameters as one undo step.
+    """Persist ``line_data`` into ``device``'s ``IBN.*`` project parameters as one undo step,
+    with the names and single devices of the ECGs that move (``places``: new short addresses by
+    old ones).
 
     Returns the number of parameter references updated (0 if already identical or unsupported).
     """
     current = project.find_device_by_node_id(device.node_id)
     if current is None:
         return 0
-    edits = build_line_edits(current, line_data)
+    names, singles = (
+        _edits_for_moved_ecgs(current, line_data.line, places) if places else ([], [])
+    )
+    edits = build_line_edits(current, line_data) + names + singles
     if not edits:
         return 0
-    project.edit_params(current, edits, mode="raw", label=label)
+    # The short address of a single device is copied to its parameter page by calculation.
+    project.edit_params(current, edits, mode="edit" if singles else "raw", label=label)
     return len(edits)
 
 
 @dataclass(frozen=True, slots=True)
 class GiraProgrammed:
     """What a scan was made after: the project's line when the programming began, and what of it
-    the gateway got: short addresses with groups, or groups alone."""
+    the gateway got."""
 
     line: GiraDaliProjectLine
     addresses: bool = False
+    groups: bool = True
     # Only this ECG got its groups.
     short_address: int | None = None
 
@@ -1358,10 +1402,12 @@ def scan_for_project(
     """``scan`` as the project takes it over, and the short addresses at which the gateway has
     other types than the project until the next download.
 
-    ``programmed``: the scan was made after this. Groups alone leave the project as it is: it
-    only takes over the project id and ECGs it does not know yet. The ECGs keep the types of the
-    project (see :func:`~xknxeditor.dali.gira.with_project_types`). Those for which the gateway
-    told other ones then keep them in later scans too, while the project is open."""
+    ``programmed``: the scan was made after this. Groups alone leave the project as it is, also
+    what was changed there since then: it only takes over the project id and ECGs it does not
+    know yet. Short addresses just programmed are those of the gateway, also when that was
+    undone, and the ECGs keep groups changed meanwhile. They also keep the types of the project
+    (see :func:`~xknxeditor.dali.gira.with_project_types`). Those for which the gateway told
+    other ones then keep them in later scans too, while the project is open."""
     lamps = project.dali_lamps
     only = (
         None if programmed is not None else lamps.own_types(device.node_id, scan.line)
@@ -1385,6 +1431,9 @@ def scan_for_project(
                 short_address=programmed.short_address,
             )
             return with_project_id(known, scan.project_id), kept
+        line_data = with_groups_after_programming(
+            line_data, programmed.line, project_line, written=programmed.groups
+        )
     return line_data, kept
 
 
@@ -1400,7 +1449,25 @@ def sync_bus_to_project(
     types of :func:`scan_for_project`. Returns the number of parameters updated and the short
     addresses at which the gateway has other types until the next download."""
     line_data, kept = scan_for_project(project, device, scan, programmed=programmed)
-    return save_project_line(project, device, line_data, label=label), kept
+    places: dict[int, int] = {}
+    current = project.find_device_by_node_id(device.node_id)
+    if programmed is not None and programmed.addresses and current is not None:
+        # Moved back in the project, such as with an undo, while they were programmed.
+        now = read_project_line(current, scan.line)
+        ecgs = [ecg for ecg in now.ecgs if ecg.present] if now is not None else []
+        new = {ecg.long_address: ecg.short_address for ecg in line_data.ecgs}
+        known = Counter(ecg.long_address for ecg in ecgs)
+        places = {
+            ecg.short_address: new[ecg.long_address]
+            for ecg in ecgs
+            # Which one moved is not known for two with the same long address.
+            if known[ecg.long_address] == 1
+            and new.get(ecg.long_address, ecg.short_address) != ecg.short_address
+        }
+    return (
+        save_project_line(project, device, line_data, label=label, places=places),
+        kept,
+    )
 
 
 async def program_groups(
@@ -1411,10 +1478,12 @@ async def program_groups(
     short_address: int | None = None,
     include_sensors: bool = False,
     timeout: float = 60.0,
+    on_write: Callable[[], object] = lambda: None,
 ) -> GiraDaliBusLine:
     """Give the ECGs, or only the one at ``short_address``, the groups of ``project_line``, and
     scan the line. Nothing is written when the gateway has other ECGs at these short addresses,
-    as after a search that was not taken over, or a move in the project that was not programmed."""
+    as after a search that was not taken over, or a move in the project that was not programmed;
+    ``on_write`` is called before the first write otherwise."""
     try:
         return await program_group_assignments(
             programmer,
@@ -1425,6 +1494,7 @@ async def program_groups(
             short_address=short_address,
             include_sensors=include_sensors,
             timeout=timeout,
+            on_write=on_write,
         )
     except GiraMisplacedEcgsError as exc:
         text, found = (
@@ -1601,37 +1671,12 @@ def move_or_swap_project_ecg(
     label: str,
 ) -> GiraDaliProjectLine:
     """Move or swap an ECG short address (plus saved name and single-device SA) atomically."""
-    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    current, project_line, _ = _load_project_line_for_edit(project, device, line)
     updated = move_or_swap_ecg(project_line, source_sa, target_sa)
     if update_project_id and updated != project_line:
         updated = with_project_id(updated, generate_project_id())
-    edits = build_line_edits(current, updated)
-    single_edits: list[tuple[str, str]] = []
-    if source_sa != target_sa:
-        name_refs = resolve_ecg_name_refs(current, line)
-        src_ref = name_refs.get(source_sa)
-        dst_ref = name_refs.get(target_sa)
-        if src_ref is not None and dst_ref is not None:
-            src_name = _read_text_param(current, src_ref, src_ref)
-            dst_name = _read_text_param(current, dst_ref, dst_ref)
-            if src_name != dst_name:
-                edits.append((src_ref, dst_name))
-                edits.append((dst_ref, src_name))
-        for sd in cfg.single_devices:
-            if sd.short_address_ref is None:
-                continue
-            if sd.short_address == source_sa:
-                single_edits.append((sd.short_address_ref, str(target_sa + 1)))
-            elif sd.short_address == target_sa:
-                single_edits.append((sd.short_address_ref, str(source_sa + 1)))
-    if edits or single_edits:
-        # The short address of a single device is copied to its parameter page by calculation.
-        project.edit_params(
-            current,
-            edits + single_edits,
-            mode="edit" if single_edits else "raw",
-            label=label,
-        )
+    places = {source_sa: target_sa} if source_sa != target_sa else {}
+    save_project_line(project, current, updated, label=label, places=places)
     return updated
 
 

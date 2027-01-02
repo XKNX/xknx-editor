@@ -159,6 +159,8 @@ class _DeviceUi:
     )
     # The version of the lamps' numbers (``LampNumbers``) each scan was made for, by line.
     scan_versions: dict[int, int] = field(default_factory=dict[int, int])
+    # The version of the gateway's groups (``LampNumbers``) each scan was made for, by line.
+    scan_tables: dict[int, int] = field(default_factory=dict[int, int])
     live_states: dict[tuple[int, int], GiraEvgLiveState] = field(
         default_factory=dict[tuple[int, int], GiraEvgLiveState]
     )
@@ -216,7 +218,10 @@ class _DeviceUi:
     pending_confirm: str = ""
     # A scan to save in the project, with its version and what was programmed before it.
     pending_auto_sync: tuple[GiraDaliBusLine, int, GiraProgrammed] | None = None
+    # What was changed here in the project goes into the gateway with a download.
     needs_download: bool = False
+    # The gateway tells other types than the project, as of this number of its downloads.
+    types_differ: int | None = None
 
 
 def _live_status_text(state: GiraEvgLiveState) -> tuple[str, str]:
@@ -446,7 +451,9 @@ class GiraDaliPanel:
         op: Callable[[DeviceProgrammer], Awaitable[object]],
         *,
         writes: bool = False,
+        finish: Callable[[], None] | None = None,
     ) -> None:
+        """Queue ``op``. ``finish`` is called on the GUI thread once it has ended."""
         state = self._state(device)
         with self._lock:
             if state.busy:
@@ -461,15 +468,23 @@ class GiraDaliPanel:
         if isinstance(op, IdentifyingOperation):
             wrapped = IdentifyingOperation(wrapped, op.identifies)
         operation = self._run(
-            device, wrapped, text, functools.partial(self._ended, state, run), writes
+            device,
+            wrapped,
+            text,
+            functools.partial(self._ended, state, run, finish),
+            writes,
         )
         with self._lock:
             state.operation = operation
 
-    def _ended(self, state: _DeviceUi, run: int) -> None:
+    def _ended(
+        self, state: _DeviceUi, run: int, finish: Callable[[], None] | None = None
+    ) -> None:
         with self._lock:
             if state.run == run:
                 state.busy = ""
+        if finish is not None:
+            finish()
 
     def _take_outcome(self, state: _DeviceUi) -> None:
         """Show why the last operation did not finish, also when it never reached the gateway:
@@ -511,8 +526,9 @@ class GiraDaliPanel:
 
         async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
             version = lamps.version(device.node_id, line)
+            tables = lamps.tables_version(device.node_id, line)
             scan = await scan_gira_dali(programmer, line=line, include_sensors=sensors)
-            self._store_scan(state, line, scan, version)
+            self._store_scan(state, line, scan, version, tables)
             return scan
 
         self._start(
@@ -530,12 +546,25 @@ class GiraDaliPanel:
             line, 0
         ) != self._project.dali_lamps.version(device.node_id, line)
 
+    def _other_groups(self, device: Device, state: _DeviceUi, line: int) -> bool:
+        """Whether the gateway may have other groups than the line's scan says: they were
+        programmed or deleted over MCP, or a download wrote them."""
+        return line in state.scans and state.scan_tables.get(
+            line, 0
+        ) != self._project.dali_lamps.tables_version(device.node_id, line)
+
     def _store_scan(
-        self, state: _DeviceUi, line: int, scan: GiraDaliBusLine, version: int
+        self,
+        state: _DeviceUi,
+        line: int,
+        scan: GiraDaliBusLine,
+        version: int,
+        tables: int,
     ) -> None:
         with self._lock:
             state.scans[line] = scan
             state.scan_versions[line] = version
+            state.scan_tables[line] = tables
             state.live_states = {
                 key: val for key, val in state.live_states.items() if key[0] != line
             }
@@ -872,10 +901,12 @@ class GiraDaliPanel:
             label=M.GIRA_DALI_SYNC_LABEL,
             programmed=programmed,
         )
-        # The gateway gets the types of the ECGs with the download.
-        if changed or kept_types:
-            with self._lock:
+        with self._lock:
+            if changed:
                 state.needs_download = True
+            if kept_types:
+                # The gateway gets the types of the ECGs with the download.
+                state.types_differ = self._project.dali_lamps.downloads(device.node_id)
 
     def _run_project_edit(
         self,
@@ -1123,6 +1154,8 @@ class GiraDaliPanel:
                 else lamps.version(device.node_id, line)
             )
             result = await action_op(programmer)
+            # Nothing else writes the groups while this runs.
+            tables = lamps.tables_version(device.node_id, line)
             scan = (
                 result
                 if isinstance(result, GiraDaliBusLine)
@@ -1130,7 +1163,7 @@ class GiraDaliPanel:
                     programmer, line=line, include_sensors=include_sensors
                 )
             )
-            self._store_scan(state, line, scan, version)
+            self._store_scan(state, line, scan, version, tables)
             if isinstance(result, GiraSearchResult) and result.total_found is None:
                 with self._lock:
                     state.uncounted_search = line
@@ -1139,7 +1172,19 @@ class GiraDaliPanel:
                     state.pending_auto_sync = scan, version, programs
             return scan
 
-        self._start(device, clean_label, clean_label, _op, writes=True)
+        self._start(
+            device,
+            clean_label,
+            clean_label,
+            _op,
+            writes=True,
+            finish=functools.partial(
+                self._save_programmed,
+                self._key(device),
+                self._project.generation,
+                state,
+            ),
+        )
 
     def _run_commissioning_action(
         self,
@@ -1214,6 +1259,9 @@ class GiraDaliPanel:
                         project_line,
                         project_id=generate_project_id(),
                         include_sensors=sensors,
+                        on_write=functools.partial(
+                            lamps.tables_written, device.node_id, line
+                        ),
                     ),
                 ),
                 include_sensors=sensors,
@@ -1250,7 +1298,11 @@ class GiraDaliPanel:
                 state,
                 line,
                 M.GIRA_DALI_DELETE_GROUPS,
-                lambda p: _void(delete_group_assignments(p, line=line)),
+                lamps.writing_tables(
+                    device.node_id,
+                    line,
+                    lambda p: _void(delete_group_assignments(p, line=line)),
+                ),
                 include_sensors=sensors,
             )
             return
@@ -1302,15 +1354,33 @@ class GiraDaliPanel:
                 renumbers=True,
             )
 
-    def _flush_pending_auto_sync(self, device: Device, state: _DeviceUi) -> None:
+    def _save_programmed(
+        self, key: tuple[int, str, str], generation: int, state: _DeviceUi
+    ) -> None:
+        """Save what programming read back, also while the tab is not shown, but only in the
+        gateway ``key`` of the project it was programmed for."""
         with self._lock:
             pending_sync = state.pending_auto_sync
             state.pending_auto_sync = None
-        if pending_sync is None:
+        if pending_sync is None or self._project.generation != generation:
+            return
+        device = self._project.find_device_by_node_id(key[0])
+        if device is None or self._device_key(device) != key:
             return
         scan, version, programmed = pending_sync
         if version == self._project.dali_lamps.version(device.node_id, scan.line):
             self._sync_line(device, state, scan, programmed=programmed)
+
+    def _download_needed(self, device: Device, state: _DeviceUi) -> bool:
+        """Whether the gateway gets something of this tab with the next download."""
+        with self._lock:
+            changed, types = state.needs_download, state.types_differ
+        if types == self._project.dali_lamps.downloads(device.node_id):
+            return True
+        # Not after an undo or a download.
+        return changed and "parameters" in self._project.pending_downloads().get(
+            device.node_id, ()
+        )
 
     def _load_line_meta(
         self, device: Device, state: _DeviceUi, line: int
@@ -1375,7 +1445,6 @@ class GiraDaliPanel:
         state = self._state(device)
         with self._lock:
             self._rendered_keys.add(key)
-        self._flush_pending_auto_sync(device, state)
         self._take_outcome(state)
 
         with self._lock:
@@ -1391,8 +1460,8 @@ class GiraDaliPanel:
             busy = state.busy
             state_error = state.error
             uncounted_search = state.uncounted_search
-            needs_download = state.needs_download
 
+        needs_download = self._download_needed(device, state)
         meta = self._load_line_meta(device, state, line)
         project_line = meta.project_line
         line_config = meta.line_config
@@ -1490,6 +1559,13 @@ class GiraDaliPanel:
                 same_line_if_fits(button_width(M.SIEMENS_DALI_SCAN_BUS))
 
             with self._lock:
+                other_groups = self._other_groups(device, state, line)
+            if other_groups:
+                # What the scan says of them may be no difference any more, or a new one. A search
+                # still asks when the project id differed.
+                diff = None
+
+            with self._lock:
                 groups = next(
                     (
                         e.groups
@@ -1539,7 +1615,11 @@ class GiraDaliPanel:
             imgui.end_disabled()
 
             same_line_if_fits(button_width(S.GIRA_DALI_SYNC_TO_PROJECT))
-            can_sync = bus_scan is not None and (diff is None or not diff.in_sync)
+            can_sync = (
+                bus_scan is not None
+                and not other_groups
+                and (diff is None or not diff.in_sync)
+            )
             imgui.begin_disabled(not can_sync)
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT) and bus_scan is not None:
                 self._sync_line(device, state, bus_scan)
@@ -1558,6 +1638,10 @@ class GiraDaliPanel:
             if outdated and not busy:
                 imgui.push_style_color(imgui.Col_.text, status_color("warning"))
                 imgui.text_wrapped(M.DALI_SCAN_OUTDATED)
+                imgui.pop_style_color()
+            elif other_groups and not busy:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(S.GIRA_DALI_GROUPS_OUTDATED)
                 imgui.pop_style_color()
             if uncounted_search == line:
                 imgui.text_wrapped(S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS)
@@ -2082,7 +2166,7 @@ class GiraDaliPanel:
                 else:
                     imgui.text_disabled("-")
                 imgui.table_next_column()
-                if bus_scan is None:
+                if diff is None:
                     imgui.text_disabled("-")
                 else:
                     row_diff = diff_by_sa.get(ecg.short_address)

@@ -811,16 +811,15 @@ async def test_gira_dali_panel_auto_blink_channel_tests_and_auto_sync() -> None:
     assert len(recorded) == 1
     assert state.needs_download is True
 
-    # Commissioning program_groups queues pending_auto_sync, flushed on GUI thread
+    # What programming read back is saved on the GUI thread once it has ended
     proj_after = read_project_line(device, 0)
     assert proj_after is not None
     panel._run_commissioning_action(device, 0, "program_groups", proj_after)
     op, ended, _w = pending_ops.pop()
     await op(programmer)
-    ended()
-    assert state.pending_auto_sync is not None
     prev_edits = len(recorded)
-    panel._flush_pending_auto_sync(device, state)
+    assert state.pending_auto_sync is not None
+    ended()
     assert state.pending_auto_sync is None
     assert len(recorded) == prev_edits + 1
 

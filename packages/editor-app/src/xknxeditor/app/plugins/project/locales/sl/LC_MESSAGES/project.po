@@ -7650,3 +7650,6 @@ msgstr "Skupine niso zapisane: prehod ima te predstikalne naprave projekta na dr
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Skupine niso zapisane: prehod ne pozna teh predstikalnih naprav projekta: {addresses}. Preglejte vodilo in ga sinhronizirajte v projekt, nato preverite skupine, imena in posamezne naprave."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Prehod ima zdaj morda druge skupine. Preglejte vodilo, preden ga sinhronizirate v projekt."

@@ -83,7 +83,8 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, tool, node_id=30, **options)
     window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
-    assert bool(window.edits) is not renumbers
+    assert not window.clicked and not window.edits
+    assert (S.GIRA_DALI_GROUPS_OUTDATED in window.messages) is not renumbers
     assert (M.DALI_SCAN_OUTDATED in window.messages) is renumbers
     window.frame(M.DALI_PROGRAM_GROUPS)
     assert (S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS in window.messages) is not renumbers
@@ -124,17 +125,19 @@ async def test_groups_queued_behind_a_search_are_refused(
     assert not window.gateway.writes
 
 
-async def test_a_result_is_not_saved_after_a_later_search(
+async def test_a_result_is_saved_before_a_later_search(
     window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The window saves the result in the next frame it is shown in, which can be much later."""
+    """Not in the next frame the window is shown in, which can be much later."""
     monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(M.DALI_PROGRAM_GROUPS)
     await window.execute(writes=True)
     _bind_programmer(ctx, _FakeGiraProgrammer())
+    assert len(window.edits) == 1
     await _call(ctx, _SEARCH, node_id=30)
     window.frame()
-    assert not window.edits
+    assert len(window.edits) == 1
+    assert M.DALI_SCAN_OUTDATED in window.messages
 
 
 async def test_a_question_open_during_the_search_programs_nothing(

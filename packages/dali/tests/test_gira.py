@@ -34,6 +34,7 @@ from xknxeditor.dali.gira_codecs import (
     remove_ecg,
     with_ecg_groups,
     with_group_members,
+    with_groups_after_programming,
     with_new_ecgs,
     with_project_id,
     with_project_types,
@@ -1372,6 +1373,98 @@ def _line_of(
         ),
         groups_raw=encode_group_assignments(groups),
     )
+
+
+@pytest.mark.parametrize(
+    ("scan", "sent", "now", "written", "expected"),
+    [
+        # ECGs by short address and groups. Nothing changed: what the gateway tells.
+        (
+            ({0: 1, 1: 2}, {1: (0,)}),
+            ({0: 1, 1: 2}, {1: (0, 1)}),
+            ({0: 1, 1: 2}, {1: (0, 1)}),
+            True,
+            {1: (0,)},
+        ),
+        # The groups of one ECG changed meanwhile, also to none.
+        (
+            ({0: 1, 1: 2}, {1: (0, 1)}),
+            ({0: 1, 1: 2}, {1: (0, 1)}),
+            ({0: 1, 1: 2}, {1: (0,), 4: (0,)}),
+            True,
+            {1: (0,), 4: (0,)},
+        ),
+        # A move was undone while it was programmed, and the groups changed or not.
+        (
+            ({7: 1}, {1: (7,)}),
+            ({7: 1}, {1: (7,)}),
+            ({0: 1}, {1: (0,)}),
+            True,
+            {1: (7,)},
+        ),
+        (
+            ({7: 1}, {1: (7,)}),
+            ({7: 1}, {1: (7,)}),
+            ({0: 1}, {2: (0,)}),
+            True,
+            {2: (7,)},
+        ),
+        # Only the addresses were written: the gateway's groups are still at the old ones.
+        (
+            ({7: 1}, {1: (0,)}),
+            ({7: 1}, {1: (7,)}),
+            ({7: 1}, {1: (7,)}),
+            False,
+            {1: (7,)},
+        ),
+        # An ECG only the gateway knows, with groups given to its short address or without.
+        (
+            ({5: 3}, {2: (5,)}),
+            ({}, {2: (5,)}),
+            ({}, {2: (5,), 3: (5,)}),
+            True,
+            {2: (5,), 3: (5,)},
+        ),
+        (({5: 3}, {2: (5,)}), ({5: 4}, {}), ({5: 4}, {}), True, {2: (5,)}),
+        # The same move undone meanwhile: no groups are left at the place that got free.
+        (
+            ({7: 1}, {1: (0,)}),
+            ({7: 1}, {1: (7,)}),
+            ({0: 1}, {1: (0,)}),
+            False,
+            {1: (7,)},
+        ),
+        # Groups planned for that place were taken back with it.
+        (
+            ({7: 1}, {1: (0,)}),
+            ({7: 1}, {1: (7,), 5: (0,)}),
+            ({0: 1}, {1: (0,)}),
+            False,
+            {1: (7,)},
+        ),
+        # The ECG was removed from the project meanwhile.
+        (({7: 1}, {1: (0,)}), ({7: 1}, {1: (7,)}), ({}, {}), False, {}),
+        # Groups planned for a short address without an ECG.
+        (({}, {}), ({}, {2: (40,)}), ({}, {2: (40,)}), False, {2: (40,)}),
+    ],
+)
+def test_the_groups_for_the_project_after_programming(
+    scan: tuple[dict[int, int], dict[int, tuple[int, ...]]],
+    sent: tuple[dict[int, int], dict[int, tuple[int, ...]]],
+    now: tuple[dict[int, int], dict[int, tuple[int, ...]]],
+    written: bool,
+    expected: dict[int, tuple[int, ...]],
+) -> None:
+    line = with_groups_after_programming(
+        _line_of(*scan), _line_of(*sent), _line_of(*now), written=written
+    )
+    assert line.groups == expected
+    assert decode_group_assignments(line.groups_raw) == expected
+    assert {ecg.short_address: ecg.groups for ecg in line.ecgs if ecg.groups} == {
+        sa: tuple(group for group, members in expected.items() if sa in members)
+        for members in expected.values()
+        for sa in members
+    }
 
 
 def test_only_ecgs_new_to_the_project_are_taken_over() -> None:

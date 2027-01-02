@@ -82,7 +82,7 @@ async def test_programming_requires_confirmation_and_syncs_readback(
     choice = 0
     window.frame(button)
     await window.execute(writes=True)
-    assert not window.edits
+    assert len(window.edits) == 1
     writes = window.gateway.writes
 
     def payload(pid: int) -> bytes:
