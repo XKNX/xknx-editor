@@ -17,7 +17,7 @@ other in the same undo step. The modules are found by the names the application 
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
@@ -27,11 +27,12 @@ from xknxeditor.dali.backup_store import (
     BackupStore,
     backup_store_element,
 )
-from xknxeditor.dali.model import GROUP_SINGLE
+from xknxeditor.dali.model import GROUP_SINGLE, SHORT_ADDR_UNASSIGNED
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+    from xknxeditor.proj.core.service import BinaryDataEntry
 
 type Field = tuple[str, str, str]  # container, index of the row, attribute
 
@@ -51,6 +52,8 @@ _MODULE_FIELDS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
 _TEMPLATE_MODES = {"Disabled": "0", "Enabled": "1", "Controlled": "2"}
 _TEMPLATE_MODE_NAMES = {value: name for name, value in _TEMPLATE_MODES.items()}
 _TEMPLATES = 16
+# The module instances in a reference, e.g. "_M-2_MI-1" of "..._MD-1_M-2_MI-1_P-1_R-1".
+_MODULE_INSTANCE = re.compile(r"_M-[^_]+_MI-[^_]+")
 
 
 def channel_of(name: str) -> int | None:
@@ -120,6 +123,67 @@ def bindings(device: Device, channel: int) -> dict[Field, str]:
     for index, param in template_mode_refs(dynamic, channel).items():
         found["templates", str(index), "mode"] = param
     return found
+
+
+def channels_with_lamps(entries: Iterable[BinaryDataEntry]) -> frozenset[int]:
+    """The channels (from 0) whose saved data among ``entries`` names lamps found on their DALI
+    line. Data that cannot be read counts: it may name some."""
+    return frozenset(
+        channel
+        for entry in entries
+        if (channel := channel_of(entry.name)) is not None
+        and entry.data
+        and _names_lamps(entry.data)
+    )
+
+
+def _names_lamps(data: bytes) -> bool:
+    root = parse_device(data)
+    if root is None:
+        return True
+    return any(
+        gear.get("type", "-1") != "-1" for gear in root.findall("devecgs/DevECG")
+    ) or any(
+        ecg.get("short-address", "") not in ("", str(SHORT_ADDR_UNASSIGNED))
+        for ecg in root.findall("ecgs/ECG")
+    )
+
+
+def lamp_parameters(
+    device: Device, params: Iterable[tuple[str, str]], channels: Collection[int]
+) -> dict[str, str]:
+    """Those of the parameter values ``params`` of a gateway with the application of ``device``
+    that are the name, group or type of an ECG of ``channels``, by reference. They need not be
+    shown on ``device``."""
+    if not channels or device.app is None:
+        return {}
+    idx = device.app.tree_builder().idx
+    names = {name for _, name in _MODULE_FIELDS["ECG"][1]}
+    found: dict[str, str] = {}
+    for ref, value in params:
+        local = _MODULE_INSTANCE.sub("", ref)
+        definition = idx.module_defs.get(idx.ref_owner.get(local) or "")
+        match = _MODULE.fullmatch(definition.name or "") if definition else None
+        if (
+            match is not None
+            and match[1] == "ECG"
+            and int(match[2]) - 1 in channels
+            and idx.parameter_name(local) in names
+        ):
+            found[ref] = value
+    return found
+
+
+def names_lamps(device: Device, values: Mapping[str, str]) -> bool:
+    """Whether the :func:`lamp_parameters` ``values`` of a gateway with the application of
+    ``device`` say anything about an ECG: one is not at its default."""
+    if device.app is None:
+        return False
+    idx = device.app.tree_builder().idx
+    return any(
+        value != (idx.default_value(_MODULE_INSTANCE.sub("", ref)) or "")
+        for ref, value in values.items()
+    )
 
 
 def planned_modes(device: Device, channel: int) -> dict[int, int]:
@@ -263,6 +327,9 @@ def sync_parameters(
 __all__ = [
     "bindings",
     "channel_of",
+    "channels_with_lamps",
+    "lamp_parameters",
+    "names_lamps",
     "new_backup",
     "parameter_edits",
     "planned_modes",
