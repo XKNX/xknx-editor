@@ -6525,10 +6525,6 @@ class ProjectStrings:
         return _("This item has no parameters.")
 
     @property
-    def SMARTTOUCH_FAILED(self) -> str:
-        return _("The change could not be made: {error}")
-
-    @property
     def SMARTTOUCH_BTN_IMPORT_PROJECT(self) -> str:
         return _("Import Project…")
 

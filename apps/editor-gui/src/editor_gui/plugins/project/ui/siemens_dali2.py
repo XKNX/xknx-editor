@@ -26,6 +26,7 @@ from editor_gui.widgets.number_field import number_field
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import not_done
 from xknxeditor.app.plugins.project.program_queue import QueueItem
@@ -359,7 +360,7 @@ class SiemensDali2Panel:
             )
         except Exception as exc:
             with self._lock:
-                state.error = str(exc)
+                state.error = failure(exc)
                 state.busy = False
                 if state.session is not None:
                     self._identification.finish(*state.session, exc)

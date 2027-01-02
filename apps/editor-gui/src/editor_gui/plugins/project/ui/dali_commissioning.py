@@ -22,7 +22,6 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.e64pro import failure
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
 from editor_gui.widgets.combo import combo
@@ -61,8 +60,10 @@ from xknxeditor.app.dali_time_control import (
 )
 from xknxeditor.app.device import Device
 from xknxeditor.app.identifying import IdentifyingOperation
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
-from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.plugins.project.operation_text import not_done
+from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.programming_dali import (
     GatewayTables,
     GuardedDaliOperation,
@@ -420,7 +421,7 @@ class DaliCommissioningPanel:
                     try:
                         complete()
                     except Exception as exc:
-                        state.error = str(exc)
+                        state.error = failure(exc)
                         if raise_on_refusal.get():
                             raise
 
@@ -654,9 +655,8 @@ class DaliCommissioningPanel:
         if state.busy:
             return
         operation = state.operation
-        canceled = operation is not None and operation.state is OperationState.CANCELED
         if reason := (
-            failure(operation) if canceled else state.error or failure(operation)
+            not_done(operation, state.error) if operation is not None else state.error
         ):
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(reason)
@@ -837,7 +837,7 @@ class DaliCommissioningPanel:
         try:
             plan = prepare_saved_scenes(device, channel)
         except Exception as exc:
-            state.error = str(exc)
+            state.error = failure(exc)
             return
         if not plan.replaced and not plan.emptied:
             state.error = M.DALI_NO_SAVED_SCENES
@@ -854,7 +854,7 @@ class DaliCommissioningPanel:
         try:
             plan = prepare_time_control(device, channel)
         except Exception as exc:
-            state.error = str(exc)
+            state.error = failure(exc)
             return
         state.clears_templates = not plan.used
         state.pending = "templates"
@@ -965,7 +965,7 @@ class DaliCommissioningPanel:
                 # Edited while the question was open: it asked about something else.
                 raise ValueError(M.E64_CONFIGURATION_CHANGED)
         except Exception as exc:
-            state.error = str(exc)
+            state.error = failure(exc)
             return
         generation = project.generation
 
@@ -1028,7 +1028,7 @@ class DaliCommissioningPanel:
                 complete=complete,
             )
         except Exception as exc:
-            state.error = str(exc)
+            state.error = failure(exc)
 
     def _start_install(self, device: Device, key: tuple[int, str], kind: str) -> None:
         progress = self._install_progress(key)

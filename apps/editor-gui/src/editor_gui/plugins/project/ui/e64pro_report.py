@@ -9,10 +9,12 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.e64pro import cells, failure, table
+from editor_gui.plugins.project.ui.e64pro import cells, table
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import ecg_names
+from xknxeditor.app.plugins.project.failure_text import failure
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import not_done
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.proj.core.whole_file import write_whole
 
@@ -45,7 +47,11 @@ class ReportView:
                 except OSError as exc:
                     self.error = str(exc)
             self.export_data = b""
-        if not self.busy and (reason := failure(self.operation)):
+        if (
+            not self.busy
+            and self.operation is not None
+            and (reason := not_done(self.operation))
+        ):
             self.error = self.error or reason
             self.operation = None
         imgui.begin_disabled(self.busy)
@@ -78,7 +84,7 @@ class ReportView:
                 self.operation = run(device, read, 0, M.E64_READ_REPORT, ended, False)
             except Exception as exc:
                 self.busy = False
-                self.error = str(exc)
+                self.error = failure(exc)
         imgui.end_disabled()
         report = project.dali_report(device)
         if self.error:
