@@ -2332,3 +2332,8 @@ msgstr "Talleta tuotu projekti nimellä"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Mitään ei avattu. Tuonti tarvitsee sijainnin uudelle projektitiedostolle."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Tämä tuotetiedosto on vioittunut, joten siitä ei otettu mitään vientiin. Tuo se luetteloon uudelleen ehjästä kopiosta:"
+msgstr[1] "Nämä tuotetiedostot ovat vioittuneet, joten niistä ei otettu mitään vientiin. Tuo ne luetteloon uudelleen ehjistä kopioista:"

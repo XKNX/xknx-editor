@@ -7407,3 +7407,6 @@ msgstr "{needed} af {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (straumur aflgjafa óþekktur)"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Staðbundið afrit ritilsins af {home} er skemmt og því var það ekki skrifað á netdrifið. Skemmda afritið er {path}. Opnaðu verkefnið aftur til að nota skrána á netdrifinu, eða endurheimtu öryggisafrit ef sú skrá er horfin."

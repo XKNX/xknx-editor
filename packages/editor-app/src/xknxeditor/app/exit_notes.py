@@ -23,15 +23,21 @@ from xknxeditor.app.settings import save_settings, settings_file
 _FOLDER = "exit_notes"
 
 # ``not_written``: the project could not be written to its network drive; ``conflict``: it was not,
-# as the file there had been changed; ``backup``: no backup was made.
-Kind = Literal["not_written", "conflict", "backup"]
-_KINDS: tuple[Kind, ...] = ("not_written", "conflict", "backup")
+# as the file there had been changed; ``damaged``: it was not, as the local copy (``folder``) is
+# damaged; ``backup``: no backup was made.
+Kind = Literal["not_written", "conflict", "damaged", "backup"]
+_KINDS: tuple[Kind, ...] = (
+    "not_written",
+    "conflict",
+    "damaged",
+    "backup",
+)
 
 
 @dataclass(frozen=True)
 class ExitNote:
-    """``project`` is the path of the project's file, ``folder`` that of the backups (empty for a
-    write back) and ``at`` when it failed (ISO 8601)."""
+    """``project`` is the path of the project's file, ``folder`` that of the backups (for a write
+    back empty, or the damaged local copy) and ``at`` when it failed (ISO 8601)."""
 
     kind: Kind
     project: str
@@ -126,6 +132,10 @@ def text(note: ExitNote) -> str:
 
     if note.kind == "conflict":
         return PROJECT_S.LOCAL_COPY_CONFLICT.format(home=note.project)
+    if note.kind == "damaged":
+        return PROJECT_S.LOCAL_COPY_DAMAGED_NOT_WRITTEN.format(
+            home=note.project, path=note.folder
+        )
     if note.kind == "not_written":
         return PROJECT_S.LOCAL_COPY_NOT_WRITTEN.format(
             home=note.project, error=note.error

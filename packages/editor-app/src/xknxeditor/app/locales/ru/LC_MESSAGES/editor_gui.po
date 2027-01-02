@@ -2367,3 +2367,9 @@ msgstr "Сохранить импортированный проект как"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ничего не открыто. Для импорта нужно указать расположение нового файла проекта."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Этот файл продукта повреждён, поэтому для экспорта из него ничего не взято. Импортируйте его в каталог снова из неповреждённой копии:"
+msgstr[1] "Эти файлы продуктов повреждены, поэтому для экспорта из них ничего не взято. Импортируйте их в каталог снова из неповреждённых копий:"
+msgstr[2] "Эти файлы продуктов повреждены, поэтому для экспорта из них ничего не взято. Импортируйте их в каталог снова из неповреждённых копий:"

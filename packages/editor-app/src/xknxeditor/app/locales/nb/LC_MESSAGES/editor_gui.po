@@ -2332,3 +2332,8 @@ msgstr "Lagre importert prosjekt som"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Ingenting ble åpnet. Import trenger en plassering for den nye prosjektfilen."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Denne produktfilen er skadet, så ingenting ble hentet fra den til eksporten. Importer den til katalogen på nytt fra en uskadet kopi:"
+msgstr[1] "Disse produktfilene er skadet, så ingenting ble hentet fra dem til eksporten. Importer dem til katalogen på nytt fra uskadde kopier:"

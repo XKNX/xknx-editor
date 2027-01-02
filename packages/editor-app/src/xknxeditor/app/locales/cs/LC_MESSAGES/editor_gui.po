@@ -2367,3 +2367,9 @@ msgstr "Uložit importovaný projekt jako"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nic nebylo otevřeno. Import potřebuje umístění pro nový soubor projektu."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Tento soubor produktu je poškozený, proto z něj do exportu nebylo nic převzato. Importujte jej do katalogu znovu z nepoškozené kopie:"
+msgstr[1] "Tyto soubory produktů jsou poškozené, proto z nich do exportu nebylo nic převzato. Importujte je do katalogu znovu z nepoškozených kopií:"
+msgstr[2] "Tyto soubory produktů jsou poškozené, proto z nich do exportu nebylo nic převzato. Importujte je do katalogu znovu z nepoškozených kopií:"

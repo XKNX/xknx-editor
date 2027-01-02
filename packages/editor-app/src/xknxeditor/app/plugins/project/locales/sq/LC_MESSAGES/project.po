@@ -7387,3 +7387,6 @@ msgstr "{needed} nga {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (rryma e ushqyesit e panjohur)"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Kopja lokale e editorit për {home} është e dëmtuar, prandaj nuk u shkrua në diskun e rrjetit. Kopja e dëmtuar është {path}. Hapni projektin përsëri për të përdorur skedarin në diskun e rrjetit, ose riktheni një kopje rezervë nëse ai skedar nuk ekziston më."

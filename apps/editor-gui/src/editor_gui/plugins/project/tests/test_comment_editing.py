@@ -3,12 +3,16 @@ project once the field is left, as one undo step of the element it was typed for
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.app.wiring import WiringMixin
 from editor_gui.plugins.project.ui.comment import CommentPanel
 from editor_gui.widgets.rich_text_edit import RichTextEdit
 from editor_gui.widgets.tests._rich_text_input import (
@@ -17,6 +21,10 @@ from editor_gui.widgets.tests._rich_text_input import (
     headless_context,
     point,
 )
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.export_snapshot import capture_export
+from xknxeditor.app.plugins.backups.service import BackupService, BackupSettings
+from xknxeditor.app.plugins.backups.store import extract_project
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -271,3 +279,89 @@ def test_typed_text_and_the_change_from_elsewhere_are_both_in_the_history(
     assert tab.text("device", device) == "typed"
     tab.project.undo()
     assert tab.text("device", device) == "other"
+
+
+# --- copies made while the caret is still in the field ------------------------------
+
+
+def _hints_in(path: Path, tab: _Tab) -> str:
+    copy = ProjectService(CatalogService(tab.folder / "other.xknxcatalog"))
+    copy.set_logger(Logger(LogService(), "project"))
+    copy.open(path)
+    try:
+        stored = copy.comment("device", tab.devices[0], "installation_hints")
+        assert stored is not None
+        return plain_text(parse_rich_text(stored))
+    finally:
+        copy.close()
+
+
+def _typing(tab: _Tab) -> None:
+    tab.select("device", tab.devices[0])
+    tab.write(tab.hints, "still typing")
+    assert tab.text("device", tab.devices[0], "installation_hints") == ""
+
+
+def test_an_export_has_the_text_being_typed(tab: _Tab) -> None:
+    _typing(tab)
+    project = tab.project
+    prepared = capture_export(
+        project,
+        project._catalog,  # pyright: ignore[reportPrivateUsage]
+        project.download_generation,
+    )
+    try:
+        assert _hints_in(prepared.source, tab) == "still typing"
+    finally:
+        prepared.cleanup()
+
+
+def test_a_backup_has_the_text_being_typed(tab: _Tab) -> None:
+    _typing(tab)
+    backups = BackupService(
+        tab.project, tab.project.io_lock, Logger(tab.log, "backups")
+    )
+    backups.set_settings(BackupSettings(folder=str(tab.folder / "backups")))
+    backup = backups.create().future.result(60)
+    assert backup is not None
+    restored = tab.folder / "restored.xknx"
+    extract_project(backup.path, restored)
+    assert _hints_in(restored, tab) == "still typing"
+
+
+@pytest.mark.parametrize("busy", [False, True])
+def test_a_browser_download_has_the_text_being_typed(tab: _Tab, busy: bool) -> None:
+    """It is made on a thread of the web server, also when another one has the project then."""
+    _typing(tab)
+    executor = MainThreadExecutor()
+    app = cast(
+        "Any", SimpleNamespace(_project_service=tab.project, _ui_executor=executor)
+    )
+    copy = tab.folder / "download.xknx"
+    threads: list[threading.Thread] = []
+    tab.project.subscribe("storing", lambda: threads.append(threading.current_thread()))
+    held, release = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with tab.project.io_lock:
+            held.set()
+            release.wait(30)
+
+    other = threading.Thread(target=hold)
+    if busy:
+        other.start()
+        assert held.wait(30)
+    download = threading.Thread(
+        target=WiringMixin._copy_for_download,  # pyright: ignore[reportPrivateUsage]
+        args=(app, copy),
+    )
+    download.start()
+    while download.is_alive():
+        executor.drain()  # as each frame does
+        if busy and not executor.pending:
+            release.set()
+        download.join(0.01)
+    if busy:
+        other.join()
+    assert threads == [threading.main_thread()]
+    assert _hints_in(copy, tab) == "still typing"

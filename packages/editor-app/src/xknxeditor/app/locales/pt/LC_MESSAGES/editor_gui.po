@@ -2367,3 +2367,9 @@ msgstr "Guardar Projeto Importado Como"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nada foi aberto. A importação precisa de uma localização para o novo ficheiro de projeto."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Este ficheiro de produto está danificado, por isso nada foi retirado dele para a exportação. Importe-o novamente para o catálogo a partir de uma cópia intacta:"
+msgstr[1] "Estes ficheiros de produto estão danificados, por isso nada foi retirado deles para a exportação. Importe-os novamente para o catálogo a partir de cópias intactas:"
+msgstr[2] "Estes ficheiros de produto estão danificados, por isso nada foi retirado deles para a exportação. Importe-os novamente para o catálogo a partir de cópias intactas:"

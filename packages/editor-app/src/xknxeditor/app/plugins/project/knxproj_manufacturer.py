@@ -10,8 +10,10 @@ be resolved are reported in :attr:`ManufacturerBundle.skipped_refs` and simply l
 
 from __future__ import annotations
 
+import lzma
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -34,6 +36,19 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.service import CatalogService
 
 
+# What reading a damaged product file raises. A RuntimeError stands for an encrypted member, a
+# NotImplementedError for an unknown compression.
+_UNREADABLE = (
+    OSError,
+    zipfile.BadZipFile,
+    zlib.error,
+    lzma.LZMAError,
+    EOFError,
+    ET.ParseError,
+    RuntimeError,
+)
+
+
 @dataclass
 class ManufacturerBundle:
     """Result of :func:`collect_manufacturer_bundle`."""
@@ -43,6 +58,14 @@ class ManufacturerBundle:
     resolved_manufacturers: set[str] = field(default_factory=set[str])
     skipped_refs: set[str] = field(default_factory=set[str])
     has_product_members: bool = False
+    # The product files that are there but cannot be read whole: nothing is taken from them.
+    damaged_files: list[str] = field(default_factory=list[str])
+
+    def skip(self, path: str, error: Exception) -> None:
+        """Nothing is taken from the product file ``path``, which reading ended with ``error``."""
+        gone = isinstance(error, FileNotFoundError)
+        if not gone and path not in self.damaged_files:
+            self.damaged_files.append(path)
 
 
 @dataclass(frozen=True, order=True)
@@ -152,7 +175,8 @@ def read_manufacturer_bundle(
 
     The same archives always give the same bundle: neither their paths nor the order of ``needed``
     make a difference. The files of a single archive stay as they are, in their order; what is merged
-    from several is sorted.
+    from several is sorted. An archive that cannot be read whole adds nothing, and is named in
+    ``damaged_files``.
     """
     bundle = ManufacturerBundle()
     # Most sources carry the same master: each is kept, and read by _merge_masters, only once.
@@ -163,9 +187,11 @@ def read_manufacturer_bundle(
         try:
             with zipfile.ZipFile(knxprod_path) as zf:
                 names = zf.namelist()
-                if "knx_master.xml" in names:
-                    master = read_packed(zf, "knx_master.xml")
-                    masters.put(master.sha1.hex(), master)
+                master = (
+                    read_packed(zf, "knx_master.xml")
+                    if "knx_master.xml" in names
+                    else None
+                )
                 members = [
                     name
                     for mid in sorted(manufacturer_ids)
@@ -173,17 +199,11 @@ def read_manufacturer_bundle(
                     if not name.endswith("/")
                     and (name == f"{mid}.signature" or name.startswith(f"{mid}/"))
                 ]
-                bundle.has_product_members |= bool(members)
-                before = PackedMembers(bundle.extra_files)
+                files: PackedMembers | None = None
                 if selected is None:
+                    files = PackedMembers()
                     for name in members:
-                        if name not in bundle.extra_files:
-                            bundle.extra_files.put(name, read_packed(zf, name))
-                        elif name.endswith(".xml") and name.count("/") == 1:
-                            data = bundle.extra_files[name]
-                            both = merge_manufacturer_xml(data, zf.read(name))
-                            if both is not data:
-                                bundle.extra_files[name] = both
+                        files.put(name, read_packed(zf, name))
                 elif manufacturers := selected.get(knxprod_path):
                     products = [
                         d for devices in manufacturers.values() for d in devices
@@ -206,18 +226,35 @@ def read_manufacturer_bundle(
                         (d.hardware2program for d in products),
                         (d.application for d in products),
                     )
-                    bundle.extra_files = merge_members(bundle.extra_files, files)
-                else:
-                    continue
-                merged.update(
-                    name
-                    for name in before
-                    if bundle.extra_files.held(name) is not before.held(name)
-                )
-                bundle.resolved_manufacturers.update(manufacturer_ids)
-        except (OSError, zipfile.BadZipFile):
-            # Source archive gone or unreadable: skip every ref that pointed at it.
+        except _UNREADABLE as e:
+            # Source archive gone or damaged: skip every ref that pointed at it.
             bundle.skipped_refs.update(manufacturer_ids)
+            bundle.skip(knxprod_path, e)
+            continue
+        # Only now, as the archive was read whole.
+        if master is not None:
+            masters.put(master.sha1.hex(), master)
+        bundle.has_product_members |= bool(members)
+        if files is None:
+            continue
+        before = PackedMembers(bundle.extra_files)
+        if selected is None:
+            for name in files:
+                if name not in bundle.extra_files:
+                    bundle.extra_files.put(name, files.held(name))
+                elif name.endswith(".xml") and name.count("/") == 1:
+                    data = bundle.extra_files[name]
+                    both = merge_manufacturer_xml(data, files[name])
+                    if both is not data:
+                        bundle.extra_files[name] = both
+        else:
+            bundle.extra_files = merge_members(bundle.extra_files, files)
+        merged.update(
+            name
+            for name in before
+            if bundle.extra_files.held(name) is not before.held(name)
+        )
+        bundle.resolved_manufacturers.update(manufacturer_ids)
 
     added = _add_products(bundle, variants)
     merged |= added
@@ -251,7 +288,8 @@ def _add_products(
                         ):
                             members.put(name, read_packed(zf, name))
                 entry = product_entry(members, source.product, source.program)
-            except (OSError, zipfile.BadZipFile, ET.ParseError):
+            except _UNREADABLE as e:
+                bundle.skip(source.path, e)
                 continue  # left out: the export names the device
             bundle.extra_files = merge_members(bundle.extra_files, entry)
     return {
@@ -268,8 +306,10 @@ def catalog_export_sources(
     catalog: CatalogService,
     log: Logger | None = None,
     on_collected: Callable[[], None] | None = None,
+    on_damaged: Callable[[list[str]], None] | None = None,
 ) -> tuple[PackedMembers, bytes | None, bool]:
-    """Supply the missing product members and the catalog master to the project exporter."""
+    """Supply the missing product members and the catalog master to the project exporter.
+    ``on_damaged`` gets the product files nothing was taken from as they cannot be read whole."""
     refs = {d.hardware2program or d.product for d in devices} - {""}
     try:
         bundle = collect_manufacturer_bundle(refs, catalog, missing)
@@ -281,7 +321,15 @@ def catalog_export_sources(
     finally:
         if on_collected is not None:
             on_collected()
+    if on_damaged is not None:
+        on_damaged(bundle.damaged_files)
     if log is not None:
+        if bundle.damaged_files:
+            log.warning(
+                "product files cannot be read whole, nothing was taken from them",
+                files=", ".join(bundle.damaged_files),
+                shown="dialog",
+            )
         log.info(
             "manufacturer bundle collected",
             manufacturers=len(bundle.resolved_manufacturers),

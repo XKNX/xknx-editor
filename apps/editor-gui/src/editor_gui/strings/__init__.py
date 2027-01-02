@@ -1400,6 +1400,16 @@ class MenuStrings:
             count,
         )
 
+    def EXPORT_DAMAGED_PRODUCTS(self, count: int) -> str:
+        # A list of the files follows.
+        return _.plural(
+            "This product file is damaged, so nothing was taken from it for the export. Import it "
+            "into the catalog again from an undamaged copy:",
+            "These product files are damaged, so nothing was taken from them for the export. "
+            "Import them into the catalog again from undamaged copies:",
+            count,
+        )
+
     @property
     def EXPORT_SUMMARY_UNSIGNED(self) -> str:
         return _(

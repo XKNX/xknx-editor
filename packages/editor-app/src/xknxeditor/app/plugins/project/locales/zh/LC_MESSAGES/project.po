@@ -7264,3 +7264,6 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（电源电流未知）"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "编辑器的 {home} 本地副本已损坏，因此未写入网络驱动器。损坏的副本是 {path}。请重新打开项目以使用网络驱动器上的文件；如果该文件已不存在，请恢复备份。"

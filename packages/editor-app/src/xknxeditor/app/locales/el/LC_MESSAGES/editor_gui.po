@@ -2332,3 +2332,8 @@ msgstr "Αποθήκευση Εισαγόμενου Έργου ως"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Δεν άνοιξε τίποτα. Η εισαγωγή χρειάζεται μια τοποθεσία για το νέο αρχείο έργου."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Αυτό το αρχείο προϊόντος είναι κατεστραμμένο, γι’ αυτό δεν λήφθηκε τίποτα από αυτό για την εξαγωγή. Εισαγάγετέ το ξανά στον κατάλογο από ένα μη κατεστραμμένο αντίγραφο:"
+msgstr[1] "Αυτά τα αρχεία προϊόντων είναι κατεστραμμένα, γι’ αυτό δεν λήφθηκε τίποτα από αυτά για την εξαγωγή. Εισαγάγετέ τα ξανά στον κατάλογο από μη κατεστραμμένα αντίγραφα:"

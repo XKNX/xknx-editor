@@ -44,6 +44,7 @@ def _app() -> Any:
         _export_summary_requested=True,
         _export_summary_incompat_rows=[],
         _export_summary_left_out=[],
+        _export_summary_damaged=[],
         _export_summary_leave_out=[],
         _export_summary_session=1,
         _project_service=SimpleNamespace(download_generation=1),
@@ -254,3 +255,29 @@ def test_a_file_that_cannot_be_used_names_the_devices_too() -> None:
     assert reason.endswith("- 7 (M-0001_H-1_P-1)")
     result.missing_products = []
     assert S.EXPORT_SUMMARY_NO_PRODUCT(1) not in _missing_reason(result)
+
+
+@pytest.mark.usefixtures("context")
+def test_the_summary_names_damaged_product_files(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    app._export_summary_damaged = ["/products/a.knxprod"]
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+    assert S.EXPORT_DAMAGED_PRODUCTS(1) in texts
+    assert bullets == ["/products/a.knxprod"]
+
+
+def test_a_file_that_cannot_be_used_names_the_damaged_product_files() -> None:
+    result = ExportResult(
+        schema="23", missing_references=["hardware2program M-0001_H-1_HP-1"]
+    )
+    reason = _missing_reason(result, ["/products/a.knxprod"])
+    assert reason.endswith(f"{S.EXPORT_DAMAGED_PRODUCTS(1)}\n- /products/a.knxprod")

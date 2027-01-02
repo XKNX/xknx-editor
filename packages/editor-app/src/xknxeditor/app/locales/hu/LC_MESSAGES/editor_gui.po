@@ -2401,3 +2401,8 @@ msgstr "Importált projekt mentése másként"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Semmi sem lett megnyitva. Az importáláshoz meg kell adni az új projektfájl helyét."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Ez a termékfájl sérült, ezért az exportáláshoz semmi sem került át belőle. Importálja újra a katalógusba egy sértetlen másolatból:"
+msgstr[1] "Ezek a termékfájlok sérültek, ezért az exportáláshoz semmi sem került át belőlük. Importálja őket újra a katalógusba sértetlen másolatokból:"

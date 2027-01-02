@@ -124,13 +124,22 @@ def missing_products_notice(missing: Sequence[MissingProduct]) -> str:
     return f"{S.EXPORT_SUMMARY_NO_PRODUCT(len(missing))}\n{devices}"
 
 
-def _missing_reason(result: ExportResult) -> str:
-    """Why a file that refers to missing product data is not usable, with the devices."""
+def damaged_products_notice(files: Sequence[str]) -> str:
+    """The product files an export took nothing from as they are damaged, for a message."""
+    named = "\n".join(f"- {file}" for file in files)
+    return f"{S.EXPORT_DAMAGED_PRODUCTS(len(files))}\n{named}"
+
+
+def _missing_reason(result: ExportResult, damaged: Sequence[str] = ()) -> str:
+    """Why a file that refers to missing product data is not usable, with the devices and the
+    ``damaged`` product files."""
     reason = S.EXPORT_FAILED_MISSING.format(
         references=", ".join(result.missing_references)
     )
     if result.missing_products:
         reason += f"\n\n{missing_products_notice(result.missing_products)}"
+    if damaged:
+        reason += f"\n\n{damaged_products_notice(damaged)}"
     return reason
 
 
@@ -315,6 +324,7 @@ class KnxprojExportMixin(Declared):
                     else []
                 )
                 self._export_summary_left_out = left_out
+                self._export_summary_damaged = prepared.damaged_products
                 self._export_summary_leave_out = [*leave_out, *incompatible]
                 self._export_summary_session = session
                 self._export_summary_target = target
@@ -382,7 +392,7 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        _missing_reason(result),
+                        _missing_reason(result, prepared.damaged_products),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                 if result.schema_incompatible_products:
@@ -611,6 +621,7 @@ class KnxprojExportMixin(Declared):
             self._show_export_failure(str(store), _failure_reason(e))
             return
         store_format = self._projectstore_format
+        damaged: list[str] = []
         cancel_requested = threading.Event()
         # Another task can have started while the folder picker was open: it keeps the window.
         window = not self._progress_running
@@ -637,6 +648,7 @@ class KnxprojExportMixin(Declared):
                     bundle = collect_manufacturer_bundle(
                         prepared.program_refs, prepared.catalog
                     )
+                    damaged.extend(bundle.damaged_files)
                     catalog_members = bundle.extra_files.select(
                         name
                         for name in bundle.extra_files
@@ -757,6 +769,13 @@ class KnxprojExportMixin(Declared):
                         else S.MYKNX_DONGLE_COPY.format(folder=built.pid)
                     )
                     messages.append(f"{through_ets(ExportTarget.ETS6).text}\n\n{done}")
+                if damaged:
+                    self._log.warning(
+                        "product files cannot be read whole, nothing was taken from them",
+                        files=", ".join(damaged),
+                        shown="dialog",
+                    )
+                    messages.append(damaged_products_notice(damaged))
                 if messages:
                     self._show_ets_result("\n\n".join(messages))
                 if built.cleaned_texts:
@@ -774,7 +793,14 @@ class KnxprojExportMixin(Declared):
                 )
                 self._show_export_failure(
                     str(store),
-                    S.PROJECTSTORE_MISSING.format(references=", ".join(e.references)),
+                    "\n\n".join(
+                        [
+                            S.PROJECTSTORE_MISSING.format(
+                                references=", ".join(e.references)
+                            ),
+                            *([damaged_products_notice(damaged)] if damaged else []),
+                        ]
+                    ),
                 )
             except Exception as e:
                 self._log.error(
@@ -896,6 +922,12 @@ class KnxprojExportMixin(Declared):
             _bullet_list(
                 "##export_missing_products", list(map(str, summary.missing_products))
             )
+        if damaged := self._export_summary_damaged:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(S.EXPORT_DAMAGED_PRODUCTS(len(damaged)))
+            imgui.pop_style_color()
+            _bullet_list("##export_damaged_products", damaged)
         if summary.cleaned_texts:
             imgui.spacing()
             imgui.text_wrapped(S.EXPORT_CLEANED_TEXTS)
@@ -1163,7 +1195,7 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        _missing_reason(result),
+                        _missing_reason(result, prepared.damaged_products),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                     return
@@ -1220,6 +1252,10 @@ class KnxprojExportMixin(Declared):
                     message = f"{through_ets(target).text}\n\n{done}"
                 if result.missing_products:
                     message += f"\n\n{missing_products_notice(result.missing_products)}"
+                if prepared.damaged_products:
+                    message += (
+                        f"\n\n{damaged_products_notice(prepared.damaged_products)}"
+                    )
                 if result.cleaned_texts:
                     message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
                 self._show_ets_result(message)

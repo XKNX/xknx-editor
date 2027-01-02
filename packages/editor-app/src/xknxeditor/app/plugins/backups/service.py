@@ -450,9 +450,10 @@ class BackupService:
     # --- making backups -------------------------------------------------------
 
     def create(self, comment: str = "", kind: str = KIND_MANUAL) -> BackupJob:
-        """Make a backup of the open project as it is now, in the background (raises
-        :class:`BackupError` with no project open, or when a project whose file is not in its
+        """Make a backup of the open project as it is now, with the text of a field still being
+        typed in, in the background. Called on the UI thread (raises :class:`BackupError` with no project open, or when a project whose file is not in its
         place any more cannot be copied)."""
+        self._project.store_open_edits()
         meta = self.meta()
         if meta is None:
             raise BackupError("no project is open")

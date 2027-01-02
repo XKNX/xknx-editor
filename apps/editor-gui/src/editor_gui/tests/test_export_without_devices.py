@@ -46,6 +46,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
     made._show_export_failure = MagicMock()
     made._export_summary_left_out = []
+    made._export_summary_damaged = []
     project = made._project_service
     project.import_knxproj(
         newer_product_project(tmp_path / "in.knxproj"), tmp_path / "p.xknx"

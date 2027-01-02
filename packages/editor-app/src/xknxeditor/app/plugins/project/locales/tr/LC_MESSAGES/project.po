@@ -7381,3 +7381,6 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (güç kaynağının akımı bilinmiyor)"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Düzenleyicinin {home} için yerel kopyası hasarlı, bu nedenle ağ sürücüsüne yazılmadı. Hasarlı kopya: {path}. Ağ sürücüsündeki dosyayı kullanmak için projeyi yeniden açın veya o dosya artık yoksa bir yedeği geri yükleyin."

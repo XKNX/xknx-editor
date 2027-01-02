@@ -27,6 +27,17 @@ A file whose number (`PRAGMA user_version`) is higher than `SCHEMA_VERSION` is a
 - When to raise it: at `SCHEMA_VERSION` in `proj/db.py`. Versions up to 0.19.1 do not ask and lower it.
 - A step this version does not know (`UnreadableStep`) is told by itself, without the number, and only when it is to be undone or redone.
 
+## Local Copy of a Project on a Network Drive
+
+`local_copy.py` explains how the file on the drive and the copy are compared.
+
+- What is read from the drive is the last complete state: with the journal a crash left there, which stays where it is (`copy_whole`). Its digest is that of this state, not of the half-written file.
+- A damaged copy is never written back, also when the file on the drive is gone (`DamagedCopy`); the message names the copy.
+
+## Copies and Open Fields
+
+A comment is stored when its field loses the focus. What copies the project at the user's request (a backup, an export, a download in the browser) calls `store_open_edits` first, on the UI thread, where the fields are drawn. Automatic backups do not: each would end the undo step being typed.
+
 ## Project Log
 
 **Project Log** (`ui/project_log.py`) shows the `ProjectInformation/ProjectTraces` of an imported project. Their comments are encrypted and stored and exported as they came. They are only decrypted for display, with a key the editor does not ship: the user extracts it from the `Knx.Ets.Common.dll` of an own ETS (`packages/editor-app/src/xknxeditor/app/trace_key.py`), and until then they are shown as encrypted.

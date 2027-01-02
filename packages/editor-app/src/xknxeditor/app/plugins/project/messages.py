@@ -147,6 +147,14 @@ class ProjectMessages:
         )
 
     @property
+    def LOCAL_COPY_DAMAGED_NOT_WRITTEN(self) -> str:
+        return _(
+            "The editor's local copy of {home} is damaged, so it was not written to the network "
+            "drive. The damaged copy is {path}. Open the project again to use the file on the "
+            "network drive, or restore a backup if that file is gone."
+        )
+
+    @property
     def LOCAL_COPY_CONFLICT(self) -> str:
         return _(
             "{home} was changed elsewhere while the project was open, so it was not "

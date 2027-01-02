@@ -7381,3 +7381,6 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (virtalähteen virta tuntematon)"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "Editorin paikallinen kopio tiedostosta {home} on vioittunut, joten sitä ei kirjoitettu verkkoasemalle. Vioittunut kopio on {path}. Avaa projekti uudelleen käyttääksesi verkkoasemalla olevaa tiedostoa, tai palauta varmuuskopio, jos tiedostoa ei enää ole."

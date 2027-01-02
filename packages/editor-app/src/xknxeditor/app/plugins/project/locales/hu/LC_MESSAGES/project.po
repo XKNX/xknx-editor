@@ -7409,3 +7409,6 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (a tápegység árama ismeretlen)"
+
+msgid "The editor's local copy of {home} is damaged, so it was not written to the network drive. The damaged copy is {path}. Open the project again to use the file on the network drive, or restore a backup if that file is gone."
+msgstr "A szerkesztő helyi másolata sérült, ezért nem került a hálózati meghajtóra: {home}. A sérült másolat itt található: {path}. Nyissa meg újra a projektet a hálózati meghajtón lévő fájl használatához, vagy állítson vissza egy biztonsági mentést, ha az a fájl már nincs meg."

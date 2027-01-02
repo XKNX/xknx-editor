@@ -2436,3 +2436,9 @@ msgstr "Salvare proiect importat ca"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nu s-a deschis nimic. Importul are nevoie de o locație pentru noul fișier de proiect."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Acest fișier de produs este deteriorat, așa că nu s-a preluat nimic din el pentru export. Importați-l din nou în catalog dintr-o copie intactă:"
+msgstr[1] "Aceste fișiere de produs sunt deteriorate, așa că nu s-a preluat nimic din ele pentru export. Importați-le din nou în catalog din copii intacte:"
+msgstr[2] "Aceste fișiere de produs sunt deteriorate, așa că nu s-a preluat nimic din ele pentru export. Importați-le din nou în catalog din copii intacte:"

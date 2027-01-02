@@ -51,6 +51,7 @@ from xknxeditor.app.plugins.project.import_failure import (
 )
 from xknxeditor.app.plugins.project.local_copy import (
     Choice,
+    DamagedCopy,
     LocalCopy,
     Newer,
     OpenProblem,
@@ -557,10 +558,19 @@ class ProjectFileMixin(Declared):
             result = self._local_copy(home, working).write_back()
         except OSError as e:
             error = f"{type(e).__name__}: {e}"
-            text = S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e)
+            self.damaged_copy = e.file if isinstance(e, DamagedCopy) else None
+            text = (
+                S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e)
+                if self.damaged_copy is None
+                else S.LOCAL_COPY_DAMAGED_NOT_WRITTEN.format(
+                    home=home, path=self.damaged_copy
+                )
+            )
             self._log.error(
                 "could not write the project back to its network location; your changes are "
-                "kept in the local copy",
+                "kept in the local copy"
+                if self.damaged_copy is None
+                else "the project was not written back: the local copy is damaged",
                 home=str(home),
                 working=str(working),
                 error=error,
@@ -582,6 +592,14 @@ class ProjectFileMixin(Declared):
             self._log.info("local copy of the project", home=str(home), result=result)
             exit_notes.settled(home, backup=False)
         return result
+
+    def store_open_edits(self) -> None:
+        """Store what the user is still typing, before the project is copied. Called where the
+        fields are drawn (the UI thread), with no wait: does nothing while another thread holds the
+        project."""
+        with self.reading() as held:
+            if held and self._pid is not None:
+                self._store_open_edits()
 
     def _store_open_edits(self) -> None:
         """Before the project is closed or copied: listeners of ``storing`` store what the user is
@@ -629,6 +647,7 @@ class ProjectFileMixin(Declared):
             self._emit("closed", working)
         self.last_write_back = None
         self.last_write_back_error = ""
+        self.damaged_copy = None
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()

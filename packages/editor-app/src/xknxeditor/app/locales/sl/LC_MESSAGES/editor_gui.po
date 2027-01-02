@@ -2471,3 +2471,10 @@ msgstr "Shranjevanje uvoženega projekta kot"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Nič ni bilo odprto. Uvoz potrebuje mesto za novo datoteko projekta."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Ta datoteka izdelka je poškodovana, zato iz nje za izvoz ni bilo prevzeto nič. Znova jo uvozite v katalog iz nepoškodovane kopije:"
+msgstr[1] "Ti datoteki izdelkov sta poškodovani, zato iz njiju za izvoz ni bilo prevzeto nič. Znova ju uvozite v katalog iz nepoškodovanih kopij:"
+msgstr[2] "Te datoteke izdelkov so poškodovane, zato iz njih za izvoz ni bilo prevzeto nič. Znova jih uvozite v katalog iz nepoškodovanih kopij:"
+msgstr[3] "Te datoteke izdelkov so poškodovane, zato iz njih za izvoz ni bilo prevzeto nič. Znova jih uvozite v katalog iz nepoškodovanih kopij:"

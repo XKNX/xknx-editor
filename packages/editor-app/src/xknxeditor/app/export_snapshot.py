@@ -85,6 +85,8 @@ class ExportSnapshot:
     # opened anew.
     outdated_couplers: frozenset[int] = frozenset()
     evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
+    # The product files of the catalog the export took nothing from, as they cannot be read whole.
+    damaged_products: list[str] = field(default_factory=list[str], init=False)
     _devices_left_out: bool = field(default=False, init=False, repr=False)
 
     def leave_out(self, folders: Collection[str]) -> list[tuple[int, str]]:
@@ -151,9 +153,13 @@ class ExportSnapshot:
             catalog=self.catalog,
             log=log,
             on_collected=on_collected,
+            on_damaged=self._note_damaged,
         )
         self.products.check()
         return found
+
+    def _note_damaged(self, files: list[str]) -> None:
+        self.damaged_products = files
 
     def finish(self, main_thread: MainThreadExecutor) -> None:
         """Remove the copy at the end of the export. The open project takes over what an
@@ -181,9 +187,9 @@ class ExportSnapshot:
 def capture_export(
     project: ProjectService, catalog: CatalogService, session: int
 ) -> ExportSnapshot:
-    """Copy the database, with what evaluating it needs and where ``catalog`` has its product
+    """Copy the database with the text of a field still being typed in, with what evaluating it needs and where ``catalog`` has its product
     data, under the shared project lock. It is the open project's, whatever is at the place of its
-    file by now. ``session`` is the project session (``ProjectService.download_generation``) the
+    file by now. Called where the fields are drawn (the UI thread). ``session`` is the project session (``ProjectService.download_generation``) the
     export was asked for in: raises :class:`OtherProjectOpen` when it is over, and
     :class:`BackupError` when the project cannot be copied."""
     directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
@@ -191,6 +197,7 @@ def capture_export(
         with catalog.io_lock:
             if project.download_generation != session:
                 raise OtherProjectOpen
+            project.store_open_edits()
             refs = project.program_refs()
             sources = {ref: catalog.get_program_source(ref) for ref in refs}
             products = {

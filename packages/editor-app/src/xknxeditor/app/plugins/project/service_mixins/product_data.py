@@ -651,6 +651,11 @@ class ProductDataMixin(Declared):
 
         try:
             bundle = read_manufacturer_bundle(job.needed, variants=job.products)
+            if bundle.damaged_files:
+                self._log.warning(
+                    "product files cannot be read whole, nothing was taken from them",
+                    files=", ".join(bundle.damaged_files),
+                )
             return product_rows(bundle.extra_files, job.missing, job.known)
         except Exception as e:
             self._log.warning(

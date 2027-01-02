@@ -2332,3 +2332,8 @@ msgstr "İçe Aktarılan Projeyi Farklı Kaydet"
 
 msgid "Nothing was opened. Importing needs a location for the new project file."
 msgstr "Hiçbir şey açılmadı. İçe aktarma için yeni proje dosyasının kaydedileceği bir konum gerekir."
+
+msgid "This product file is damaged, so nothing was taken from it for the export. Import it into the catalog again from an undamaged copy:"
+msgid_plural "These product files are damaged, so nothing was taken from them for the export. Import them into the catalog again from undamaged copies:"
+msgstr[0] "Bu ürün dosyası hasarlı, bu nedenle dışa aktarma için ondan hiçbir şey alınmadı. Hasarsız bir kopyadan kataloğa yeniden içe aktarın:"
+msgstr[1] "Bu ürün dosyaları hasarlı, bu nedenle dışa aktarma için onlardan hiçbir şey alınmadı. Hasarsız kopyalardan kataloğa yeniden içe aktarın:"
