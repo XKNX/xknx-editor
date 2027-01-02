@@ -17,9 +17,9 @@ from xknxeditor.app.plugins.project.service import ProjectService, ProjectTrace
 @pytest.fixture
 def settings(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     stored: dict[str, Any] = {}
-    patch_app_global(monkeypatch, "load_settings", lambda name: dict(stored))
-    patch_app_global(
-        monkeypatch, "save_settings", lambda name, data: stored.update(data)
+    monkeypatch.setattr(
+        "editor_gui.app.layout.change_settings",
+        lambda name, **values: stored.update(values),
     )
     return stored
 

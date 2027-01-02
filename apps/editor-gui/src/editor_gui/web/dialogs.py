@@ -56,7 +56,7 @@ from editor_gui.widgets.x_button import (
 )
 from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import date_time_text
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings, save_settings
 
 if TYPE_CHECKING:
     from editor_gui.web.server import WebHub
@@ -139,10 +139,9 @@ def _last_folder(files: FileFolder) -> Path:
 
 
 def _remember_folder(files: FileFolder, folder: Path) -> None:
-    settings = load_settings("web")
     last = files.relative(folder)
-    if settings.get("last_folder", "") != last:
-        save_settings("web", {**settings, "last_folder": last})
+    if load_settings("web").get("last_folder", "") != last:
+        change_settings("web", last_folder=last)
 
 
 class _Item:

@@ -16,7 +16,7 @@ from xknxeditor.app.plugins.catalog.online_catalog import (
     offered,
 )
 from xknxeditor.app.regional import os_region
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.catalog.online_catalog import (
@@ -107,7 +107,7 @@ class OnlineFilters:
 
     def set_market(self, market: str | None) -> None:
         self._market = market or ""
-        self._save("market", self._market)
+        change_settings(_SETTINGS, market=self._market)
 
     @property
     def only_product_language(self) -> bool:
@@ -116,7 +116,7 @@ class OnlineFilters:
 
     def set_only_product_language(self, only: bool) -> None:
         self._only_language = only
-        self._save("only_product_language", only)
+        change_settings(_SETTINGS, only_product_language=only)
 
     def product_language_name(self) -> str:
         """The preferred product language's name in the current language."""
@@ -163,10 +163,3 @@ class OnlineFilters:
             shown = sum(1 for item in items if keep(item))
             self._counts = (cache_key, (shown, len(items)))
         return self._counts[1]
-
-    @staticmethod
-    def _save(key: str, value: str | bool) -> None:
-        """Only the filter changed: another editor may have changed the other one."""
-        data = load_settings(_SETTINGS)
-        data[key] = value
-        save_settings(_SETTINGS, data)

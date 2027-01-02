@@ -24,7 +24,7 @@ from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
 from editor_gui.widgets.markdown import render_markdown
 from editor_gui.widgets.text_util import fit_text
 from xknxeditor.app import __version__, build_info, instances, self_update
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.app.update_check import (
     ReleaseAsset,
     UpdateCheckError,
@@ -66,17 +66,13 @@ class UpdatesMixin(Declared):
         return bool(load_settings("app").get("update_check_enabled", True))
 
     def _set_update_check_enabled(self, enabled: bool) -> None:
-        data = load_settings("app")
-        data["update_check_enabled"] = enabled
-        save_settings("app", data)
+        change_settings("app", update_check_enabled=enabled)
 
     def _skipped_update_version(self) -> str:
         return str(load_settings("app").get("skipped_update_version", ""))
 
     def _skip_update_version(self, version: str) -> None:
-        data = load_settings("app")
-        data["skipped_update_version"] = version
-        save_settings("app", data)
+        change_settings("app", skipped_update_version=version)
 
     def _open_feedback(self, url: str) -> None:
         """Open a page of the project's GitHub issues in the default browser: a new report with
