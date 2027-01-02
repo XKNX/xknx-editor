@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Uygula ve kapat"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Add App File…"
+msgstr "Uygulama dosyası ekle…"
+
+msgid "Open in ETSApp…"
+msgstr "ETSApp ile aç…"
+
+msgid "Approve and Open"
+msgstr "Onayla ve aç"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Deneysel özellik. Düzenleyici veri yolu bağlantısı sağlamaz."
+
+msgid "In the project"
+msgstr "Projede"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Uygulama bu cihazın dışında aşağıdaki öğeleri değiştirdi. Bu değişiklikler uygulanmayacak."
+
+msgid "Discard"
+msgstr "Vazgeç"
+
+msgid "Apply"
+msgstr "Uygula"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "The app is open in its own window."
+msgstr "Uygulama kendi penceresinde açık."
+
+msgid "Starting the app…"
+msgstr "Uygulama başlatılıyor…"
+
+msgid "Checking…"
+msgstr "Kontrol ediliyor…"
+
+msgid "Changes"
+msgstr "Değişiklikler"
+
+msgid "No changes"
+msgstr "Değişiklik yok"
+
+msgid "Canceled"
+msgstr "İptal edildi"
+
+msgid "Blocked"
+msgstr "Engellendi"
+
+msgid "Version unknown"
+msgstr "Sürüm bilinmiyor"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Parameters"
+msgstr "Parametreler"
+
+msgid "Module Instances"
+msgstr "Modül örnekleri"
+
+msgid "Binary Data"
+msgstr "İkili veriler"
+
+msgid "Group Objects"
+msgstr "Grup Nesneleri"
+
+msgid "Could not add the app file."
+msgstr "Uygulama dosyası eklenemedi."
+
+msgid "MCP is controlling the app."
+msgstr "Uygulamayı MCP kontrol ediyor."
+
+msgid "Take Over"
+msgstr "Kontrolü devral"
+
+msgid "Done"
+msgstr "Bitti"
+
+msgid "App added."
+msgstr "Uygulama eklendi."
+
+msgid "From the app cache"
+msgstr "Uygulama önbelleğinden"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Önce {tab} sekmesini kullanın. ETSApp bir alternatiftir."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Uygulama açılamadı veya değişiklikleri uygulanamadı."
+
+msgid "The project changed. Reopen the app."
+msgstr "Proje değişti. Uygulamayı yeniden açın."
+
+msgid "The result contains protected data."
+msgstr "Sonuç korunan veriler içeriyor."
+
+msgid "Product data is missing."
+msgstr "Ürün verileri eksik."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Önizleme değişiklikleri yeniden oluşturamadı."
+
+msgid "Unsupported changes in {category}."
+msgstr "{category} kategorisinde desteklenmeyen değişiklikler var."
+
+msgid "BCU Key"
+msgstr "BCU anahtarı"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Cihazların BCU anahtarı (8 onaltılık basamak)"
+
+msgid "OK"
+msgstr "Tamam"
+
+msgid "Help File"
+msgstr "Yardım dosyası"
+
+msgid "The app has no help."
+msgstr "Uygulamanın yardımı yok."
+
+msgid "Exporting the project…"
+msgstr "Proje dışa aktarılıyor…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "“{name}”, bir cihazı yapılandırmak için değil, tüm proje için bir uygulamadır. Burada açılamaz."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "“{name}”, yapılandırdığı hiçbir uygulama programını belirtmiyor."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Dosya geçerli bir uygulama dosyası (.etsapp) değil."

@@ -21,6 +21,8 @@ class IntegrationPlugin:
 
     # Unique among the integrations (keys the tabs it adds).
     name: str
+    # False: the menu's actions are offered in the palette only, not in the menu bar.
+    in_menu_bar = True
     open_settings: Callable[[str], None] | None = None
 
     @property
@@ -47,6 +49,9 @@ class IntegrationPlugin:
 
     def device_tab(self, device: Device) -> str | None:
         """The label of the integration's tab in the device editor, None for no tab."""
+        return None
+
+    def device_tab_notice(self, device: Device) -> str | None:
         return None
 
     def render_device_tab(self, device: Device) -> None:

@@ -732,6 +732,28 @@ _MIDDLE_PIXEL = """() => {
 
 
 @pytest.mark.playwright
+def test_partial_texture_update_redraws_without_a_new_frame(
+    context: imgui.IO, hub: WebHub
+) -> None:
+    with _chromium() as browser:
+        _, page = _framed_page(hub, browser)
+        texture, create = hub.textures.create(8, 8, bytes([255, 0, 0, 255]) * 64)
+        imgui.new_frame()
+        imgui.get_foreground_draw_list().add_image(
+            imgui.ImTextureRef(texture), imgui.ImVec2(0, 0), context.display_size
+        )
+        imgui.render()
+        hub.publish([create], frames.encode_frame(imgui.get_draw_data(), 0))
+        wait_until(lambda: page.evaluate(_MIDDLE_PIXEL) == [255, 0, 0, 255])
+        update = hub.textures.update(
+            texture, (2, 2, 5, 5), bytes([0, 255, 0, 255]) * 25
+        )
+        hub.publish([update], None)
+        wait_until(lambda: page.evaluate(_MIDDLE_PIXEL) == [0, 255, 0, 255])
+        assert page.evaluate("window.xknxWebStats.frames") == 1
+
+
+@pytest.mark.playwright
 def test_page_comes_back_after_losing_its_drawing_context(
     context: imgui.IO, hub: WebHub
 ) -> None:
@@ -1190,6 +1212,25 @@ def test_save_dialog_adds_the_extension_and_downloads(
     target = hub.files.root / "Haus.knxproj"
     assert dialog.result() == str(target)
     assert chosen == {target: True}
+
+
+def test_relative_file_folder_survives_a_different_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    hub = WebHub(Path("files"))
+    root = Path.cwd() / "files"
+    assert hub.files.root == root
+    monkeypatch.chdir(root)
+    save = WebSaveFile(hub, "Save", "", ["Text", "*.txt"])
+    save.answer({"ok": True, "name": "document", "download": True})
+    path = Path(save.result())
+    assert path == root / "document.txt"
+    path.write_text("done")
+    opened = WebOpenFile(hub, "Open", "")
+    opened.answer({"ok": True, "names": ["document.txt"]})
+    assert opened.result() == [str(path)]
+    assert path in hub._ticked
 
 
 def test_save_dialog_keeps_every_extension_of_its_file_type(hub: WebHub) -> None:

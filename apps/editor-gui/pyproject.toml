@@ -8,6 +8,7 @@ dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
     "xknxeditor-home-assistant",
+    "xknxeditor-config-app-host",
     "xknxeditor-gira-x1",
     "certifi",
     "darkdetect>=0.8.0",
@@ -71,6 +72,7 @@ packages = ["src/editor_gui"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-home-assistant = { workspace = true }
+xknxeditor-config-app-host = { workspace = true }
 xknxeditor-gira-x1 = { workspace = true }
 xknxeditor-catalog = { workspace = true }
 xknxeditor-dali = { workspace = true }
