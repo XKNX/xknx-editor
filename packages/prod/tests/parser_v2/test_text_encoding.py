@@ -7,14 +7,22 @@ import locale
 
 import pytest
 
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+    ParameterTypeTypeText,
+)
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+from xknxeditor.prod.parser_v2.encode import _encode_value
 from xknxeditor.prod.parser_v2.text_encoding import (
     ansi_code_page,
+    encode_text_bytes,
+    fit_text_bytes,
     project_text_encoding,
     system_code_page,
+    text_fits,
     text_parameter_encoding,
 )
+from xknxeditor.prod.script.values import check_value
 
 _APP = "M-00FA_A-0004-01-0000"
 _TEXT = f"{_APP}_P-1_R-1"
@@ -204,3 +212,122 @@ def test_project_code_pages() -> None:
 
 def test_an_application_without_options_uses_the_system_code_page() -> None:
     assert text_parameter_encoding(_program(""), "iso-8859-2") == "cp1252"
+
+
+@pytest.mark.parametrize(
+    ("text", "max_bytes", "encoding", "kept"),
+    [
+        # One character of 2, 3 and 4 bytes: it fits exactly, or one byte is missing.
+        ("abcä", 5, "utf-8", "abcä"),
+        ("abcä", 4, "utf-8", "abc"),
+        ("ab€", 5, "utf-8", "ab€"),
+        ("ab€", 4, "utf-8", "ab"),
+        ("ab€", 3, "utf-8", "ab"),
+        ("a😀", 5, "utf-8", "a😀"),
+        ("a😀", 4, "utf-8", "a"),
+        ("a😀", 2, "utf-8", "a"),
+        ("äöü", 4, "utf-8", "äö"),
+        # What comes behind the character that does not fit is left out too.
+        ("abc€d", 5, "utf-8", "abc"),
+        ("😀", 3, "utf-8", ""),
+        ("abc", 4, "utf-16-le", "ab"),
+        ("abc", 5, "utf-16-be", "ab"),
+        ("a😀", 6, "utf-16-le", "a😀"),
+        ("a😀", 5, "utf-16-le", "a"),
+        ("a😀", 4, "utf-16-be", "a"),
+        # The byte order mark counts and is written once.
+        ("abc", 6, "utf-16", "ab"),
+        ("abc", 1, "utf-16", ""),
+        # The East Asian code pages have characters of two bytes.
+        ("a日本", 4, "cp932", "a日"),
+        ("a한국", 4, "cp949", "a한"),
+        ("a中文", 4, "cp936", "a中"),
+        ("a中文", 4, "cp950", "a中"),
+        ("Küche", 3, "latin-1", "Küc"),
+        ("5 € x", 3, "cp1252", "5 €"),
+        # Written as "?", one byte.
+        ("a€b", 2, "latin-1", "a€"),
+        ("a\ud800b", 2, "utf-8", "a\ud800"),
+        ("", 4, "utf-8", ""),
+        ("", 0, "utf-8", ""),
+        ("abc", 0, "utf-8", ""),
+        ("abc", -1, "latin-1", ""),
+    ],
+)
+def test_a_text_is_cut_between_characters(
+    text: str, max_bytes: int, encoding: str, kept: str
+) -> None:
+    assert fit_text_bytes(text, max_bytes, encoding) == kept
+    encoded = encode_text_bytes(text, max_bytes, encoding)
+    assert len(encoded) <= max(max_bytes, 0)
+    if kept:
+        assert encoded == kept.encode(encoding, errors="replace")
+    else:
+        assert encoded == b""
+    assert text_fits(text, max_bytes, encoding) == (kept == text)
+
+
+_TEXTS = ("abcdefgh", "äöüßäöüß", "a€b€c€", "x😀y😀", "日本語テキスト", "aä€😀")
+
+
+@pytest.mark.parametrize(
+    "encoding",
+    ["utf-8", "utf-16-le", "utf-16-be", "cp932", "cp1252", "latin-1", "ascii"],
+)
+@pytest.mark.parametrize("text", _TEXTS)
+def test_a_parameter_of_any_size_holds_whole_characters(
+    text: str, encoding: str
+) -> None:
+    for size in range(1, 30):
+        bits = size * 8
+        value = _encode_value(
+            text, bits, ParameterTypeTypeText(size_in_bit=bits), text_encoding=encoding
+        )
+        assert value is not None
+        memory = value.to_bytes(size, "big")
+        kept = encode_text_bytes(text, size, encoding)
+        assert memory == kept.ljust(size, b"\x00")
+        # What is kept is the start of the text, as the encoding can write it.
+        written = text.encode(encoding, errors="replace").decode(encoding)
+        assert written.startswith(kept.decode(encoding))
+        # And no character that had room is left out.
+        rest = written[len(kept.decode(encoding)) :]
+        assert not rest or len(kept) + len(rest[0].encode(encoding)) > size
+
+
+@pytest.mark.parametrize("encoding", ["latin-1", "cp1252", "cp1251", "ascii"])
+@pytest.mark.parametrize("text", _TEXTS)
+def test_an_encoding_of_single_bytes_cuts_at_the_byte(text: str, encoding: str) -> None:
+    for size in range(12):
+        assert (
+            encode_text_bytes(text, size, encoding)
+            == text.encode(encoding, errors="replace")[:size]
+        )
+
+
+def test_an_imported_text_that_is_too_long_stays_as_it_is_stored() -> None:
+    options = '<Options TextParameterEncoding="utf-8" />'
+    ui = DynamicUI(_program(options), parameter_values={_TEXT: "abcä"})
+    ui.ui()
+    assert ui.encode_to_memory()[f"{_APP}_AS-0000"] == b"abc\x00"
+    assert ui.get_value(_TEXT) == "abcä"
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16-le", "cp932", "latin-1"])
+@pytest.mark.parametrize("text", _TEXTS)
+def test_a_text_is_accepted_when_nothing_of_it_is_cut(text: str, encoding: str) -> None:
+    for size in range(1, 30):
+        constraint = ParameterTypeTypeText(size_in_bit=size * 8)
+        if fit_text_bytes(text, size, encoding) == text:
+            assert check_value(text, constraint, text_encoding=encoding) == text
+        else:
+            with pytest.raises(ValueError, match=f"longer than {size} "):
+                check_value(text, constraint, text_encoding=encoding)
+
+
+def test_the_refusal_names_bytes_where_a_character_takes_several() -> None:
+    constraint = ParameterTypeTypeText(size_in_bit=32)
+    with pytest.raises(ValueError, match="longer than 4 bytes in utf-8"):
+        check_value("abcä", constraint, text_encoding="utf-8")
+    with pytest.raises(ValueError, match="longer than 4 characters"):
+        check_value("abcde", constraint, text_encoding="utf-8")

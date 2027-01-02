@@ -45,6 +45,7 @@ _EXPECTED = {
     "backup_export": (False, True, False),
     "connection_dali_program_configuration": (False, True, True),
     "connection_dali_workspace": (False, True, True),
+    "connection_gira_dali_channel": (False, True, True),
     "connection_gira_gateway_test_session": (False, True, True),
     "home_assistant_project_model": (True, False, False),
 }

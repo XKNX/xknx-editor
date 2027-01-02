@@ -3653,14 +3653,6 @@ class ProjectStrings:
         return _("Emergency Ident")
 
     @property
-    def GIRA_DALI_DIM_UP(self) -> str:
-        return _("Dim Up")
-
-    @property
-    def GIRA_DALI_DIM_DOWN(self) -> str:
-        return _("Dim Down")
-
-    @property
     def GIRA_DALI_COMPAT_MODE(self) -> str:
         return _("Compatibility mode")
 
@@ -5362,24 +5354,15 @@ class ProjectStrings:
 
     @property
     def PLUGIN_NATIVE_FULL(self) -> str:
-        return _(
-            "XKNX Editor can't run the manufacturer plugin, but its functions are available "
-            "here in the {tab} tab."
-        )
+        return _("The {tab} tab provides all functions.")
 
     @property
     def PLUGIN_NATIVE_PARTIAL(self) -> str:
-        return _(
-            "XKNX Editor can't run the manufacturer plugin, but part of its functions is "
-            "available here in the {tab} tab."
-        )
+        return _("The {tab} tab provides some functions.")
 
     @property
     def PLUGIN_NATIVE_READ_ONLY(self) -> str:
-        return _(
-            "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in "
-            "the {tab} tab."
-        )
+        return _("The {tab} tab shows the data read-only.")
 
     @property
     def PLUGIN_ITEM_DOWNLOAD_REQUIRED(self) -> str:
@@ -5402,6 +5385,14 @@ class ProjectStrings:
         return _(
             "This device is also configured with separate software from the manufacturer."
         )
+
+    @property
+    def APP_TAB(self) -> str:
+        return _("Open the app in the {tab} tab.")
+
+    @property
+    def APP_STANDALONE(self) -> str:
+        return _("ETSApp is available in the standalone editor.")
 
     @property
     def PLUGIN_CONFIGURATION_APP(self) -> str:

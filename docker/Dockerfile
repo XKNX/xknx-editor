@@ -24,7 +24,7 @@ RUN apt-get update \
 RUN pip install --no-cache-dir uv==0.14.0
 
 WORKDIR /app
-COPY . /app
+COPY --exclude=packages/config-app-host/host . /app
 # Install every workspace member (the GUI plus the MCP server it can launch) from the lock file.
 RUN uv sync --frozen --no-dev --all-packages
 # The workspace members are installed editable, so uv does not compile them (their tests never run here).
@@ -34,7 +34,7 @@ RUN .venv/bin/python -m compileall -q -j 0 -x '/tests/' packages apps
 # Compiles OUR reflection programs (not ETS code) to framework-dependent assemblies. At runtime only
 # the .NET runtime runs them; the ETS assembly is still provided by the user. The trace helper bundles
 # its ConfigurationManager dependency, so no NuGet restore is needed at runtime.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet-build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405 AS dotnet-build
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 WORKDIR /x
 COPY packages/proj/src/xknxeditor/proj/core/_extract.cs       sign/_extract.cs
@@ -63,6 +63,17 @@ RUN set -eux; \
     gen trace _extract_trace.cs '<PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.14" />'; \
     gen oauth _extract_oauth.cs ''
 
+# Compile on the builder's CPU. The target image checks its own native runtime.
+FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:0.14.0 AS uv
+FROM dotnet-build AS config-host
+COPY --from=uv /uv /usr/local/bin/uv
+COPY scripts/build_config_app_host.py scripts/
+COPY packages/config-app-host/host packages/config-app-host/host
+ARG TARGETARCH
+RUN set -eu; \
+    case "$TARGETARCH" in amd64) rid=linux-x64;; arm64) rid=linux-arm64;; *) exit 1;; esac; \
+    uv run --no-project --python 3.13 python scripts/build_config_app_host.py "$rid" "/host/$rid" --cross --shared
+
 # ---- app: the runtime image of the final target --------------------------------------------------
 FROM python:3.13-slim-bookworm AS app
 
@@ -73,24 +84,28 @@ FROM python:3.13-slim-bookworm AS app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libx11-6 libxext6 libglib2.0-0 ca-certificates curl tini \
+        libicu72 libfontconfig1 fonts-dejavu-core fonts-liberation2 \
     && rm -rf /var/lib/apt/lists/*
 
-# .NET 10 runtime only (not the SDK) — our key-extraction helpers are precompiled in the dotnet-build
-# stage and just run here. Invariant globalization so no ICU package is needed (the helpers are
-# culture-insensitive: reflection + RSA export); without it .NET aborts the moment it needs a culture.
+# The helpers and the ETSApp host share the runtime. The host bundles
+# Skia and HarfBuzz and uses system fonts and ICU data.
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
-    DOTNET_ROOT=/usr/share/dotnet \
-    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+    DOTNET_ROOT=/usr/share/dotnet
 # The install script (https://dot.net/v1/dotnet-install.sh) in a fixed version, from its repository.
 RUN curl -fsSL https://raw.githubusercontent.com/dotnet/install-scripts/5147e32300a8e908f5d737c8cff63a76b4b63531/src/dotnet-install.sh -o /tmp/dotnet-install.sh \
     && echo "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e  /tmp/dotnet-install.sh" | sha256sum -c - \
-    && bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir /usr/share/dotnet \
+    && bash /tmp/dotnet-install.sh --version 10.0.16 --runtime dotnet --install-dir /usr/share/dotnet \
     && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
     && rm /tmp/dotnet-install.sh
 
 WORKDIR /app
 COPY --from=builder /app /app
+COPY --from=config-host /host/ /app/packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/
+USER 1000:1000
+RUN host_dir=/app/packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt; \
+    HOME=/tmp "$host_dir"/*/etsapp-host --check-render
+USER root
 # Our precompiled key-extraction helpers (our code, no ETS content); run with the .NET runtime.
 COPY --from=dotnet-build /opt/xknx-keyextract /opt/xknx-keyextract
 # uv stays on PATH so the editor can launch the bundled MCP server (`uv run`) against the baked venv.

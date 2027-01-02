@@ -28,6 +28,8 @@ def _notices(
     app_id: str | None = None,
     capabilities: Any = None,
     tool: ManufacturerTool | None = None,
+    app_tab: str | None = None,
+    assigned: bool = False,
     **plugins: Any,
 ) -> list[str]:
     shown: list[str] = []
@@ -39,6 +41,7 @@ def _notices(
         "external_software": False,
         "configuration_app": None,
     } | plugins
+    flags["any"] = any(flags.values())
     monkeypatch.setattr(
         configure, "device_plugins", lambda _d: SimpleNamespace(**flags)
     )
@@ -51,6 +54,21 @@ def _notices(
     kinds: list[str] = []
     monkeypatch.setattr(configure, "status_color", kinds.append)
     panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
+    panel._integration_tabs = lambda _d: (
+        [
+            (
+                app_tab,
+                SimpleNamespace(
+                    name="config_app_host",
+                    device_tab_notice=lambda _: (
+                        S.APP_TAB.format(tab=app_tab) if assigned else None
+                    ),
+                ),
+            )
+        ]
+        if app_tab
+        else []
+    )
     panel._capabilities = lambda _d: capabilities
     panel._get_manufacturer_tool = None if tool is None else lambda _d: tool
     app = SimpleNamespace(id=app_id, program=None) if app_id is not None else None
@@ -373,3 +391,45 @@ def test_other_devices_get_no_parameters_hint(monkeypatch: pytest.MonkeyPatch) -
         SimpleNamespace(node_id=7, app=SimpleNamespace(id="M-0083_A-0001-10-0000"))
     )
     assert shown == []
+
+
+def test_app_notices(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _notices(
+        monkeypatch,
+        app_id="test",
+        configuration_app="Example",
+        app_tab="Here",
+        assigned=True,
+    ) == [S.APP_TAB.format(tab="Here")]
+    monkeypatch.setattr(configure.host, "home_assistant", lambda: True)
+    assert _notices(monkeypatch, app_id="test", configuration_app="Example") == [
+        S.APP_STANDALONE
+    ]
+
+
+@pytest.mark.parametrize(
+    "coverage", [Coverage.FULL, Coverage.PARTIAL, Coverage.READ_ONLY]
+)
+@pytest.mark.parametrize("name", [None, "Example"])
+def test_app_hint_keeps_native_notice(monkeypatch, coverage, name) -> None:
+    tool = ManufacturerTool(coverage, ToolTab.GRIESSER)
+    original = _notices(monkeypatch, tool=tool, user_interface=True)
+    assert original
+    assert (
+        _notices(
+            monkeypatch,
+            tool=tool,
+            user_interface=True,
+            configuration_app=name,
+            app_tab="App",
+        )
+        == original
+    )
+    assert _notices(
+        monkeypatch,
+        tool=tool,
+        user_interface=True,
+        configuration_app=name,
+        app_tab="App",
+        assigned=True,
+    ) == [S.APP_TAB.format(tab="App"), *original]

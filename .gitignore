@@ -91,3 +91,8 @@ packages/vendor/tests/fixtures/griesser/
 # B.E.G. DALI gateway and Griesser JAX plug-in data are optional local test data.
 packages/dali/tests/fixtures/beg/
 packages/vendor/tests/fixtures/griesser_jax/
+
+# ETSApp host: fetched sources and build output
+packages/config-app-host/host/upstream/wpf/
+packages/config-app-host/host/artifacts/
+packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/

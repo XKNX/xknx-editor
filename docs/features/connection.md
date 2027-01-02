@@ -13,7 +13,7 @@
 
 **Protected Group Addresses** (Settings > Connection, `write_guard.set_protected`): addresses or main/middle groups (`7/`, `7/0/`), parsed with `GroupAddress` and compared by raw value, so every spelling is caught.
 
-Nothing is sent to them, reads included, checked in the CEMI handler, the interfaces' `send_cemi`, `ConnectionService._send_through_device` (a device sends a secured one), the Monitor (also through Home Assistant's connection, before a replay, Read/Write disabled with the reason) and the MCP monitor tools.
+Nothing is sent to them, reads included, checked in the CEMI handler, the interfaces' `send_cemi` (also the frames the KNXnet/IP server passes on for other programs), `ConnectionService._send_through_device` (a device sends a secured one), the Monitor (also through Home Assistant's connection, before a replay, Read/Write disabled with the reason) and the MCP monitor tools.
 
 MCP may add to the list, never remove.
 

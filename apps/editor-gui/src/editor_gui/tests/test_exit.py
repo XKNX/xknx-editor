@@ -241,7 +241,7 @@ def test_the_window_asks_the_app_before_it_closes(
     app, params, ran = MagicMock(), MagicMock(), list[Any]()
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
-    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
+    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog, **_: app)
     for name in (
         "save_settings",
         "remove_old_product_cache",

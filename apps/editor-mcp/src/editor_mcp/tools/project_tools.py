@@ -1427,21 +1427,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
             ]
-            refused: list[int] = []
+            in_use: list[dict[str, Any]] = []
+
+            def refused(index: int, _reason: str) -> None:
+                # Asked at once: one refused for another reason has given its address back, which
+                # a later pair can take.
+                address = specs[index][2]
+                if address and (ids := project.group_address_ids(address)):
+                    in_use.append({"index": index, "group_address_ids": ids})
+
             with project.noticing_unsecured() as unsecured:
-                result = _result(
-                    *edits.mass_link_objects(
-                        specs, lambda index, _reason: refused.append(index)
-                    ),
-                    key="linked",
-                )
-            # One refused for another reason has given its address back.
-            in_use = [
-                {"index": index, "group_address_ids": ids}
-                for index in refused
-                if (address := specs[index][2])
-                and (ids := project.group_address_ids(address))
-            ]
+                result = _result(*edits.mass_link_objects(specs, refused), key="linked")
             return {
                 **result,
                 "already_linked": already_linked,

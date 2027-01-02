@@ -107,7 +107,7 @@ XKNX-Editor.exe --password-file=C:\Users\Me\xknx-password.txt C:\Projekte\Haus.x
 | `--new-instance` | Start another editor without offering to switch to one that runs already |
 | `--no-bus-writes` | Read from the bus only: Settings > Connection > Block Bus Writes stays on until the editor ends (downloads, address changes, restarts and group writes are refused, also for MCP clients) |
 | `--no-connect` | Connect to no KNX interface at start, whatever Settings > Connection > Connect at Startup says |
-| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). The log can then contain keys and passwords, so do not post it publicly |
+| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). KNX Secure keys, access keys and authentication codes are shown as zeros; the rest stays readable, such as group values, addresses and device settings |
 | `--interface=NAME` | Use an installed user interface for this start only, overriding Settings > General (default `classic`) |
 | `--profile` | Print where the time went when the editor ends (for developers) |
 | `-h`, `--help` | List all options and end |
@@ -216,6 +216,13 @@ Supported Gira, Jung, Hager, Steinel, Feller, Elsner, Insta, Stiliger, Blumotix 
 Still maturing — verify against your own installation.
 
 **ABB i-bus Tool devices**: for the ABB and Busch-Jaeger devices of ABB's i-bus Tool, the **ABB i-bus** tab and MCP read their state from the bus and run the tool's functions: DALI gateways and light controllers (DG/S, DGN/S, DLR, LR/S), switch, shutter and blind actuators (SA/S, SAH/S, JRA/S), dimmers (UD/S), analog inputs and outputs (AE/S, AA/A, AA/S), the weather station and time switch (WS/S, WZ/S), fan coil, heating and valve controllers (FCA/S, FCC/S, HCC/S, VC/S, BCI/S), energy meters (SE/S, EM/S), power supplies (SV/S), line couplers (LK/S) and gateways (EG/A, SUG/U). No i-bus Tool installation is needed; SA/S, SAH/S and the newer JRA/S x.x.x.2 read their device descriptions once from the i-bus Tool's installer (`.msi`) or DLLs. Not yet tested on real devices.
+
+**Manufacturer apps** (`.etsapp`, experimental) open in the
+[**ETSApp**](docs/features/config-app-host.md) tab in the browser UI and in a separate window on the
+desktop. Review the changes to the device before applying them. Windows x64, Linux x64, macOS (Apple
+Silicon) and both Docker images include the host. Windows ARM64 support depends on the release. Home
+Assistant does not include it. The host is based on [six-seven](https://github.com/shabunin/six-seven)
+(MIT) and needs no separate .NET installation.
 
 **Displays without parameters** — some devices, such as the Busch-Jaeger Triton, keep their
 configuration in a blob instead of classic parameters. Configure them in the **Plugin Config**
@@ -465,7 +472,7 @@ uv run ruff check              # Lint
 uv run pyright                 # Type check
 ```
 
-See `AGENTS.md` and `apps/editor-gui/AGENTS.md` for architecture notes and conventions.
+See `AGENTS.md` for architecture notes and conventions; it names the files with the rules for the GUI, the services and the MCP server.
 
 To test unreleased `xknx` changes, clone it as a sibling and add a `[tool.uv.sources]` override in
 `apps/editor-gui/pyproject.toml` (`xknx = { path = "../../../xknx", editable = true }`), then

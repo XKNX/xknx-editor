@@ -118,7 +118,14 @@ class ProgressBarWidget:
 
 @dataclass(frozen=True, slots=True)
 class TextWidget:
-    """Plain text entry."""
+    """Plain text entry.
+
+    ``max_length`` is the room in the device in bytes, so it is the number of characters only for
+    an encoding of one byte per character. With the encoding of the application in its project
+    (``DynamicUI.text_encoding``), :func:`~xknxeditor.prod.parser_v2.text_encoding.text_fits` and
+    :func:`~xknxeditor.prod.parser_v2.text_encoding.fit_text_bytes` tell how much of a text has
+    room.
+    """
 
     max_length: int | None = None
     pattern: str | None = None
