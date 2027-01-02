@@ -25,7 +25,7 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     # Library releases (xknxeditor-namespaces, ...) also fire 'release'; only build for the app's release.
     if: >-
       github.event_name != 'release' ||
@@ -36,8 +36,10 @@ jobs:
       matrix:
         include:
           - os: macos-latest
+            rid: osx-arm64
             asset: XKNX-Editor-macos.zip
           - os: windows-latest
+            rid: win-x64
             asset: XKNX-Editor-windows-portable-x64.zip
           # (The x64 installer, which offers software OpenGL, and the native ARM64 Windows build are
           # separate jobs below; Windows-on-ARM is almost always a VM without a usable OpenGL driver.)
@@ -46,6 +48,7 @@ jobs:
           # user systems it runs on. (ubuntu-latest also auto-migrates to newer images over time,
           # which would silently raise the glibc floor.)
           - os: ubuntu-22.04
+            rid: linux-x64
             asset: XKNX-Editor-linux.tar.gz
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,11 +84,26 @@ jobs:
         if: runner.os == 'Windows'
         continue-on-error: true
         run: uv run python scripts/build_ets_helpers.py
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "10.0.405"
+      - name: Build the ETSApp host
+        shell: bash
+        run: |
+          uv run python scripts/build_config_app_host.py ${{ matrix.rid }} etsapp-host --test-app
+          mkdir -p packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt
+          mv etsapp-host packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/${{ matrix.rid }}
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
           uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
+      - name: Check the packaged ETSApp host
+        shell: bash
+        run: |
+          base=apps/editor-gui/dist/XKNX-Editor/_internal
+          if [[ "$RUNNER_OS" == macOS ]]; then base=apps/editor-gui/dist/XKNX-Editor.app/Contents/Frameworks; fi
+          uv run python scripts/build_config_app_host.py ${{ matrix.rid }} "$base" --check-bundle
 
       # actions/setup-python bundles its OWN OpenSSL (from actions/python-versions), whose
       # libcrypto-3.dll deterministically fails to load on some Windows machines (the OS loader
@@ -197,6 +215,7 @@ jobs:
           2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  appimage-runtime
           SUMS
           chmod +x appimagetool
+          uv run python ../../scripts/build_config_app_host.py linux-x64 AppDir/usr/bin/_internal --check-bundle
           ./appimagetool --runtime-file appimage-runtime AppDir XKNX-Editor-x86_64.AppImage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -237,7 +256,7 @@ jobs:
   build-windows-softwaregl:
     name: Build (windows x64 installer, software OpenGL)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     if: >-
       github.event_name != 'release' ||
       (startsWith(github.event.release.tag_name, 'v') ||
@@ -272,11 +291,23 @@ jobs:
         continue-on-error: true
         run: uv run python scripts/build_ets_helpers.py
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "10.0.405"
+      - name: Build the ETSApp host
+        shell: bash
+        run: |
+          uv run python scripts/build_config_app_host.py win-x64 etsapp-host --test-app
+          mkdir -p packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt
+          mv etsapp-host packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/win-x64
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
           uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
+      - name: Check the packaged ETSApp host
+        shell: bash
+        run: uv run python scripts/build_config_app_host.py win-x64 apps/editor-gui/dist/XKNX-Editor/_internal --check-bundle
 
       - name: Overlay python.org's official OpenSSL into the bundle
         shell: pwsh
@@ -370,7 +401,7 @@ jobs:
   build-windows-arm64:
     name: Build (windows arm64)
     runs-on: windows-11-arm
-    timeout-minutes: 45
+    timeout-minutes: 60
     if: >-
       github.event_name != 'release' ||
       (startsWith(github.event.release.tag_name, 'v') ||
@@ -405,11 +436,25 @@ jobs:
         continue-on-error: true
         run: uv run python scripts/build_ets_helpers.py
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "10.0.405"
+      - name: Build the ETSApp host
+        # The host is optional on Windows ARM64: the package goes out without it.
+        continue-on-error: true
+        shell: bash
+        run: |
+          uv run python scripts/build_config_app_host.py win-arm64 etsapp-host --test-app
+          mkdir -p packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt
+          mv etsapp-host packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/win-arm64
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
           uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
+      - name: Check the packaged ETSApp host
+        shell: bash
+        run: uv run python scripts/build_config_app_host.py win-arm64 apps/editor-gui/dist/XKNX-Editor/_internal --check-bundle
 
       - name: Bundle native ARM64 Mesa software OpenGL (llvmpipe)
         shell: pwsh

@@ -4,6 +4,7 @@
     "apps/editor-mcp/src",
     "packages/editor-app/src",
     "packages/home-assistant/src",
+    "packages/config-app-host/src",
     "packages/gira-x1/src",
     "apps/editor-gui/scripts",
     "packages/catalog/src",

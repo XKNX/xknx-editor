@@ -1756,8 +1756,8 @@ msgstr "Le fabricant gère une partie des données de ce participant avec son pr
 msgid "The manufacturer plugin is not available here:"
 msgstr "Le plugin du fabricant n'est pas disponible ici :"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor ne peut pas exécuter le plugin du fabricant, mais ses fonctions sont disponibles ici dans l'onglet {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "L’onglet {tab} propose toutes les fonctions."
 
 msgid "Only it can program the device."
 msgstr "Lui seul peut programmer le participant."
@@ -1777,11 +1777,11 @@ msgstr "Ce participant est également configuré avec un logiciel distinct du fa
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») que XKNX Editor ne peut pas exécuter. Les paramètres standard du participant peuvent toujours être programmés, mais pas les fonctions supplémentaires fournies par cette application."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor ne peut pas exécuter le plugin du fabricant, mais une partie de ses fonctions est disponible ici dans l'onglet {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "L’onglet {tab} propose certaines fonctions."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor ne peut pas exécuter le plugin du fabricant. Les données sont seulement affichées ici, dans l'onglet {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Les données de l’onglet {tab} sont en lecture seule."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») qui ne peut pas être exécutée directement dans XKNX Editor, mais une partie de ses fonctions est disponible ici dans l'onglet {tab}."
@@ -3356,6 +3356,9 @@ msgstr "Le nombre maximal de plages de groupes est atteint."
 
 msgid "There is no group for the new group addresses."
 msgstr "Il n'y a pas de groupe pour les nouvelles adresses de groupe."
+
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' restauré à partir d'une sauvegarde."
 
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' copié vers '{target}'."
@@ -7500,3 +7503,18 @@ msgstr "{needed} sur {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (courant de l'alimentation inconnu)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Ouvrez l’application dans l’onglet {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp est disponible dans l’éditeur autonome."
+
+msgid "Apply ETSApp changes"
+msgstr "Appliquer les modifications d’ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Groupes non écrits : la passerelle a ces ballasts du projet à d'autres adresses courtes : {addresses}. Programmez d'abord les adresses courtes."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Groupes non écrits : la passerelle ne connaît pas ces ballasts du projet : {addresses}. Scannez le bus et synchronisez-le avec le projet, puis vérifiez les groupes, les noms et les appareils individuels."

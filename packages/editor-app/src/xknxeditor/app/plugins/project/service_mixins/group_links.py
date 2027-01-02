@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.concurrency import (
     io_guarded,
-    raise_on_refusal,
+    refusals_raised,
     revision_cached,
     revision_cached_by_args,
 )
@@ -103,8 +103,6 @@ __all__ = [
     "OutgrownGroupTables",
     "SuggestedGroupAddresses",
     "_effective_flags",
-    "_parse_group_address",
-    "_three_level_address",
 ]
 
 # Up to so many group addresses are read one by one, not with all of the project.
@@ -151,12 +149,6 @@ class _NoneChanged(Exception):
     the reason."""
 
 
-def _three_level_address(raw: int) -> str:
-    """A raw 16-bit group-address value as a three-level string ("1/2/3"); a fallback for a
-    routed address the project has no group address for."""
-    return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
-
-
 def _none_changed_text(headline: Callable[[int], str], refused: Sequence[str]) -> str:
     """The message (``headline``, by their number) that nothing was changed, with the first of
     those ``refused`` and why."""
@@ -165,22 +157,6 @@ def _none_changed_text(headline: Callable[[int], str], refused: Sequence[str]) -
     if (more := count - _REFUSED_SHOWN) > 0:
         lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
     return "\n".join(lines)
-
-
-def _parse_group_address(text: str) -> int | None:
-    """Parse a 3-level (``a/b/c``), 2-level (``a/b``) or free group address into a raw value."""
-    parts = text.split("/")
-    try:
-        nums = [int(p) for p in parts]
-    except ValueError:
-        return None
-    if len(nums) == 3:
-        return (nums[0] << 11) | (nums[1] << 8) | nums[2]
-    if len(nums) == 2:
-        return (nums[0] << 11) | nums[1]
-    if len(nums) == 1:
-        return nums[0]
-    return None
 
 
 def _effective_flags(
@@ -410,20 +386,16 @@ class GroupLinksMixin(Declared):
     @io_guarded(list)
     def group_address_ids(self, address: str) -> list[int]:
         """The ids of the group addresses shown as ``address``, without reading the others if it
-        is a valid one. Several when the project uses an address more than once."""
+        is a valid one. Spaces around it do not matter. Several when the project uses an address
+        more than once."""
         if self._pid is None:
             return []
-        style = self.group_address_style
         try:
-            value = parse_ga(address, style)
+            value = parse_ga(address, self.group_address_style)
         except ValueError:
-            value = -1
-        if not 0 <= value <= 0xFFFF:
             # A project can contain and show an address beyond the KNX range.
-            return [g.id for g in self.group_addresses if g.address == address]
-        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
-        if format_ga(value, style) != address:
-            return []
+            shown = address.strip()
+            return [g.id for g in self.group_addresses if g.address == shown]
         return self._svc.group_address_ids(self._pid, value)
 
     def group_address_link_count(self, ga_ids: Collection[int]) -> int:
@@ -448,20 +420,18 @@ class GroupLinksMixin(Declared):
             return S.ELEMENT_DELETED
         changed = 0
         # What is refused is a reason here too, not told on its own.
-        token = raise_on_refusal.set(True)
         try:
-            self._refuse_edit(self.group_address_conflict(set(ga_ids)))
-            with (
-                self.one_undo_step(
-                    lambda: label(changed), atomic=True, structural=structural
-                ),
-                self._native_group_edit(),
-            ):
-                changed = edits()
+            with refusals_raised():
+                self._refuse_edit(self.group_address_conflict(set(ga_ids)))
+                with (
+                    self.one_undo_step(
+                        lambda: label(changed), atomic=True, structural=structural
+                    ),
+                    self._native_group_edit(),
+                ):
+                    changed = edits()
         except (ValueError, _NoneChanged) as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def move_group_addresses(self, ga_ids: Sequence[int], range_id: int) -> str | None:
@@ -727,35 +697,37 @@ class GroupLinksMixin(Declared):
         if not all(map(self.has_link, link_ids)):
             return S.ELEMENT_DELETED
         # What is refused is a reason here, not told on its own.
-        token = raise_on_refusal.set(True)
         try:
-            if len(link_ids) == 1:
-                # Its step names the object and the group address.
-                self.unlink_com_object_from_ga(link_ids[0])
-                return None
-            with self.one_undo_step(
-                S.HISTORY_EV_REMOVE_LINKS(len(link_ids)).format(count=len(link_ids)),
-                atomic=True,
-                structural=False,
-            ):
-                # One alone was removed above.
-                if self.as_one_event(lambda: self._remove_each_link(link_ids)):
+            with refusals_raised():
+                if len(link_ids) == 1:
+                    # Its step names the object and the group address.
+                    self.unlink_com_object_from_ga(link_ids[0])
                     return None
-                refused: list[str] = []
-                for link_id in link_ids:
-                    name = self._link_text(link_id)
-                    try:
-                        self.unlink_com_object_from_ga(link_id)
-                    except ValueError as exc:
-                        if not name_refused:
-                            raise
-                        refused.append(f"{name}: {exc}")
-                if refused:
-                    raise _NoneChanged(_none_changed_text(S.GA_NONE_REMOVED, refused))
+                with self.one_undo_step(
+                    S.HISTORY_EV_REMOVE_LINKS(len(link_ids)).format(
+                        count=len(link_ids)
+                    ),
+                    atomic=True,
+                    structural=False,
+                ):
+                    # One alone was removed above.
+                    if self.as_one_event(lambda: self._remove_each_link(link_ids)):
+                        return None
+                    refused: list[str] = []
+                    for link_id in link_ids:
+                        name = self._link_text(link_id)
+                        try:
+                            self.unlink_com_object_from_ga(link_id)
+                        except ValueError as exc:
+                            if not name_refused:
+                                raise
+                            refused.append(f"{name}: {exc}")
+                    if refused:
+                        raise _NoneChanged(
+                            _none_changed_text(S.GA_NONE_REMOVED, refused)
+                        )
         except (ValueError, _NoneChanged) as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def _remove_each_link(self, link_ids: Sequence[int]) -> bool:
@@ -866,27 +838,28 @@ class GroupLinksMixin(Declared):
         if self._pid is None or not co_ids:
             return None
         # What is refused is a reason here, told once and not on its own.
-        token = raise_on_refusal.set(True)
         try:
-            if len(co_ids) == 1:
-                # Its step names the group object.
-                change(co_ids[0])
-                return None
-            self._edit_blocked(device.node_id)
-            structural = change_stored is not None
-            # The security tables are checked once for all objects.
-            with self.whole_copy(), self.one_undo_step(label, structural=structural):
-                if self._set_native_objects_fields(device, co_ids, fields, label):
+            with refusals_raised():
+                if len(co_ids) == 1:
+                    # Its step names the group object.
+                    change(co_ids[0])
                     return None
-                for co in self._stored_objects(device, co_ids):
-                    if change_stored is not None:
-                        change_stored(co)
-                    else:
-                        change(co.id)
+                self._edit_blocked(device.node_id)
+                structural = change_stored is not None
+                # The security tables are checked once for all objects.
+                with (
+                    self.whole_copy(),
+                    self.one_undo_step(label, structural=structural),
+                ):
+                    if self._set_native_objects_fields(device, co_ids, fields, label):
+                        return None
+                    for co in self._stored_objects(device, co_ids):
+                        if change_stored is not None:
+                            change_stored(co)
+                        else:
+                            change(co.id)
         except ValueError as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     @io_guarded(lambda: False)
@@ -1036,7 +1009,7 @@ class GroupLinksMixin(Declared):
         links: defaultdict[int, list[DeviceLinkInfo]] = defaultdict(list)
         for link in self.device_links():
             links[link.device_id].append(link)
-        raw: dict[int, int | None] | None = None
+        raw: dict[int, int] | None = None
         out: list[OutgrownGroupTables] = []
         for device in devices:
             limits = device.table_limits
@@ -1050,10 +1023,7 @@ class GroupLinksMixin(Declared):
             ):
                 continue
             if raw is None:
-                raw = {
-                    ga.id: _parse_group_address(ga.address)
-                    for ga in self.group_addresses
-                }
+                raw = {ga.id: ga.raw for ga in self.group_addresses}
             active = {co.db_id for co in device.get_visible_com_objects()}
             addresses = [
                 address
@@ -1122,12 +1092,7 @@ class GroupLinksMixin(Declared):
 
     def group_address_names(self) -> dict[int, str]:
         """Map of group-address value (16-bit int) -> name, for labelling read-out addresses."""
-        out: dict[int, str] = {}
-        for ga in self.group_addresses:
-            address = _parse_group_address(ga.address)
-            if address is not None and ga.name:
-                out[address] = ga.name
-        return out
+        return {ga.raw: ga.name for ga in self.group_addresses if ga.name}
 
     def expected_group_addresses(self, device: Device) -> dict[int, set[int]]:
         """The project's planned group-address values (16-bit ints) per group-object number, for the
@@ -1138,11 +1103,8 @@ class GroupLinksMixin(Declared):
                 continue
             for assignment in self.get_links_for_com_object(com_object.db_id):
                 ga = self.get_group_address(assignment.group_address_id)
-                if ga is None:
-                    continue
-                address = _parse_group_address(ga.address)
-                if address is not None:
-                    out.setdefault(com_object.number, set()).add(address)
+                if ga is not None:
+                    out.setdefault(com_object.number, set()).add(ga.raw)
         return out
 
     def group_communication_for(self, device: Device) -> "GroupCommunication | None":
@@ -1236,15 +1198,12 @@ class GroupLinksMixin(Declared):
                 ga = self.get_group_address(assignment.group_address_id)
                 if ga is None:
                     continue
-                address = _parse_group_address(ga.address)
-                if address is None:
-                    continue
                 links.append(
                     GroupObjectLink(
                         com_object_ref_id=reference,
-                        group_address=address,
+                        group_address=ga.raw,
                         sending=assignment.is_sending,
-                        group_speaker=(reference, address) in speakers,
+                        group_speaker=(reference, ga.raw) in speakers,
                     )
                 )
         # A linked group object always sends on one of its group addresses.
@@ -1419,6 +1378,7 @@ class GroupLinksMixin(Declared):
         if routed is None:
             return None
         by_raw = {g.raw: g for g in self.group_addresses}
+        style = self.group_address_style
         entries: list[FilterTableEntry] = []
         for raw in routed:
             info = by_raw.get(raw)
@@ -1427,9 +1387,7 @@ class GroupLinksMixin(Declared):
                     FilterTableEntry(raw, info.address, info.name, info.datapoint_type)
                 )
             else:
-                entries.append(
-                    FilterTableEntry(raw, _three_level_address(raw), "", None)
-                )
+                entries.append(FilterTableEntry(raw, format_ga(raw, style), "", None))
         return CouplerFilterTable(device.individual_address, device.name, entries)
 
     def _coupler_sides(
@@ -1575,7 +1533,8 @@ class GroupLinksMixin(Declared):
             for co in dev.com_objects:
                 if co.db_id is not None:
                     gas |= linked.get(co.db_id, set())
-            result[ia] = gas
+            # An imported project can have several devices with the same address.
+            result[ia] = result.get(ia, set()) | gas
         for dev in without_product_data:
             ia = _parse_individual_address(dev.individual_address)
             if ia is not None:

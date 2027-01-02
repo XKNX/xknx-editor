@@ -85,6 +85,14 @@ from xknxeditor.proj.core.compact import (
     device_products,
 )
 from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
+from xknxeditor.proj.core.device_restore import (
+    PRODUCT_FIELDS,
+    StoredDevice,
+    StoredDeviceInfo,
+    object_key,
+    read_device,
+    stored_devices,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.event_store import EventStore, HistoryEntry
 from xknxeditor.proj.core.events import (
@@ -107,6 +115,7 @@ from xknxeditor.proj.core.events import (
     CreateSegment,
     CreateSpace,
     CreateTrade,
+    EditDeviceInstances,
     Event,
     ImportGroupAddresses,
     ImportWithDescriptions,
@@ -1377,12 +1386,13 @@ def _sequence_timestamp() -> str:
     return f"{now:%Y-%m-%dT%H:%M:%S}.{now.microsecond:06d}0Z"
 
 
-def _backbone_secured(attributes: Mapping[str, str]) -> bool:
-    """Whether devices route with the installation's backbone key."""
-    return (
-        bool(attributes.get("IPRoutingBackboneKey"))
-        and attributes.get("IPRoutingBackboneSecurity") != "Off"
-    )
+def _backbone_secured(attributes: Mapping[str, str]) -> bool | None:
+    """What a download tells the devices that can secure their routing: to route with the
+    installation's backbone key, or (switched off) without security. ``None``: nothing, without a
+    key."""
+    if attributes.get("IPRoutingBackboneSecurity") == "Off":
+        return False
+    return True if attributes.get("IPRoutingBackboneKey") else None
 
 
 def _key(value: str | None) -> bytes | None:
@@ -1743,6 +1753,365 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current, noted=False)
             now.tell_apart(backup)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
+
+    def stored_devices(
+        self, project_id: str, stored: Path, password: str | None = None
+    ) -> list[StoredDeviceInfo]:
+        """The devices in the project file ``stored``, a copy of a backup of the open project that
+        is not open, in the order of their addresses. ``password`` is that of ``stored``, needed
+        when it is not the open project's. Nothing is changed."""
+        with self._restoring(project_id, stored, password) as (target, current, _two):
+            return stored_devices(target, current)
+
+    def stored_device(
+        self,
+        project_id: str,
+        stored: Path,
+        device_id: int,
+        password: str | None = None,
+    ) -> StoredDevice:
+        """The device ``device_id`` of ``stored`` (see :meth:`stored_devices`) with its settings.
+        One the open project has no more comes with the KNX Secure keys and the serial number the
+        two projects know of it (see :mod:`.carry_keys`), sealed for the open project; without
+        them when that has no password. Raises ``KeyError`` for an unknown device. Nothing is
+        changed."""
+        with self._restoring(project_id, stored, password) as (target, current, two):
+            found = read_device(target, current, device_id)
+            if found.info.open_id is not None:
+                return found
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
+            now.tell_apart(backup)
+            carry_keys(target, current, backup, now, *two)
+            theirs, mine = two
+            if mine is not None and theirs is not None and theirs is not mine:
+                recrypt(target, theirs, mine)
+            target.flush()
+            target.expire_all()
+            found = read_device(target, current, device_id)
+            if mine is not None or theirs is None:
+                return found
+            # Secrets are stored with the project password only.
+            secured = any(
+                "enc1:" in found.subtrees.get(name, "") for name in SECURITY_SUBTREES
+            )
+            return replace(
+                found,
+                subtrees=found.without_identity().subtrees,
+                secured_without_password=secured,
+            )
+
+    def device_number_free(self, project_id: str, segment_id: int, number: int) -> bool:
+        """Whether no device on the line of the segment has the device number ``number``, also not
+        as an additional address."""
+        state = self._state(project_id)
+        segment = state.session.get(Segment, segment_id)
+        if segment is None:
+            raise KeyError(f"No segment with id {segment_id}")
+        return number not in self._line_numbers_in_use(state, segment.line_id)
+
+    def add_stored_device(
+        self, project_id: str, stored: StoredDevice, address: int | None
+    ) -> int:
+        """Add ``stored``, a device the project has no more, again: at its place, with the device
+        number ``address`` (None: without one), its texts, additional addresses, IP settings, KNX
+        Secure data and serial number. An additional address that is in use by now is left empty.
+        Its parameters, group objects and links come with :meth:`restore_device_settings`. Several
+        undo steps. Nothing counts as loaded."""
+        state = self._state(project_id)
+        info = stored.info
+        entries = [dict(entry) for entry in stored.additional_addresses]
+        if stored.segment_id is None:
+            address = None
+            used = set(range(256))
+        else:
+            if address is not None:
+                self._check_unique_address(state, stored.segment_id, address)
+            segment = state.session.get(Segment, stored.segment_id)
+            if segment is None:
+                raise KeyError(f"No segment with id {stored.segment_id}")
+            used = self._line_numbers_in_use(state, segment.line_id)
+            if address is not None:
+                used.add(address)
+        for entry in entries:
+            if entry["address"] in used:
+                entry["address"] = None
+        event = AddDevice(
+            segment_id=stored.segment_id,
+            address=address,
+            name=info.name,
+            product_ref_id=info.product["product_ref_id"],
+            hardware2program_ref_id=info.hardware2program_ref_id,
+            application_program_ref_id=info.application_program_ref_id,
+            module_instances=[list(row) for row in stored.module_instances],
+            product_name=info.product["product_name"],
+            hardware_name=info.product["hardware_name"],
+            order_number=info.product["order_number"],
+            manufacturer_name=info.product["manufacturer_name"],
+            additional_addresses=entries,
+            space_id=stored.space_id,
+            # Not what else is kept as it was imported: an undo would lose it.
+            security={
+                name: xml
+                for name, xml in stored.subtrees.items()
+                if name in (*SECURITY_SUBTREES, "ChannelInstances")
+            },
+        )
+        state.store.append(event)
+        assert event.device_id is not None
+        fields: dict[str, Any] = dict(stored.texts)
+        if stored.attributes:
+            fields["extra_attributes"] = dict(stored.attributes)
+        if stored.ip_config:
+            fields["ip_config"] = dict(stored.ip_config)
+        self.set_fields(project_id, [["device", event.device_id, fields]])
+        if stored.serial_number:
+            self.set_device_commissioning(
+                project_id, event.device_id, serial_number=stored.serial_number
+            )
+        for trade_id, order in stored.trades:
+            self.add_trade_device(project_id, trade_id, event.device_id, order=order)
+        return event.device_id
+
+    def restore_device_settings(
+        self,
+        project_id: str,
+        device_id: int,
+        stored: StoredDevice,
+        *,
+        plugin: bool = False,
+        bus_interfaces: Mapping[str, str] | None = None,
+    ) -> None:
+        """Give a device the settings of ``stored``, the same one in another state of the project:
+        its application, parameters, the settings of its group objects, the data of configuration
+        plug-ins, its name and description. What is the same already stays as it is, and only a
+        part something changed in counts as not loaded. ``plugin``: a download compiles the
+        plug-in data, so the whole application does when that differs. The individual address, the
+        KNX Secure data, the serial number and the IP settings of the device stay. ``bus_interfaces``
+        as in :meth:`change_device_application`. The links are restored by
+        :meth:`restore_device_links`. Several undo steps."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        info = stored.info
+        program = info.hardware2program_ref_id, info.application_program_ref_id or ""
+        if program[0] is not None and program != (
+            device.hardware2program_ref_id,
+            device.application_program_ref_id or "",
+        ):
+            self.change_device_application(
+                project_id,
+                device_id,
+                hardware2program_ref_id=program[0],
+                new_app_id=program[1],
+                com_objects=[],
+                bus_interfaces=bus_interfaces,
+            )
+        fields = {
+            name: value
+            for name, value in info.product.items()
+            if (getattr(device, name) or "") != value
+        }
+        if fields:
+            assert fields.keys() <= set(PRODUCT_FIELDS)
+            self.set_fields(project_id, [["device", device_id, fields]])
+        own = [(p.ref_id, p.value) for p in device.parameters]
+        if sorted(own) != sorted(stored.parameters):
+            self.reset_device_parameters(project_id, device_id, stored.parameters)
+        present = {mi.instance_id for mi in device.module_instances}
+        wanted = {instance_id for instance_id, _ref in stored.module_instances}
+        new = [list(row) for row in stored.module_instances if row[0] not in present]
+        # What an import captured stays, see the event.
+        gone = [
+            mi.instance_id
+            for mi in device.module_instances
+            if mi.instance_id not in wanted and not mi.arguments and not mi.repeat_index
+        ]
+        if new or gone:
+            state.store.append(
+                SyncDeviceModuleInstances(
+                    device_id=device_id, instances=new, remove=gone
+                )
+            )
+        self._restore_objects(project_id, device, stored)
+        if self._restore_plugin_data(state, device, stored):
+            parts = ["parameters_loaded"]
+            if plugin:
+                parts += ["application_program_loaded", "communication_part_loaded"]
+            loaded = {part: False for part in parts if getattr(device, part)}
+            if loaded:
+                self.set_fields(project_id, [["device", device_id, loaded]])
+        if device.group_object_tree != stored.group_object_tree:
+            tree = {"group_object_tree": stored.group_object_tree}
+            self.set_fields(project_id, [["device", device_id, tree]])
+        if device.name != info.name:
+            self.set_device_name(project_id, device_id, info.name)
+        if device.description != info.description:
+            self.set_device_description(project_id, device_id, info.description)
+
+    def _restore_objects(
+        self, project_id: str, device: Device, stored: StoredDevice
+    ) -> None:
+        """Give the device the group objects of ``stored`` with their settings. One that it has
+        already keeps its links."""
+        wanted = {co.key: co for co in stored.objects}
+        own = {object_key(co) for co in device.com_objects}
+        if own != wanted.keys():
+            sample = next(iter(wanted or own))
+            self.sync_device_com_objects(
+                project_id,
+                device.id,
+                [(key, co.channel_id) for key, co in wanted.items()],
+                app_program_id="_".join(sample.split("_")[:2]),
+            )
+        flags: list[tuple[int, str, bool | None, str]] = []
+        rows: list[list[Any]] = []
+        store = self._state(project_id).store
+        for row in list(device.com_objects):
+            co = wanted[object_key(row)]
+            for flag in COM_OBJECT_FLAGS:
+                override = co.flags[f"{flag}_override"]
+                if getattr(row, f"{flag}_override") != override:
+                    flags.append((row.id, flag, override, ""))
+            if row.priority != co.priority:
+                store.append(
+                    SetComObjectPriority(com_object_id=row.id, priority=co.priority)
+                )
+        self.set_com_object_flags(project_id, flags)
+        for row in list(device.com_objects):
+            co = wanted[object_key(row)]
+            # The step for a flag also sets the value the product gives it.
+            fields = {
+                "ref_id": co.ref_id,
+                "instance_ref_id": co.instance_ref_id,
+                "channel_id": co.channel_id,
+                **co.flags,
+                **co.texts,
+            }
+            changed = {k: v for k, v in fields.items() if getattr(row, k) != v}
+            if changed:
+                rows.append(["com_object", row.id, changed])
+        self.set_fields(project_id, rows)
+
+    @staticmethod
+    def _restore_plugin_data(
+        state: _Open, device: Device, stored: StoredDevice
+    ) -> bool:
+        """Give the device the plug-in data of ``stored`` in place of its own; whether that
+        changed anything."""
+        from .events import SetDeviceAddinData
+
+        entries = {row[0]: BinaryDataEntry(*row) for row in stored.binary_data}
+        present = {row.name: BinaryDataEntry.of(row) for row in device.binary_data}
+        events: list[Event] = [
+            RemoveDeviceBinaryData(device_id=device.id, name=name)
+            for name in present
+            if name not in entries
+        ]
+        events += [
+            UpsertDeviceBinaryData(
+                device_id=device.id,
+                name=name,
+                data=entry.data,
+                ref_id=entry.ref_id,
+                do_not_copy=entry.do_not_copy,
+            )
+            for name, entry in entries.items()
+            if present.get(name) != entry
+        ]
+        addins = {(a, s): (data, xml) for a, s, data, xml in stored.addin_data}
+        own = {
+            (a.app_id, a.suffix): (bytes(a.data), a.metadata_xml)
+            for a in device.addin_data
+        }
+        for app_id in sorted({app for app, _suffix in (*addins, *own)}):
+            suffixes = {
+                suffix
+                for app, suffix in (*addins, *own)
+                if app == app_id and addins.get((app, suffix)) != own.get((app, suffix))
+            }
+            kept = {s: addins[app_id, s] for s in suffixes if (app_id, s) in addins}
+            if suffixes:
+                events.append(
+                    SetDeviceAddinData(
+                        device.id,
+                        app_id,
+                        {
+                            suffix: base64.b64encode(kept[suffix][0]).decode("ascii")
+                            if suffix in kept
+                            else None
+                            for suffix in sorted(suffixes)
+                        },
+                        metadata={suffix: xml for suffix, (_, xml) in kept.items()},
+                    )
+                )
+        if events:
+            state.store.append(CompositeEvent(events=events))
+        return bool(events)
+
+    def restore_device_links(
+        self, project_id: str, device_id: int, stored: StoredDevice
+    ) -> list[tuple[str, int]]:
+        """Give the group objects of a device the links they have in ``stored``, in place of their
+        own, to the group addresses with the same numbers. Returns the links left out, as the key
+        of the group object (see :func:`.device_restore.object_key`) and the number of the group
+        address: the project has it no more, or it is secured and the device is not commissioned
+        securely. Several undo steps."""
+        state = self._state(project_id)
+        session = state.session
+        device = self._require_device(state, device_id)
+        numbers = stored.groups
+        groups = {
+            ga.address: ga
+            for ids in portions(numbers)
+            for ga in session.query(GroupAddress).filter(GroupAddress.address.in_(ids))
+        }
+        objects = {object_key(co): co for co in device.com_objects}
+        left_out: list[tuple[str, int]] = []
+        add: list[tuple[int, int, bool]] = []
+        added: list[tuple[str, int]] = []
+        wanted: dict[int, dict[int, bool]] = {}
+        acknowledged: dict[tuple[int, int], bool] = {}
+        for co in stored.objects:
+            row = objects[co.key]
+            links = wanted.setdefault(row.id, {})
+            linked = {link.group_address_id for link in row.links}
+            for link in co.links:
+                ga = groups.get(link.address)
+                if ga is None:
+                    left_out.append((co.key, link.address))
+                    continue
+                links[ga.id] = link.sending
+                acknowledged[row.id, ga.id] = link.acknowledged and not ga.central
+                if ga.id not in linked:
+                    add.append((row.id, ga.id, False))
+                    added.append((co.key, link.address))
+        made = self.link_com_objects(project_id, add) if add else []
+        left_out += [
+            link for link, made_id in zip(added, made, strict=True) if made_id is None
+        ]
+        remove: set[int] = set()
+        senders: list[int] = []
+        for row in device.com_objects:
+            for link in row.links:
+                sending = wanted.get(row.id, {}).get(link.group_address_id)
+                if sending is None:
+                    remove.add(link.id)
+                elif sending and not link.is_sending:
+                    senders.append(link.id)
+        for link_id in senders:
+            self.set_com_object_sending(project_id, link_id)
+        if remove:
+            self._append_keeping_senders(
+                state,
+                [UnlinkComObject(target_id=link_id) for link_id in sorted(remove)],
+                remove,
+            )
+        for row in list(device.com_objects):
+            for link in list(row.links):
+                key = row.id, link.group_address_id
+                self.set_com_object_acknowledgement(
+                    project_id, *key, acknowledged.get(key, False)
+                )
+        return left_out
 
     def devices_intact(self, project_id: str) -> bool:
         """Whether SQLite finds the table of the devices intact in the open project's file. When it
@@ -3362,7 +3731,8 @@ class ProjectService:
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
         not commissioned securely, or the group address is assigned to a bus interface that is not
         secured. Below a group that forces its Security, the mode is kept for
-        when the group no longer does, and changes nothing until then."""
+        when the group no longer does, and changes nothing until then. The mode set already
+        records nothing, unless a secured group address has no key yet."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
         state = self._state(project_id)
@@ -3381,6 +3751,12 @@ class ProjectService:
             self._check_assignments(state.session, {ga.id})
         secured = is_secured(effective, devices, commissioned)
         key = ga.security_key
+        # The stored data_secure can differ, as links and groups change what counts without
+        # setting it. That alone is no reason to load the devices again.
+        if (ga.security_mode or "Auto") == (mode or "Auto") and not (
+            secured and key is None
+        ):
+            return
         if secured and key is None:
             key = self._new_group_key(state)
         state.store.append(
@@ -4953,8 +5329,8 @@ class ProjectService:
         gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
         project password it is refused. Stored directly: devices may hold the key. It changes the
         project's "Last Modified". ``devices`` are those whose download writes the backbone key:
-        once the backbone is secured, they do not hold it, so their medium configuration counts
-        as not loaded. When it no longer is, a download writes nothing for it."""
+        once the backbone is secured or switched off, they do not have it so, and their medium
+        configuration counts as not loaded."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -4974,15 +5350,15 @@ class ProjectService:
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
             attributes["IPRoutingBackboneSecurity"] = mode
-        if _backbone_secured(attributes) and not secured:
-            self._backbone_key_changed(state, devices)
+        if (now := _backbone_secured(attributes)) is not None and now != secured:
+            self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
         state.store.commit_history()
         if mode == "On":
             self.ensure_backbone_key(project_id, devices)
 
-    def _backbone_key_changed(self, state: _Open, devices: Iterable[int]) -> None:
+    def _backbone_security_changed(self, state: _Open, devices: Iterable[int]) -> None:
         for device_id in devices:
             device = state.session.get(Device, device_id)
             if device is not None:
@@ -5010,7 +5386,7 @@ class ProjectService:
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
-        self._backbone_key_changed(state, devices)
+        self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         state.session.commit()
         return True
@@ -5949,11 +6325,13 @@ class ProjectService:
         backbone_key: bytes | None = None,
         authentication_code_hash: bytes | None = None,
         management_password_hash: bytes | None = None,
+        routing_unsecured: bool = False,
     ) -> None:
         """Record the KNX IP Secure settings a secure download wrote: the backbone key
         (``@LoadedIPRoutingBackboneKey``) and the hashes of the device authentication code and the
         management password, all encrypted (a hash is what a client authenticates with). Stored
-        directly, like the Tool Keys."""
+        directly, like the Tool Keys. With ``routing_unsecured`` the device routes without
+        security now: the backbone key it had is forgotten."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -5970,6 +6348,8 @@ class ProjectService:
                 security.set(
                     name, state.cipher.seal(base64.b64encode(value).decode("ascii"))
                 )
+        if routing_unsecured:
+            security.attrib.pop("LoadedIPRoutingBackboneKey", None)
         self._store_security(state, device_id, security)
 
     def secure_commissioning(self, project_id: str, device_id: int) -> bool:
@@ -6963,8 +7343,13 @@ class ProjectService:
         self, project_id: str, kind: str, element_id: int, description: str
     ) -> None:
         """The description of a group range or a group address (``kind`` "group_range" or
-        "group_address"); undoable."""
-        self._state(project_id).store.append(
+        "group_address"); undoable. The description already set records nothing."""
+        state = self._state(project_id)
+        model = GroupRange if kind == "group_range" else GroupAddress
+        element = state.session.get(model, element_id)
+        if element is not None and element.description == description:
+            return
+        state.store.append(
             SetGroupDescription(
                 kind=kind, element_id=element_id, description=description
             )
@@ -7400,6 +7785,31 @@ class ProjectService:
             store.append(event)
         else:
             store.append(CompositeEvent(events=[event], label=label))
+
+    def edit_device_instances(
+        self,
+        project_id: str,
+        device_id: int,
+        reset: list[str],
+        remove: list[str],
+        modules: list[dict[str, Any]],
+    ) -> None:
+        self._state(project_id).store.append(
+            EditDeviceInstances(device_id, reset, remove, modules)
+        )
+
+    def rebind_object_fields(
+        self, project_id: str, device_id: int, fields: Mapping[int, dict[str, Any]]
+    ) -> None:
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        if fields.keys() - {co.id for co in device.com_objects}:
+            raise ValueError("Missing group object")
+        targets = [
+            {"source_id": co.id, "fields": fields.get(co.id, {})}
+            for co in device.com_objects
+        ]
+        state.store.append(RebindDeviceComObjects(device_id, targets))
 
     def copy_device_binary_data(
         self,
@@ -8160,10 +8570,12 @@ class ProjectService:
             yield
 
     @contextlib.contextmanager
-    def as_one_event(self, project_id: str) -> Generator[None]:
+    def as_one_event(
+        self, project_id: str, *, label_as: str | None = None
+    ) -> Generator[None]:
         """Make the edits inside one event of the history (see
         :meth:`.EventStore.as_one_event`)."""
-        with self._state(project_id).store.as_one_event():
+        with self._state(project_id).store.as_one_event(label_as=label_as):
             yield
 
     def require_own_steps(self, project_id: str) -> None:

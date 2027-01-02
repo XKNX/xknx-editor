@@ -54,7 +54,7 @@ PRODUCTS = {
         hardware='IsCoupler="true" IsIPEnabled="true"',
         secure=("Routing", "Tunneling"),
     ),
-    # Its tunnels can be secured, its routing cannot.
+    # As most routers: its product data lists its tunnels only, its routing can be secured too.
     "secure tunnel router": Product(
         "MV-091A",
         hardware='IsCoupler="true" IsIPEnabled="true"',

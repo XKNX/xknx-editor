@@ -93,6 +93,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
+        Fails when the device runs another application than in the project.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
         Returns {equal: {zero-based slot: whether it is}}.
@@ -338,6 +339,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_defaults: bool = False,
     ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
@@ -356,6 +358,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
         Does not write pixels, restart, or change the project.
@@ -1427,21 +1430,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
             ]
-            refused: list[int] = []
+            in_use: list[dict[str, Any]] = []
+
+            def refused(index: int, _reason: str) -> None:
+                # Asked at once: one refused for another reason has given its address back, which
+                # a later pair can take.
+                address = specs[index][2]
+                if address and (ids := project.group_address_ids(address)):
+                    in_use.append({"index": index, "group_address_ids": ids})
+
             with project.noticing_unsecured() as unsecured:
-                result = _result(
-                    *edits.mass_link_objects(
-                        specs, lambda index, _reason: refused.append(index)
-                    ),
-                    key="linked",
-                )
-            # One refused for another reason has given its address back.
-            in_use = [
-                {"index": index, "group_address_ids": ids}
-                for index in refused
-                if (address := specs[index][2])
-                and (ids := project.group_address_ids(address))
-            ]
+                result = _result(*edits.mass_link_objects(specs, refused), key="linked")
             return {
                 **result,
                 "already_linked": already_linked,

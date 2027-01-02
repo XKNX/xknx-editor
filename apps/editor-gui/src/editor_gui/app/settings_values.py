@@ -2,7 +2,7 @@
 
 from editor_gui.app._declared import Declared
 from xknxeditor.app.languages import product_language
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 
 
 class SettingsValuesMixin(Declared):
@@ -14,9 +14,7 @@ class SettingsValuesMixin(Declared):
     def _set_memory_use(self, mode: str) -> None:
         from xknxeditor.app.memory_use import normalized
 
-        data = load_settings("app")
-        data["memory_use"] = normalized(mode)
-        save_settings("app", data)
+        change_settings("app", memory_use=normalized(mode))
         self._apply_memory_use()
 
     def _apply_memory_use(self) -> None:
@@ -46,15 +44,11 @@ class SettingsValuesMixin(Declared):
         return bool(load_settings("app").get("open_last_project", False))
 
     def _set_open_last_project_enabled(self, enabled: bool) -> None:
-        data = load_settings("app")
-        data["open_last_project"] = enabled
-        save_settings("app", data)
+        change_settings("app", open_last_project=enabled)
 
     def _set_description_first(self, enabled: bool) -> None:
         self._project_plugin.description_first = enabled
-        data = load_settings("app")
-        data["description_first"] = enabled
-        save_settings("app", data)
+        change_settings("app", description_first=enabled)
 
     def _context_help_setting(self) -> tuple[str, bool]:
         """The setting whether the editor shows its context help, and its default: on a phone
@@ -65,9 +59,7 @@ class SettingsValuesMixin(Declared):
 
     def _set_context_help(self, shown: bool) -> None:
         self._project_plugin.show_context_help = shown
-        data = load_settings("app")
-        data[self._context_help_setting()[0]] = shown
-        save_settings("app", data)
+        change_settings("app", **{self._context_help_setting()[0]: shown})
 
     def _set_product_language(self, code: object) -> None:
         if str(code) != product_language():

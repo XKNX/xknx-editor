@@ -19,8 +19,8 @@ from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App
-from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import cache
+from xknxeditor.app.file_size import human_size
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 from xknxeditor.proj.core.product_data import zip_members
 from xknxeditor.proj.core.product_prune import STEP_STORE

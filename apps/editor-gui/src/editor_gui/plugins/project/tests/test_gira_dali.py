@@ -406,11 +406,40 @@ def test_configure_panel_shows_the_tabs_of_integrations(
         device,
         "editor_tab_integration_gira_x1",
         _integration_tabs=lambda shown: (
-            [("Gira X1", "gira_x1", rendered.append)] if shown is device else []
+            [
+                (
+                    "Gira X1",
+                    SimpleNamespace(name="gira_x1", render_device_tab=rendered.append),
+                )
+            ]
+            if shown is device
+            else []
         ),
     )
     assert "Gira X1###editor_tab_integration_gira_x1" in tabs
     assert rendered == [device]
+
+
+def test_integration_tabs_come_after_plugin_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device, _ = _fake_gira_device("M-0008_A-F010-10-83A8")
+    tabs = _shown_tabs(
+        monkeypatch,
+        device,
+        "",
+        _render_plugin_params=lambda _device: None,
+        _has_plugin_tab=lambda _device: True,
+        _plugin_tab_flags=lambda _device: 0,
+        _integration_tabs=lambda _device: [
+            ("ETSApp", SimpleNamespace(name="config_app_host"))
+        ],
+    )
+    keys = [tab.split("###")[1] for tab in tabs]
+    assert keys[-2:] == [
+        "editor_tab_plugin_params",
+        "editor_tab_integration_config_app_host",
+    ]
 
 
 def test_gira_dali_ecg_sensor_and_group_names() -> None:

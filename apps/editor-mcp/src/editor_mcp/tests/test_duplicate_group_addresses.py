@@ -181,7 +181,6 @@ async def test_the_dry_run_frees_only_what_a_removal_removes(tmp_path: Path) -> 
         light = project.create_group_address("1/1/1", "Light")
         for params in (
             {"group_address_id": light, "group_address": "1/1/1"},
-            {"group_address": " 1/1/1"},
             {"group_address": "1/1"},
             {"group_address_id": 999},
             {"group_address_id": "x"},
@@ -199,6 +198,10 @@ async def test_the_dry_run_frees_only_what_a_removal_removes(tmp_path: Path) -> 
         # The id as a text is taken, as when the operation is applied.
         assert await _dry_and_applied(
             client, [_remove(group_address_id=str(light)), _create("1/1/1")]
+        ) == [True, True]
+        # Spaces around the address do not matter.
+        assert await _dry_and_applied(
+            client, [_remove(group_address=" 1/1/1"), _create("1/1/1")]
         ) == [True, True]
 
 
@@ -233,6 +236,35 @@ async def test_two_pairs_with_one_address_name_the_group_address(
             "already_linked": [],
             "address_in_use": [{"index": 1, "group_address_ids": [made.id]}],
         }
+
+
+async def test_an_address_a_later_pair_gets_is_not_why_one_was_refused(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.5")
+        listed = await _data(client, "project_list_com_objects", node_id=node_id)
+        objects = [co["ref_id"] for co in listed["items"] if co["linkable"]]
+        linked = await _data(
+            client,
+            "project_link_com_objects",
+            pairs=[
+                {
+                    "source_node_id": node_id,
+                    "source_com_object_ref_id": objects[0],
+                    "target_node_id": node_id,
+                    "target_com_object_ref_id": target,
+                    "address": "1/1/3",
+                }
+                # An object cannot be linked to itself.
+                for target in objects[:2]
+            ],
+        )
+        assert linked["linked"] == len(linked["errors"]) == 1
+        assert [ga.address for ga in project.group_addresses] == ["1/1/3"]
+        assert "address_in_use" not in linked
 
 
 async def test_shifting_group_addresses_beside_a_duplicate_works(

@@ -72,7 +72,7 @@ async def test_local_export_forwards_password(
         "xknxeditor.proj.ets_local_sign" if ets6 else "xknxeditor.proj.ets5_local_sign",
         signer,
     )
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", stage)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", stage)
     dest = str(tmp_path / "export.knxproj")
     try:
         async with Client(build_server(ctx)) as client:

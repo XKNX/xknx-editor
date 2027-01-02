@@ -129,6 +129,7 @@ def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     undone/redone event sets: also those whose application it updates or changes."""
     if event_type in (
         "SetParameter",
+        "EditDeviceInstances",
         "ResetDeviceParameters",
         "SyncDeviceModuleInstances",
         "UpdateDeviceApplication",
@@ -338,6 +339,7 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "SetDeviceIpConfig": lambda d: str(d.get("label") or ""),
     "SyncDeviceComObjects": lambda d: S.HISTORY_EV_SYNC_COM_OBJECTS,
     "RebindDeviceComObjects": lambda d: S.HISTORY_EV_SYNC_COM_OBJECTS,
+    "EditDeviceInstances": lambda d: S.HISTORY_EV_CONFIG_APP,
     "SyncDeviceModuleInstances": lambda d: S.HISTORY_EV_SYNC_MODULES,
     "SetGroupAddressSecurity": lambda d: S.HISTORY_EV_SET_GA_SECURITY,
     "SetGroupRangeSecurity": lambda d: S.HISTORY_EV_SET_GROUP_SECURITY,

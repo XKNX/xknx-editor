@@ -49,7 +49,7 @@ Showing, changing, programming and recovering are separate steps. Showing alone 
 1. The format and the rules of the device, without a project: `packages/vendor` or `packages/dali`.
 2. The operations: a mixin in `service_mixins/`. Each change is one undo step. Setting what is set already changes nothing.
 3. What a user interface shows: `view.py`, and `session.py` for the state between clicks, such as the selection and open questions, in a folder of the tool beside `griesser` and `abb_ibus`. Use the blocks in `tab_blocks.py`. Say what something means, not how it looks. Look for values with a special meaning: a number for "not set", or two settings kept in one value.
-4. The window in `editor_gui/plugins/project/ui/`: drawing only, without importing `xknxeditor.vendor` or `xknxeditor.dali`.
+4. The window in `editor_gui/plugins/project/ui/`: drawing only, without importing `xknxeditor.vendor` or `xknxeditor.dali`. `BlockDrawer` in `tab_blocks.py` there draws the blocks.
 5. The MCP tools, with the same operations. A missing or unknown argument is refused. Removing something has to be said explicitly.
 
 If the blocks do not fit, such as for a tree or a grid of tiles, add a block that other tools can use too, and mention it in the pull request.

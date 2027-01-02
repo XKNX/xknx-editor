@@ -37,6 +37,17 @@ class SymbolReadTarget:
     entries: tuple[tuple[str, bytes], ...]
 
 
+async def _check_application(programmer: DeviceProgrammer, application_id: str) -> None:
+    """Raise ``ValueError`` unless the device runs the application ``application_id``."""
+    from xknxeditor.recover.identify import AppId, read_application_id
+
+    manufacturer, program = application_id.split("_A-", 1)
+    number, version, *_ = program.split("-")
+    expected = AppId(manufacturer, int(number, 16), int(version, 16))
+    if await read_application_id(programmer) != expected:
+        raise ValueError("Device application does not match the project")
+
+
 async def read_symbols(
     xknx: XKNX,
     address: str,
@@ -46,14 +57,9 @@ async def read_symbols(
     interface_max_apdu_length: int | None = None,
 ) -> dict[int, bytes]:
     """Read the complete library with an application check and a short-frame retry."""
-    from xknxeditor.recover.identify import AppId, read_application_id
-
     profile = profile_for_application(application_id)
     if profile is None or profile.kind != "symbols":
         raise ValueError("Device has no MDT symbol configuration")
-    manufacturer, program = application_id.split("_A-", 1)
-    number, version, *_ = program.split("-")
-    expected = AppId(manufacturer, int(number, 16), int(version, 16))
     for attempt in range(2):
         manager = management_session(xknx, IndividualAddress(address), security)
         try:
@@ -65,8 +71,7 @@ async def read_symbols(
                 programmer.max_apdu_length = negotiated_apdu_length(
                     await programmer.read_max_apdu_length(), interface_max_apdu_length
                 )
-            if await read_application_id(programmer) != expected:
-                raise ValueError("Device application does not match the project")
+            await _check_application(programmer, application_id)
             return await recover_symbols(programmer, profile)
         except (ManagementConnectionError, XKNXException):
             if attempt:
@@ -90,7 +95,8 @@ async def run_symbols(
 ) -> dict[int, bool] | int:
     """Compare, program or synchronize the MDT symbol library of the device at
     ``address``, in frames of at most 55 octets within what the device and the connected
-    interface (``interface_max_apdu_length``) take."""
+    interface (``interface_max_apdu_length``) take. Raises ``ValueError`` before anything is
+    written or restarted when the device runs another application than ``application_id``."""
     profile = profile_for_application(application_id)
     if profile is None:
         raise ValueError("Device has no MDT symbol configuration")
@@ -109,6 +115,7 @@ async def run_symbols(
                 await programmer.read_max_apdu_length(), interface_max_apdu_length
             ),
         )
+        await _check_application(programmer, application_id)
         if synchronize:
             return await synchronize_symbols(programmer, profile, symbols)
         if writes:
