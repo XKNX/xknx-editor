@@ -24,6 +24,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.wrapping import colored_text
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.memory_read import (
     MemoryReadResult,
@@ -226,7 +227,7 @@ class MemoryPreviewWindow:
             if self._file_error is not None:
                 imgui.text_colored(status_color("error"), self._file_error)
             if self._tables_error is not None:
-                self._render_note(
+                colored_text(
                     S.MEMORY_TABLES_MISSING.format(reason=self._tables_error),
                     status_color("warning"),
                 )
@@ -247,7 +248,7 @@ class MemoryPreviewWindow:
                         undetermined = self._undetermined.get(seg_id, b"")
                         count = undetermined.count(1)
                         if count and not actual:
-                            self._render_note(
+                            colored_text(
                                 S.MEMORY_UNDETERMINED(count).format(count=count),
                                 imgui.get_style_color_vec4(imgui.Col_.text_disabled),
                             )
@@ -266,11 +267,6 @@ class MemoryPreviewWindow:
                         imgui.end_tab_item()
                 imgui.end_tab_bar()
         imgui.end()
-
-    def _render_note(self, text: str, color: imgui.ImVec4) -> None:
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_colored(color, text)
-        imgui.pop_text_wrap_pos()
 
     def _render_device_selector(self, devices: list[Device]) -> None:
         current_idx = 0

@@ -12,7 +12,6 @@ import structlog
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.ui.refused_edit import refused
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
@@ -26,6 +25,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugins.project.beg_dali.strings import S
 from xknxeditor.dali.beg.blob import SCENE_COUNT
 from xknxeditor.dali.beg.parameters import MASK
@@ -212,9 +212,9 @@ class BegDaliPanel:
 
     def _render(self, view: View, node_id: int, project: ProjectService) -> None:
         if self._error:
-            _coloured("error", self._error)
+            status_text(self._error, "error")
         for warning in view.warnings:
-            _coloured("warning", warning)
+            status_text(warning, "warning")
         if view.message:
             imgui.text_wrapped(view.message)
         if collapsing_header(f"{S.GATEWAY}###gateway"):
@@ -518,9 +518,3 @@ class BegDaliPanel:
                     imgui.text_disabled(parameter.text)
         finally:
             imgui.end_disabled()
-
-
-def _coloured(kind: str, text: str) -> None:
-    imgui.push_style_color(imgui.Col_.text, status_color(kind))
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()

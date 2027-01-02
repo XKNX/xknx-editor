@@ -580,7 +580,7 @@ def test_replacing_in_ets_6_is_offered_with_adding_and_warns(
         return False, value
 
     monkeypatch.setattr(export_signing, "checkbox", checkbox)
-    monkeypatch.setattr(export_signing, "_dim_text", hints.append)
+    monkeypatch.setattr(export_signing, "dimmed_text", hints.append)
     imgui.new_frame()
     imgui.begin("Window")
     app._render_ets_local_tab(ETS6)

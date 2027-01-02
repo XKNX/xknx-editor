@@ -13,12 +13,9 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.project.ui.tab_blocks import (
     BlockDrawer,
     Discard,
-    colored,
     draw_input,
     draw_notices,
-    hint,
 )
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -30,6 +27,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.abb_ibus.session import (
     AbbIbusSession,
@@ -91,7 +89,7 @@ class AbbIbusPanel:
             self._load_descriptions()
             session.update()
             tab = tab_view(session, connected=connected)
-            hint(tab.about)
+            dimmed_text(tab.about)
             self._descriptions(tab)
             imgui.begin_disabled(tab.busy)
             if len(tab.channels) > 1:
@@ -142,8 +140,8 @@ class AbbIbusPanel:
         loader = self._loader
         if not tab.descriptions_needed:
             return
-        colored(tab.descriptions_needed, status_color("warning"))
-        hint(S.DESCRIPTIONS_HINT)
+        status_text(tab.descriptions_needed, "warning")
+        dimmed_text(S.DESCRIPTIONS_HINT)
         imgui.begin_disabled(self._choosing is not None or loader.reading)
         if imgui.button(S.LOAD_DESCRIPTIONS):
             loader.message = ""
@@ -152,9 +150,9 @@ class AbbIbusPanel:
             )
         imgui.end_disabled()
         if loader.reading:
-            hint(S.READING_DESCRIPTIONS)
+            dimmed_text(S.READING_DESCRIPTIONS)
         elif loader.message:
-            colored(loader.message, status_color("error" if loader.failed else "info"))
+            status_text(loader.message, "error" if loader.failed else "info")
 
     def _save_report(self, session: AbbIbusSession) -> None:
         """Ask where to save a report read, and save it as text."""
@@ -182,7 +180,7 @@ class AbbIbusPanel:
                     saving.failed = False
             saving.text = ""
         if saving.message:
-            colored(saving.message, status_color("error" if saving.failed else "info"))
+            status_text(saving.message, "error" if saving.failed else "info")
 
     def _ask_changes(self, session: AbbIbusSession) -> None:
         title = f"{S.ALLOW_CHANGES}###abb_ibus_allow"
@@ -244,9 +242,9 @@ class AbbIbusPanel:
         )
         imgui.end_disabled()
         if page.hint:
-            hint(page.hint)
+            dimmed_text(page.hint)
         for note in page.notes:
-            colored(note, status_color("warning"))
+            status_text(note, "warning")
         drawer = self._drawer(session, page)
         for block in page.blocks:
             if block.kind == "values":

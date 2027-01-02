@@ -21,6 +21,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app import running_tasks
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.file_names import with_ending
@@ -282,11 +283,7 @@ class ProjectImportMixin(Declared):
             else S.IMPORT_FAILED_OPEN_NOW.format(path=path)
         )
         imgui.spacing()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.IMPORT_FAILED_DETAILS.format(error=failure.error))
-        imgui.pop_style_color()
+        dimmed_text(S.IMPORT_FAILED_DETAILS.format(error=failure.error))
         if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
             self._import_failure = None
             imgui.close_current_popup()

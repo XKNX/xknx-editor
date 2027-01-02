@@ -16,6 +16,7 @@ from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.plugin_providers import ProjectFileProvider
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
@@ -65,11 +66,7 @@ class ButtonRows:
         if origin + column + px(_EXPLANATION_WIDTH) <= right_edge():
             imgui.same_line(column)
             imgui.align_text_to_frame_padding()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        dimmed_text(text)
 
 
 class PluginFilesPanel:

@@ -28,6 +28,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.project.device_info_view import load_state_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.preflight_names import (
@@ -288,32 +289,24 @@ class PreflightResultWindow:
         if icon_button(ICON_COPY, "preflight_copy", S.COPY_LOG):
             imgui.set_clipboard_text(self._clipboard_text())
         imgui.separator()
-        # Reassure up front: a test never writes to the device. (text_disabled doesn't wrap, so
-        # wrap manually with the disabled color, or the long sentence overflows the window width.)
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.PREFLIGHT_NO_CHANGES_MADE)
-        imgui.pop_style_color()
+        # Reassure up front: a test never writes to the device.
+        dimmed_text(S.PREFLIGHT_NO_CHANGES_MADE)
 
         if self._canceled:
             imgui.text_wrapped(M.OPERATION_CANCELED_BY_USER)
             return
         if self._error is not None:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(f"{S.PREFLIGHT_FAILED}: {self._error}")
-            imgui.pop_style_color()
+            status_text(f"{S.PREFLIGHT_FAILED}: {self._error}", "error")
             return
 
         report, contents = self._report, self._contents
         if report is None or contents is None:
             return
 
-        imgui.push_style_color(imgui.Col_.text, status_color("info"))
-        imgui.text_wrapped(
-            S.PREFLIGHT_POWERTOOL_NOTE if self._powertool else S.PREFLIGHT_ETS6_NOTE
+        status_text(
+            S.PREFLIGHT_POWERTOOL_NOTE if self._powertool else S.PREFLIGHT_ETS6_NOTE,
+            "info",
         )
-        imgui.pop_style_color()
         imgui.spacing()
 
         # Break the changed bytes into three buckets so a difference count is never
@@ -327,9 +320,7 @@ class PreflightResultWindow:
         config_locations = classes.config_locations
 
         if self._outdated:
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.PREFLIGHT_OUTDATED)
-            imgui.pop_style_color()
+            status_text(S.PREFLIGHT_OUTDATED, "warning")
 
         not_loaded = report.not_loaded
         if not_loaded:
@@ -357,39 +348,31 @@ class PreflightResultWindow:
                 )
             )
             imgui.pop_style_color()
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
             if not self._powertool:
-                imgui.text_wrapped(S.PREFLIGHT_ETS5_HINT)
-            imgui.pop_style_color()
+                dimmed_text(S.PREFLIGHT_ETS5_HINT)
         elif verdict in (VERDICT_NOTHING_COMPARED, VERDICT_INCOMPLETE):
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(
+            status_text(
                 S.PREFLIGHT_NOTHING_COMPARED
                 if verdict == VERDICT_NOTHING_COMPARED
-                else S.PREFLIGHT_INCOMPLETE
+                else S.PREFLIGHT_INCOMPLETE,
+                "warning",
             )
-            imgui.pop_style_color()
         elif self._outdated:
             pass  # It may have matched then; that says nothing now.
         elif verdict == VERDICT_BENIGN:
             # No configured differences: the device carries the configuration. The
             # remaining diffs are the benign buckets explained below, so say so
             # plainly instead of claiming a byte-identical match.
-            imgui.push_style_color(imgui.Col_.text, status_color("success"))
-            imgui.text_wrapped(S.PREFLIGHT_ONLY_BENIGN)
-            imgui.pop_style_color()
+            status_text(S.PREFLIGHT_ONLY_BENIGN, "success")
         elif verdict == VERDICT_MATCH:
             imgui.push_style_color(imgui.Col_.text, status_color("success"))
             imgui.text(S.PREFLIGHT_MATCH)
             imgui.pop_style_color()
         if default_bytes:
-            imgui.push_style_color(imgui.Col_.text, status_color("info"))
-            imgui.text_wrapped(
-                S.PREFLIGHT_DEFAULT_NOTE(default_bytes).format(bytes=default_bytes)
+            status_text(
+                S.PREFLIGHT_DEFAULT_NOTE(default_bytes).format(bytes=default_bytes),
+                "info",
             )
-            imgui.pop_style_color()
         if runtime_bytes:
             imgui.text_disabled(
                 S.PREFLIGHT_RUNTIME_NOTE(runtime_bytes).format(bytes=runtime_bytes)
@@ -409,9 +392,7 @@ class PreflightResultWindow:
             self._start_export(report)
         imgui.end_disabled()
         if self._export_error is not None:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._export_error)
-            imgui.pop_style_color()
+            status_text(self._export_error, "error")
         imgui.separator()
         rows = self._difference_rows(contents)
         if not rows:

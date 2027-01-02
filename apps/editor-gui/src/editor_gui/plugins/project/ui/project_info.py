@@ -28,6 +28,7 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.import_note_texts import (
     note_text,
     notes_as_text,
@@ -54,15 +55,6 @@ def _style_text(style: str) -> str:
         GroupAddressStyle.THREE_LEVEL.value: APP_S.NEW_PROJECT_STYLE_THREE_LEVEL,
     }
     return names.get(style, style)
-
-
-def _label(text: str) -> None:
-    """The gray label of a row, wrapped in its column."""
-    imgui.push_style_color(
-        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-    )
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
 
 
 class ProjectInfoPanel:
@@ -177,7 +169,7 @@ class ProjectInfoPanel:
             imgui.table_next_row()
             imgui.table_set_column_index(0)
             imgui.align_text_to_frame_padding()
-            _label(label)
+            dimmed_text(label)
             imgui.table_set_column_index(1)
             imgui.align_text_to_frame_padding()
             imgui.text_wrapped(value or "-")
@@ -205,7 +197,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.PROJECT_INFO_NAME)
+        dimmed_text(S.PROJECT_INFO_NAME)
         imgui.table_set_column_index(1)
         if self._on_rename is None:
             imgui.text_wrapped(info.name or "-")
@@ -230,7 +222,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.STATUS)
+        dimmed_text(S.STATUS)
         imgui.table_set_column_index(1)
         chosen = status_combo("##project_status", status)
         if chosen is not None:
@@ -241,7 +233,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.PROJECT_INFO_CODE_PAGE)
+        dimmed_text(S.PROJECT_INFO_CODE_PAGE)
         imgui.table_set_column_index(1)
         if self._on_set_code_page is None:
             imgui.text_wrapped(code_page_text(info.code_page))
@@ -262,7 +254,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.GA_COMMENT)
+        dimmed_text(S.GA_COMMENT)
         imgui.table_set_column_index(1)
         self._comment.render()
 
@@ -278,7 +270,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.PROJECT_INFO_CERTIFICATES)
+        dimmed_text(S.PROJECT_INFO_CERTIFICATES)
         imgui.table_set_column_index(1)
         imgui.align_text_to_frame_padding()
         imgui.text(str(len(self._get_certificates())))
@@ -337,7 +329,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        _label(S.PROJECT_INFO_PASSWORD)
+        dimmed_text(S.PROJECT_INFO_PASSWORD)
         imgui.table_set_column_index(1)
         imgui.align_text_to_frame_padding()
         imgui.text(

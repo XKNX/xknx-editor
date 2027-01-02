@@ -292,10 +292,14 @@ def test_the_result_is_filtered(
     project.create_group_address("2/1/5", "Five")
     user.compare()
     texts: list[str] = []
-    for name in ("separator_text", "text_disabled"):
-        real = getattr(imgui, name)
+    for module, name in (
+        (imgui, "separator_text"),
+        (imgui, "text_disabled"),
+        (tools, "dimmed_text"),
+    ):
+        real = getattr(module, name)
         monkeypatch.setattr(
-            imgui, name, lambda text, real=real: (texts.append(text), real(text))
+            module, name, lambda text, real=real: (texts.append(text), real(text))
         )
 
     def shown() -> list[str]:

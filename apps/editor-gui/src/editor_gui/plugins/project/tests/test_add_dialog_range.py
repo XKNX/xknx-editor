@@ -88,13 +88,18 @@ class _Fields:
         note(imgui, "button")
         note(add_dialog, "radio_beside_field")
         note(add_dialog, "radio_button")
-        colored = imgui.text_colored
+        colored, real_text = imgui.text_colored, add_dialog.status_text
 
         def text_colored(color: Any, text: str) -> None:
             self.told.append(text)
             colored(color, text)
 
+        def status_text(text: str, kind: str) -> None:
+            self.told.append(text)
+            real_text(text, kind)
+
         monkeypatch.setattr(imgui, "text_colored", text_colored)
+        monkeypatch.setattr(add_dialog, "status_text", status_text)
 
     def click(self, user: TreeInput, label: str) -> None:
         user.frames()

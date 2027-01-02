@@ -30,6 +30,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.integrations import find_integration
 from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
 from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
@@ -433,9 +434,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
     def _render_connection_lost(self) -> None:
         """In a dialog: that Home Assistant is not connected (any more)."""
         if not self._service.connected:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), S.DETAIL_UNAVAILABLE)
-            imgui.pop_text_wrap_pos()
+            status_text(S.DETAIL_UNAVAILABLE, "error")
 
     def _render_time_server(self) -> None:
         if not begin_dialog(_time_title(), width=520.0):
@@ -499,9 +498,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
         secured = sum(1 for ga in self._project.group_addresses if ga.data_secure)
         imgui.text_disabled(S.KEYS_COUNT.format(count=secured))
         if service.keyring_refused is not None:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("warning"), S.KEYS_REFUSED)
-            imgui.pop_text_wrap_pos()
+            status_text(S.KEYS_REFUSED, "warning")
         self._render_connection_lost()
         if service.request_error:
             imgui.text_colored(
@@ -781,9 +778,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             return
         imgui.spacing()
         imgui.separator_text(S.FROM_HOME_ASSISTANT)
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.SPACES_FROM_INTRO)
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.SPACES_FROM_INTRO)
         if begin_data_table(
             "##home_assistant_spaces_from",
             4,

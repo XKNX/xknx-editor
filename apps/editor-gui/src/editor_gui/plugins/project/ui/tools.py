@@ -53,6 +53,7 @@ from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import tree_node
+from editor_gui.widgets.wrapping import colored_text, dimmed_text, status_text
 from xknxeditor.app.csv_file import csv_text, write_csv
 from xknxeditor.app.device import device_label
 from xknxeditor.app.device_info import serial_from_project, serial_text
@@ -119,9 +120,7 @@ def _as_typed(value: float) -> float:
 
 def _desc(text: str) -> None:
     """A dimmed, wrapping one-liner describing what a tab is for."""
-    imgui.push_text_wrap_pos(0.0)
-    imgui.text_disabled(text)
-    imgui.pop_text_wrap_pos()
+    dimmed_text(text)
     imgui.spacing()
 
 
@@ -678,9 +677,7 @@ class ToolsPanel:
                     continue
                 row = f"{_co_label(old_co)}  ->  {_co_label(new_co)}"
                 if differing and (found := differing.get(old_co.id)):
-                    imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                    imgui.text_wrapped(f"{row}  ({_differences_text(found)})")
-                    imgui.pop_style_color()
+                    status_text(f"{row}  ({_differences_text(found)})", "warning")
                 else:
                     imgui.text_wrapped(row)
         imgui.end_child()
@@ -698,10 +695,8 @@ class ToolsPanel:
                 S.COMPARE_LOADING.format(done=sum(ready), total=len(ready)),
             )
         elif differing:
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             count = len(differing)
-            imgui.text_wrapped(S.TOOLS_REPLACE_DIFFERING(count).format(count=count))
-            imgui.pop_style_color()
+            status_text(S.TOOLS_REPLACE_DIFFERING(count).format(count=count), "warning")
         # The device replaced is deleted, with the key it holds.
         if (
             target is not None
@@ -1346,19 +1341,15 @@ class ToolsPanel:
             compared = False
         if self._diff_error:
             text = outcome(self._diff_error)
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), text)
-            imgui.pop_text_wrap_pos()
+            status_text(text, "error")
             return
         result = self._diff_result
         if result is None:
             return
         if result.total == 0:
             text = outcome(S.TOOLS_DIFF_IDENTICAL)
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("success"), text)
-            imgui.text_disabled(S.TOOLS_DIFF_NOT_COMPARED)
-            imgui.pop_text_wrap_pos()
+            status_text(text, "success")
+            dimmed_text(S.TOOLS_DIFF_NOT_COMPARED)
             return
         imgui.text_disabled(
             outcome(S.TOOLS_DIFF_COUNT(result.total).format(count=result.total))
@@ -1380,9 +1371,7 @@ class ToolsPanel:
         )
         if imgui.begin_child("##diff_result"):
             if not any(shown):
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(S.TOOLS_DIFF_NOTHING_FITS)
-                imgui.pop_text_wrap_pos()
+                dimmed_text(S.TOOLS_DIFF_NOTHING_FITS)
             for title, entries in zip(titles, shown, strict=True):
                 self._render_diff_section(title, entries)
         imgui.end_child()
@@ -1501,9 +1490,7 @@ class ToolsPanel:
             imgui.set_mouse_cursor(imgui.MouseCursor_.hand)
         imgui.set_cursor_screen_pos(at)
         link = imgui.get_style_color_vec4(imgui.Col_.text_link)
-        imgui.push_style_color(imgui.Col_.text, link)
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        colored_text(text, link)
         # Its name is underlined (of a long one the first line), as the color alone is also that
         # of the side.
         name = min(imgui.calc_text_size(entry_name(entry)).x, width)

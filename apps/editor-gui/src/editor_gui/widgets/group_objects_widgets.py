@@ -13,8 +13,6 @@ from typing import Any, NamedTuple, Protocol
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-# The module, not status_color: the theme module imports the widgets package itself.
-from editor_gui import theme
 from editor_gui.color import sending_green
 from editor_gui.imgui_context import current_context
 from editor_gui.widgets import text_layout
@@ -59,6 +57,7 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from editor_gui.widgets.whole_number import whole_number
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.controlling_parameters import (
     ControllingParameter,
     controlling_parameters,
@@ -1066,13 +1065,7 @@ class GroupObjectsTable:
         )
         if count:
             text = S.GROUP_OBJECTS_NOT_IN_HEALTH(count)
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(
-                text.format(count=count, flag=flag_name("communication"))
-            )
-            imgui.pop_style_color()
+            dimmed_text(text.format(count=count, flag=flag_name("communication")))
 
     def _render_checked_hint(self) -> None:
         """Say before the click that a flag or priority goes to all checked objects, and to how
@@ -1088,11 +1081,7 @@ class GroupObjectsTable:
         if count > 1:
             imgui.text_wrapped(together)
         else:
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(hint)
-            imgui.pop_style_color()
+            dimmed_text(hint)
         imgui.set_cursor_pos_y(top + height + imgui.get_style().item_spacing.y)
 
     def _changed_with(self, com_object: ComObject) -> list[str]:
@@ -1948,9 +1937,7 @@ class GroupObjectsTable:
                 self._create_sub = "" if free is None else str(free)
             self._sub_recompute_at = None
         if self._create_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(theme.status_color("error"), self._create_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._create_error, "error")
 
     def _three_level(self) -> bool:
         return (
@@ -2184,11 +2171,9 @@ class GroupObjectsTable:
     def _render_nothing_found(self, device: Device, com_object: ComObject) -> None:
         """What stands in the list when nothing matches the search, with the offer to create the
         address of the form below with the text searched as its name."""
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(
+        dimmed_text(
             S.GA_LINK_NONE_FITTING if self._picker_fitting else S.GA_LINK_NONE_FOUND
         )
-        imgui.pop_text_wrap_pos()
         if self._on_create_and_link is None:
             return
         if imgui.button(S.GA_LINK_CREATE_SEARCHED):

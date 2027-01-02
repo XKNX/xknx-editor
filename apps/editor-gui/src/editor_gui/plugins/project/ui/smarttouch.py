@@ -44,6 +44,7 @@ from editor_gui.widgets.tree import (
     row_selectable,
     tree_node,
 )
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service import RemovesLinks
 from xknxeditor.app.plugins.project.smarttouch import error_text, is_smarttouch
@@ -1682,9 +1683,7 @@ class SmartTouchPanel:
             if radio_button(label, state.import_assignments is value):
                 state.import_assignments = value
             imgui.indent(checkbox_text_indent())
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(hint)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(hint)
             imgui.unindent(checkbox_text_indent())
         clicked = dialog_buttons(S.GA_IMPORT_BUTTON, S.BTN_CANCEL)
         if clicked == 0:

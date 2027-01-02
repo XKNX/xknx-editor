@@ -11,7 +11,6 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.keyring.strings import S
-from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
@@ -23,6 +22,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.device import address_order
 from xknxeditor.datasecure import KeyringSignatureError
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -44,13 +44,6 @@ def _key_preview(value: bytes | None) -> str:
         return "-"
     raw = value.hex()
     return f"{raw[:8]}…" if len(raw) > 8 else raw
-
-
-def _error_text(text: str) -> None:
-    """``text`` in the error color, wrapped in the dialog's width."""
-    imgui.push_style_color(imgui.Col_.text, status_color("error"))
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
 
 
 def _import_failure(error: Exception) -> str:
@@ -150,7 +143,7 @@ class KeyringPanel:
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
         if self._error:
-            _error_text(self._error)
+            status_text(self._error, "error")
         clicked = dialog_buttons(S.KEYRING_LOAD, S.BTN_CANCEL)
         if clicked == 0 or submitted:
             try:
@@ -230,7 +223,7 @@ class KeyringPanel:
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
         if self._export_error:
-            _error_text(self._export_error)
+            status_text(self._export_error, "error")
         can_export = bool(self._export_password)
         clicked = dialog_buttons(S.KEYRING_EXPORT_SAVE, S.BTN_CANCEL)
         if (clicked == 0 or submitted) and can_export:

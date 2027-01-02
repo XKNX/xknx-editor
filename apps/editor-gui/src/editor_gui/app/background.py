@@ -21,6 +21,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app import running_tasks
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.plugins.base.api import CountedWork
@@ -185,11 +186,7 @@ class BackgroundMixin(Declared):
             return
         imgui.text_wrapped(self._progress_text)
         if self._progress_note:
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(self._progress_note)
-            imgui.pop_style_color()
+            dimmed_text(self._progress_note)
         elapsed = time.time() - self._progress_started_at
         fraction = self._progress_fraction
         # The window's content width, at least 520 px (or what the screen leaves): a stretch (-1)

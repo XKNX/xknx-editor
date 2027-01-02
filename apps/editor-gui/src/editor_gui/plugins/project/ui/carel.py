@@ -16,7 +16,6 @@ from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.ui.refused_edit import refused
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -42,6 +41,7 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugins.project.carel.strings import S
 from xknxeditor.app.plugins.project.service_mixins.carel import (
     CarelConfirmation,
@@ -247,9 +247,7 @@ class CarelPanel:
         imgui.push_id("carel")
         try:
             if state.error:
-                imgui.push_style_color(imgui.Col_.text, status_color("error"))
-                imgui.text_wrapped(state.error)
-                imgui.pop_style_color()
+                status_text(state.error, "error")
             elif state.notice:
                 imgui.text_wrapped(state.notice)
             if begin_tab_bar("##carel_tabs"):

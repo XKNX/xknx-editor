@@ -41,6 +41,7 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.concurrency import raise_on_refusal
 from xknxeditor.app.dali_assignment import (
     LampEdits,
@@ -658,9 +659,7 @@ class DaliCommissioningPanel:
         if reason := (
             failure(operation) if canceled else state.error or failure(operation)
         ):
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(reason)
-            imgui.pop_style_color()
+            status_text(reason, "error")
         warnings: list[str] = []
         if outdated:
             warnings.append(M.DALI_SCAN_OUTDATED)
@@ -674,9 +673,7 @@ class DaliCommissioningPanel:
                 )
             )
         for warning in warnings:
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(warning)
-            imgui.pop_style_color()
+            status_text(warning, "warning")
 
     def _start_read_templates(
         self, device: Device, channel: int, state: _DeviceUi
@@ -740,13 +737,12 @@ class DaliCommissioningPanel:
     ) -> None:
         imgui.text_wrapped(_template_settings(entry.gateway, readback, slots))
         if entry.project is not None and (entry.members_differ or entry.options_differ):
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(
+            status_text(
                 S.DALI_TEMPLATE_IN_PROJECT.format(
                     settings=_template_settings(entry.project, readback, slots)
-                )
+                ),
+                "warning",
             )
-            imgui.pop_style_color()
         if not entry.commands:
             return
         columns = [
@@ -1108,11 +1104,7 @@ class DaliCommissioningPanel:
             S.DALI_ECGS_PRESENT(len(present)).format(count=len(present))
         )
         if not read_only:
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(S.DALI_ECG_NUMBER_HINT)
-            imgui.pop_style_color()
+            dimmed_text(S.DALI_ECG_NUMBER_HINT)
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
@@ -1226,16 +1218,15 @@ class DaliCommissioningPanel:
             if group not in groups_in_use
         }
         if hidden:
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(
+            status_text(
                 S.DALI_SCENE_LEVELS_HIDDEN.format(
                     groups=", ".join(
                         S.DALI_GROUP_NUMBER.format(number=group)
                         for group in sorted(hidden)
                     )
-                )
+                ),
+                "warning",
             )
-            imgui.pop_style_color()
         if not groups_in_use:
             imgui.text_disabled(S.DALI_SCENES_HINT)
             return
@@ -1245,11 +1236,7 @@ class DaliCommissioningPanel:
             state.scene_sel,
             [S.DALI_SCENE_NUMBER.format(number=i + 1) for i in range(MAX_SCENES)],
         )
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.DALI_SCENE_LEVELS_HINT)
-        imgui.pop_style_color()
+        dimmed_text(S.DALI_SCENE_LEVELS_HINT)
         levels = state.scene_edits.setdefault(state.scene_sel, {})
         known = state.scene_levels.get(state.scene_sel, {})
         for group in groups_in_use:

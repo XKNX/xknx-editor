@@ -201,6 +201,7 @@ def window(
 
     monkeypatch.setattr(imgui, "text_colored", text_noted(imgui.text_colored, 1))
     monkeypatch.setattr(imgui, "text_disabled", text_noted(imgui.text_disabled, 0))
+    monkeypatch.setattr(imgui, "text_wrapped", text_noted(imgui.text_wrapped, 0))
     for noted_items in (focused, shown, texts, _entered):
         noted_items.clear()
     made = Window(fields, _build_ctx(tmp_path), tmp_path)

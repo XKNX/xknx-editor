@@ -349,9 +349,9 @@ def test_what_a_group_address_is_for_is_never_cut(
     panel: Panel, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     below: list[str] = []
-    real = imgui.text_disabled
+    real = imgui.text_wrapped
     monkeypatch.setattr(
-        imgui, "text_disabled", lambda text: (below.append(text), real(text))[1]
+        imgui, "text_wrapped", lambda text: (below.append(text), real(text))[1]
     )
     element = element_of["group address in a function"]
     ((function,),) = functions_of.values()

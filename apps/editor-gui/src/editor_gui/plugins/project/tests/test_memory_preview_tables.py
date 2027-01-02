@@ -50,16 +50,22 @@ def frame(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., list[str]]]
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     texts: list[str] = []
     colored, disabled = imgui.text_colored, imgui.text_disabled
+    wrapped = imgui.text_wrapped
 
     def note_colored(color: Any, text: str) -> None:
         texts.append(text)
         colored(color, text)
+
+    def note_wrapped(text: str) -> None:
+        texts.append(text)
+        wrapped(text)
 
     def note_disabled(text: str) -> None:
         texts.append(text)
         disabled(text)
 
     monkeypatch.setattr(imgui, "text_colored", note_colored)
+    monkeypatch.setattr(imgui, "text_wrapped", note_wrapped)
     monkeypatch.setattr(imgui, "text_disabled", note_disabled)
 
     def render(window: MemoryPreviewWindow) -> list[str]:

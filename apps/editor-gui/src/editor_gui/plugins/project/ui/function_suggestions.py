@@ -36,6 +36,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.space_text import (
     default_function_name,
@@ -294,11 +295,9 @@ class FunctionSuggestions:
         self._update_rows()
         chosen = [row.chosen for row in self._rows if row.create]
         if self._searcher.error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(
-                S.SUGGEST_FUNCTIONS_FAILED.format(error=self._searcher.error)
+            status_text(
+                S.SUGGEST_FUNCTIONS_FAILED.format(error=self._searcher.error), "error"
             )
-            imgui.pop_style_color()
         elif not current:
             loading("##suggest_functions_searching", M.SUGGEST_FUNCTIONS_SEARCHING)
         clicked = dialog_buttons(
@@ -572,16 +571,11 @@ class FunctionSuggestions:
                 ]
                 imgui.text_wrapped(f"{selected[0].device}: {', '.join(addresses)}")
             elif not selected:
-                imgui.push_style_color(
-                    imgui.Col_.text,
-                    imgui.get_style_color_vec4(imgui.Col_.text_disabled),
-                )
-                imgui.text_wrapped(
+                dimmed_text(
                     S.SUGGEST_FUNCTIONS_SELECT_HINT_TOUCH
                     if web.touch_used()
                     else S.SUGGEST_FUNCTIONS_SELECT_HINT.format(key=modifier_key())
                 )
-                imgui.pop_style_color()
         imgui.end_child()
         imgui.pop_style_color()
 

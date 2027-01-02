@@ -28,6 +28,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app import running_tasks
 from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import WIDEST, date_time_text
@@ -368,11 +369,7 @@ class AlternativeCatalogPanel:
             text = S.ONLINE_INDEX_NONE
         if not fits_beside(imgui.calc_text_size(text).x):
             imgui.new_line()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        dimmed_text(text)
 
     def _manufacturer_count(self) -> int:
         """How many manufacturers the catalog has products of (counted once per catalog)."""

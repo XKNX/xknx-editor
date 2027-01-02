@@ -54,13 +54,24 @@ def wrapped_text(
     imgui.pop_style_var()
 
 
-def dimmed_text(text: str) -> None:
-    """``text`` in the gray of ``imgui.text_disabled``, which does not wrap, but wrapped."""
-    imgui.push_style_color(
-        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-    )
+def colored_text(text: str, color: imgui.ImVec4) -> None:
+    """``text`` in ``color``, wrapped at the right edge (``imgui.text_colored`` does not wrap)."""
+    imgui.push_style_color(imgui.Col_.text, color)
     imgui.text_wrapped(text)
     imgui.pop_style_color()
+
+
+def status_text(text: str, kind: str) -> None:
+    """``text`` wrapped in the theme's color for ``kind`` (see ``theme.status_color``)."""
+    # Imported here, as the theme module imports widgets that use this one.
+    from editor_gui.theme import status_color
+
+    colored_text(text, status_color(kind))
+
+
+def dimmed_text(text: str) -> None:
+    """``text`` in the gray of ``imgui.text_disabled``, which does not wrap, but wrapped."""
+    colored_text(text, imgui.get_style_color_vec4(imgui.Col_.text_disabled))
 
 
 def vertical_space(height: float) -> None:

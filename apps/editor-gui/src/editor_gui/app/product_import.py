@@ -30,6 +30,7 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.kept_products import kept_products_text
@@ -753,9 +754,7 @@ class ProductImportMixin(Declared):
         if wrong_vd_password_entered():
             imgui.text_colored(status_color("error"), S.IMPORT_PASSWORD_WRONG)
         imgui.spacing()
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.VD_PASSWORD_HINT)
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.VD_PASSWORD_HINT)
         _link(_VD_PASSWORD_HINT_URL)
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
         retry = self._vd_password_retry

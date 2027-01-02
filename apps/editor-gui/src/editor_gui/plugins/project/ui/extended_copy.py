@@ -29,6 +29,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import begin_data_table, headers_row
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.project.extended_copy import (
     MAX_COPIES,
     AddressOption,
@@ -302,18 +303,14 @@ class ExtendedCopyTab:
         invalid = self._options_error()
         self.error = invalid or (self._refused[1] if self._refused is not None else "")
         if self.error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self.error)
-            imgui.pop_text_wrap_pos()
+            status_text(self.error, "error")
         elif self._keeps_group_addresses(ids, self.options):
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(
-                status_color("warning"),
+            status_text(
                 S.COPY_SHARES_HINT.format(
                     create=S.COPY_CREATE, associations=S.COPY_ASSOCIATIONS
                 ),
+                "warning",
             )
-            imgui.pop_text_wrap_pos()
         imgui.spacing()
         imgui.begin_disabled(not ids or bool(invalid))
         width = (
@@ -370,9 +367,7 @@ class ExtendedCopyTab:
         """The text to replace and the names of the copies, a line for each. As long as there
         are names, there are as many copies."""
         imgui.text_disabled(S.COPY_NAMES)
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.COPY_NAMES_HINT)
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.COPY_NAMES_HINT)
         imgui.push_id(self._names_field)
         imgui.set_next_item_width(-1)
         _, find = imgui.input_text_with_hint(
@@ -440,9 +435,7 @@ class ExtendedCopyTab:
             or (page == "segments" and self.options.lines.general is General.CREATE)
         )
         if hint:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(hint)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(hint)
         imgui.begin_disabled(forced)
         imgui.set_next_item_width(px(200.0))
         _, index = combo(
@@ -558,9 +551,7 @@ class ExtendedCopyTab:
     def _render_associations(self) -> None:
         if not collapsing_header(S.COPY_ASSOCIATIONS):
             return
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.COPY_ASSOCIATIONS_HINT)
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.COPY_ASSOCIATIONS_HINT)
         choices = [General.KEEP, General.CREATE, General.LOSE]
         imgui.set_next_item_width(px(200.0))
         _, index = combo(
@@ -796,17 +787,10 @@ class ExtendedCopyTab:
         imgui.separator_text(S.COPY_PREVIEW)
         kept = preview["kept_group_addresses"]
         if kept:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(M.COPY_SHARED(kept))
-            imgui.pop_text_wrap_pos()
+            dimmed_text(M.COPY_SHARED(kept))
         without = preview.get("building_parts_without_text")
         if without:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(
-                status_color("warning"),
-                S.COPY_WITHOUT_TEXT.format(names=", ".join(without)),
-            )
-            imgui.pop_text_wrap_pos()
+            status_text(S.COPY_WITHOUT_TEXT.format(names=", ".join(without)), "warning")
         numbered = [S.COPY_COL_COPY, S.COPY_ADDRESS, S.COPY_COL_NAME, S.COPY_COL_STATUS]
         named = [S.COPY_COL_COPY, S.COPY_COL_SOURCE, S.COPY_COL_NAME]
         for ident, title, key in (

@@ -174,9 +174,7 @@ def test_what_it_was_compared_with_is_a_line_with_the_outcome(
     lines: list[str] = []
     beside: list[bool] = []
     monkeypatch.setattr(tools.imgui, "text", lines.append)
-    monkeypatch.setattr(
-        tools.imgui, "text_colored", lambda _color, text: lines.append(text)
-    )
+    monkeypatch.setattr(tools, "status_text", lambda text, _kind: lines.append(text))
     monkeypatch.setattr(
         tools, "same_line_if_fits", lambda _width, spacing=None: beside.append(True)
     )
@@ -336,6 +334,7 @@ def test_every_section_is_shown_with_what_differs_in_it(
     shown: list[str] = []
     monkeypatch.setattr(tools.imgui, "separator_text", titles.append)
     monkeypatch.setattr(tools.imgui, "text_wrapped", shown.append)
+    monkeypatch.setattr(tools, "dimmed_text", lambda _text: None)
     monkeypatch.setattr(tools, "tree_node", lambda *_a: True)
     monkeypatch.setattr(tools.imgui, "tree_pop", lambda: None)
     imgui.new_frame()
@@ -408,7 +407,7 @@ def test_the_tab_names_what_is_not_compared(monkeypatch: pytest.MonkeyPatch) -> 
     panel = _job_panel(DiffJob())
     panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
     dimmed: list[str] = []
-    monkeypatch.setattr(tools.imgui, "text_disabled", dimmed.append)
+    monkeypatch.setattr(tools, "dimmed_text", dimmed.append)
     for result, times in (
         (None, 1),
         # Again beside "No differences".

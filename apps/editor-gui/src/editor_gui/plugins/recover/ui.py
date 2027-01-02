@@ -33,6 +33,7 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.plugins.recover.in_project import Comparison
 from xknxeditor.app.plugins.recover.service import project_file
@@ -384,11 +385,9 @@ class RecoverPanel:
         top = imgui.get_cursor_pos_y()
         if report is not None:
             if not report.complete:
-                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                imgui.text_wrapped(S.SCAN_PARTIAL)
+                status_text(S.SCAN_PARTIAL, "warning")
                 if report.interrupted:
-                    imgui.text_wrapped(S.SCAN_INTERRUPTED)
-                imgui.pop_style_color()
+                    status_text(S.SCAN_INTERRUPTED, "warning")
             lists = self._service.scan_lists()
             self._render_scan_list(
                 "silent", S.SILENT_TITLE, S.SILENT_HINT, lists.silent

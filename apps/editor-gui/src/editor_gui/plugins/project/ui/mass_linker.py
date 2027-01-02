@@ -46,6 +46,7 @@ from editor_gui.widgets.project_session import GetSession, SessionWatch, one_ses
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import node_label, tree_node
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from editor_gui.widgets.x_button import x_button
 from xknxeditor.app.device import device_label
 from xknxeditor.app.local_time import time_text
@@ -109,15 +110,6 @@ def _status_glyph(status: LinkStatus) -> None:
         imgui.text_disabled(glyph)
     else:
         imgui.text_colored(status_color(kind), glyph)
-
-
-def _hint(text: str) -> None:
-    """A greyed hint, wrapped to the panel so it stays readable in narrow layouts."""
-    imgui.push_style_color(
-        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-    )
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
 
 
 # Numbers the rows, for the ids of their fields.
@@ -260,7 +252,7 @@ class MassLinkerPanel:
             close_dialogs_here()
             self._reset()  # dropped project: queued db-ids are now stale
         if not self._is_open():
-            _hint(S.ML_NO_PROJECT)
+            dimmed_text(S.ML_NO_PROJECT)
             return
         self._refresh_objects()
         if begin_tab_bar("##mass_linker_tabs"):
@@ -428,7 +420,7 @@ class MassLinkerPanel:
         self, flat: list[LinkAddress], by_id: dict[int, LinkAddress]
     ) -> None:
         if not self._rows1:
-            _hint(S.ML_TABLE_EMPTY)
+            dimmed_text(S.ML_TABLE_EMPTY)
             return
         flags = (
             imgui.TableFlags_.borders_inner_h
@@ -638,11 +630,9 @@ class MassLinkerPanel:
         imgui.end_disabled()
         note, refused = self._start_note()
         if refused:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(note)
-            imgui.pop_style_color()
+            status_text(note, "error")
         else:
-            _hint(note)
+            dimmed_text(note)
         paired = self._linkable_rows()
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
@@ -795,7 +785,7 @@ class MassLinkerPanel:
 
     def _render_co_table(self, suggestions: dict[int, tuple[str, str]]) -> None:
         if not self._rows2:
-            _hint(S.ML_TABLE_EMPTY)
+            dimmed_text(S.ML_TABLE_EMPTY)
             return
         flags = (
             imgui.TableFlags_.borders_inner_h
@@ -864,9 +854,7 @@ class MassLinkerPanel:
             text = S.ML_PAIR_LINKED.format(addresses=", ".join(shared))
             kind = "success"
         # Wrapped, as a touch screen has no tooltip for what is cut off.
-        imgui.push_style_color(imgui.Col_.text, status_color(kind))
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        status_text(text, kind)
 
     @staticmethod
     def _ga_field(
@@ -1163,7 +1151,7 @@ class MassLinkerPanel:
         imgui.end_disabled()
         imgui.separator()
         if not self._log_entries:
-            _hint(S.ML_LOG_EMPTY)
+            dimmed_text(S.ML_LOG_EMPTY)
             return
         if imgui.begin_child("##ml_log"):
             for entry in reversed(self._log_entries):
@@ -1184,9 +1172,7 @@ class MassLinkerPanel:
 
 def _desc(text: str) -> None:
     """A dimmed, wrapping one-liner describing what a tab is for."""
-    imgui.push_text_wrap_pos(0.0)
-    imgui.text_disabled(text)
-    imgui.pop_text_wrap_pos()
+    dimmed_text(text)
     imgui.spacing()
 
 

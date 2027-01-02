@@ -97,18 +97,17 @@ class _Window:
                 "input_text",
                 "input_text_with_hint",
                 "input_text_multiline",
-                "text_colored",
             ),
         )
         monkeypatch.setattr(dialog, "imgui", _Recorder(self._places, "button"))
         self.texts: list[str] = []
-        real_text = imgui.text_colored
+        real_text = tab_module.status_text
 
-        def text_colored(color: imgui.ImVec4, text: str) -> None:
+        def status_text(text: str, kind: str) -> None:
             self.texts.append(text)
-            real_text(color, text)
+            real_text(text, kind)
 
-        tab_module.imgui.text_colored = text_colored  # type: ignore[attr-defined]
+        monkeypatch.setattr(tab_module, "status_text", status_text)
 
     def frames(self, count: int = 1) -> None:
         for _ in range(count):

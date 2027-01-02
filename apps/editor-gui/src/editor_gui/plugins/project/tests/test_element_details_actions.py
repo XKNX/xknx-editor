@@ -261,13 +261,13 @@ def test_written_by_another_program_on_a_group_and_below_it(
 ) -> None:
     user = _User(monkeypatch)
     disabled: list[str] = []
-    text_disabled = imgui.text_disabled
+    dimmed_text = element_details.dimmed_text
 
     def record_disabled(text: str) -> None:
         disabled.append(text)
-        text_disabled(text)
+        dimmed_text(text)
 
-    monkeypatch.setattr(imgui, "text_disabled", record_disabled)
+    monkeypatch.setattr(element_details, "dimmed_text", record_disabled)
     ga = project.create_group_address("1/1/1", "Light")
     assert ga is not None
     panel = _panel(project)

@@ -33,6 +33,7 @@ from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.fonts import fitted_heading
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import colored_text, dimmed_text, status_text
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_outcome import ExportOutcome, ExportTarget, export_target
 from xknxeditor.app.myknx_oauth import (
@@ -121,19 +122,9 @@ def _framed(str_id: str) -> Generator[None]:
         imgui.end_child()
 
 
-def _dim_text(text: str) -> None:
-    imgui.push_style_color(
-        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-    )
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
-
-
 def _render_outcome(outcome: ExportOutcome) -> None:
     """Whether ETS will open the file, with the reasons, as the summary after the export says it."""
-    imgui.push_style_color(imgui.Col_.text, outcome_color(outcome))
-    imgui.text_wrapped(outcome.text)
-    imgui.pop_style_color()
+    colored_text(outcome.text, outcome_color(outcome))
 
 
 def _wrap_text(text: str, width: float) -> str:
@@ -390,7 +381,7 @@ class ExportSigningMixin(Declared):
         if not add_to_store:
             _render_outcome(way_outcome(target, way, signing_key=has_key))
         if target is not ExportTarget.EDITOR and way.needs_key:
-            _dim_text(S.EXPORT_BEFORE_NOTE)
+            dimmed_text(S.EXPORT_BEFORE_NOTE)
 
         dongle = way is ExportWay.DONGLE
         ready = way is not ExportWay.MYKNX or (bool(selected_pid) and not logging_in)
@@ -473,9 +464,9 @@ class ExportSigningMixin(Declared):
                     chosen = way
             indent = checkbox_text_indent()
             imgui.indent(indent)
-            _dim_text(text)
+            dimmed_text(text)
             if reason:
-                _dim_text(reason)
+                dimmed_text(reason)
             imgui.unindent(indent)
 
         if target is ExportTarget.ETS5:
@@ -502,7 +493,7 @@ class ExportSigningMixin(Declared):
             )
         # The note next to the checkbox; it wraps below its start where the line is too short.
         imgui.same_line()
-        _dim_text(S.EXPORT_REMOVE_UNUSED_HELP)
+        dimmed_text(S.EXPORT_REMOVE_UNUSED_HELP)
 
     def _render_myknx_login_tab(self, logging_in: bool) -> str:
         """Credentials, login and license choice. Returns the selected product id ("" if none)."""
@@ -519,9 +510,7 @@ class ExportSigningMixin(Declared):
             + imgui.get_style().item_spacing.x
         )
         # An ETS running with the same account claims the license for its own session.
-        imgui.push_style_color(imgui.Col_.text, status_color("error"))
-        imgui.text_wrapped(S.MYKNX_SIGN_ETS_RUNNING)
-        imgui.pop_style_color()
+        status_text(S.MYKNX_SIGN_ETS_RUNNING, "error")
         imgui.spacing()
         # Titles in front of the fields. Editing credentials invalidates a previous login.
         if logging_in:
@@ -627,9 +616,7 @@ class ExportSigningMixin(Declared):
                     self._myknx_selected_pid = pid
             end_combo()
         if not any(enabled for _pid, _lbl, enabled in self._myknx_products):
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.MYKNX_SIGN_NO_CLOUD_HINT)
-            imgui.pop_style_color()
+            status_text(S.MYKNX_SIGN_NO_CLOUD_HINT, "warning")
         return self._myknx_selected_pid
 
     def _render_signing_warning_modal(self) -> None:
@@ -654,9 +641,10 @@ class ExportSigningMixin(Declared):
             imgui.close_current_popup()
             end_dialog()
             return
-        imgui.push_style_color(imgui.Col_.text, imgui.ImVec4(0.85, 0.7, 0.3, 1.0))
-        imgui.text_wrapped(S.SIGNING_WARNING_TEXT.format(place=S.SIGNING_KEY_PLACE))
-        imgui.pop_style_color()
+        colored_text(
+            S.SIGNING_WARNING_TEXT.format(place=S.SIGNING_KEY_PLACE),
+            imgui.ImVec4(0.85, 0.7, 0.3, 1.0),
+        )
         clicked = dialog_buttons(
             S.SIGNING_KEY_BUTTON, S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL
         )
@@ -780,7 +768,7 @@ class ExportSigningMixin(Declared):
                     S.MYKNX_ETS_REPLACE_IN_STORE, self._ets_replace_in_store
                 )
                 if self._ets_replace_in_store:
-                    _dim_text(S.MYKNX_ETS_REPLACE_HINT)
+                    dimmed_text(S.MYKNX_ETS_REPLACE_HINT)
                 imgui.unindent()
 
     def _render_signing_key_modal(self) -> None:

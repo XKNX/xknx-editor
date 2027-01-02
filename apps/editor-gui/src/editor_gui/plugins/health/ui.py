@@ -26,6 +26,7 @@ from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.csv_file import write_csv
 from xknxeditor.app.plugins.health.service import (
     CHECK_NO_VALUE_SOURCE,
@@ -254,12 +255,10 @@ class HealthPanel:
             if imgui.button(f"{S.HEALTH_SHOW_ALL}##health_show_all"):
                 self._service.show_all_checks()
         if self.status:
-            imgui.push_text_wrap_pos(0.0)
             if self.status_error:
-                imgui.text_colored(status_color("error"), self.status)
+                status_text(self.status, "error")
             else:
-                imgui.text_disabled(self.status)
-            imgui.pop_text_wrap_pos()
+                dimmed_text(self.status)
 
     def _render_checks_menu(
         self, findings: list[Finding], hidden: frozenset[str]
