@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import Future
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -18,6 +19,7 @@ from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.monitor.tests.screen import Screen
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
+from xknxeditor.app.plugins.monitor.frames import L_DATA_CON, decode_cemi
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
@@ -43,6 +45,17 @@ def telegram(address: str, value: int | None = 1, seconds: float = 0) -> Monitor
     return MonitorRecord(
         kind=RecordKind.TELEGRAM, ticks=int(seconds * TICKS_PER_SECOND), raw=raw
     )
+
+
+def confirmed(service: MonitorService, raw: bytes) -> Future[None]:
+    """What sending ``raw`` returns, with the interface's confirmation (L_Data.con) received, but
+    not recorded."""
+    replay = service._replay  # pyright: ignore[reportPrivateUsage]
+    if replay is not None:
+        replay.sends.heard(decode_cemi(bytes((L_DATA_CON,)) + raw[1:]))
+    future: Future[None] = Future()
+    future.set_result(None)
+    return future
 
 
 class NotedPlaces(ProjectPlaces):
@@ -84,10 +97,10 @@ class Monitor:
         )
         self.screen = Screen(monkeypatch, lambda: self.view.render(self.index, None))
 
-    def _send(self, raw: bytes) -> object:
+    def _send(self, raw: bytes) -> Future[None]:
         self.sent.append(CEMIFrame.from_knx(raw))
         self.on_send()
-        return object()
+        return confirmed(self.service, raw)
 
     @property
     def log(self):

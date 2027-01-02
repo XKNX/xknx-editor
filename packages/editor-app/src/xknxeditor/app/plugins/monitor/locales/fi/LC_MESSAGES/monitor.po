@@ -438,6 +438,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} Data Secure -sähkettä ei toisteta"
 msgstr[1] "{count} Data Secure -sähkettä ei toisteta"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Nyt suojattuihin ryhmäosoitteisiin menevät sanomat jätetään pois toistosta"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Toisto valmis: {count} sähke lähetetty"

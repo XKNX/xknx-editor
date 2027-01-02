@@ -448,6 +448,9 @@ msgstr[0] "{count} telegramă Data Secure nu este redată"
 msgstr[1] "{count} telegrame Data Secure nu sunt redate"
 msgstr[2] "{count} de telegrame Data Secure nu sunt redate"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegramele către adrese de grup care sunt acum securizate sunt omise din redare"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Redare finalizată: {count} telegramă transmisă"

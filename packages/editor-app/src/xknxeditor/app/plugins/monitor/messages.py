@@ -17,6 +17,12 @@ class MonitorMessages:
             "{path}."
         )
 
+    @property
+    def REPLAY_NOW_SECURED(self) -> str:
+        return _(
+            "Telegrams to group addresses that are secured now are left out of the replay"
+        )
+
     # --- rows ----------------------------------------------------------------
 
     @property

@@ -441,6 +441,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} Data Secure-skeyti er ekki endurspilað"
 msgstr[1] "{count} Data Secure-skeyti eru ekki endurspiluð"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Skeytum til hópvistfanga sem eru nú varin er sleppt í endurspiluninni"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Endurspilun lokið: {count} skeyti sent"

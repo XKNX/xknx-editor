@@ -190,6 +190,25 @@ class MonitorRecord:
         self.cells = None
 
 
+def match_acknowledgement(
+    previous: MonitorRecord | None, record: MonitorRecord
+) -> None:
+    """Give ``previous``, the entry right before ``record``, its acknowledgement when ``record``
+    is one and ``previous`` a data frame of the bus monitor."""
+    if previous is None or record.raw[:1] != bytes((L_BUSMON_IND,)):
+        return
+    frame = record.frame
+    if frame is None or frame.ack is None:
+        return
+    if (
+        previous.is_telegram
+        and previous.iack is None
+        and previous.frame is not None
+        and previous.frame.is_data
+    ):
+        previous.set_iack(TP1Acknowledgement(frame.ack))
+
+
 class Replaced(NamedTuple):
     """What :meth:`TelegramLog.replace` took out of a log."""
 

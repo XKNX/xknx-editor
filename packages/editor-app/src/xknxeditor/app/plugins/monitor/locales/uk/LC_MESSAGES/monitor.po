@@ -445,6 +445,9 @@ msgstr[0] "{count} телеграма Data Secure не повторюється"
 msgstr[1] "{count} телеграми Data Secure не повторюються"
 msgstr[2] "{count} телеграм Data Secure не повторюються"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Телеграми на групові адреси, які тепер захищені, пропускаються під час повторення"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Повтор завершено: надіслано {count} телеграму"

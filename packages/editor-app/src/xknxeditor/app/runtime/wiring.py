@@ -123,6 +123,9 @@ def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
     api.project.subscribe("closing", service.clear_address_filters)
     # Not with the keys of a project that is no longer open.
     api.project.subscribe("closing", keys.forget)
+    # A replay never goes on in another installation, nor past what another project secures.
+    api.project.subscribe("closing", service.stop_replay)
+    connection.add_disconnect_requested_listener(service.stop_replay)
     connection.add_raw_cemi_listener(service.on_raw_cemi)
     connection.add_sent_cemi_listener(service.on_sent_cemi)
     connection.add_connected_listener(service.on_connected)

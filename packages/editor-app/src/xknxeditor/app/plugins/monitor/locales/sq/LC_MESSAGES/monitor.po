@@ -438,6 +438,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} telegram Data Secure nuk ridërgohet"
 msgstr[1] "{count} telegrame Data Secure nuk ridërgohen"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Telegramet drejt adresave të grupit që tani janë të siguruara lihen jashtë ridërgimit"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Ridërgimi përfundoi: {count} telegram u dërgua"

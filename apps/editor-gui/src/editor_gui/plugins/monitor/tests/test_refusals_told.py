@@ -14,7 +14,11 @@ from xknx.dpt import DPTBinary
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.telegram_view_support import Monitor, telegram
+from editor_gui.plugins.monitor.tests.telegram_view_support import (
+    Monitor,
+    confirmed,
+    telegram,
+)
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.app.plugins.base import Logger
@@ -23,6 +27,7 @@ from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.write_guard import set_protected
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.replay import Replayer, ReplaySends, RunningReplay
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.tests.waiting import wait_until
 
@@ -51,7 +56,7 @@ class _Editor:
 
     def _send(self, raw: bytes) -> object:
         self.sent.append(raw)
-        return object()
+        return confirmed(self.monitor, raw)
 
     def take(self) -> tuple[list[str], list[LogRecord]]:
         for text in self.told:
@@ -190,7 +195,7 @@ def _raw(address: str) -> bytes:
 def test_each_replay_tells_why_it_left_telegrams_out(editor: _Editor) -> None:
     def send(raw: bytes) -> object:
         editor.connection.block_bus_writes = True
-        return object()
+        return confirmed(editor.monitor, raw)
 
     editor.connection.send_cemi = cast(Any, send)
     for _ in range(2):
@@ -207,13 +212,18 @@ def test_telegrams_refused_during_a_replay_are_told_once(editor: _Editor) -> Non
     """Protected, and Block Bus Writes switched on, while it runs: each reason is told with its
     first telegram, and the log has every telegram."""
     monitor = editor.monitor
+    replay = RunningReplay(
+        Replayer(lambda _raw: None),
+        ReplaySends(editor.connection.cancel_operation),
+        None,
+    )
     set_protected(["7/0/"])
-    assert monitor._send_replayed(_raw("1/2/3"))
-    assert not monitor._send_replayed(_raw("7/0/1"))
-    assert not monitor._send_replayed(_raw("7/0/2"))
+    assert monitor._send_replayed(replay, _raw("1/2/3"))
+    assert not monitor._send_replayed(replay, _raw("7/0/1"))
+    assert not monitor._send_replayed(replay, _raw("7/0/2"))
     editor.connection.block_bus_writes = True
-    assert not monitor._send_replayed(_raw("1/2/3"))
-    assert not monitor._send_replayed(_raw("1/2/4"))
+    assert not monitor._send_replayed(replay, _raw("1/2/3"))
+    assert not monitor._send_replayed(replay, _raw("1/2/4"))
     shown, records = editor.take()
     assert shown == [M.SEND_PROTECTED, M.REFUSED_WRITES_BLOCKED]
     assert [r.event for r in records] == ["replayed telegram not sent"] * 4

@@ -438,6 +438,9 @@ msgid_plural "{count} Data Secure telegrams are not replayed"
 msgstr[0] "{count} τηλεγράφημα Data Secure δεν αναπαράγεται"
 msgstr[1] "{count} τηλεγραφήματα Data Secure δεν αναπαράγονται"
 
+msgid "Telegrams to group addresses that are secured now are left out of the replay"
+msgstr "Τα τηλεγραφήματα προς διευθύνσεις ομάδας που είναι πλέον ασφαλισμένες παραλείπονται από την αναπαραγωγή"
+
 msgid "Replay finished: {count} telegram sent"
 msgid_plural "Replay finished: {count} telegrams sent"
 msgstr[0] "Η αναπαραγωγή ολοκληρώθηκε: στάλθηκε {count} τηλεγράφημα"
