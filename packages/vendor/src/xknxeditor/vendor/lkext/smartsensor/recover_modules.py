@@ -504,8 +504,7 @@ def _setpoints(ctx: Context, dm: View, main: Rec) -> None:
     if change >= 2:
         part.object(0xA2, "Basis-Sollwert", _SETPOINT, 0x4B, 0x1A)
     if own:
-        # Compared with a byte value, so a word is never found missing.
-        present = dm.word(0xA4) != 0xFF
+        present = dm.word(0xA4) != NO_OBJECT
         more[0x1C] = 2 if present else 0
         if present:
             part.object(0xA4, "Basis-Sollwert 2. Rk", _SETPOINT, 0x4C, 0x1A)

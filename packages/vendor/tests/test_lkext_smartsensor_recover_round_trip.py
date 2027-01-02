@@ -510,6 +510,76 @@ def test_rocker_function(edits: tuple[tuple[str, str], ...]) -> None:
     assert len(_of_type(rebuilt, T.BUTTON)) == 4
 
 
+def _without(device: Device, *removed: int) -> Device:
+    """The device without these records and everything below them."""
+    gone = set(removed)
+    records = list(device.stream().records)
+    while below := {r.handle for r in records if r.parent in gone} - gone:
+        gone |= below
+    kept = tuple(r for r in records if r.handle not in gone)
+    return Device.read(replace(device.stream(), records=kept))
+
+
+@pytest.mark.parametrize("rocker", [None, 1, 3])
+@pytest.mark.parametrize(
+    "unused",
+    [
+        *((2,), (4,), (6,), (2, 4, 6), (8,)),
+        *((1,), (3,), (5,), (7,), (1, 3, 5, 7), (1, 4, 5, 8)),
+    ],
+)
+def test_what_follows_an_unused_key_is_kept(
+    unused: tuple[int, ...], rocker: int | None
+) -> None:
+    device = _new()
+    if rocker is not None:
+        _edit(device, (T.PUSH_BUTTON_ACTUATION, 0, f"rocker_{rocker}", "2"))
+        _edit(device, (T.ROCKER, 0, "function", "2"))
+    functions = {1: "1", 2: "1", 3: "1", 4: "1", 5: "2", 6: "1", 7: "3", 8: "1"}
+    keys = {device.record(h).params[4]: h for h in _of_type(device, T.BUTTON)}
+    for number, handle in keys.items():
+        device.set(handle, "function", functions[number], confirm=True)
+    removed = [keys[number] for number in unused if number in keys]
+    rebuilt = _round_trip(_without(device, *removed))
+    numbers = {rebuilt.record(h).params[4] for h in _of_type(rebuilt, T.BUTTON)}
+    assert numbers == set(keys) - set(unused)
+    rockers = [rebuilt.record(h).params[4] for h in _of_type(rebuilt, T.ROCKER)]
+    assert rockers == ([] if rocker is None else [rocker])
+
+
+_SYMBOL_OBJECTS = (0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D)
+
+
+@pytest.mark.parametrize(
+    ("mode", "kept"),
+    [
+        ("0", (0x37, 0x38)),
+        ("0", (0x37,)),
+        ("0", (0x3D, 0x38)),
+        ("0", (0x3D,)),
+        ("1", (0x37, 0x38)),
+        ("1", (0x38,)),
+        ("1", (0x3A, 0x3C, 0x37)),
+    ],
+)
+def test_each_controller_symbol_is_kept_without_the_others(
+    mode: str, kept: tuple[int, ...]
+) -> None:
+    device = _edit(_new(), (T.DISPLAY, 0, "controller_mode", mode))
+    removed = [
+        handle
+        for handle in _of_type(device, T.COM_OBJECT)
+        if device.record(handle).params[8] in set(_SYMBOL_OBJECTS) - set(kept)
+    ]
+    rebuilt = _round_trip(_without(device, *removed))
+    found = {
+        rebuilt.record(h).params[8]
+        for h in _of_type(rebuilt, T.COM_OBJECT)
+        if rebuilt.record(h).params[8] in _SYMBOL_OBJECTS
+    }
+    assert found == set(kept)
+
+
 @pytest.mark.parametrize("mode", ["0", "1"])
 def test_push_button_lock(mode: str) -> None:
     blocked = (
@@ -858,3 +928,25 @@ def test_an_alarm_the_up_controller_does_not_know_is_left_out() -> None:
     (line,) = _of_type(rebuilt, T.LINE)
     assert rebuilt.value(line, "function.alarm") == "0"
     assert rebuilt.value(line, "function.off_1") == "Aus"
+
+
+@pytest.mark.parametrize("number", [None, 0x00FF, 7])
+def test_base_setpoint_of_a_second_circuit_only_with_its_object(
+    number: int | None,
+) -> None:
+    """The model offers no second circuit, so the memory says that there is one."""
+    word = (0xFFFF if number is None else number).to_bytes(2, "little")
+    _, rebuilt = _damaged(
+        _new(),
+        (CONTROLLER, 0x50, b"\x11"),
+        (CONTROLLER, 0x85, b"\x10"),
+        (CONTROLLER, 0xA4, word),
+    )
+    (setpoints,) = _of_type(rebuilt, T.CONTROLLER_SETPOINTS)
+    record = rebuilt.record(setpoints)
+    more = rebuilt.record(record.next)
+    assert more.bools[0]
+    assert more.params[0] == (0 if number is None else 2)
+    objects = [rebuilt.record(h) for h in _of_type(rebuilt, T.COM_OBJECT)]
+    found = [r.params[3] for r in objects if r.name == "Basis-Sollwert 2. Rk"]
+    assert found == ([] if number is None else [number])

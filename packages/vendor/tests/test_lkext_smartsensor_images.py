@@ -172,6 +172,56 @@ def test_16_bit_grey_is_white_only_at_its_maximum() -> None:
     assert result == (Picture("Grau", HEADER + OFF_ROW * 47 + top),)
 
 
+def _rgba() -> Image.Image:
+    """A black pixel, a transparent black one, a transparent red one and a white one."""
+    image = Image.new("RGBA", (4, 1))
+    dots = ((*BLACK, 255), (*BLACK, 0), (255, 0, 0, 0), (*WHITE, 255))
+    for x, colour in enumerate(dots):
+        image.putpixel((x, 0), colour)
+    return image
+
+
+def _palette() -> Image.Image:
+    """Like ``_rgba``, with a palette: colour 1 is black too, but transparent."""
+    image = Image.new("P", (4, 1))
+    image.putpalette([*BLACK, *BLACK, *WHITE, 255, 0, 0])
+    for x, colour in enumerate((0, 1, 1, 2)):
+        image.putpixel((x, 0), colour)
+    return image
+
+
+@pytest.mark.parametrize(
+    ("image", "image_format", "options"),
+    [
+        pytest.param(_rgba(), "PNG", {}, id="RGBA"),
+        pytest.param(_rgba().convert("LA"), "PNG", {}, id="LA"),
+        pytest.param(_palette(), "PNG", {"transparency": 1}, id="palette PNG"),
+        pytest.param(
+            _palette(), "PNG", {"transparency": b"\xff\0"}, id="palette with alpha"
+        ),
+        pytest.param(_palette(), "GIF", {"transparency": 1}, id="palette GIF"),
+        pytest.param(_rgba(), "TIFF", {}, id="RGBA TIFF"),
+    ],
+)
+def test_transparent_parts_are_white(
+    image: Image.Image, image_format: str, options: dict[str, object]
+) -> None:
+    data = BytesIO()
+    image.save(data, image_format, **options)
+    result = pictures(add_picture(stream(), "Logo", data.getvalue(), confirm=True))
+    # Only the black pixel is on.
+    top = b"\x7f" + b"\xff" * 15 + b"\xf8" + bytes(3)
+    assert result == (Picture("Logo", HEADER + OFF_ROW * 47 + top),)
+
+
+def test_a_half_transparent_colour_is_on() -> None:
+    image = Image.new("RGBA", (1, 1), (*BLACK, 128))
+    data = BytesIO()
+    image.save(data, "PNG")
+    result = pictures(add_picture(stream(), "Logo", data.getvalue(), confirm=True))
+    assert sum(map(sum, pixels(result[0].bmp))) == 1
+
+
 @pytest.mark.parametrize(
     "data", [png((134, 48), {}), png((133, 49), {}), b"no image", b""]
 )

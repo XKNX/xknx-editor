@@ -6,9 +6,9 @@ and a ``Value=`` line (the file as upper-case hex), and reads ``Image0`` to ``Im
 Display level 0 names the picture it shows in its String 3, empty for none.
 
 A picture is added from an image file of at most 133 x 48 pixels: placed at the top left on
-white, every pixel that is not pure white is on, and it is stored as a 1-bit bitmap whose set
-bits are the pixels that are off. The functions return a new data stream; an unchanged stream
-keeps its ``Image`` section as it was.
+white (also behind its transparent parts), every pixel that is not pure white is on, and it is
+stored as a 1-bit bitmap whose set bits are the pixels that are off. The functions return a new
+data stream; an unchanged stream keeps its ``Image`` section as it was.
 """
 
 from __future__ import annotations
@@ -261,9 +261,13 @@ def _read(data: bytes) -> tuple[list[list[bool]], bool]:
 
 
 def _rgb(image: Image.Image) -> bytes:
-    """The pixels as RGB bytes; 16-bit samples are scaled to 8 bits first."""
+    """The pixels as RGB bytes, seen on white where they are transparent; 16-bit samples are
+    scaled to 8 bits first."""
     if image.mode.startswith("I"):
         image = image.convert("I").point(lambda value: value / 256)
+    elif image.has_transparency_data:
+        white = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(white, image.convert("RGBA"))
     return image.convert("RGB").tobytes()
 
 
