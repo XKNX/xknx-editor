@@ -10,8 +10,9 @@ from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
+from xknx.cemi.cemi_frame import CEMIFrame
 from xknx.dpt import DPTBinary
-from xknx.telegram import apci
+from xknx.telegram import GroupAddress, IndividualAddress, apci
 
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from xknxeditor.app import settings as app_settings
@@ -23,6 +24,7 @@ from xknxeditor.app.plugins.connection.write_guard import (
     protected_reason,
     set_protected,
 )
+from xknxeditor.app.plugins.connection.xknx_server.raw_cemi import LDataFrame
 
 from .write_guard_support import _frame, _interface
 
@@ -244,3 +246,49 @@ def test_apply_keeps_what_was_added_while_the_field_was_edited(
     finally:
         imgui.destroy_context(ctx)
         set_protected([])
+
+
+def _forwarded(destination: GroupAddress | IndividualAddress, tpdu: str) -> CEMIFrame:
+    """A frame as the KNXnet/IP server passes it on for another program: kept as its octets."""
+    data = bytes.fromhex(tpdu)
+    group = isinstance(destination, GroupAddress)
+    header = bytes((0x11, 0, 0xBC, 0xE0 if group else 0x60, 0, 0))
+    return LDataFrame(
+        header + destination.to_knx() + bytes((len(data) - 1,)) + data
+    ).cemi_frame()
+
+
+@pytest.mark.parametrize(
+    "tpdu",
+    [
+        pytest.param("0000", id="read"),
+        pytest.param("0081", id="write"),
+        pytest.param("03f110000000000001aabbccdd11223344", id="secured"),
+        pytest.param("03ff", id="unknown service"),
+    ],
+)
+def test_the_interface_refuses_frames_of_the_ip_server_to_them(
+    monkeypatch: pytest.MonkeyPatch, tpdu: str
+) -> None:
+    interface, sent = _interface([False], monkeypatch)
+    set_protected(["1/2/"])
+    with pytest.raises(ProtectedRefused, match="protected group 1/2/"):
+        asyncio.run(interface.send_cemi(_forwarded(GroupAddress("1/2/3"), tpdu)))
+    assert sent == []
+    asyncio.run(interface.send_cemi(_forwarded(GroupAddress("1/3/3"), tpdu)))
+    # A device whose address has the same number as a protected group address.
+    same = IndividualAddress(GroupAddress("1/2/3").raw)
+    asyncio.run(interface.send_cemi(_forwarded(same, tpdu)))
+    assert len(sent) == 2
+
+
+def test_the_ip_server_still_sends_broadcasts_with_main_group_0_protected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    interface, sent = _interface([False], monkeypatch)
+    set_protected(["0/"])
+    # A_IndividualAddress_Read, then a group read of 0/0/0.
+    asyncio.run(interface.send_cemi(_forwarded(GroupAddress(0), "0100")))
+    assert len(sent) == 1
+    with pytest.raises(ProtectedRefused):
+        asyncio.run(interface.send_cemi(_forwarded(GroupAddress(0), "0000")))

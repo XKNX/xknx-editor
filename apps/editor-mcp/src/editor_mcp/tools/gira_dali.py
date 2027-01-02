@@ -23,6 +23,7 @@ from xknxeditor.app.gira_dali import (
     GiraIdentification,
     GiraIdentified,
     GiraLineConfig,
+    GiraProgrammed,
     assign_single_device_sa,
     device_type_label,
     edit_ecg_groups,
@@ -31,6 +32,7 @@ from xknxeditor.app.gira_dali import (
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
+    program_groups,
     read_ecg_names,
     read_group_names,
     read_line_config,
@@ -56,6 +58,7 @@ from xknxeditor.dali.gira import (
     GiraDaliLineData,
     GiraDaliLineDiff,
     GiraDaliProjectLine,
+    GiraDimmDirection,
     GiraEvgColour,
     GiraEvgColourTemp,
     GiraEvgLiveState,
@@ -64,13 +67,13 @@ from xknxeditor.dali.gira import (
     blink_selected_evgs,
     compare_bus_with_project,
     delete_group_assignments,
+    dimm_channel,
     emergency_ident_selected_evgs,
     generate_project_id,
     identify_control_devices,
     learn_scene,
     line_count,
     object_index_for_line,
-    program_group_assignments,
     program_short_addresses,
     read_channel_brightness,
     read_channel_colour,
@@ -91,6 +94,7 @@ from xknxeditor.dali.gira import (
     set_evg_colour,
     set_evg_colour_temp,
     supports_dali2_sensors,
+    switch_channel,
     switch_evg,
     switch_selected_evgs,
 )
@@ -1231,7 +1235,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read or test RGB/RGBW colour on an ECG or DALI channel via PID 213.
         Select by node_id OR device_address, and target either ``short_address`` (0..63)
         OR ``channel_type`` + ``channel_no``. Omit ``channels`` to read, or pass ``(R, G, B, W)``
-        values in ``0..255`` to write and read back.
+        values in ``0..255`` to write and read back. With ``colour_type='rgb'`` W is not used:
+        0 is sent for it, as in the window.
         """
         if timeout <= 0:
             raise ValueError("timeout must be positive")
@@ -1318,6 +1323,72 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return payload
 
     @tool("destructive", open_world=True, queued=True)
+    def connection_gira_dali_channel(
+        action: Literal["on", "off", "brighter", "darker", "stop"],
+        channel_type: Literal["group", "single"],
+        channel_no: int,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        line: int = 0,
+        timeout: float = 15,
+    ) -> dict[str, Any]:
+        """Switch or dim a DALI group or single device on a Gira/Insta DALI gateway via PID 213.
+        Select by node_id OR device_address; line is zero-based (0 or 1). ``channel_type='group'``
+        takes ``channel_no`` 1..32, ``channel_type='single'`` a single device 1..64 (its
+        ``device_no`` in project_gira_dali_config, not its short address).
+        Actions: 'on' and 'off' switch; 'brighter' and 'darker' start dimming, 'stop' ends it.
+        Returns the channel and the action sent; connection_gira_dali_brightness reads the
+        brightness. ECGs by short address: connection_gira_dali_identify.
+        """
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+        _, ct, _ = _resolve_target(None, channel_type, channel_no)
+        assert ct is not None
+
+        device, _ = ctx.run_locked(
+            lambda: _prepare_bus_device(ctx, node_id, device_address, line)
+        )
+
+        async def _execute(programmer: Any) -> None:
+            if action in ("on", "off"):
+                await switch_channel(
+                    programmer, ct, channel_no, action == "on", line=line
+                )
+                return
+            await dimm_channel(
+                programmer,
+                ct,
+                channel_no,
+                # Stop goes with the direction up, as in the window.
+                GiraDimmDirection.DOWN if action == "darker" else GiraDimmDirection.UP,
+                action != "stop",
+                line=line,
+            )
+
+        _run_bus_op(
+            ctx,
+            device,
+            text={
+                "on": S.DALI_SWITCH_ON,
+                "off": S.DALI_SWITCH_OFF,
+                "brighter": S.GIRA_DALI_DIM_UP,
+                "darker": S.GIRA_DALI_DIM_DOWN,
+                "stop": S.DALI_STOP,
+            }[action],
+            timeout=timeout,
+            writes=True,
+            execute=_execute,
+        )
+        return {
+            "node_id": device.node_id,
+            "individual_address": device.individual_address or "",
+            "line": line,
+            "channel_type": channel_type,
+            "channel_no": channel_no,
+            "action": action,
+        }
+
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_scene(
         scene: int,
         action: Literal["activate", "learn"] = "activate",
@@ -1368,14 +1439,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line: int = 0,
         sensors: bool = False,
         partial: bool = True,
-        compatibility: bool = False,
-        adapt_brightness: bool = False,
+        compatibility: bool | None = None,
+        adapt_brightness: bool | None = None,
         sync_to_project: bool = False,
         timeout: float = 180,
     ) -> dict[str, Any]:
         """Discover DALI ECGs (or DALI-2 control devices when sensors=True) on a live gateway.
         Triggers PID 209 search (partial=True for new devices only, partial=False for full
         re-discovery), rescans the line, and optionally syncs ``IBN.*`` back to the project.
+        ``compatibility`` (compatibility mode) and ``adapt_brightness`` apply to the search for
+        ECGs: omitted, each is taken from the settings of the line in the project
+        (``compatibility_mode`` and ``adapt_brightness`` of project_gira_dali_config); true or
+        false overrides it for this search only.
         Returns the scanned line and search: {sensors, partial, total_found, new_found, state}.
         total_found, new_found and state are null when the gateway did not tell them: the search
         has ended all the same, and the scan (ecgs, control_devices) shows what is there.
@@ -1384,14 +1459,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported, session = ctx.run_locked(
-            lambda: (
-                *_prepare_bus_device(
-                    ctx, node_id, device_address, line, require_sensors=sensors
-                ),
+        def prepare() -> tuple[Device, bool, bool, bool, int]:
+            dev, sensors_sup = _prepare_bus_device(
+                ctx,
+                node_id,
+                device_address,
+                line,
+                require_sensors=sensors,
+            )
+            saved = read_line_config(dev, line)
+            return (
+                dev,
+                sensors_sup,
+                saved.compatibility_mode if compatibility is None else compatibility,
+                saved.adapt_brightness
+                if adapt_brightness is None
+                else adapt_brightness,
                 ctx.api.project.download_generation,
             )
-        )
+
+        device, sensors_supported, compatible, adapt, session = ctx.run_locked(prepare)
 
         async def _execute(
             programmer: Any,
@@ -1405,8 +1492,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     programmer,
                     line=line,
                     partial=partial,
-                    compatibility=compatibility,
-                    adapt_brightness=adapt_brightness,
+                    compatibility=compatible,
+                    adapt_brightness=adapt,
                     timeout=timeout,
                 )
             scan = await scan_gira_dali(
@@ -1491,18 +1578,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         line: int = 0,
         short_address: int | None = None,
-        compatibility: bool = False,
+        compatibility: bool | None = None,
         update_project_id: bool = True,
         sync_to_project: bool = True,
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Write saved project DALI assignments to a live Gira/Insta gateway via PID 209.
-        ``mode='groups'`` writes group assignments; ``mode='short_addresses'`` writes EVG
+        ``mode='groups'`` writes group assignments, with ``short_address`` those of this ECG
+        only. It writes nothing when the gateway has other ECGs at the short addresses than the
+        project: then use ``mode='all'``, or ``connection_gira_dali_sync`` when it does not
+        know an ECG at all. ``mode='short_addresses'`` writes EVG
         short addresses; ``mode='all'`` writes both. Optionally stamps ``PID 212`` ProjectID
         and syncs the post-programming scan back into the project. The gateway does not move the
         types of the ECGs along with their short addresses: the project keeps them, and
         ``download_for_types`` lists the short addresses at which the gateway has other ones
         until the parameters are downloaded (connection_program_device).
+        ``compatibility`` (compatibility mode) applies to writing short addresses: omitted, it is
+        taken from the settings of the line in the project (``compatibility_mode`` of
+        project_gira_dali_config); true or false overrides it for this call only.
         Select by node_id OR device_address; line is zero-based (0 or 1).
         """
         if timeout <= 0:
@@ -1517,26 +1610,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "short_address filter is only supported when mode='groups'"
                 )
 
-        def prepare() -> tuple[Device, bool, GiraDaliProjectLine, int]:
+        def prepare() -> tuple[Device, bool, GiraDaliProjectLine, bool, int]:
             dev, sensors_sup = _prepare_bus_device(ctx, node_id, device_address, line)
             proj_line = read_project_line(dev, line)
             if proj_line is None:
                 raise ToolError(
                     "Device application has no readable Gira IBN parameters"
                 )
-            return dev, sensors_sup, proj_line, ctx.api.project.download_generation
+            compatible = (
+                read_line_config(dev, line).compatibility_mode
+                if compatibility is None
+                else compatibility
+            )
+            return (
+                dev,
+                sensors_sup,
+                proj_line,
+                compatible,
+                ctx.api.project.download_generation,
+            )
 
-        device, sensors_supported, project_line, session = ctx.run_locked(prepare)
+        device, sensors_supported, project_line, compatible, session = ctx.run_locked(
+            prepare
+        )
         project_id = generate_project_id() if update_project_id else None
         lamps = ctx.api.project.dali_lamps
         planned = lamps.version(device.node_id, line)
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if mode == "groups":
-                return await program_group_assignments(
+                return await program_groups(
                     programmer,
-                    project_line.groups_raw,
-                    line=line,
+                    project_line,
                     project_id=project_id,
                     short_address=short_address,
                     include_sensors=sensors_supported,
@@ -1549,11 +1654,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 line=line,
                 groups_raw=groups_raw,
                 project_id=project_id,
-                compatibility=compatibility,
+                compatibility=compatible,
                 include_sensors=sensors_supported,
                 timeout=timeout,
             )
 
+        programmed = GiraProgrammed(
+            project_line, addresses=mode != "groups", short_address=short_address
+        )
         text = (
             S.DALI_PROGRAM_GROUPS.removesuffix("\u2026")
             if mode == "groups"
@@ -1593,11 +1701,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     current,
                     scan,
                     label=S.GIRA_DALI_SYNC_LABEL,
-                    programmed=True,
+                    programmed=programmed,
                 )
             else:
                 _, kept_types = scan_for_project(
-                    ctx.api.project, current, scan, programmed=True
+                    ctx.api.project, current, scan, programmed=programmed
                 )
             cur_line = read_project_line(current, line)
             diff = (

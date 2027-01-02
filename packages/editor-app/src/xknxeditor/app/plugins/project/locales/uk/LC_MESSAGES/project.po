@@ -3357,6 +3357,9 @@ msgstr "Досягнуто максимальної кількості діап�
 msgid "There is no group for the new group addresses."
 msgstr "Немає групи для нових групових адрес."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' відновлено з резервної копії."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' скопійовано до '{target}'."
 
@@ -7506,3 +7509,9 @@ msgstr "ETSApp доступний в автономному редакторі."
 
 msgid "Apply ETSApp changes"
 msgstr "Застосувати зміни з ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Групи не записано: у шлюзі ці ЕПРА проєкту мають інші короткі адреси: {addresses}. Спочатку запрограмуйте короткі адреси."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Групи не записано: шлюз не знає цих ЕПРА проєкту: {addresses}. Проскануйте шину та синхронізуйте її з проєктом, потім перевірте групи, назви та окремі пристрої."

@@ -3384,6 +3384,9 @@ msgstr "Dosiahol sa maximálny počet skupinových rozsahov."
 msgid "There is no group for the new group addresses."
 msgstr "Pre nové skupinové adresy neexistuje žiadna skupina."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' obnovené zo zálohy."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' skopírované do '{target}'."
 
@@ -7532,3 +7535,9 @@ msgstr "ETSApp je dostupný v samostatnom editore."
 
 msgid "Apply ETSApp changes"
 msgstr "Použiť zmeny z ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Skupiny neboli zapísané: brána má tieto predradníky projektu na iných krátkych adresách: {addresses}. Najprv naprogramujte krátke adresy."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Skupiny neboli zapísané: brána nepozná tieto predradníky projektu: {addresses}. Naskenujte zbernicu a synchronizujte ju do projektu, potom skontrolujte skupiny, názvy a jednotlivé zariadenia."

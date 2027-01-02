@@ -3375,6 +3375,9 @@ msgstr "Het maximale aantal groepsbereiken is bereikt."
 msgid "There is no group for the new group addresses."
 msgstr "Er is geen groep voor de nieuwe groepsadressen."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' hersteld uit een back-up."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' gekopieerd naar '{target}'."
 
@@ -7427,3 +7430,9 @@ msgstr "ETSApp is beschikbaar in de zelfstandige editor."
 
 msgid "Apply ETSApp changes"
 msgstr "Wijzigingen van ETSApp toepassen"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Groepen niet geschreven: de gateway heeft deze EVSA's van het project op andere kortadressen: {addresses}. Programmeer eerst de kortadressen."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Groepen niet geschreven: de gateway kent deze EVSA's van het project niet: {addresses}. Scan de bus en neem die over in het project, controleer daarna de groepen, namen en afzonderlijke apparaten."

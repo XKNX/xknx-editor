@@ -1566,7 +1566,8 @@ class GroupLinksMixin(Declared):
             for co in dev.com_objects:
                 if co.db_id is not None:
                     gas |= linked.get(co.db_id, set())
-            result[ia] = gas
+            # An imported project can have several devices with the same address.
+            result[ia] = result.get(ia, set()) | gas
         for dev in without_product_data:
             ia = _parse_individual_address(dev.individual_address)
             if ia is not None:

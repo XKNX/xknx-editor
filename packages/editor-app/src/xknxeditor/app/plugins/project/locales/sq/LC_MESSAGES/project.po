@@ -3349,6 +3349,9 @@ msgstr "U arrit numri maksimal i diapazoneve të grupeve."
 msgid "There is no group for the new group addresses."
 msgstr "Nuk ka asnjë grup për adresat e reja të grupeve."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' u rikthye nga një kopje rezervë."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' u kopjua në '{target}'."
 
@@ -7399,3 +7402,9 @@ msgstr "ETSApp është i disponueshëm në redaktuesin e pavarur."
 
 msgid "Apply ETSApp changes"
 msgstr "Zbato ndryshimet nga ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Grupet nuk u shkruan: porta i ka këta ECG të projektit në adresa të tjera të shkurtra: {addresses}. Programoni më parë adresat e shkurtra."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Grupet nuk u shkruan: porta nuk i njeh këta ECG të projektit: {addresses}. Skanoni busin dhe sinkronizojeni me projektin, pastaj kontrolloni grupet, emrat dhe pajisjet e vetme."
