@@ -8,16 +8,19 @@ import contextlib
 import re
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
 from xknx.exceptions import CommunicationError
 from xknx.knxip.knxip_enum import KNXMedium
+from xknx.telegram import GroupAddress
 
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.project.tests._clicks import Clicks
 from xknxeditor.app.plugins.connection import usb
+from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.session import ConnectionSession
 from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
 from xknxeditor.app.plugins.connection.usb import (
@@ -28,7 +31,7 @@ from xknxeditor.app.plugins.connection.usb import (
 from xknxeditor.app.plugins.connection.xknx_usb.const import DeviceFeature
 from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
 
-from .usb_connection_support import _connected, _property_writes
+from .usb_connection_support import _DEVICE, _connected, _plugin, _property_writes
 
 DOMAIN_ADDRESS = bytes.fromhex("00fa12345678")
 
@@ -418,3 +421,36 @@ async def test_an_rf_multi_interface_is_switched(fake_hid: FakeHIDModule) -> Non
     interface = usb.ObservableUSBInterfaceThreaded(XKNX(), usb.UsbTarget(1, 2, "", "x"))
     with pytest.raises(CommunicationError, match="not connected"):
         await interface.set_rf_multi_type(True)
+
+
+async def test_a_new_domain_address_applies_to_group_security(
+    fake_hid: FakeHIDModule,
+) -> None:
+    """A group address can be secured in one RF line only: what the open connection sends secured
+    follows the interface's domain address."""
+    _rf(fake_hid)
+    plugin = _plugin()
+    service = ConnectionService()
+    service.set_logger(MagicMock())
+    plugin._api.connection = service
+    plugin._usb_target = usb.UsbTarget.of(_DEVICE)
+    plugin._ensure_async_loop = asyncio.get_running_loop
+    plugin._save_current_settings = lambda: None
+    secured_in = bytes.fromhex("000112345678")
+    address = GroupAddress("1/0/1")
+
+    def tables(_local: int, domain: int | None) -> tuple[Any, Any, set[int]]:
+        secured = domain == int.from_bytes(secured_in, "big")
+        return {address.raw: bytes(16)}, {}, {address.raw} if secured else set()
+
+    service.project_data_secure = tables
+    await plugin._connect_async()
+    try:
+        assert not service.is_secured(address)
+        await asyncio.wrap_future(
+            plugin.set_usb_interface_domain_address("0001:12345678")
+        )
+        plugin._refresh_data_secure()
+        assert service.is_secured(address)
+    finally:
+        await plugin._disconnect_async()
