@@ -315,6 +315,9 @@ msgstr "Bulunan DALI cihazları ve atamaları"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "B.E.G. DALI ağ geçidinin kayıtlı yapılandırması"
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "MDT ekranının kayıtlı sembolleri ve sembol kitaplığı"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Ağ geçidinde bulunan ve projenin bilmediği lambalar ve sensörler: {count}. Bu indirme, ağ geçidinin bunları unutmasına neden olur. Korumak için önce \"{tab}\" sekmesinde DALI hattını okuyun ve sonucu projeye aktarın."
 

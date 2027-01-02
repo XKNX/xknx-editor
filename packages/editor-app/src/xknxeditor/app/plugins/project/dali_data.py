@@ -1,6 +1,6 @@
 """The data the DALI plug-ins (DCAs) of the gateways with a gc16 or e64pro backup and of B.E.G.
-keep in the project: how it is named for the user, and what of it an update of the application
-keeps."""
+keep in the project: what of it an update of the application keeps, and how it and the symbols
+of MDT's displays are named for the user."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from xknxeditor.dali.profiles import (
     backup_blob_name,
     profile_for,
 )
+from xknxeditor.vendor.mdt import SYMBOL_APPS
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -48,9 +49,12 @@ def is_saved_dali_data(name: str) -> bool:
 
 def plugin_data_name(name: str) -> str:
     """The plug-in data called ``name`` for the user: in plain words when it is that of a DALI
-    gateway, with its channel if any, else its technical name."""
+    gateway, with its channel if any, or (by the id of their app) the symbols of an MDT display,
+    else its technical name."""
     if is_beg_record(name):
         return S.BEG_SAVED_DATA
+    if name in SYMBOL_APPS:
+        return S.MDT_SAVED_SYMBOLS
     for base in _BASES:
         for channel in range(_CHANNELS):
             if name == backup_blob_name(base, channel):

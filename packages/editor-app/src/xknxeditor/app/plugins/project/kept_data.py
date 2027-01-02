@@ -16,10 +16,11 @@ from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
 from xknxeditor.app.plugins.project.service_mixins.griesser_jax import is_griesser_jax
 from xknxeditor.vendor.carel.blob import BLOB_NAME as CAREL
 from xknxeditor.vendor.griesser import jax
+from xknxeditor.vendor.mdt import profile_for_application
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
-    from xknxeditor.proj.core.service import BinaryDataEntry
+    from xknxeditor.proj.core.service import AddinDataEntry, BinaryDataEntry
 
 # What the readers of the plug-in mappings show: the devices found on the lines of the Siemens
 # DALI gateways, and the display of a triton, which is the editor's own format.
@@ -52,6 +53,24 @@ def tool_data_kept(
                 data = for_another_device(data)
             kept[entry.name] = replace(entry, data=data, ref_id="")
     return kept
+
+
+def symbols_kept(
+    old: Device, updated: Device, entries: Iterable[AddinDataEntry]
+) -> list[AddinDataEntry]:
+    """The symbols of an MDT display and the chosen library among ``entries`` (those of ``old``),
+    when ``updated``, the same device with another version of its application, stores symbols in
+    the same way. They stay as they are."""
+    if old.app is None or updated.app is None:
+        return []
+    profile = profile_for_application(updated.app.id)
+    if (
+        profile is None
+        or profile.kind != "symbols"
+        or profile_for_application(old.app.id) != profile
+    ):
+        return []
+    return [entry for entry in entries if entry.app_id == profile.app_id]
 
 
 def _fits(

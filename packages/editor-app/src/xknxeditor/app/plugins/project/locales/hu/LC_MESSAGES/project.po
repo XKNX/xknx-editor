@@ -686,6 +686,9 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "A B.E.G. DALI-átjáró mentett konfigurációja"
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "Az MDT-kijelző mentett szimbólumai és szimbólumkönyvtára"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Az átjáróban lévő lámpák és érzékelők, amelyeket a projekt nem ismer: {count}. Ettől a letöltéstől az átjáró elfelejti őket. A megtartásukhoz először olvassa be a DALI-vonalat a „{tab}” lapon, és vegye át az eredményt a projektbe."
 

@@ -32,6 +32,7 @@ from xknxeditor.proj.core.ip_settings import (
 )
 from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.proj.models import Device as DeviceRow
+from xknxeditor.vendor.mdt import SYMBOL_APPS
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.paste import Shortfall
@@ -543,6 +544,11 @@ class CarryOverMixin(Declared):
             plugin_data_name(entry.name)
             for entry in row.binary_data
             if entry.data and is_saved_dali_data(entry.name)
+        )
+        lost += dict.fromkeys(
+            plugin_data_name(entry.app_id)
+            for entry in row.addin_data
+            if entry.app_id in SYMBOL_APPS
         )
         return lost
 

@@ -59,6 +59,8 @@ _PROFILES = (
     DcaProfile("M0083-A0228", "layout"),
     DcaProfile("M0083-A026F", "visucontrol"),
 )
+# The configuration apps that keep the symbols of a display in the project.
+SYMBOL_APPS = frozenset(p.app_id for p in _PROFILES if p.kind == "symbols")
 
 
 @cache

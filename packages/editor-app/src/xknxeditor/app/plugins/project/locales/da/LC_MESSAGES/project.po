@@ -315,6 +315,9 @@ msgstr "Fundne DALI-enheder og deres tildelinger"
 msgid "Saved configuration of the B.E.G. DALI gateway"
 msgstr "Gemt konfiguration af B.E.G. DALI-gatewayen"
 
+msgid "Saved symbols and symbol library of the MDT display"
+msgstr "Gemte symboler og symbolbibliotek for MDT-displayet"
+
 msgid "Lamps and sensors in the gateway that the project does not know: {count}. This download makes the gateway forget them. To keep them, read the DALI line in the \"{tab}\" tab first and take the result over into the project."
 msgstr "Lamper og sensorer i gatewayen, som projektet ikke kender: {count}. Denne download får gatewayen til at glemme dem. Hvis de skal bevares, så læs først DALI-linjen på fanen \"{tab}\", og overtag resultatet i projektet."
 
