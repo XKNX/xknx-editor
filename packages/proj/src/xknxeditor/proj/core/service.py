@@ -48,6 +48,7 @@ from sqlalchemy.orm import (
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import import_notes, ip_secure
+from xknxeditor.proj.core.addin_data import BEG_DALI_ENTRY
 from xknxeditor.proj.core.address_writes import NEW_OR_GONE, AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
@@ -1155,9 +1156,12 @@ def _address_change_events(
     """What a change of their individual addresses takes from the downloaded state of
     ``devices``: the address, of a coupler (``couplers``: the devices that are couplers but no
     segment couplers) also its group communication, and of a device with additional addresses
-    its medium configuration."""
+    its medium configuration. Data named after the old address is renamed (see
+    :func:`_rename_address_entry`). Made before the change, while the devices have the old
+    address."""
     events: list[Event] = []
     for device in devices:
+        events.extend(_rename_address_entry(device))
         address = device.individual_address_loaded
         # Also where they are not loaded yet: a download may come before the change is undone
         # (the step itself keeps that of the address).
@@ -1173,6 +1177,31 @@ def _address_change_events(
                 )
             )
     return events
+
+
+def _rename_address_entry(device: Device) -> list[Event]:
+    """Give the configuration of a B.E.G. DALI gateway that is named after the individual address
+    the device has now the name without an address, as the app does when it stores it: under the
+    old address it would not be found any more. One under that name already is the one in use, and
+    an entry named after another address is not the device's."""
+    if device.segment is None or device.address is None:
+        return []
+    line = device.segment.line
+    address = format_ia(line.area.address, line.address, device.address)
+    held = {row.name: row for row in device.binary_data if row.data}
+    row = held.get(f"{BEG_DALI_ENTRY}_{address}")
+    if row is None or BEG_DALI_ENTRY in held:
+        return []
+    return [
+        RemoveDeviceBinaryData(device_id=device.id, name=row.name),
+        UpsertDeviceBinaryData(
+            device_id=device.id,
+            name=BEG_DALI_ENTRY,
+            data=bytes(row.data),
+            ref_id=row.ref_id,
+            do_not_copy=row.do_not_copy,
+        ),
+    ]
 
 
 def _moved_line_domain(

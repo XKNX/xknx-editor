@@ -80,6 +80,17 @@ def test_device_group_rows_present() -> None:
     assert device_rows["Physical Address"].value == "1.1.70"
 
 
+def test_the_address_of_the_device_replaces_the_stored_one() -> None:
+    def row(address: str) -> tuple[str, bool]:
+        (section,) = read(_config(), BLOB_NAME, address)
+        found = next(p for p in section.parameters if p.label == "Physical Address")
+        return found.value, found.writable
+
+    assert row("1.1.7") == ("1.1.7", False)
+    # A device without an address.
+    assert row("") == ("1.1.70", True)
+
+
 def test_every_writable_row_is_routable_and_device_type_is_not() -> None:
     section = _section(_config())
     for p in section.parameters:

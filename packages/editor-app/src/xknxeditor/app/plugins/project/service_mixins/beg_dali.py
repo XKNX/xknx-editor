@@ -41,6 +41,7 @@ from xknxeditor.dali.beg.parameters import (
     value_text,
 )
 from xknxeditor.dali.beg.texts import text
+from xknxeditor.proj.core.addin_data import BEG_DALI_ENTRY
 from xknxeditor.proj.core.service import BinaryDataEntry
 
 if TYPE_CHECKING:
@@ -48,7 +49,7 @@ if TYPE_CHECKING:
     from xknxeditor.dali.beg.blob import ParameterRow
     from xknxeditor.dali.beg.catalog import ParameterDefinition
 
-BLOB_NAME = "BegDaliKnxGateway"
+BLOB_NAME = BEG_DALI_ENTRY
 # Older versions of the app named the entry after the gateway's individual address.
 _OLDER_NAME = f"{BLOB_NAME}_"
 # A sensor keeps both in one value: 0 to 2 is the operating mode, 3 is channel 1 off.

@@ -550,6 +550,7 @@ def _read_blob_sections(device: Device, reader_name: str) -> list[PluginSectionV
     read = getattr(module, "read", None)
     if not callable(read):
         return []
+    address = str(getattr(device, "individual_address", "") or "")
     out: list[PluginSectionView] = []
     for entry in getattr(device, "binary_data", []) or []:
         data = getattr(entry, "data", None)
@@ -557,10 +558,12 @@ def _read_blob_sections(device: Device, reader_name: str) -> list[PluginSectionV
             continue
         entry_name = str(getattr(entry, "name", "") or "")
         # Readers accept an optional entry name (used by multi-blob vendors to disambiguate a
-        # channel and route edits back); older readers that only take data still work.
+        # channel and route edits back) and the device's individual address; older readers that
+        # only take data still work.
         try:
             sections = cast(
-                "list[PluginSectionView]", _call_reader(read, data, entry_name)
+                "list[PluginSectionView]",
+                _call_reader(read, data, entry_name, address),
             )
         except Exception:
             continue
@@ -569,20 +572,23 @@ def _read_blob_sections(device: Device, reader_name: str) -> list[PluginSectionV
     return out
 
 
-def _call_reader(read: object, data: bytes, name: str) -> object:
-    """Call a blob reader, passing the entry ``name`` only when its signature accepts it.
+def _call_reader(read: object, data: bytes, name: str, address: str) -> object:
+    """Call a blob reader, passing the entry ``name`` and the device's ``address`` only when its
+    signature accepts them.
 
     Deciding by signature (not by catching ``TypeError``) avoids masking a genuine ``TypeError``
-    raised inside a reader that does accept ``name``.
+    raised inside a reader that does accept them.
     """
     import inspect
 
     reader = cast("Callable[..., object]", read)
     try:
         params = inspect.signature(reader).parameters
-        accepts_name = "name" in params or any(
-            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
-        )
     except (ValueError, TypeError):
-        accepts_name = False
-    return reader(data, name=name) if accepts_name else reader(data)
+        return reader(data)
+    any_keyword = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+    given = {"name": name, "address": address}
+    return reader(
+        data,
+        **{key: value for key, value in given.items() if any_keyword or key in params},
+    )

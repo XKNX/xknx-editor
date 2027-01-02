@@ -76,12 +76,16 @@ _SEND_MODE_CHOICES: tuple[tuple[str, str], ...] = (
 )
 
 
-def read(data: bytes, name: str = BLOB_NAME) -> list[PluginSectionView]:
+def read(
+    data: bytes, name: str = BLOB_NAME, address: str = ""
+) -> list[PluginSectionView]:
     """Surface a triton LCD config as one "LCD Display" section.
 
     ``data`` is the UTF-8 JSON of the ``TritonLcd-Config`` blob; ``name`` is the BinaryData entry
     name and becomes part of every editable row's ref so :func:`apply_edit` routes back to the right
-    blob. Returns ``[]`` when ``data`` is not a triton LCD config.
+    blob. ``address`` is the individual address of the device, which an export writes: it is shown
+    in place of the stored one and cannot be changed here. Without one the stored address is used
+    and can be changed. Returns ``[]`` when ``data`` is not a triton LCD config.
     """
     if name != BLOB_NAME:
         return []
@@ -91,7 +95,7 @@ def read(data: bytes, name: str = BLOB_NAME) -> list[PluginSectionView]:
         return []
     if validate_device(device):
         return []
-    rows: list[PluginParameter] = list(_device_rows(device, name))
+    rows: list[PluginParameter] = list(_device_rows(device, name, address))
     for line in device.lines:
         rows.extend(_line_rows(device, line, name))
     return [PluginSectionView(section="LCD Display", parameters=rows)]
@@ -164,7 +168,9 @@ _ALARM_SCROLL_CHOICES: tuple[tuple[str, str], ...] = (
 )
 
 
-def _device_rows(device: DisplayDevice, name: str) -> list[PluginParameter]:
+def _device_rows(
+    device: DisplayDevice, name: str, address: str
+) -> list[PluginParameter]:
     group, gkey = "Display", "device"
     dt = device.device_type
     base = f"{_REF_PREFIX}:{name}:device"
@@ -180,8 +186,8 @@ def _device_rows(device: DisplayDevice, name: str) -> list[PluginParameter]:
         _row(
             f"{base}:physical_address",
             "Physical Address",
-            device.physical_address,
-            writable=True,
+            address or device.physical_address,
+            writable=not address,
             group=group,
             group_key=gkey,
         ),

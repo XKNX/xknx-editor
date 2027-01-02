@@ -538,6 +538,138 @@ def test_an_older_name_of_another_address_is_not_the_configuration(gateway):
     assert not proj.beg_dali(node_id).stored
 
 
+def _place(proj, node_id) -> tuple[int, int, int]:
+    """The ids of the area, the line and the segment the gateway is on."""
+    return next(
+        (area.id, line.id, segment.id)
+        for area in proj._svc.topology(proj._pid, 0).areas
+        for line in area.lines
+        for segment in line.segments
+        if segment.id == proj._svc.device_placement(proj._pid, node_id).segment_id
+    )
+
+
+def _other_line(proj, node_id) -> int:
+    line = proj.create_line(_place(proj, node_id)[0], 5)
+    assert line is not None
+    return line
+
+
+def _to_another_line(proj, node_id) -> None:
+    line = _other_line(proj, node_id)
+    segment = next(
+        ln.segments[0].id
+        for area in proj._svc.topology(proj._pid, 0).areas
+        for ln in area.lines
+        if ln.id == line
+    )
+    proj.move_device_to_segment(node_id, segment)
+
+
+def _with_its_line(proj, node_id) -> None:
+    area = proj.create_area(7)
+    assert proj.move_line(_place(proj, node_id)[1], area) is None
+
+
+def _with_its_segment(proj, node_id) -> None:
+    line = _other_line(proj, node_id)
+    segment = proj.add_segment(_place(proj, node_id)[1])
+    proj.move_device_to_segment(node_id, segment)
+    assert proj.move_segment(segment, line) is None
+
+
+_NEW_ADDRESS = {
+    "typed": lambda p, n: p.set_device_individual_address(n, "1.1.1", "1.1.44"),
+    "another line": _to_another_line,
+    "line moved": _with_its_line,
+    "segment moved": _with_its_segment,
+    "line renumbered": lambda p, n: p.set_topology_address(
+        "line", _place(p, n)[1], "9"
+    ),
+    "area renumbered": lambda p, n: p.set_topology_address(
+        "area", _place(p, n)[0], "9"
+    ),
+    "parked": lambda p, n: p.park_device(n),
+    "off its line": lambda p, n: p.unlink_device(n),
+}
+
+
+@pytest.mark.parametrize("way", _NEW_ADDRESS)
+def test_a_new_address_keeps_a_configuration_under_the_older_name(gateway, way: str):
+    proj, node_id = gateway
+    _put(proj, node_id, _OLDER, _located("Own"), ref_id="R-7", do_not_copy=True)
+    assert current(proj, node_id).individual_address == "1.1.1"
+
+    _NEW_ADDRESS[way](proj, node_id)
+
+    assert current(proj, node_id).individual_address != "1.1.1"
+    assert _device(proj, node_id, 3).location == "Own"
+    assert _entries(proj, node_id) == {BLOB_NAME: ("R-7", True)}
+    # The address and the name are one undo step.
+    proj.undo()
+    assert current(proj, node_id).individual_address == "1.1.1"
+    assert _entries(proj, node_id) == {_OLDER: ("R-7", True)}
+    assert _device(proj, node_id, 3).location == "Own"
+    proj.redo()
+    assert current(proj, node_id).individual_address != "1.1.1"
+    assert _device(proj, node_id, 3).location == "Own"
+    # The first change keeps what was set up.
+    proj.beg_dali_set_location(node_id, 1, "Hall")
+    assert [d.location for d in proj.beg_dali(node_id).devices] == [
+        "Hall",
+        "",
+        "Own",
+        "",
+    ]
+
+
+def test_a_new_address_leaves_the_configuration_in_use(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _OLDER, _located("Older"))
+    _put(proj, node_id, BLOB_NAME, _located("Today"))
+
+    proj.set_device_individual_address(node_id, "1.1.1", "1.1.44")
+
+    assert _device(proj, node_id, 3).location == "Today"
+    assert _names(proj, node_id) == {BLOB_NAME, _OLDER}
+
+
+def test_an_empty_entry_gives_way_to_the_configuration(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _OLDER, _located("Own"))
+    proj._svc.upsert_device_binary_data(proj._pid, node_id, BLOB_NAME, b"")
+    proj._bump()
+
+    proj.set_device_individual_address(node_id, "1.1.1", "1.1.44")
+
+    assert _device(proj, node_id, 3).location == "Own"
+    proj.undo()
+    assert _names(proj, node_id) == {BLOB_NAME, _OLDER}
+    assert _device(proj, node_id, 3).location == "Own"
+
+
+def test_a_new_address_does_not_take_over_the_entry_of_another_gateway(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _STALE, _located("Stale"))
+
+    proj.set_device_individual_address(node_id, "1.1.1", "1.1.44")
+
+    assert not proj.beg_dali(node_id).stored
+    assert _names(proj, node_id) == {_STALE}
+
+
+def test_a_copy_after_a_new_address_has_the_configuration(gateway):
+    proj, node_id = gateway
+    _put(proj, node_id, _STALE, _located("Stale"))
+    _put(proj, node_id, _OLDER, _located("Own"))
+    proj.set_device_individual_address(node_id, "1.1.1", "1.1.44")
+
+    (copy,) = proj.clone_device(node_id)
+
+    assert _device(proj, copy, 3).location == "Own"
+    assert _names(proj, copy) == {BLOB_NAME}
+
+
 _STALE = f"{BLOB_NAME}_1.1.9"
 
 

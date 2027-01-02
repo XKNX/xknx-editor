@@ -9,6 +9,7 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
+from xknxeditor.app.plugins.project.service_mixins.beg_dali import BLOB_NAME
 from xknxeditor.app.plugins.project.tests.beg_dali_support import (
     DEVICE_REFS,
     gateway_project,
@@ -16,6 +17,7 @@ from xknxeditor.app.plugins.project.tests.beg_dali_support import (
     store,
     synthetic,
 )
+from xknxeditor.dali.beg.blob import serialize_blob
 
 _MAX_LEVEL = "LNG_PARAM_VALUELNG_PARAM_MAX_LEVEL"
 
@@ -289,3 +291,43 @@ async def test_another_device_is_refused(tmp_path: Path, monkeypatch) -> None:
         assert "not a B.E.G. DALI KNX gateway" in str(result.content[0])
     finally:
         project.close()
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        (
+            "project_batch",
+            lambda node_id: {
+                "operations": [
+                    {
+                        "op": "set_individual_address",
+                        "params": {"node_id": node_id, "address": "1.1.44"},
+                    }
+                ]
+            },
+        ),
+        (
+            "project_shift_individual_addresses",
+            lambda node_id: {"node_ids": [node_id], "offset": 43},
+        ),
+    ],
+)
+async def test_a_new_address_keeps_a_configuration_under_the_older_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str, arguments: Any
+) -> None:
+    server, project, node_id = _server(tmp_path, monkeypatch)
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None and device.individual_address == "1.1.1"
+    older = f"{BLOB_NAME}_1.1.1"
+    project.persist_device_blob(device, older, serialize_blob(gateway_project()))
+    steps = len(project.history())
+    async with Client(server) as client:
+        await _data(client, tool, **arguments(node_id))
+        read = await _data(client, "project_beg_dali", device_address="1.1.44")
+        assert (read["stored"], len(read["devices"])) == (True, 4)
+        assert len(project.history()) == steps + 1
+        await _data(client, "project_undo")
+        read = await _data(client, "project_beg_dali", device_address="1.1.1")
+    assert (read["stored"], len(read["devices"])) == (True, 4)
+    project.close()
