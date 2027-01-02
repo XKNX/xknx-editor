@@ -1749,8 +1749,8 @@ msgstr "Produsenten håndterer en del av dataene til denne enheten med sin egen 
 msgid "The manufacturer plugin is not available here:"
 msgstr "Produsentens plugin er ikke tilgjengelig her:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor kan ikke kjøre produsentens plugin, men funksjonene er tilgjengelige her i fanen {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Fanen {tab} har alle funksjonene."
 
 msgid "Only it can program the device."
 msgstr "Bare den kan programmere enheten."
@@ -1770,11 +1770,11 @@ msgstr "Denne enheten konfigureres i tillegg med egen programvare fra produsente
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som XKNX Editor ikke kan kjøre. Enhetens standardparametre kan fortsatt programmeres, men ikke tilleggsfunksjonene som appen gir."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor kan ikke kjøre produsentens plugin, men en del av funksjonene er tilgjengelige her i fanen {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Fanen {tab} har noen av funksjonene."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor kan ikke kjøre produsentens plugin. Dataene vises bare her, i fanen {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Dataene på fanen {tab} er skrivebeskyttet."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som ikke kan kjøres direkte i XKNX Editor, men en del av funksjonene er tilgjengelige her i fanen {tab}."
@@ -3345,6 +3345,9 @@ msgstr "Maksimalt antall gruppeområder er nådd."
 
 msgid "There is no group for the new group addresses."
 msgstr "Det finnes ingen gruppe for de nye gruppeadressene."
+
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' gjenopprettet fra en sikkerhetskopi."
 
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopiert til '{target}'."
@@ -7381,3 +7384,18 @@ msgstr "{needed} av {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (strømforsyningens strøm er ukjent)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Åpne appen på fanen {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp er tilgjengelig i det frittstående redigeringsprogrammet."
+
+msgid "Apply ETSApp changes"
+msgstr "Bruk endringene fra ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Grupper ikke skrevet: gatewayen har disse forkoblingene fra prosjektet på andre korte adresser: {addresses}. Programmer de korte adressene først."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Grupper ikke skrevet: gatewayen kjenner ikke disse forkoblingene fra prosjektet: {addresses}. Skann bussen og synkroniser den til prosjektet, og kontroller deretter grupper, navn og enkeltenheter."

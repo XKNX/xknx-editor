@@ -551,7 +551,7 @@ class GroupObjectsTable:
         on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
         | None = None,
         group_style: Callable[[], object] | None = None,
-        next_free_sub: Callable[[int, int], int] | None = None,
+        next_free_sub: Callable[[int, int], int | None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
@@ -1897,8 +1897,8 @@ class GroupObjectsTable:
 
     def _render_address_inputs(self) -> None:
         """Address entry for the new GA. In 3-level style three int fields (main/middle/sub) where
-        changing main or middle auto-fills the next free sub, with the reason below when they were
-        refused; otherwise a single text field."""
+        changing main or middle auto-fills the next free sub (none when the group is full), with
+        the reason below when they were refused; otherwise a single text field."""
         if not self._three_level():
             imgui.set_next_item_width(px(_PICKER_WIDTH))
             _, self._create_addr = imgui.input_text_with_hint(
@@ -1944,7 +1944,8 @@ class GroupObjectsTable:
             main = whole_number(self._create_main, _HIGHEST_MAIN)
             middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
             if main is not None and middle is not None:
-                self._create_sub = str(self._next_free_sub(main, middle))
+                free = self._next_free_sub(main, middle)
+                self._create_sub = "" if free is None else str(free)
             self._sub_recompute_at = None
         if self._create_error:
             imgui.push_text_wrap_pos(0.0)

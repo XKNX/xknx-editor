@@ -360,8 +360,7 @@ _CLIENT_SIDE = (
 # :meth:`LoadProcedureRunner._execute`). Used to pre-validate a resolved,
 # scoped procedure before touching the device, so an unsupported control is
 # reported up front instead of after earlier controls have already unloaded or
-# written the device (a real master procedure can contain e.g.
-# ``LdCtrlClearLCFilterTable``, which is not implemented).
+# written the device.
 _SUPPORTED_CONTROLS = frozenset(
     {
         "PropertyAlternatives",
@@ -2567,8 +2566,10 @@ class LoadProcedureRunner:
         *,
         index: int | None = None,
         allow_missing: bool = False,
+        settings_only: bool = False,
     ) -> list[tuple[int, bytes]] | None:
-        """Return the relative ``(offset, data)`` runs a WriteRelMem writes.
+        """Return the relative ``(offset, data)`` runs a WriteRelMem writes; with
+        ``settings_only`` without what only the product data says.
 
         Resolve indexed controls through the same mask mapping used by scoping.
         Known tables require their own image. Only other objects may use the flat
@@ -2600,9 +2601,9 @@ class LoadProcedureRunner:
             runs = DownloadImage(memory, ()).masked_writes(
                 control.offset,
                 control.size,
-                include_initialized=self._writes_seed(),
+                include_initialized=self._writes_seed() and not settings_only,
                 parameters=self._writes_parameters(),
-                whole=self._writes_whole(),
+                whole=self._writes_whole() and not settings_only,
             )
             return self._overlay_memory_capture(
                 index, control.offset, control.size, runs
@@ -4436,7 +4437,8 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlRelSegment):
             # Nothing is allocated, but the writes after it are previewed as the download
-            # makes them: without the runs of the fill.
+            # makes them: without the runs of the fill, except for settings (see
+            # :meth:`_diff_masked_rel`).
             if control.mode == 1:
                 self._register_fill(control, await self._resolve_index(control))
             return
@@ -4684,8 +4686,16 @@ class LoadProcedureRunner:
         smaller than the planned data: it is read as far as the device answers. A device
         without a segment there (``base`` ``None``) holds nothing of it: each run is
         compared with no octets, at its relative address.
+
+        A setting the allocation's fill already holds is written by no run, but the device has
+        its earlier value until the download allocates the segment: it is compared too.
         """
         runs = self._memory_write_runs(control, index=index)
+        if index in self._fill_registered and control.inline_data is None:
+            settings = self._relative_runs(control, index=index, settings_only=True)
+            if settings:
+                # Without references this only joins the runs.
+                runs = _leave_held_runs([*(runs or []), *settings], [], 1)
         if not runs:
             return
         programmer = await self._bus()

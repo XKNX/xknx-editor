@@ -50,6 +50,7 @@ from editor_gui.widgets.tree import node_label, tree_node
 from editor_gui.widgets.x_button import x_button
 from xknxeditor.app.device import address_order, device_label, object_size_text
 from xknxeditor.app.local_time import time_text
+from xknxeditor.app.plugins.project.group_address_text import group_address_allowed
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.object_linking import shared_group_addresses
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -324,18 +325,6 @@ def first_free_values(
             taken.add(value)
         value += 1
     return out
-
-
-def start_address_allowed(field: str, style: GroupAddressStyle) -> str:
-    """Why what is typed in ``field`` is refused when it is no group address in ``style``: the
-    range allowed."""
-    from xknxeditor.proj.core.addressing import format_ga
-
-    return S.RANGE_ALLOWED.format(
-        field=field,
-        low=format_ga(1, style),
-        high=format_ga(GA_MAX_VALUE, style),
-    )
 
 
 def match_by_name(name: str, existing: list[tuple[int, str]]) -> int | None:
@@ -930,7 +919,7 @@ class MassLinkerPanel:
         group address, too little room from there on, or no free range found."""
         text = self._co_start.strip()
         if self._typed_start(text, 1) is None:
-            return start_address_allowed(S.ML_START_ADDRESS, self._group_style()), True
+            return group_address_allowed(S.ML_START_ADDRESS, self._group_style()), True
         suggestions = self._co_suggestions()
         if self._range_note is not None and self._range_note[0] is suggestions:
             return self._range_note[1:]

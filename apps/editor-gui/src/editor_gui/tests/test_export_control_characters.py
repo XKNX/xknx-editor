@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from editor_gui import classic as main
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import export_snapshot
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -49,7 +50,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     def offline(*args: Any, **kwargs: Any) -> Any:
         return export_knxproj(*args, **{**kwargs, "fetch_master": False})
 
-    patch_app_global(monkeypatch, "export_knxproj", offline)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", offline)
     signed = SimpleNamespace(
         certificate_written=True,
         validation_ok=True,

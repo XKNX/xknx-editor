@@ -120,6 +120,61 @@ def test_everything_else_arrives_in_order_while_frames_are_held_back(
         assert _numbers(got) == [1, 2, 3, 4]
 
 
+def test_slow_page_gets_latest_pixels_and_ordered_resize(
+    hub: WebHub, client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_TEXTURE_FLIGHT", 1)
+    monkeypatch.setattr(server, "_TEXTURE_BYTES", 40)
+    ack = '[{"t":"texture"}]'
+    with _ws(client) as page:
+        _settle(page)
+        browser = hub._controller
+        assert browser is not None
+        texture, create = hub.textures.create(8, 1, bytes(32))
+        hub.publish([create], _numbered(1))
+        assert create in _settle(page)
+        assert not hub.texture_displayed(texture)
+        page.send_text(_GOT)
+        _settle(page)
+        assert hub.texture_displayed(texture)
+        for i in range(200):
+            update = hub.textures.update(texture, (i % 8, 0, 1, 1), bytes([i]) * 4)
+            hub.publish([update], None)
+        hub.publish([], _numbered(2))
+        assert _numbers(
+            _receive_until(page, lambda msg: msg[0] == frames.KIND_FRAME)
+        ) == [2]
+        assert browser.pending_bytes <= server._TEXTURE_BYTES
+        assert browser.textures == {texture: None}
+        assert len(browser.sending) == 1
+        page.send_text(ack)
+        latest = page.receive_bytes()
+        assert latest == hub.textures.replacement(texture)
+        assert _body(latest)[1][32:] == b"".join(
+            bytes([n]) * 4 for n in range(192, 200)
+        )
+        for _ in range(50):
+            transient, msg = hub.textures.create(4, 1, bytes(16))
+            hub.publish([msg, hub.textures.destroy(transient)], None)
+        destroy = hub.textures.destroy(texture)
+        fresh, msg = hub.textures.create(16, 1, bytes(range(64)))
+        hub.publish([destroy, msg], _numbered(3))
+        page.send_text(ack)
+        assert page.receive_bytes() == destroy
+        assert not hub.texture_displayed(texture)
+        page.send_text(ack)
+        assert page.receive_bytes() == msg
+        assert not hub.texture_displayed(fresh)
+        assert _numbers([page.receive_bytes()]) == [3]
+        page.send_text(ack)
+        page.send_text(_GOT)
+        _settle(page)
+        assert not hub.texture_displayed(fresh)
+        page.send_text(_GOT)
+        _settle(page)
+        assert hub.texture_displayed(fresh)
+
+
 def test_a_confirmation_is_no_input(hub: WebHub, client: TestClient) -> None:
     with _ws(client) as controlling, _ws(client) as watching:
         for page in (controlling, watching):

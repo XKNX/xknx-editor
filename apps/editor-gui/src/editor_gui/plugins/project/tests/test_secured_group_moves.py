@@ -107,10 +107,13 @@ def test_an_object_that_requires_security_is_not_put_in_the_clear(
 
 def test_other_reasons_stay_as_they_are(project: ProjectService) -> None:
     light = _light(project)
-    # Taken, and no group address.
-    for address in ("2/0/1", "2/9/1", "x"):
+    taken = next(ga for ga in project.group_addresses if ga.address == "2/0/1")
+    assert project.set_element_address("group_address", light, "2/0/1") == (
+        S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"2/0/1 {taken.name}".strip())
+    )
+    for address in ("2/9/1", "x"):
         assert project.set_element_address("group_address", light, address) == (
-            S.GA_RENUMBER_FAILED
+            S.RANGE_ALLOWED.format(field=S.GA_ADDRESS, low="0/0/1", high="31/7/255")
         )
 
 

@@ -1749,8 +1749,8 @@ msgstr "Valmistaja hallitsee osaa tämän laitteen tiedoista omalla laajennuksel
 msgid "The manufacturer plugin is not available here:"
 msgstr "Valmistajan laajennus ei ole käytettävissä täällä:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta, mutta sen toiminnot ovat käytettävissä täällä välilehdellä {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Välilehdellä {tab} ovat käytettävissä kaikki toiminnot."
 
 msgid "Only it can program the device."
 msgstr "Vain se voi ohjelmoida laitteen."
@@ -1770,11 +1770,11 @@ msgstr "Tämä laite konfiguroidaan lisäksi valmistajan erillisellä ohjelmisto
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota XKNX Editor ei voi suorittaa. Laitteen vakioparametrit voi silti ohjelmoida, mutta ei sovelluksen tarjoamia lisätoimintoja."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Välilehdellä {tab} on käytettävissä osa toiminnoista."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta. Tiedot vain näytetään täällä, välilehdellä {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Välilehden {tab} tietoja voi vain lukea."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
@@ -3345,6 +3345,9 @@ msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."
 
 msgid "There is no group for the new group addresses."
 msgstr "Uusille ryhmäosoitteille ei ole ryhmää."
+
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' palautettu varmuuskopiosta."
 
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' kopioitu kohteeseen '{target}'."
@@ -7381,3 +7384,18 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (virtalähteen virta tuntematon)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Avaa sovellus välilehdellä {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp on käytettävissä erillisessä editorissa."
+
+msgid "Apply ETSApp changes"
+msgstr "Ota ETSAppin muutokset käyttöön"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävässä näillä projektin liitäntälaitteilla on muut lyhyet osoitteet: {addresses}. Ohjelmoi ensin lyhyet osoitteet."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Ryhmiä ei kirjoitettu: yhdyskäytävä ei tunne näitä projektin liitäntälaitteita: {addresses}. Skannaa väylä ja synkronoi se projektiin, ja tarkista sitten ryhmät, nimet ja yksittäiset laitteet."

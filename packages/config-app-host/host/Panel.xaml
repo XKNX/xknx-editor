@@ -1,0 +1,8 @@
+<UserControl x:Class="TestApp.Panel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{Binding Headline}" />
+    <TextBlock Text="{Binding Selected, StringFormat='selected: {0}'}" />
+    <Button Content="Note" Click="Note" HorizontalAlignment="Left" />
+    <Button Content="Object of its own" Click="Choose" HorizontalAlignment="Left" />
+  </StackPanel>
+</UserControl>

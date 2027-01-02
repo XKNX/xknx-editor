@@ -157,7 +157,9 @@ def _save_a_taken_address(phone: Phone) -> Steps:
     yield from _ctrl_s(phone)
     # The reason, in a toast and below the field, which has the keyboard and its old address.
     (told,) = _toasts(phone)
-    assert told == M.GA_RENUMBER_FAILED
+    assert told == M.TOPOLOGY_ADDRESS_IN_USE.format(
+        address=f"{first.address} {first.name}".strip()
+    )
     panel = phone.app._project_plugin._element_details
     assert panel._error == told
     assert next(

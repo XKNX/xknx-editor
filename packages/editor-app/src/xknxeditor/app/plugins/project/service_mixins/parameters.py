@@ -476,7 +476,7 @@ class ParametersMixin(Declared):
         parameter as ``ui`` shows it (the parameter view before the edit, else the one now)."""
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None or (not values and not binary_data) or device.app is None:
+        if self._pid is None or (not changes and not binary_data) or device.app is None:
             return
         shown_as = None
         if label is None and values:

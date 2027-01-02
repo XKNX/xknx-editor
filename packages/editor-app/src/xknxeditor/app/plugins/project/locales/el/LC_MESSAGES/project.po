@@ -1749,8 +1749,8 @@ msgstr "Ο κατασκευαστής διαχειρίζεται μέρος τω
 msgid "The manufacturer plugin is not available here:"
 msgstr "Το plugin του κατασκευαστή δεν είναι διαθέσιμο εδώ:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά οι λειτουργίες του είναι διαθέσιμες εδώ στην καρτέλα {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Η καρτέλα {tab} παρέχει όλες τις λειτουργίες."
 
 msgid "Only it can program the device."
 msgstr "Μόνο αυτό μπορεί να προγραμματίσει τη συσκευή."
@@ -1770,11 +1770,11 @@ msgstr "Αυτή η συσκευή διαμορφώνεται επιπλέον �
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν, όχι όμως οι πρόσθετες λειτουργίες που παρέχει αυτή η εφαρμογή."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά ένα μέρος των λειτουργιών του είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Η καρτέλα {tab} παρέχει ορισμένες λειτουργίες."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Τα δεδομένα στην καρτέλα {tab} είναι μόνο για ανάγνωση."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor, αλλά ένα μέρος των λειτουργιών της είναι διαθέσιμο εδώ στην καρτέλα {tab}."
@@ -3345,6 +3345,9 @@ msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρ�
 
 msgid "There is no group for the new group addresses."
 msgstr "Δεν υπάρχει ομάδα για τις νέες διευθύνσεις ομάδας."
+
+msgid "Restored '{device}' from a backup."
+msgstr "Έγινε επαναφορά του '{device}' από αντίγραφο ασφαλείας."
 
 msgid "Copied '{name}' to '{target}'."
 msgstr "Το '{name}' αντιγράφηκε στο '{target}'."
@@ -7384,3 +7387,18 @@ msgstr "{needed} από {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (άγνωστο ρεύμα τροφοδοτικού)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Ανοίξτε την εφαρμογή στην καρτέλα {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "Το ETSApp είναι διαθέσιμο στον αυτόνομο επεξεργαστή."
+
+msgid "Apply ETSApp changes"
+msgstr "Εφαρμογή των αλλαγών του ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Οι ομάδες δεν γράφτηκαν: η πύλη έχει αυτά τα στραγγαλιστικά του έργου σε άλλες σύντομες διευθύνσεις: {addresses}. Προγραμματίστε πρώτα τις σύντομες διευθύνσεις."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Οι ομάδες δεν γράφτηκαν: η πύλη δεν γνωρίζει αυτά τα στραγγαλιστικά του έργου: {addresses}. Σαρώστε το δίαυλο και συγχρονίστε τον με το έργο, έπειτα ελέγξτε τις ομάδες, τα ονόματα και τις μεμονωμένες συσκευές."
