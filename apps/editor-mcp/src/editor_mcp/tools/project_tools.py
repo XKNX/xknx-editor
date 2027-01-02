@@ -938,6 +938,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         edits = BulkEdits(ctx.api)
         if target_line_address is not None:
+            if target_line_id is not None:
+                raise ToolError("pass target_line_id or target_line_address, not both")
             target_line_id = _line_id(target_line_address)
         targets = [
             t

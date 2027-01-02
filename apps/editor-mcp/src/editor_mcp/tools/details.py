@@ -949,8 +949,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Returns {items, count, total} in address order; each item has {group_address_id, group_address,
         name, senders, receivers}, senders and receivers being lists of {node_id,
-        individual_address, name}. A device that sends and receives is in both. The device of a
-        device or channel scope, and every device with with_group_objects=true, also has
+        individual_address, name}, name being the product's for a device without one of its own. A
+        device that sends and receives is in both. The device of a device or channel scope, and every device with with_group_objects=true, also has
         group_objects: the group objects it sends or receives with there, each {db_id, number,
         name, channel} with channel {id, name} or null (the channels come from the device's
         parameters, so with_group_objects is slower on a whole project). Use project_list_links
@@ -1019,14 +1019,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             else:
                 scope = Scope("all")
             hubs, _inside = in_scope(project_hubs(project), scope, rooms, objects)
-            devices = {d.node_id: d for d in project.devices}
+            devices = {
+                d.node_id: d for d in (*project.devices, *project.unloaded_devices)
+            }
 
             def entry(member: Member, index: int) -> dict[str, Any]:
                 d = devices.get(member.node_id)
                 out: dict[str, Any] = {
                     "node_id": member.node_id,
                     "individual_address": (d.individual_address or None) if d else None,
-                    "name": d.name if d else "",
+                    "name": d.display_name if d else "",
                 }
                 if with_group_objects or member.node_id == chosen:
                     own = group_objects(member.node_id)

@@ -420,13 +420,16 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
         params.get("dpt"), str | None
     ):
         return "dpt must be a text"
-    flag = _BOOLEANS.get(op)
+    if op == "edit_smarttouch":
+        flag = smarttouch.BOOLEANS.get(str(params.get("action")))
+    else:
+        flag = _BOOLEANS.get(op)
     if flag is not None:
         value = params.get(flag)
         if not isinstance(value, bool) and (
             value is not None or flag not in _NULL_BOOLEANS
         ):
-            return f"{flag} must be true or false"
+            return f"{flag} must be true or false (without quotes), not {value!r}"
     return None
 
 
@@ -1508,11 +1511,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
           name), "move" (item_id, index [parent_id]), "move_control" (control_id, position),
           "resize_control" (control_id, columns [rows]), "delete" (item_id),
-          "set_alarms_enabled" (enabled), "set_parameter" (ref_id, value; as
+          "set_alarms_enabled" (enabled: true or false), "set_parameter" (ref_id, value; as
           project_smarttouch_set_parameter), "copy" / "cut" (item_id, target_id [position]),
           "add_favourite" (control_id [name]), "rename_favourite" (index, name),
           "delete_favourite" (index), "place_favourite" (index, page_id, position),
-          "set_mounting" (vertical) or "repair". id is the added or changed item's (a
+          "set_mounting" (vertical: true or false) or "repair". id is the added or changed item's (a
           favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
           repair).
         - set_parameter: device, optional confirm=true to approve a reported native association loss,

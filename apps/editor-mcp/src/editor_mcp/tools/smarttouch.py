@@ -83,6 +83,8 @@ ACTION_PARAMS = {
     action: (*required, *_OPTIONAL_PARAMS.get(action, ()))
     for action, required in EDIT_PARAMS.items()
 }
+# The param of an action that is true or false (project_batch refuses anything else).
+BOOLEANS = {"set_alarms_enabled": "enabled", "set_mounting": "vertical"}
 
 
 def add_item(
@@ -225,10 +227,10 @@ def edit(
             project.smarttouch_repair(node_id)
             return None
         case "set_mounting":
-            project.smarttouch_set_mounting(node_id, bool(p["vertical"]))
+            project.smarttouch_set_mounting(node_id, p["vertical"])
             return None
         case _:
-            project.smarttouch_set_alarms_enabled(node_id, bool(p["enabled"]))
+            project.smarttouch_set_alarms_enabled(node_id, p["enabled"])
             return None
 
 

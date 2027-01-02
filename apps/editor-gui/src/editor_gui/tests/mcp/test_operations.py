@@ -261,11 +261,41 @@ async def test_force_stop_leaves_the_waiting_operations(tmp_path: Path) -> None:
         queue.enqueue(_item(first, "1.1.5", script=run))
         queue.enqueue(_item(second, "1.1.6"))
         run.cancel_requested_at = time.monotonic() - 11
-        assert await _data(client, "connection_cancel_operations", force=True) == {
-            "canceled": 1
-        }
+        result = await _data(client, "connection_cancel_operations", force=True)
+        assert result["canceled"] == 1
+        assert [left["operation_id"] for left in result["not_stopped"]] == [
+            queue.queued[0].operation_id
+        ]
         assert run.abort.requested
         assert [i.node_id for i in queue.queued] == [second]
+
+
+async def test_force_stop_leaves_everything_when_nothing_can_be_forced(
+    tmp_path: Path,
+) -> None:
+    """A running script nobody canceled and a waiting operation go on, and each tells why."""
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        assert await _data(client, "connection_cancel_operations", force=True) == {
+            "canceled": 0
+        }
+        first, second = await _devices(client, tmp_path, "1.1.5", "1.1.6")
+        run = ScriptRun(button=cast(Any, None))
+        queue = plugin.program_queue
+        for item in (_item(first, "1.1.5", script=run), _item(second, "1.1.6")):
+            queue.enqueue(item)
+        active = list(queue.active)
+        result = await _data(client, "connection_cancel_operations", force=True)
+        assert result["canceled"] == 0
+        assert [left["operation_id"] for left in result["not_stopped"]] == [
+            item.operation_id for item in active
+        ]
+        assert all(
+            "cancel it first (force=false)" in left["reason"]
+            for left in result["not_stopped"]
+        )
+        assert not run.abort.requested and not run.canceled
+        assert queue.active == active
 
 
 @pytest.mark.parametrize("unconfirmed", [True, False])
@@ -392,20 +422,23 @@ async def test_force_stop_a_script_that_ignores_its_cancel(tmp_path: Path) -> No
             run.progress = value
             entry = (await _data(client, "connection_operations"))["active"][0]
             assert entry["progress_percent"] == expected
-        with pytest.raises(Exception, match="not a canceled parameter script"):
-            await client.call_tool(
-                "connection_cancel_operations", {"node_ids": [node_id], "force": True}
-            )
+        forced = await _data(
+            client, "connection_cancel_operations", node_ids=[node_id], force=True
+        )
+        assert forced["canceled"] == 0
+        assert "not a canceled parameter script" in forced["not_stopped"][0]["reason"]
         # A cancel asks the script to stop; a second one does nothing.
         for expected in (1, 0):
             assert await _data(
                 client, "connection_cancel_operations", node_ids=[node_id]
             ) == {"canceled": expected}
         assert run.canceled
-        with pytest.raises(Exception, match="ignored its cancel for 10 s"):
-            await client.call_tool(
-                "connection_cancel_operations", {"node_ids": [node_id], "force": True}
-            )
+        forced = await _data(
+            client, "connection_cancel_operations", node_ids=[node_id], force=True
+        )
+        assert forced["canceled"] == 0
+        assert "ignored its cancel for 10 s" in forced["not_stopped"][0]["reason"]
+        assert not run.abort.requested
         run.cancel_requested_at = time.monotonic() - 11
         entry = (await _data(client, "connection_operations"))["active"][0]
         assert entry["force_stop_available"] is True
