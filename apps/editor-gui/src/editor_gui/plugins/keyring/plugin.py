@@ -30,6 +30,7 @@ class KeyringPlugin:
         self._panel = KeyringPanel(
             service=self._service,
             get_group_addresses=lambda: api.project.group_addresses,
+            get_style=lambda: api.project.group_address_style,
             export_project=self._export_project,
             get_session=lambda: api.project.download_generation,
             refuse_export=self._refuse_export,
@@ -57,7 +58,19 @@ class KeyringPlugin:
         with project.io_lock:
             if project.download_generation != session:
                 return False
-            project.export_keyring(path, password)
+            exported = project.export_keyring(path, password)
+        if exported.without_address:
+            self._api.tell_refused(
+                S.KEYRING_WITHOUT_ADDRESS.format(
+                    devices=", ".join(exported.without_address)
+                )
+            )
+        if exported.without_tunnels:
+            self._api.tell_refused(
+                S.KEYRING_WITHOUT_TUNNELS.format(
+                    devices=", ".join(exported.without_tunnels)
+                )
+            )
         return True
 
     def _refuse_export(self, path: str) -> None:

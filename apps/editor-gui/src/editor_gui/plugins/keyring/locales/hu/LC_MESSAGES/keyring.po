@@ -90,3 +90,9 @@ msgstr "Eszközkulcs"
 
 msgid "{address}   key {key}"
 msgstr "{address}   kulcs: {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Nincs a kulcskarikán, nincs fizikai cím: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Az alagutak nincsenek a kulcskarikán, hiányoznak a termékadatok: {devices}"

@@ -90,3 +90,9 @@ msgstr "Tool-Schlüssel"
 
 msgid "{address}   key {key}"
 msgstr "{address}   Schlüssel {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Nicht im Schlüsselbund, keine physikalische Adresse: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunnel nicht im Schlüsselbund, Produktdaten fehlen: {devices}"

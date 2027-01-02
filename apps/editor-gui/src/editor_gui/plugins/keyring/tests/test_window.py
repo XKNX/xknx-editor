@@ -8,6 +8,7 @@ import os
 import threading
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,7 @@ from editor_gui.plugins.logger import LogService
 from editor_gui.strings import S as APP_S
 from editor_gui.widgets import dialog
 from editor_gui.widgets.tests.screen import Screen
+from xknxeditor.app.device import UnloadedDevice, device_label
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
@@ -41,7 +43,9 @@ from xknxeditor.app.plugins.keyring.tests.rings import (
 from xknxeditor.app.plugins.logger.service import log_text
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import DecryptedKeyring, load_and_decrypt
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.fdsk import Fdsk
+from xknxeditor.proj.core.service import IpBusInterface, IpSecrets
 
 _needs_permissions = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
@@ -537,6 +541,73 @@ def test_export_from_the_project(secured: _Editor, tmp_path: Path) -> None:
     assert material(editor.loaded) == material(exported)
 
 
+def _without_product_data(project: ProjectService) -> UnloadedDevice:
+    """Lose the product data of the project's device."""
+    catalog = project._catalog  # pyright: ignore[reportPrivateUsage]
+    (product,) = catalog.get_products()
+    deletion = catalog.delete_product(product.product_ref_id)
+    assert deletion is not None
+    project.forget_deleted_product(deletion, rebuild=True)
+    (device,) = project.unloaded_devices
+    assert project.devices == []
+    return device
+
+
+def _export_project(editor: _Editor, path: Path) -> DecryptedKeyring:
+    editor.choose(S.KEYRING_EXPORT_PROJECT)
+    editor.pick(path)
+    editor.screen.type(_NEW)
+    editor.screen.click(S.KEYRING_EXPORT_SAVE)
+    assert not editor.asks()
+    return load_and_decrypt(path, _NEW)
+
+
+def test_a_device_without_product_data_is_exported_with_its_key(
+    secured: _Editor, tmp_path: Path
+) -> None:
+    editor = secured
+    _, tool_key, _ = _project_keys(editor.project)
+    device = _without_product_data(editor.project)
+    exported = _export_project(editor, tmp_path / "Office.knxkeys")
+    assert [(d.individual_address, d.tool_key) for d in exported.devices] == [
+        (device.individual_address, tool_key)
+    ]
+    # Nothing is missing: it has no tunnels.
+    assert editor.warnings == []
+
+
+def test_the_export_says_which_tunnels_and_devices_it_leaves_out(
+    secured: _Editor, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    editor = secured
+    device = _without_product_data(editor.project)
+    label = device_label(device)
+    core = editor.project._svc  # pyright: ignore[reportPrivateUsage]
+    secrets = IpSecrets(
+        device_authentication_code="code",
+        management_password="management",
+        bus_interfaces=[IpBusInterface("M-1_A-1_BI-1", "tunnel")],
+    )
+    monkeypatch.setattr(core, "ip_secrets", lambda _pid, _node: secrets)
+    exported = _export_project(editor, tmp_path / "Office.knxkeys")
+    (written,) = exported.devices
+    assert (written.management_password, written.authentication) == (
+        "management",
+        "code",
+    )
+    assert exported.interfaces == []
+    assert editor.warnings == [S.KEYRING_WITHOUT_TUNNELS.format(devices=label)]
+
+    editor.warnings.clear()
+    unaddressed = replace(device, individual_address="")
+    monkeypatch.setattr(editor.project, "_unloaded_devices", [unaddressed])
+    exported = _export_project(editor, tmp_path / "again.knxkeys")
+    assert exported.devices == []
+    assert editor.warnings == [
+        S.KEYRING_WITHOUT_ADDRESS.format(devices=device_label(unaddressed))
+    ]
+
+
 def _refused(path: Path) -> list[str]:
     return [APP_S.EXPORT_OTHER_PROJECT.format(path=path)]
 
@@ -695,6 +766,38 @@ def test_the_window_shows_the_keyring_but_no_whole_key(
         "-",
     ]
     assert secrets_in("\n".join(editor.shown)) == []
+
+
+@pytest.mark.parametrize(
+    ("style", "address"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/0/1"),
+        (GroupAddressStyle.TWO_LEVEL, "1/1"),
+        (GroupAddressStyle.FREE, "2049"),
+    ],
+)
+@pytest.mark.parametrize("security", ["On", "Off"])
+def test_a_secured_address_is_found_in_every_style(
+    editor: _Editor,
+    ring: Path,
+    tmp_path: Path,
+    style: GroupAddressStyle,
+    address: str,
+    security: str,
+) -> None:
+    project = editor.project
+    project.new(tmp_path / "style.xknx", group_address_style=style)
+    project.set_project_password("project-Password")
+    group = project.create_group_address(address, "Light")
+    assert group is not None
+    project.set_group_address_security(group, security)
+    editor.load(ring)
+    editor.screen.click(S.KEYRING_GROUP_ADDRESSES.format(count=1))
+    texts = editor.screen.texts
+    row = texts.index("c0c1c2c3…")
+    assert texts[row - 1] == address
+    assert ("✓" in texts) == (security == "On")
+    project.close()
 
 
 def test_the_window_is_hidden_shown_and_closed(editor: _Editor, ring: Path) -> None:

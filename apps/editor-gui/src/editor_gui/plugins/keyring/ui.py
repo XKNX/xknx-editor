@@ -4,10 +4,9 @@ and export (convert) it under a new password."""
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
-from xknx.telegram.address import GroupAddress
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
@@ -25,18 +24,13 @@ from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.device import address_order
+from xknxeditor.app.plugins.keyring.service import group_keys_in_project
 from xknxeditor.datasecure import KeyringSignatureError
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.keyring.service import KeyringService
+    from xknxeditor.app.plugins.keyring.service import KeyringService, SecuredAddress
     from xknxeditor.datasecure import DecryptedKeyring
-
-
-class _GroupAddressLike(Protocol):
-    """The subset of the project's group-address DTO this panel reads."""
-
-    address: str
-    data_secure: bool
 
 
 def _key_preview(value: bytes | None) -> str:
@@ -80,13 +74,17 @@ class KeyringPanel:
     def __init__(
         self,
         service: "KeyringService",
-        get_group_addresses: "Callable[[], Sequence[_GroupAddressLike]]",
+        get_group_addresses: "Callable[[], Sequence[SecuredAddress]]",
+        get_style: Callable[[], GroupAddressStyle] = lambda: (
+            GroupAddressStyle.THREE_LEVEL
+        ),
         export_project: "Callable[[Path, str, int], bool] | None" = None,
         get_session: GetSession = one_session,
         refuse_export: Callable[[str], None] = lambda _path: None,
     ) -> None:
         self._service = service
         self._get_group_addresses = get_group_addresses
+        self._get_style = get_style
         # Writes the key material of the project of a session as a keyring (the "from project"
         # export); False when another project is open.
         self._export_project = export_project
@@ -321,7 +319,6 @@ class KeyringPanel:
             S.KEYRING_GROUP_ADDRESSES.format(count=len(group_keys))
         ):
             return
-        secure = {g.address for g in self._get_group_addresses() if g.data_secure}
         flags = (
             imgui.TableFlags_.borders_inner
             | imgui.TableFlags_.sizing_stretch_prop
@@ -332,15 +329,16 @@ class KeyringPanel:
             for header in (S.COL_ADDRESS, S.COL_KEY, S.COL_IN_PROJECT):
                 imgui.table_setup_column(header)
             data_table_headers()
-            for raw_address, key in sorted(group_keys.items()):
-                addr = str(GroupAddress(raw_address))
+            for row in group_keys_in_project(
+                decrypted, self._get_group_addresses(), self._get_style()
+            ):
                 imgui.table_next_row()
                 imgui.table_set_column_index(0)
-                imgui.text(addr)
+                imgui.text(row.address)
                 imgui.table_set_column_index(1)
-                imgui.text_disabled(_key_preview(key))
+                imgui.text_disabled(_key_preview(row.key))
                 imgui.table_set_column_index(2)
-                if addr in secure:
+                if row.in_project:
                     imgui.text("✓")
             imgui.end_table()
 

@@ -90,3 +90,9 @@ msgstr "Verkfæralykill"
 
 msgid "{address}   key {key}"
 msgstr "{address}   lykill {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Ekki á lyklakippunni, ekkert einstaklingsvistfang: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Göng ekki á lyklakippunni, vörugögn vantar: {devices}"

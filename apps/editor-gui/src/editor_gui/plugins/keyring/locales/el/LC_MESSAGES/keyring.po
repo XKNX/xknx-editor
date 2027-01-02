@@ -90,3 +90,9 @@ msgstr "Κλειδί Εργαλείου"
 
 msgid "{address}   key {key}"
 msgstr "{address}   κλειδί {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Εκτός keyring, χωρίς ατομική διεύθυνση: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Σήραγγες εκτός keyring, λείπουν τα δεδομένα προϊόντος: {devices}"

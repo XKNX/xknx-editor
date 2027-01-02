@@ -42,6 +42,14 @@ class KeyringStrings:
         return _("Set the password for the exported keyring:")
 
     @property
+    def KEYRING_WITHOUT_ADDRESS(self) -> str:
+        return _("Not in the keyring, no individual address: {devices}")
+
+    @property
+    def KEYRING_WITHOUT_TUNNELS(self) -> str:
+        return _("Tunnels not in the keyring, product data missing: {devices}")
+
+    @property
     def KEYRING_FILTER(self) -> str:
         return _("KNX Keyring (*.knxkeys)")
 

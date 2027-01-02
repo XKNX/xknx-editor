@@ -90,3 +90,9 @@ msgstr "Clave de la Herramienta"
 
 msgid "{address}   key {key}"
 msgstr "{address}   clave {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "No está en el keyring, sin dirección individual: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Túneles fuera del keyring, faltan los datos de producto: {devices}"

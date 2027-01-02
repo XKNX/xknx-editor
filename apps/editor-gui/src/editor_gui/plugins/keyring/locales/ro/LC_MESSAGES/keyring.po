@@ -90,3 +90,9 @@ msgstr "Cheie de instrument"
 
 msgid "{address}   key {key}"
 msgstr "{address}   cheie {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Nu este în keyring, nicio adresă fizică: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunelurile nu sunt în keyring, lipsesc datele de produs: {devices}"

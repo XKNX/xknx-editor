@@ -90,3 +90,9 @@ msgstr "Verktygsnyckel"
 
 msgid "{address}   key {key}"
 msgstr "{address}   nyckel {key}"
+
+msgid "Not in the keyring, no individual address: {devices}"
+msgstr "Inte i nyckelringen, ingen individuell adress: {devices}"
+
+msgid "Tunnels not in the keyring, product data missing: {devices}"
+msgstr "Tunnlar inte i nyckelringen, produktdata saknas: {devices}"

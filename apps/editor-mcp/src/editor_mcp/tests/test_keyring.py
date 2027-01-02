@@ -30,9 +30,10 @@ from xknxeditor.app.plugins.keyring.tests.rings import (
 from xknxeditor.app.plugins.logger.service import log_text
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import load_and_decrypt
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.fdsk import Fdsk
 
-_NOTHING = {"loaded": False, "path": None, "project": None}
+_NOTHING = {"loaded": False, "path": None, "project": None, "group_addresses": []}
 
 
 @dataclass
@@ -83,6 +84,7 @@ async def test_a_keyring_is_loaded_and_cleared(tmp_path: Path) -> None:
             "loaded": True,
             "path": str(bench.ring),
             "project": PROJECT,
+            "group_addresses": [{"address": "1/0/1", "in_project": False}],
         }
         assert await bench.call("keyring_clear") == {"status": "cleared"}
         assert await bench.call("keyring_status") == _NOTHING
@@ -156,6 +158,32 @@ async def test_an_export_that_fails(tmp_path: Path) -> None:
         assert await bench.call("keyring_status") == status
 
 
+@pytest.mark.parametrize(
+    ("style", "address"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/0/1"),
+        (GroupAddressStyle.TWO_LEVEL, "1/1"),
+        (GroupAddressStyle.FREE, "2049"),
+    ],
+)
+async def test_the_status_tells_which_addresses_are_secured_in_the_project(
+    tmp_path: Path, style: GroupAddressStyle, address: str
+) -> None:
+    _, project, _ = _project_with_device(tmp_path)
+    project.new(tmp_path / "style.xknx", group_address_style=style)
+    project.set_project_password("project-Password")
+    async with _bench(tmp_path, project) as bench:
+        group = project.create_group_address(address, "Light")
+        assert group is not None
+        status = await bench.load()
+        assert status["group_addresses"] == [{"address": address, "in_project": False}]
+        project.set_group_address_security(group, "On")
+        status = await bench.call("keyring_status")
+        assert status["group_addresses"] == [{"address": address, "in_project": True}]
+        assert secrets_in("\n".join(bench.answers)) == []
+    project.close()
+
+
 def _secured(project: ProjectService) -> tuple[bytes, ...]:
     """Secure the project's device; returns the keys that must stay secret."""
     certificate = Fdsk(bytes.fromhex("00FA12345678"), bytes(range(100, 116)))
@@ -201,7 +229,12 @@ async def test_no_password_or_key_gets_out(
             result = await bench.call(
                 "project_export_keyring", dest=str(out), password="new-Password"
             )
-            assert result == {"path": str(out), "devices": 1}
+            assert result == {
+                "path": str(out),
+                "devices": 1,
+                "without_address": [],
+                "without_tunnels": [],
+            }
             await bench.error(
                 "project_export_keyring",
                 None,
