@@ -32,7 +32,6 @@ from xknx.exceptions import (
     ManagementConnectionError,
 )
 from xknx.io.connection import ConnectionType
-from xknx.management.procedures.device.dm_restart_r_co import dm_restart
 from xknx.management.procedures.network.nm_individual_address_read import (
     nm_individual_address_read,
 )
@@ -1738,16 +1737,10 @@ class ConnectionService(ConnectionStateMonitor):
     async def _restart(
         self, address: str, security: DeviceSecurity | None
     ) -> RestartUnconfirmed | None:
-        from xknx.telegram.apci import Restart
-
         from xknxeditor.download.errors import RestartUnconfirmed
 
         try:
-            if security is not None:
-                # A device commissioned securely only takes a restart secured with its Tool Key.
-                await self._send_secured(address, Restart(), security)
-            else:
-                await dm_restart(self._connected_xknx, address)
+            await self._send_restart(address, security)
         except RestartUnconfirmed as exc:
             return exc
         return None
@@ -2033,12 +2026,14 @@ class ConnectionService(ConnectionStateMonitor):
             self._clear_busy()
         return future
 
-    async def _send_secured(
-        self, address: str, payload: Any, security: DeviceSecurity
+    async def _send_restart(
+        self, address: str, security: DeviceSecurity | None
     ) -> None:
-        """Send a restart ``payload`` over a connection secured with the device's Tool Key; the
-        device drops the connection while restarting, so the closing is not checked."""
+        """Send a restart over a session, for which the couplers on the way pass its frames. A
+        device commissioned securely only takes one secured with its Tool Key. The device drops
+        the connection while restarting, so the closing is not checked."""
         from xknx.telegram.address import IndividualAddress
+        from xknx.telegram.apci import Restart
 
         from xknxeditor.download.session import management_session
 
@@ -2046,7 +2041,7 @@ class ConnectionService(ConnectionStateMonitor):
         manager = management_session(self._xknx, IndividualAddress(address), security)
         connection = await manager.open()
         try:
-            await connection.send_data(payload, wait_for_ack=False)
+            await connection.send_data(Restart(), wait_for_ack=False)
         finally:
             with contextlib.suppress(Exception):
                 await manager.close()
