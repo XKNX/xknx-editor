@@ -115,9 +115,17 @@ def _merged(existing: bytes, *assignments: EcgAssignment) -> bytes:
     )
 
 
-def test_an_ecg_put_in_a_group_leaves_the_scenes_and_templates_of_saved_data() -> None:
+@pytest.mark.parametrize("patched", [False, True])
+def test_an_ecg_put_in_a_group_leaves_the_scenes_and_templates_of_saved_data(
+    patched: bool,
+) -> None:
     """Programming refuses it there, so the saved data could not be programmed any more."""
-    saved = compile_configuration(_merged(_saved(), EcgAssignment(5, 9, 3)))
+    grouped = EcgAssignment(5, 9, 3)
+    saved = compile_configuration(
+        patch_assignments_in_blob(_saved(), [grouped])
+        if patched
+        else _merged(_saved(), grouped)
+    )
     assert saved.scenes[2] == _scenes(3, 16 + 10)[0]
     assert saved.templates[0].ecgs == (10,)
     assert saved.templates[0].groups == (1,)
