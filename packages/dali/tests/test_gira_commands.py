@@ -7,6 +7,7 @@ answered with ``06000003``), which was seen at a real gateway."""
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 from collections import deque
 from collections.abc import Awaitable, Callable
@@ -37,6 +38,7 @@ from xknx.telegram.apci import APCI, PropertyValueRead, PropertyValueWrite
 from xknxeditor.dali import gira_commissioning as commissioning
 from xknxeditor.dali import gira_test
 from xknxeditor.dali.connection import DaliCommissioningError
+from xknxeditor.dali.gira_codecs import groups_with_ecg_of
 from xknxeditor.dali.gira_model import (
     GiraChannelType,
     GiraColourType,
@@ -49,6 +51,9 @@ from xknxeditor.download.errors import VerificationError
 __all__ = ["clock"]
 
 pytestmark = pytest.mark.usefixtures("clock")
+
+# The address table of a gateway without ECGs.
+_NO_ECGS = b"\xff" * 192
 
 Command = Callable[[DeviceProgrammer, int], Awaitable[Any]]
 
@@ -68,6 +73,15 @@ def _write(line: int, pid: str, where: str, data: str) -> str:
 
 def _state(line: int) -> str:
     return _read(line, "d1")
+
+
+def _table_reads(
+    line: int, pid: str, count: int, per_telegram: int, first: int = 1
+) -> list[str]:
+    return [
+        _read(line, pid, f"{min(per_telegram, first + count - n):x}{n:03x}")
+        for n in range(first, first + count, per_telegram)
+    ]
 
 
 def _command(line: int, data: str) -> str:
@@ -435,18 +449,25 @@ async def test_program_groups_telegrams(
     result = await commissioning.program_group_assignments(
         programmer(gateway),
         _GROUPS,
+        long_addresses_raw=_NO_ECGS,
         line=1,
         short_address=short_address,
         project_id=project,
     )
-    parts = [_table_writes(1, "d3", 8, 6, _GROUPS), _command(1, command)]
+    reads = _table_reads(1, "d2", 64, 15)
+    written = _GROUPS
+    if short_address is not None:
+        reads += _table_reads(1, "d3", 32, 6)
+        # The gateway had no groups, and only those of this ECG are added.
+        written = groups_with_ecg_of(bytes(256), _GROUPS, short_address)
+    parts = [*reads, _table_writes(1, "d3", 8, 6, written), _command(1, command)]
     if project is not None:
         parts.append(_write(1, "d4", "1001", "1a0c18110203"))
     expected = _in_lock(1, *parts)
     assert gateway.sent[: len(expected)] == expected
     assert _writes(gateway, len(expected)) == []
     assert gateway.unprotected == []
-    assert result.groups_raw == _GROUPS
+    assert result.groups_raw == written
 
 
 @pytest.mark.parametrize("name", _ADDRESS_TABLES)
@@ -466,7 +487,9 @@ async def test_group_table_is_written_and_read_completely(name: str) -> None:
     table = _GROUP_TABLES[name]
     gateway = Gateway()
     gateway.tables[11, 211][:] = b"\xaa" * 256
-    result = await commissioning.program_group_assignments(programmer(gateway), table)
+    result = await commissioning.program_group_assignments(
+        programmer(gateway), table, long_addresses_raw=_NO_ECGS
+    )
     assert gateway.tables[11, 211] == table
     everything = tuple(range(64))
     assert (
@@ -492,11 +515,7 @@ async def test_scan_reads_every_table_completely() -> None:
     gateway.tables[12, 216][:] = sensors
     scan = await commissioning.scan_gira_dali(programmer(gateway), line)
 
-    def reads(pid: str, count: int, per_telegram: int, first: int = 1) -> list[str]:
-        return [
-            _read(line, pid, f"{min(per_telegram, first + count - n):x}{n:03x}")
-            for n in range(first, first + count, per_telegram)
-        ]
+    reads = functools.partial(_table_reads, line)
 
     assert gateway.sent == [
         _state(line),
@@ -535,11 +554,18 @@ async def test_wrong_sizes_and_numbers_send_nothing() -> None:
         lambda: commissioning.program_short_addresses(
             device, bytes(192), groups_raw=bytes(255)
         ),
-        lambda: commissioning.program_group_assignments(device, bytes(264)),
         lambda: commissioning.program_group_assignments(
-            device, bytes(256), short_address=64
+            device, bytes(264), long_addresses_raw=_NO_ECGS
         ),
-        lambda: commissioning.program_group_assignments(device, bytes(256), line=2),
+        lambda: commissioning.program_group_assignments(
+            device, bytes(256), long_addresses_raw=_NO_ECGS, short_address=64
+        ),
+        lambda: commissioning.program_group_assignments(
+            device, bytes(256), long_addresses_raw=_NO_ECGS, line=2
+        ),
+        lambda: commissioning.program_group_assignments(
+            device, bytes(256), long_addresses_raw=bytes(191)
+        ),
         lambda: commissioning.update_group_assignments(device, short_address=-1),
         lambda: commissioning.update_short_addresses(device, short_address=64),
         lambda: commissioning.search_evgs(device, line=-1),
@@ -558,7 +584,12 @@ _SEQUENCES: dict[str, Command] = {
         p, _ADDRESSES, line=n, groups_raw=_GROUPS, project_id=_PROJECT
     ),
     "groups": lambda p, n: commissioning.program_group_assignments(
-        p, _GROUPS, line=n, short_address=5, project_id=_PROJECT
+        p,
+        _GROUPS,
+        long_addresses_raw=_NO_ECGS,
+        line=n,
+        short_address=5,
+        project_id=_PROJECT,
     ),
     **{name: COMMANDS[name][0] for name in _TIMEOUTS},
 }
