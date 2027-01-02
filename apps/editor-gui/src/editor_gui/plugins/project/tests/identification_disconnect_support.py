@@ -124,7 +124,10 @@ def _through_mcp(editor: _Online) -> None:
 
     threading.Thread(target=run, daemon=True).start()
     editor.until(result.done)
-    assert result.result() == {"status": "disconnecting", "state": "disconnecting"}
+    told = result.result()
+    assert told["status"] == "disconnecting", told
+    # On a busy computer the connection can be closed before the tool looks at its state.
+    assert told["state"] in ("disconnecting", "disconnected"), told
 
 
 def _back_from_the_project(editor: _Online) -> None:
