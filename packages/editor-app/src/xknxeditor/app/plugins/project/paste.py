@@ -1279,7 +1279,8 @@ class Paster:
             siblings = self._core.root_group_ranges(self._pid, self._installation)
         else:
             parent = self.row(GroupRange, parent_id)
-            low, high = parent.range_start, parent.range_end
+            # A range can start at 0, but no group address is there.
+            low, high = max(1, parent.range_start), parent.range_end
             siblings = list(parent.children)
         taken = [(r.range_start, r.range_end) for r in siblings]
         # Every copy's place first: nothing is made when one does not fit.

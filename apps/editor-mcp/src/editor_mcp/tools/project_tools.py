@@ -883,7 +883,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           used), "start_with" (first free from "value"), "fixed" ("value" itself; areas, lines,
           main/middle groups only) or "offset" (default: the number the same source got in the
           previous copy, the source's own for the first, plus "value"; a taken or out-of-range
-          number falls back to the first free one).
+          number falls back to the first free one). A new main or middle group does not get the
+          number 0 when a group address in it would become 0/0/0.
         - "value": int, default 0 (an offset may be negative; ignored for free-style group
           addresses, which are numbered from their range's start).
         - "reuse": bool (main/middle groups): take over an existing group the number names.
