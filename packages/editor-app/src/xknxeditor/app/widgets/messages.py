@@ -26,5 +26,22 @@ class WidgetMessages:
     def TEXT_CUT(self) -> str:
         return _("Maximum length: {limit}. The text was shortened to fit.")
 
+    # A size in its unit ({size}: the number), see file_size.human_size.
+    @property
+    def SIZE_BYTES(self) -> str:
+        return _("{size} B")
+
+    @property
+    def SIZE_KB(self) -> str:
+        return _("{size} KB")
+
+    @property
+    def SIZE_MB(self) -> str:
+        return _("{size} MB")
+
+    @property
+    def SIZE_GB(self) -> str:
+        return _("{size} GB")
+
 
 S = WidgetMessages()

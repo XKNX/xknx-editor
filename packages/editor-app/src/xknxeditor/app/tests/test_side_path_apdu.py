@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 
 from xknxeditor.app import programming_dali, programming_mdt
 from xknxeditor.app.tests.management_session_support import _patch_session
+from xknxeditor.recover import identify
 
 
 @pytest.mark.parametrize(
@@ -66,6 +68,11 @@ async def test_an_mdt_symbol_session_stays_within_the_interface(
         seen.append(programmer.max_apdu_length)
         return {}
 
+    monkeypatch.setattr(
+        identify,
+        "read_application_id",
+        AsyncMock(return_value=identify.AppId("M-0083", 0x008A, 0x25)),
+    )
     monkeypatch.setattr(programming_mdt, "compare_symbols", compare)
     monkeypatch.setattr(programming_mdt, "validate_symbols", lambda *_a, **_k: None)
     monkeypatch.setattr(

@@ -69,9 +69,10 @@ class _Bench:
         self.operations._record_commissioning(
             self.device.node_id,
             "full",
-            device.serial_number,
+            DownloadResult(
+                serial_number=device.serial_number, secured=True, tool_key_loaded=True
+            ),
             target=SimpleNamespace(matches=lambda project: True),
-            result=DownloadResult(secured=True, tool_key_loaded=True),
             tool_key=keys.tool_key,
         )
 

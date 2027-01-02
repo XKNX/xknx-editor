@@ -12,7 +12,6 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_address_dialogs import Question
 from editor_gui.plugins.project.ui.group_address_selection import shown_addresses
-from editor_gui.plugins.project.ui.mass_linker import all_objects, object_text
 from editor_gui.widgets.checkbox import (
     checkbox,
     checkbox_row_height,
@@ -25,6 +24,7 @@ from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.app.device import object_size_text
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
+from xknxeditor.app.plugins.project.mass_linking import all_objects, object_text
 from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 if TYPE_CHECKING:

@@ -38,6 +38,7 @@ from xknxeditor.app.plugins.connection.service import (
 from xknxeditor.app.plugins.connection.session import ConnectionSession
 from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
 from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.scope import DownloadScope
 
 from .usb_connection_support import _DEVICE, _connected, _plugin, _property_writes
@@ -218,9 +219,9 @@ class TestIndividualAddress:
     def test_downloaded_through_the_writer(self) -> None:
         service = _service()
         written: list[str] = []
-        pending: Future[None] = Future()
+        pending: Future[DownloadResult] = Future()
 
-        def writer(address: str) -> Future[None]:
+        def writer(address: str) -> Future[DownloadResult]:
             written.append(address)
             return pending
 
@@ -230,10 +231,12 @@ class TestIndividualAddress:
         assert written == ["1.1.9"]
         # it holds the bus until written
         assert service.busy_operation == ("program", "1.1.9")
-        pending.set_result(None)
+        pending.set_result(DownloadResult())
         assert service.busy_operation is None
         # the overwrite takes the same way
-        service.set_local_address_writer(lambda address: _done(written.append(address)))
+        service.set_local_address_writer(
+            lambda address: written.append(address) or _done(DownloadResult())
+        )
         assert service.program_device(
             _ACTUATOR,
             DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
@@ -244,7 +247,7 @@ class TestIndividualAddress:
     def test_a_writer_that_refuses(self) -> None:
         service = _service()
 
-        def busy(address: str) -> Future[None]:
+        def busy(address: str) -> Future[DownloadResult]:
             raise ValueError(M.USB_ADDRESS_BUSY)
 
         service.set_local_address_writer(busy)
@@ -262,7 +265,9 @@ class TestIndividualAddress:
         service.local_device = None
         written: list[str] = []
         downloaded: list[str] = []
-        service.set_local_address_writer(lambda address: _done(written.append(address)))
+        service.set_local_address_writer(
+            lambda address: written.append(address) or _done(DownloadResult())
+        )
 
         async def download(xknx: object, address: str, **_kwargs: object) -> None:
             downloaded.append(address)

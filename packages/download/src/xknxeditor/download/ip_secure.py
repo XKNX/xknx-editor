@@ -102,11 +102,19 @@ def _write(
     )
 
 
+def _write_count(prop_id: int, count: int) -> LdCtrlWriteProp:
+    """The number of elements the array has from now on (element 0): those after it are gone."""
+    return _write(prop_id, count.to_bytes(2, "big"), start=0)
+
+
 def ip_secure_controls(config: IpSecureConfig) -> list[object]:
     """The load controls writing ``config`` to the KNXnet/IP Parameter Object. Empty when the
     config carries nothing. The password hashes are written before the tunnelling-user table it
-    references (3/8/9 §2.3.1.8)."""
+    references (3/8/9 §2.3.1.8). The number of elements goes before each of the two, as ETS 6.4
+    does: otherwise users the device had before would stay valid. Without tunnelling users the
+    hashes of those in the device stay, as the passwords of its tunnels are not known then."""
     controls: list[object] = []
+    users = sorted(u for u in config.tunnelling_users if u[0] != MANAGEMENT_USER_ID)
     if config.backbone_key is not None:
         if len(config.backbone_key) != 16:
             raise ValueError("the backbone key must be 16 octets")
@@ -127,6 +135,8 @@ def ip_secure_controls(config: IpSecureConfig) -> list[object]:
         table = bytearray(secrets.token_bytes(16 * highest))
         for user_id, passphrase in config.user_passwords.items():
             table[(user_id - 1) * 16 : user_id * 16] = password_hash(passphrase)
+        if users:
+            controls.append(_write_count(PID_PASSWORD_HASHES, highest))
         controls.append(_write(PID_PASSWORD_HASHES, bytes(table), count=highest))
     controls.append(
         _write(
@@ -137,8 +147,8 @@ def ip_secure_controls(config: IpSecureConfig) -> list[object]:
     controls.append(
         _write(PID_SYNC_LATENCY_FRACTION, bytes([config.sync_latency_fraction & 0xFF]))
     )
-    users = sorted(u for u in config.tunnelling_users if u[0] != MANAGEMENT_USER_ID)
     if users:
+        controls.append(_write_count(PID_TUNNELLING_USERS, len(users)))
         data = b"".join(bytes([user_id, index]) for user_id, index in users)
         controls.append(_write(PID_TUNNELLING_USERS, data, count=len(users)))
     # Last: a family requires security only once its passwords are in place.
@@ -189,10 +199,10 @@ def ip_plain_controls(
     if factory_key is not None:
         controls.append(_write(PID_DEVICE_AUTHENTICATION_CODE, factory_key))
     if tunnels:
-        controls.append(_write(PID_TUNNELLING_USERS, b"\x00\x00", start=0))
+        controls.append(_write_count(PID_TUNNELLING_USERS, 0))
     controls += [
         # The management user stays, with the password of an unconfigured one.
-        _write(PID_PASSWORD_HASHES, b"\x00\x01", start=0),
+        _write_count(PID_PASSWORD_HASHES, 1),
         _write(PID_PASSWORD_HASHES, EMPTY_PASSWORD_HASH),
     ]
     return controls

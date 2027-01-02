@@ -26,7 +26,7 @@ from xknxeditor.app.i18n import get_locale, in_locale
 from xknxeditor.app.plugins.health.messages import S
 from xknxeditor.app.plugins.health.type_sizes import find_size_mismatches
 from xknxeditor.app.plugins.project.ip_text import ip_fault_text
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
 from xknxeditor.proj.core.bus_load import BusCurrents
 from xknxeditor.proj.core.ip_settings import (
@@ -454,9 +454,7 @@ class HealthService:
             by_project[project] = sorted(checks)
         else:
             by_project.pop(project, None)
-        data = load_settings(_SETTINGS)
-        data["hidden_checks"] = by_project
-        save_settings(_SETTINGS, data)
+        change_settings(_SETTINGS, hidden_checks=by_project)
         _hidden_version += 1
 
     # --- export -----------------------------------------------------------

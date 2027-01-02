@@ -1232,6 +1232,23 @@ async def download(
         raise DownloadError(
             "a device only gets its FDSK back when it is switched to plain communication"
         )
+
+    def controls_of(image: DownloadImage, scope: DownloadScope) -> list[object]:
+        return _resolve_controls(
+            application,
+            master,
+            image,
+            scope,
+            ip_config,
+            security,
+            tool_key,
+            ip_secure,
+            disable_security,
+            routing_blocking,
+            application2,
+            factory_key,
+        )
+
     prepared_steps: list[object] = []
     if prepared is not None:
         prepared.check_scope(scope, writing=True)
@@ -1249,9 +1266,7 @@ async def download(
             raise ImageError("image conflicts with prepared download")
         image = prepared.image
         prepared_steps = prepared.materialize(
-            _resolve_controls(
-                application, master, image, scope, ip_config, application2=application2
-            ),
+            controls_of(image, scope),
             scope,
         )
     _reject_address_scope(scope)
@@ -1273,20 +1288,7 @@ async def download(
         image = _with_second_program(
             _with_mask_memory(image, application, master), application2
         )
-    controls = _resolve_controls(
-        application,
-        master,
-        image,
-        scope,
-        ip_config,
-        security,
-        tool_key,
-        ip_secure,
-        disable_security,
-        routing_blocking if security is not None else None,
-        application2,
-        factory_key,
-    )
+    controls = controls_of(image, scope)
     if prepared is not None:
         controls = prepared_steps
     address = IndividualAddress(individual_address)
@@ -1440,20 +1442,7 @@ async def download(
     application_loaded = checked.application_loaded
     if checked.scope is not scope:
         scope = checked.scope
-        controls = _resolve_controls(
-            application,
-            master,
-            image,
-            scope,
-            ip_config,
-            security,
-            tool_key,
-            ip_secure,
-            disable_security,
-            routing_blocking if security is not None else None,
-            application2,
-            factory_key,
-        )
+        controls = controls_of(image, scope)
     adapted = (
         image
         if prepared is not None
@@ -1461,20 +1450,7 @@ async def download(
     )
     if adapted is not image:
         image = adapted
-        controls = _resolve_controls(
-            application,
-            master,
-            image,
-            scope,
-            ip_config,
-            security,
-            tool_key,
-            ip_secure,
-            disable_security,
-            routing_blocking if security is not None else None,
-            application2,
-            factory_key,
-        )
+        controls = controls_of(image, scope)
     logger.debug(
         "download: %s -> %d load controls, apdu=%s secure=%s",
         address,
@@ -1687,6 +1663,7 @@ async def preflight(
     expected_descriptor: int | None = None,
     security: DeviceSecurity | None = None,
     ip_config: IpDeviceConfig | None = None,
+    memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
@@ -1703,12 +1680,20 @@ async def preflight(
     procedure's compare controls). Pass a pre-built ``image`` to skip assembly.
     ``interface_max_apdu_length`` limits the negotiated APDU length as for
     :func:`download`; when a long frame gets no response, the preview is repeated with
-    shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
+    shorter ones. ``memory_service_count`` is the memory-service cap it starts with, as a
+    download over the same path found it. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
     add it (only to read: a preview writes nothing). ``long_frame_lost`` is called as for
     :func:`download`.
     """
+
+    def controls_of(image: DownloadImage, scope: DownloadScope) -> list[object]:
+        # Without what a secured download adds: the report does not name it yet (#2315).
+        return _resolve_controls(
+            application, master, image, scope, ip_config, application2=application2
+        )
+
     prepared_steps: list[object] = []
     if prepared is not None:
         prepared.check_scope(scope, writing=False)
@@ -1716,9 +1701,7 @@ async def preflight(
             raise ImageError("image conflicts with prepared download")
         image = prepared.image
         prepared_steps = prepared.materialize(
-            _resolve_controls(
-                application, master, image, scope, ip_config, application2=application2
-            ),
+            controls_of(image, scope),
             scope,
         )
     _reject_address_scope(scope)
@@ -1747,9 +1730,7 @@ async def preflight(
         )
     else:
         await _check_prepared_association_format(xknx, address, security, prepared)
-    controls = _resolve_controls(
-        application, master, image, scope, ip_config, application2=application2
-    )
+    controls = controls_of(image, scope)
     if prepared is not None:
         controls = prepared_steps
     full_controls = (
@@ -1760,7 +1741,7 @@ async def preflight(
     apdu_ceiling, negotiate_apdu = _apdu_settings(
         max_apdu_length, interface_max_apdu_length
     )
-    memory_cap: int | None = None
+    memory_cap = memory_service_count
     while True:
         manager = _connection_manager(xknx, address, security)
         runner = LoadProcedureRunner(

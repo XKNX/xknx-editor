@@ -23,9 +23,9 @@ from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.row_press import RowPress
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
-from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, row_height, tree_node
 from xknxeditor.app.device_info import serial_text
+from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import recent_text
 from xknxeditor.app.plugins.project.device_info_view import Toned
 from xknxeditor.app.plugins.project.messages import S as M

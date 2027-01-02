@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.concurrency import (
     io_guarded,
-    raise_on_refusal,
+    refusals_raised,
     revision_cached,
     revision_cached_by_args,
 )
@@ -35,6 +35,9 @@ from xknxeditor.app.plugins.health.type_sizes import (
     SizeMismatch,
     find_size_mismatches,
     size_mismatch_text,
+)
+from xknxeditor.app.plugins.project.group_address_text import (
+    InvalidGroupAddressError,
 )
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -65,6 +68,7 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -416,20 +420,18 @@ class GroupLinksMixin(Declared):
             return S.ELEMENT_DELETED
         changed = 0
         # What is refused is a reason here too, not told on its own.
-        token = raise_on_refusal.set(True)
         try:
-            self._refuse_edit(self.group_address_conflict(set(ga_ids)))
-            with (
-                self.one_undo_step(
-                    lambda: label(changed), atomic=True, structural=structural
-                ),
-                self._native_group_edit(),
-            ):
-                changed = edits()
+            with refusals_raised():
+                self._refuse_edit(self.group_address_conflict(set(ga_ids)))
+                with (
+                    self.one_undo_step(
+                        lambda: label(changed), atomic=True, structural=structural
+                    ),
+                    self._native_group_edit(),
+                ):
+                    changed = edits()
         except (ValueError, _NoneChanged) as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def move_group_addresses(self, ga_ids: Sequence[int], range_id: int) -> str | None:
@@ -466,15 +468,20 @@ class GroupLinksMixin(Declared):
     ) -> str | None:
         """Give several group addresses (id and new address) another number in this order, each
         as :meth:`set_group_address_address` does, one undo step: either all of them or none.
-        The address that cannot be assigned, or None. Raises as that does. The security tables
-        of the devices need room only for the result, not in between."""
+        The address that cannot be assigned, or None. Raises ``GroupAddressSecurityError``
+        as that does. The security tables of the devices need room only for the result, not in
+        between."""
         if not addresses or self._renumbered_together(addresses):
             return None
 
         # One after the other: that tells which of them is refused, and why.
         def renumber(one: Callable[[int, str], bool]) -> None:
             for ga_id, address in addresses:
-                if not one(ga_id, address):
+                try:
+                    done = one(ga_id, address)
+                except (GroupAddressInUseError, InvalidGroupAddressError) as exc:
+                    raise _NoneChanged(address) from exc
+                if not done:
                     raise _NoneChanged(address)
 
         refusal: ValueError | None = None
@@ -690,35 +697,37 @@ class GroupLinksMixin(Declared):
         if not all(map(self.has_link, link_ids)):
             return S.ELEMENT_DELETED
         # What is refused is a reason here, not told on its own.
-        token = raise_on_refusal.set(True)
         try:
-            if len(link_ids) == 1:
-                # Its step names the object and the group address.
-                self.unlink_com_object_from_ga(link_ids[0])
-                return None
-            with self.one_undo_step(
-                S.HISTORY_EV_REMOVE_LINKS(len(link_ids)).format(count=len(link_ids)),
-                atomic=True,
-                structural=False,
-            ):
-                # One alone was removed above.
-                if self.as_one_event(lambda: self._remove_each_link(link_ids)):
+            with refusals_raised():
+                if len(link_ids) == 1:
+                    # Its step names the object and the group address.
+                    self.unlink_com_object_from_ga(link_ids[0])
                     return None
-                refused: list[str] = []
-                for link_id in link_ids:
-                    name = self._link_text(link_id)
-                    try:
-                        self.unlink_com_object_from_ga(link_id)
-                    except ValueError as exc:
-                        if not name_refused:
-                            raise
-                        refused.append(f"{name}: {exc}")
-                if refused:
-                    raise _NoneChanged(_none_changed_text(S.GA_NONE_REMOVED, refused))
+                with self.one_undo_step(
+                    S.HISTORY_EV_REMOVE_LINKS(len(link_ids)).format(
+                        count=len(link_ids)
+                    ),
+                    atomic=True,
+                    structural=False,
+                ):
+                    # One alone was removed above.
+                    if self.as_one_event(lambda: self._remove_each_link(link_ids)):
+                        return None
+                    refused: list[str] = []
+                    for link_id in link_ids:
+                        name = self._link_text(link_id)
+                        try:
+                            self.unlink_com_object_from_ga(link_id)
+                        except ValueError as exc:
+                            if not name_refused:
+                                raise
+                            refused.append(f"{name}: {exc}")
+                    if refused:
+                        raise _NoneChanged(
+                            _none_changed_text(S.GA_NONE_REMOVED, refused)
+                        )
         except (ValueError, _NoneChanged) as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def _remove_each_link(self, link_ids: Sequence[int]) -> bool:
@@ -829,27 +838,28 @@ class GroupLinksMixin(Declared):
         if self._pid is None or not co_ids:
             return None
         # What is refused is a reason here, told once and not on its own.
-        token = raise_on_refusal.set(True)
         try:
-            if len(co_ids) == 1:
-                # Its step names the group object.
-                change(co_ids[0])
-                return None
-            self._edit_blocked(device.node_id)
-            structural = change_stored is not None
-            # The security tables are checked once for all objects.
-            with self.whole_copy(), self.one_undo_step(label, structural=structural):
-                if self._set_native_objects_fields(device, co_ids, fields, label):
+            with refusals_raised():
+                if len(co_ids) == 1:
+                    # Its step names the group object.
+                    change(co_ids[0])
                     return None
-                for co in self._stored_objects(device, co_ids):
-                    if change_stored is not None:
-                        change_stored(co)
-                    else:
-                        change(co.id)
+                self._edit_blocked(device.node_id)
+                structural = change_stored is not None
+                # The security tables are checked once for all objects.
+                with (
+                    self.whole_copy(),
+                    self.one_undo_step(label, structural=structural),
+                ):
+                    if self._set_native_objects_fields(device, co_ids, fields, label):
+                        return None
+                    for co in self._stored_objects(device, co_ids):
+                        if change_stored is not None:
+                            change_stored(co)
+                        else:
+                            change(co.id)
         except ValueError as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     @io_guarded(lambda: False)

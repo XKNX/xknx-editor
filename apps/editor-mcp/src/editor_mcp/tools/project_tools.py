@@ -93,6 +93,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
+        Fails when the device runs another application than in the project.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
         Returns {equal: {zero-based slot: whether it is}}.
@@ -338,6 +339,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_defaults: bool = False,
     ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
@@ -356,6 +358,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 120,
     ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
+        Fails before the first write when the device runs another application than in the project.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
         Does not write pixels, restart, or change the project.
@@ -1358,7 +1361,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
         empty for the next free one, name or empty for the source object's name. An address that
         is no group address refuses the whole call; a pair whose address is in use is left out, and
-        its error names the group address that has it, with its id. A pair whose objects shared a
+        its error names the group address that has it, and address_in_use tells its index in
+        ``pairs`` and the group_address_ids that have the address. A pair whose objects shared a
         group address before the call is linked through another one all the same, and reported in
         already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
         whichever of them sends. To leave such pairs out, check project_list_links first. The
@@ -1426,11 +1430,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
             ]
+            in_use: list[dict[str, Any]] = []
+
+            def refused(index: int, _reason: str) -> None:
+                # Asked at once: one refused for another reason has given its address back, which
+                # a later pair can take.
+                address = specs[index][2]
+                if address and (ids := project.group_address_ids(address)):
+                    in_use.append({"index": index, "group_address_ids": ids})
+
             with project.noticing_unsecured() as unsecured:
-                result = _result(*edits.mass_link_objects(specs), key="linked")
+                result = _result(*edits.mass_link_objects(specs, refused), key="linked")
             return {
                 **result,
                 "already_linked": already_linked,
+                **({"address_in_use": in_use} if in_use else {}),
                 **({"warnings": warnings} if warnings else {}),
                 **unsecured_ids(unsecured),
             }

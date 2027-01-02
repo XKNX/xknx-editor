@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypedDict, cast
 
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
@@ -32,7 +32,6 @@ from xknx.exceptions import (
     ManagementConnectionError,
 )
 from xknx.io.connection import ConnectionType
-from xknx.management.procedures.device.dm_restart_r_co import dm_restart
 from xknx.management.procedures.network.nm_individual_address_read import (
     nm_individual_address_read,
 )
@@ -44,6 +43,7 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from xknxeditor.app.canceled_operation import CanceledWithHint
 from xknxeditor.app.error_text import without_credentials
+from xknxeditor.app.i18n import in_english
 from xknxeditor.app.identifying import Gateway, Identifying, RunnerKind
 from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.state import ConnectionState as ConnectionState
@@ -76,6 +76,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
     from xknxeditor.download.data_secure import DeviceSecurity
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import RestartDoubt, RestartUnconfirmed
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_config import IpDeviceConfig
@@ -92,6 +93,16 @@ def _exc_traceback(exc: BaseException) -> str:
     bus operation so an intermittent, hard-to-reproduce error (e.g. a cross-thread DB race) keeps
     its stack instead of only a one-line message."""
     return "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+
+
+def _failure_reason(exc: BaseException) -> dict[str, str]:
+    """The ``reason`` a failed download is logged with: the text the operations history has for
+    it, in English. Empty for an error without one."""
+    from xknxeditor.app.plugins.project.download_error_text import download_error_text
+
+    with in_english():
+        reason = download_error_text(exc)
+    return {} if reason is None else {"reason": reason}
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +241,20 @@ _READING_OPERATIONS = frozenset(
     {"test", "read_memory", "device_info", "recover", "scan_progmode"}
 )
 
+# The operations (``_connects``) that always write to the bus: with Block Bus Writes on they are
+# refused before a connection is opened for them.
+_WRITING_OPERATIONS = frozenset(
+    {
+        "assign_individual_address_by_serial",
+        "master_reset_device",
+        "program_device",
+        "restart_device",
+        "siemens_dca_program",
+        "switch_programming_led_off",
+        "switch_programming_led_on",
+    }
+)
+
 # What an operation reaches besides devices: group telegrams, broadcasts, or the bus monitor.
 LocalReach = Literal["group", "broadcast", "bus_monitor"]
 
@@ -298,6 +323,8 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
     def decorate(method: F) -> F:
         @functools.wraps(method)
         def run(self: ConnectionService, *args: Any, **kwargs: Any) -> Any:
+            if op in _WRITING_OPERATIONS and self.writes_refused(op):
+                return None
             target = args[0] if args else kwargs.get("device")
             scope = args[1] if len(args) > 1 else kwargs.get("scope")
             if op in (
@@ -315,8 +342,6 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                 if validate is not None:
                     validate(target)
             elif op == "siemens_dca_program":
-                if self.writes_refused(op):
-                    return None
                 if target is None:
                     raise ValueError("Missing Siemens device")
                 blob = args[1] if len(args) > 1 else kwargs["blob_xml"]
@@ -414,6 +439,19 @@ def _needs_master(device: Device, scope: DownloadScope) -> bool:
         scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
         or style != LoadProcedureStyle.PRODUCT_PROCEDURE
     )
+
+
+class _SessionOptions(TypedDict):
+    """What a download and the test before it are given alike, by the names of their parameters
+    (see :func:`xknxeditor.app.programming.download_device`)."""
+
+    memory_service_count: int | None
+    interface_max_apdu_length: int | None
+    factory_image: FactoryData | None
+    second_application: Application | None
+    access_key: int
+    route_couplers: list[IndividualAddress]
+    coupler_answers: KeptAnswers
 
 
 def _public(text: str) -> str:
@@ -564,7 +602,9 @@ class ConnectionService(ConnectionStateMonitor):
         self.local_device: LocalDevice | None = None
         # What keeps the connection opened for operations open while a programming LED is on.
         self._led_connection: OperationConnector | None = None
-        self._local_address_writer: Callable[[str], Future[None]] | None = None
+        self._local_address_writer: Callable[[str], Future[DownloadResult]] | None = (
+            None
+        )
         # Why the last operation was refused before it started, and when (take_refusal).
         self._refusal: _Refusal | None = None
         # Shows the user a message (callable from any thread); None without a UI.
@@ -833,7 +873,9 @@ class ConnectionService(ConnectionStateMonitor):
             self._not_connected_notice = time.monotonic()
         return True
 
-    def set_local_address_writer(self, write: Callable[[str], Future[None]]) -> None:
+    def set_local_address_writer(
+        self, write: Callable[[str], Future[DownloadResult]]
+    ) -> None:
         """How the individual address of the USB interface's own device is written while the
         connection reaches only it (local device access): the future ends once it is written."""
         self._local_address_writer = write
@@ -1695,16 +1737,10 @@ class ConnectionService(ConnectionStateMonitor):
     async def _restart(
         self, address: str, security: DeviceSecurity | None
     ) -> RestartUnconfirmed | None:
-        from xknx.telegram.apci import Restart
-
         from xknxeditor.download.errors import RestartUnconfirmed
 
         try:
-            if security is not None:
-                # A device commissioned securely only takes a restart secured with its Tool Key.
-                await self._send_secured(address, Restart(), security)
-            else:
-                await dm_restart(self._connected_xknx, address)
+            await self._send_restart(address, security)
         except RestartUnconfirmed as exc:
             return exc
         return None
@@ -1990,12 +2026,14 @@ class ConnectionService(ConnectionStateMonitor):
             self._clear_busy()
         return future
 
-    async def _send_secured(
-        self, address: str, payload: Any, security: DeviceSecurity
+    async def _send_restart(
+        self, address: str, security: DeviceSecurity | None
     ) -> None:
-        """Send a restart ``payload`` over a connection secured with the device's Tool Key; the
-        device drops the connection while restarting, so the closing is not checked."""
+        """Send a restart over a session, for which the couplers on the way pass its frames. A
+        device commissioned securely only takes one secured with its Tool Key. The device drops
+        the connection while restarting, so the closing is not checked."""
         from xknx.telegram.address import IndividualAddress
+        from xknx.telegram.apci import Restart
 
         from xknxeditor.download.session import management_session
 
@@ -2003,7 +2041,7 @@ class ConnectionService(ConnectionStateMonitor):
         manager = management_session(self._xknx, IndividualAddress(address), security)
         connection = await manager.open()
         try:
-            await connection.send_data(payload, wait_for_ack=False)
+            await connection.send_data(Restart(), wait_for_ack=False)
         finally:
             with contextlib.suppress(Exception):
                 await manager.close()
@@ -2277,7 +2315,7 @@ class ConnectionService(ConnectionStateMonitor):
         project_serial_number: bytes | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         """Download the device's configured application/parameters onto the bus.
 
         ``scope`` selects a full or partial download (defaults to full).
@@ -2346,7 +2384,6 @@ class ConnectionService(ConnectionStateMonitor):
                 device=device.name,
                 shown=LOG_ONLY,  # the user has just confirmed it
             )
-        from xknxeditor.app.memory_cap_cache import learned_memory_cap
         from xknxeditor.app.programming import download_device
 
         # Before the bus slot is taken: a missing device certificate is reported to the caller.
@@ -2356,16 +2393,8 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("program", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
-        app_id = getattr(getattr(device, "app", None), "id", None)
-        couplers = self._route_couplers(device)
-        frame_path = self._frame_path(device, couplers)
-        seed_cap = learned_memory_cap(app_id, frame_path)
-        if seed_cap is not None:
-            self._log.info(
-                "Using learned memory-service cap",
-                device=device.name,
-                cap=seed_cap,
-            )
+        session = self._session_options(device)
+        frame_path = self._frame_path(device, session["route_couplers"])
         self._log.info(
             "Programming device",
             device=device.name,
@@ -2394,15 +2423,8 @@ class ConnectionService(ConnectionStateMonitor):
                 if disable_security and security is not None
                 else None,
                 routing_blocking=routing_blocking if security is not None else None,
-                memory_service_count=seed_cap,
-                interface_max_apdu_length=self.interface_max_apdu_length,
-                factory_image=_factory_image(device),
-                second_application=_second_application(device),
-                access_key=self._access_key(),
                 in_programming_mode=in_programming_mode,
                 waiting=waiting,
-                route_couplers=couplers,
-                coupler_answers=self.coupler_answers,
                 rf_domain_address=self._rf_domain_address(device),
                 rf_interface_domain=self._interface_domain_address(device) is not None,
                 ip_domain_address=ip_domain[0],
@@ -2412,6 +2434,7 @@ class ConnectionService(ConnectionStateMonitor):
                 project_serial_number=project_serial_number,
                 confirm_other_device=confirm_other_device,
                 confirm_forget=confirm_forget,
+                **session,
             )
         )
         if future is not None:
@@ -2419,9 +2442,9 @@ class ConnectionService(ConnectionStateMonitor):
             future.add_done_callback(
                 functools.partial(
                     self._remember_memory_cap,
-                    application_id=app_id,
+                    application_id=_application_id(device),
                     path=frame_path,
-                    started=seed_cap,
+                    started=session["memory_service_count"],
                 )
             )
             if device.individual_address == self.interface_address:
@@ -2429,6 +2452,28 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._clear_busy()
         return future
+
+    def _session_options(self, device: Device) -> _SessionOptions:
+        """How a download and the test before it reach ``device`` and read its product."""
+        from xknxeditor.app.memory_cap_cache import learned_memory_cap
+
+        couplers = self._route_couplers(device)
+        cap = learned_memory_cap(
+            _application_id(device), self._frame_path(device, couplers)
+        )
+        if cap is not None:
+            self._log.info(
+                "Using learned memory-service cap", device=device.name, cap=cap
+            )
+        return {
+            "memory_service_count": cap,
+            "interface_max_apdu_length": self.interface_max_apdu_length,
+            "factory_image": _factory_image(device),
+            "second_application": _second_application(device),
+            "access_key": self._access_key(),
+            "route_couplers": couplers,
+            "coupler_answers": self.coupler_answers,
+        }
 
     def _with_master[**P, T](
         self, operation: Callable[P, Awaitable[T]], needed: bool
@@ -2470,7 +2515,7 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _remember_memory_cap(
         self,
-        future: Future[Any],
+        future: Future[DownloadResult],
         *,
         application_id: str | None,
         path: str | None,
@@ -2487,8 +2532,8 @@ class ConnectionService(ConnectionStateMonitor):
             application_id,
             path,
             started=started,
-            used=getattr(result, "memory_service_count", None),
-            longest_frame=getattr(result, "longest_frame", 0),
+            used=result.memory_service_count,
+            longest_frame=result.longest_frame,
         )
         if cap is None:
             return
@@ -2517,7 +2562,7 @@ class ConnectionService(ConnectionStateMonitor):
         serial_number: bytes | None,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         from xknxeditor.download.commissioning import download_individual_address
         from xknxeditor.download.download import DownloadResult
         from xknxeditor.download.mask_check import DeviceMaskCheck
@@ -2562,19 +2607,17 @@ class ConnectionService(ConnectionStateMonitor):
         app = getattr(device, "app", None)
         doubts: list[RestartDoubt] = []
 
-        async def with_doubts(
-            download: Awaitable[bytes | None],
-        ) -> bytes | DownloadResult | None:
+        async def as_result(download: Awaitable[bytes | None]) -> DownloadResult:
             serial = await download
-            if not doubts:
-                return serial
-            return DownloadResult(serial_number=serial, restart_doubt=doubts[-1])
+            return DownloadResult(
+                serial_number=serial, restart_doubt=doubts[-1] if doubts else None
+            )
 
         future = self._run_with_led_off(
             _in_rf_domain(
                 self._connected_xknx,
                 self._interface_domain_address(device),
-                with_doubts(
+                as_result(
                     download_individual_address(
                         self._connected_xknx,
                         device.individual_address,
@@ -2582,6 +2625,7 @@ class ConnectionService(ConnectionStateMonitor):
                         security=security,
                         current_security=current_security,
                         master=self.master,
+                        access_key=self._access_key(),
                         waiting=waiting,
                         serial_number=serial_number,
                         domain_address=domain_address or ip_domain_address,
@@ -2614,7 +2658,7 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _write_local_device_address(
         self, address: str, name: str
-    ) -> Future[Any] | None:
+    ) -> Future[DownloadResult] | None:
         """Download the individual address ``address`` (of the project's device ``name``) to the
         USB interface's own device while the connection reaches only it: it is written as the
         interface's own address, the connection being opened again with it (no broadcast can
@@ -2654,6 +2698,21 @@ class ConnectionService(ConnectionStateMonitor):
             IndividualAddress(device.individual_address),
         )
         return [coupler for coupler in couplers if lookup(str(coupler)) is not None]
+
+    def _over_route[T](
+        self, device: Device, operation: Callable[[int | None], Awaitable[T]]
+    ) -> Coroutine[Any, Any, T]:
+        """``operation`` on ``device`` with the longest frames that the interface and the
+        couplers on the way pass (the project is read here, not on the bus thread)."""
+        from xknxeditor.app.programming import over_route
+
+        return over_route(
+            self._connected_xknx,
+            self._route_couplers(device),
+            self.interface_max_apdu_length,
+            self.coupler_answers,
+            operation,
+        )
 
     def _rf_domain_address(self, device: Device) -> bytes | None:
         """The domain address of the device's KNX RF line, read here (not on the bus thread)."""
@@ -2875,7 +2934,7 @@ class ConnectionService(ConnectionStateMonitor):
 
         return DeviceSecurity(IndividualAddress(current_address), security.tool_key)
 
-    def _log_program_result(self, future: Future[Any]) -> None:
+    def _log_program_result(self, future: Future[DownloadResult]) -> None:
         self._clear_busy()
         if future.cancelled():
             return
@@ -2885,7 +2944,6 @@ class ConnectionService(ConnectionStateMonitor):
                 PartialDownloadError,
                 ProgrammingModeLeftOn,
             )
-            from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
             # raise no toast.
@@ -2916,6 +2974,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(cause),
+                    **_failure_reason(cause),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
@@ -2929,37 +2988,20 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(exc),
+                    **_failure_reason(exc),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
-                if self._log_connection_lost(exc):
-                    pass
-                elif confirmation_timed_out(exc):
-                    self._log.error(
-                        "The interface did not confirm the frames in time; a slow "
-                        "connection (a remote tunnel, a VPN) needs a longer Confirmation "
-                        "Timeout in Settings > Connection",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
-                elif isinstance(exc, ManagementConnectionError):
-                    # A full download of a virgin device first writes its address to the single
-                    # device in programming mode; nothing answering here usually means the device
-                    # is not in (or more than one device is in) programming mode.
-                    self._log.error(
-                        "No device responded at the address — for a new device put exactly "
-                        "one device into programming mode; otherwise check it is powered and "
-                        "reachable from this interface (line/coupler)",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
+                self._log_connection_lost(exc)
             self._set_program_notice(False)
-        elif getattr(future.result(), "reset_unconfirmed", False):
+        elif future.result().reset_unconfirmed:
             # An unload by a Master Reset, neither failed nor known to be complete.
             self._log.warning(
                 "Master reset sent, but not confirmed by the device",
                 shown=SHOWN_IN_OPERATIONS,
             )
             self._set_program_notice(None)
-        elif (doubt := getattr(future.result(), "restart_doubt", None)) is not None:
+        elif (doubt := future.result().restart_doubt) is not None:
             self._log.warning(
                 "Programming complete, but the device may still need a restart",
                 reason=str(doubt),
@@ -3043,12 +3085,7 @@ class ConnectionService(ConnectionStateMonitor):
                 group_communication,
                 security=security,
                 ip_config=ip_config,
-                interface_max_apdu_length=self.interface_max_apdu_length,
-                factory_image=_factory_image(device),
-                second_application=_second_application(device),
-                access_key=self._access_key(),
-                route_couplers=self._route_couplers(device),
-                coupler_answers=self.coupler_answers,
+                **self._session_options(device),
             )
         )
         if future is not None:
@@ -3116,15 +3153,19 @@ class ConnectionService(ConnectionStateMonitor):
             return None
         if not self.begin_operation("read_memory", device.individual_address):
             return None
+        xknx = self._connected_xknx
         future = self.run_async(
-            read_memory(
-                self._connected_xknx,
-                device.individual_address,
-                request,
-                security=security,
-                services=services,
-                interface_max_apdu=self.interface_max_apdu_length,
-                progress=self._on_program_progress,
+            self._over_route(
+                device,
+                lambda limit: read_memory(
+                    xknx,
+                    device.individual_address,
+                    request,
+                    security=security,
+                    services=services,
+                    interface_max_apdu=limit,
+                    progress=self._on_program_progress,
+                ),
             )
         )
         if future is None:
@@ -3167,16 +3208,20 @@ class ConnectionService(ConnectionStateMonitor):
             else None
         )
         self._log.info("Reading device info", device=device.name)
+        xknx = self._connected_xknx
         future = self.run_async(
-            read_device_info(
-                self._connected_xknx,
-                device.individual_address,
-                resolve_application,
-                group_communication=group_communication,
-                security=security,
-                key_if_secured=key_if_secured,
-                interface_max_apdu=self.interface_max_apdu_length,
-                coupler=coupler,
+            self._over_route(
+                device,
+                lambda limit: read_device_info(
+                    xknx,
+                    device.individual_address,
+                    resolve_application,
+                    group_communication=group_communication,
+                    security=security,
+                    key_if_secured=key_if_secured,
+                    interface_max_apdu=limit,
+                    coupler=coupler,
+                ),
             )
         )
         if future is None:
@@ -3287,14 +3332,20 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("mdt_symbols", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        application_id = device.app.id
         try:
+            xknx = self._connected_xknx
+            security = self._security_for(device)
             future = self.run_async(
-                read_symbols(
-                    self._connected_xknx,
-                    device.individual_address,
-                    self._security_for(device),
-                    device.app.id,
-                    interface_max_apdu_length=self.interface_max_apdu_length,
+                self._over_route(
+                    device,
+                    lambda limit: read_symbols(
+                        xknx,
+                        device.individual_address,
+                        security,
+                        application_id,
+                        interface_max_apdu_length=limit,
+                    ),
                 )
             )
         except BaseException:
@@ -3354,17 +3405,23 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("mdt_symbols", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        application_id = device.app.id
         try:
+            xknx = self._connected_xknx
+            security = self._security_for(device)
             future = self.run_async(
-                run_symbols(
-                    self._connected_xknx,
-                    device.individual_address,
-                    self._security_for(device),
-                    device.app.id,
-                    symbols,
-                    writes=writes,
-                    synchronize=synchronize,
-                    interface_max_apdu_length=self.interface_max_apdu_length,
+                self._over_route(
+                    device,
+                    lambda limit: run_symbols(
+                        xknx,
+                        device.individual_address,
+                        security,
+                        application_id,
+                        symbols,
+                        writes=writes,
+                        synchronize=synchronize,
+                        interface_max_apdu_length=limit,
+                    ),
                 )
             )
         except BaseException:
@@ -3426,16 +3483,21 @@ class ConnectionService(ConnectionStateMonitor):
         security = self._security_for(device)
         app_id = device.app.id if device.app is not None else None
         object_index_base = dali_object_index_base(app_id)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("dali", device, channel))
         future = self.run_async(
-            run_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                channel,
-                self.identifying.tracked(op, Gateway.of("dali", device, channel)),
-                object_index_base=object_index_base,
-                app_id=app_id,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    channel,
+                    tracked,
+                    object_index_base=object_index_base,
+                    app_id=app_id,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is not None:
@@ -3527,13 +3589,18 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("siemens_dali", device))
         future = self.run_async(
-            run_siemens_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                self.identifying.tracked(op, Gateway.of("siemens_dali", device)),
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_siemens_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    tracked,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3576,13 +3643,17 @@ class ConnectionService(ConnectionStateMonitor):
         async def _runner(programmer: Any) -> int:
             return await program_configuration(programmer, config)
 
+        xknx = self._connected_xknx
         future = self.run_async(
-            run_siemens_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                _runner,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_siemens_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    _runner,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3617,14 +3688,19 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("gira_dali", device))
         future = self.run_async(
-            run_gira_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                self.identifying.tracked(op, Gateway.of("gira_dali", device)),
-                app_id=device.app.id if device.app is not None else None,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_gira_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    tracked,
+                    app_id=device.app.id if device.app is not None else None,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3661,13 +3737,18 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("abb_ibus", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        xknx = self._connected_xknx
+        security = self._security_for(device)
         future = self.run_async(
-            run_gira_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                self._security_for(device),
-                op,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_gira_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    op,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3786,6 +3867,10 @@ def _knx_medium(medium: str) -> KnxMedium:
             {"MT-1": KnxMedium.PL, "MT-2": KnxMedium.RF, "MT-5": KnxMedium.IP}
         )
     return _KNX_MEDIA.get(medium, KnxMedium.TP)
+
+
+def _application_id(device: Device) -> str | None:
+    return getattr(getattr(device, "app", None), "id", None)
 
 
 def _factory_image(device: Device) -> FactoryData | None:
