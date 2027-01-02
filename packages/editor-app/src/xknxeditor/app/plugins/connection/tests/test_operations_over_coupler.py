@@ -1,19 +1,23 @@
-"""The DALI and ABB i-bus operations stay within what the couplers on the way pass, as a download
-does: a longer frame is lost, and the gateway seems not to answer."""
+"""The operations on a device besides its download stay within what the couplers on the way
+pass, too: a longer frame is lost, and the device seems not to answer."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Generator
 from concurrent.futures import Future
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
+from xknxeditor.app import device_info, memory_read, programming_mdt
 from xknxeditor.app.plugin_blob_readers.siemens_dali import download as siemens_download
 from xknxeditor.app.plugins.connection import service as service_module
 from xknxeditor.app.plugins.connection.tests._download_bus import DownloadBus
 from xknxeditor.app.plugins.recover.tests._coupler_bus import LineCoupler
+from xknxeditor.download import procedure
 from xknxeditor.download.errors import DownloadError
+from xknxeditor.vendor.mdt.symbols import encode_symbol
 
 GATEWAY = "1.2.5"
 Operation = Callable[[Any], Coroutine[Any, Any, Any]]
@@ -96,3 +100,60 @@ def test_without_a_coupler_in_the_project(bus: DownloadBus, start: Start) -> Non
     bus.connection.project_device = lambda _address: None
     assert bus.wait(start(bus, _length)) > 55
     assert bus.questions == 0
+
+
+def _device_info(bus: DownloadBus, device: Any) -> Future[Any] | None:
+    return bus.connection.device_info(
+        device, group_communication=True, resolve_application=lambda _app_id: None
+    )
+
+
+def _memory(bus: DownloadBus, device: Any) -> Future[Any] | None:
+    return bus.connection.read_memory(device, cast(Any, None))
+
+
+def _read_symbols(bus: DownloadBus, device: Any) -> Future[Any] | None:
+    return bus.connection.read_mdt_symbols(device)
+
+
+def _write_symbols(bus: DownloadBus, device: Any) -> Future[Any] | None:
+    symbols = {5: encode_symbol(bytes(4096))}
+    return bus.connection.run_mdt_symbols(device, symbols, writes=True)
+
+
+@pytest.mark.parametrize(
+    ("module", "function", "start"),
+    [
+        (device_info, "read_device_info", _device_info),
+        (memory_read, "read_memory", _memory),
+        (programming_mdt, "read_symbols", _read_symbols),
+        (programming_mdt, "run_symbols", _write_symbols),
+    ],
+)
+def test_reading_a_device_and_its_symbols_gets_the_limit_of_the_coupler(
+    bus: DownloadBus,
+    monkeypatch: pytest.MonkeyPatch,
+    module: Any,
+    function: str,
+    start: Callable[[DownloadBus, Any], Future[Any] | None],
+) -> None:
+    async def limit(*_args: Any, **options: Any) -> int | None:
+        return options.get(
+            "interface_max_apdu", options.get("interface_max_apdu_length")
+        )
+
+    monkeypatch.setattr(module, function, limit)
+    monkeypatch.setattr(
+        bus.connection,
+        "_end_device_info",
+        lambda _future, address: bus.connection._clear_busy(),  # pyright: ignore[reportPrivateUsage]
+    )
+    monkeypatch.setattr(
+        procedure, "memory_services", lambda *_args: procedure.MemoryServices()
+    )
+    device = bus.device(GATEWAY)
+    device.app = SimpleNamespace(id="M-0083_A-0098-12-489B")
+    assert bus.wait(start(bus, device)) == 55
+    bus.connection.project_device = lambda _address: None
+    assert bus.wait(start(bus, device)) == 254
+    assert bus.questions == 1

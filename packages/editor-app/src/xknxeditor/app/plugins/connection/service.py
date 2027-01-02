@@ -3176,15 +3176,19 @@ class ConnectionService(ConnectionStateMonitor):
             return None
         if not self.begin_operation("read_memory", device.individual_address):
             return None
+        xknx = self._connected_xknx
         future = self.run_async(
-            read_memory(
-                self._connected_xknx,
-                device.individual_address,
-                request,
-                security=security,
-                services=services,
-                interface_max_apdu=self.interface_max_apdu_length,
-                progress=self._on_program_progress,
+            self._over_route(
+                device,
+                lambda limit: read_memory(
+                    xknx,
+                    device.individual_address,
+                    request,
+                    security=security,
+                    services=services,
+                    interface_max_apdu=limit,
+                    progress=self._on_program_progress,
+                ),
             )
         )
         if future is None:
@@ -3227,16 +3231,20 @@ class ConnectionService(ConnectionStateMonitor):
             else None
         )
         self._log.info("Reading device info", device=device.name)
+        xknx = self._connected_xknx
         future = self.run_async(
-            read_device_info(
-                self._connected_xknx,
-                device.individual_address,
-                resolve_application,
-                group_communication=group_communication,
-                security=security,
-                key_if_secured=key_if_secured,
-                interface_max_apdu=self.interface_max_apdu_length,
-                coupler=coupler,
+            self._over_route(
+                device,
+                lambda limit: read_device_info(
+                    xknx,
+                    device.individual_address,
+                    resolve_application,
+                    group_communication=group_communication,
+                    security=security,
+                    key_if_secured=key_if_secured,
+                    interface_max_apdu=limit,
+                    coupler=coupler,
+                ),
             )
         )
         if future is None:
@@ -3347,14 +3355,20 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("mdt_symbols", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        application_id = device.app.id
         try:
+            xknx = self._connected_xknx
+            security = self._security_for(device)
             future = self.run_async(
-                read_symbols(
-                    self._connected_xknx,
-                    device.individual_address,
-                    self._security_for(device),
-                    device.app.id,
-                    interface_max_apdu_length=self.interface_max_apdu_length,
+                self._over_route(
+                    device,
+                    lambda limit: read_symbols(
+                        xknx,
+                        device.individual_address,
+                        security,
+                        application_id,
+                        interface_max_apdu_length=limit,
+                    ),
                 )
             )
         except BaseException:
@@ -3414,17 +3428,23 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("mdt_symbols", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        application_id = device.app.id
         try:
+            xknx = self._connected_xknx
+            security = self._security_for(device)
             future = self.run_async(
-                run_symbols(
-                    self._connected_xknx,
-                    device.individual_address,
-                    self._security_for(device),
-                    device.app.id,
-                    symbols,
-                    writes=writes,
-                    synchronize=synchronize,
-                    interface_max_apdu_length=self.interface_max_apdu_length,
+                self._over_route(
+                    device,
+                    lambda limit: run_symbols(
+                        xknx,
+                        device.individual_address,
+                        security,
+                        application_id,
+                        symbols,
+                        writes=writes,
+                        synchronize=synchronize,
+                        interface_max_apdu_length=limit,
+                    ),
                 )
             )
         except BaseException:
