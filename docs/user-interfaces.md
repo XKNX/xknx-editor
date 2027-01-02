@@ -8,6 +8,8 @@ Register `NAME = "package.module:INTERFACE"` under `[project.entry-points."xknx_
 
 The launcher sets up the host and languages. Each interface must show `Start.messages` to the user, honour `--no-connect` and `--no-bus-writes` in the checked `Start.argv`, and skip `Start.left_out` when opening projects. Settings > General selects the next interface. If it fails to start, `--interface=classic` opens the built-in interface for one start.
 
+Build the runtime with the integrations in `RuntimeOptions.integrations`, and pass their MCP registration functions to `McpServerPlugin.attach` as `integration_tools`. MCP tools that only this interface needs go in the same way, without a change to `apps/editor-mcp`.
+
 ## What Users Expect
 
 - **Search:** a filter finds rows with `xknxeditor.app.word_search`: each word anywhere in the row or the groups above it, in any order.

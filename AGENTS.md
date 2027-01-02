@@ -9,7 +9,7 @@ This file provides guidance to AI coding agents when working with code in this r
 | `apps/editor-gui` (windows, browser UI) | `apps/editor-gui/AGENTS.md` |
 | `packages/editor-app` (services: project, connection, backups, …) | `packages/editor-app/AGENTS.md` |
 | `apps/editor-mcp` (MCP server) | `apps/editor-mcp/AGENTS.md` |
-| `packages/home-assistant` (service, MCP tools, host link) | all three |
+| an integration package: `packages/home-assistant`, `packages/gira-x1` (service, MCP tools) | all three |
 | another user interface | `docs/user-interfaces.md` and `packages/editor-app/AGENTS.md` |
 
 A new feature usually has a service, a window and MCP tools: it touches all three and needs all three files.
