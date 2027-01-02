@@ -127,3 +127,5 @@ jobs:
         with:
           enable-cache: true
       - run: uv build --all-packages
+      # Git has no compiled translations, the builds make them.
+      - run: python3 scripts/check_packages.py dist

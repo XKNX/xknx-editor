@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
+from babel.messages.mofile import read_mo
 
 from xknxeditor.app.languages import TRANSLATED
+from xknxeditor.app.translation_files import compile_file, is_outdated, po_files
 
 
 def _script() -> ModuleType:
@@ -57,7 +60,7 @@ def root(tmp_path: Path) -> Path:
         path = script.po_file(service / "locales", "shop", code)
         path.parent.mkdir(parents=True)
         path.write_text(_HEADER.format(code=code), "utf-8")
-        script.compile_file(path)
+        compile_file(path)
     return tmp_path
 
 
@@ -76,7 +79,12 @@ def _text(msgid: str, translation: Any, **more: Any) -> dict[str, Any]:
 
 
 def _compiled(root: Path, code: str) -> dict[Any, Any]:
-    return script._compiled_texts(_po(root, code).with_suffix(".mo").read_bytes())
+    data = _po(root, code).with_suffix(".mo").read_bytes()
+    return {
+        tuple(script._forms(m.id)): script._forms(m.string)
+        for m in read_mo(io.BytesIO(data))
+        if m.id
+    }
 
 
 def test_new_texts_are_listed_and_can_be_added_as_listed(root: Path) -> None:
@@ -166,19 +174,9 @@ def test_nothing_is_written_when_a_text_is_wrong(
 
 
 def test_compile_writes_only_what_changed(root: Path) -> None:
-    before = _files(root)
     assert script.compile_domains(root) == []
-    # Only the time of compiling differs: still nothing to write.
-    mo = _po(root, "de").with_suffix(".mo")
-    other_time = mo.read_bytes().replace(
-        b"POT-Creation-Date: 2", b"POT-Creation-Date: 1"
-    )
-    assert other_time != mo.read_bytes()
-    mo.write_bytes(other_time)
-    assert script.compile_domains(root) == []
-    mo.write_bytes(before[mo])
-
     po = _po(root, "de")
+    mo = po.with_suffix(".mo")
     po.write_text(po.read_text("utf-8").replace("Open de", "Öffnen"), "utf-8")
     assert script.compile_domains(root, ["shop"]) == [mo]
     assert _compiled(root, "de")[("Open",)] == ["Öffnen"]
@@ -189,14 +187,8 @@ def test_unknown_domain_is_told(root: Path, capsys) -> None:
     assert "no domain none" in capsys.readouterr().err
 
 
-def test_compiled_catalogs_of_the_repository_are_up_to_date() -> None:
-    """Also a changed translation: the other tests only see that there is one."""
-    stale = [
-        path.relative_to(script.ROOT).as_posix()
-        for locales in {*script.locale_dirs(script.ROOT).values()}
-        for path in sorted(locales.glob("*/LC_MESSAGES/*.po"))
-        if not script.is_compiled(path)
-    ]
-    assert not stale, (
-        f"Run `uv run python scripts/translations.py compile`, not compiled: {stale}"
-    )
+def test_the_tests_compile_the_translations_of_the_repository_first() -> None:
+    """Git does not have the .mo files, so a fresh checkout has none (root conftest.py)."""
+    files = po_files(script.ROOT)
+    assert len(files) > 600
+    assert not [path for path in files if is_outdated(path)]

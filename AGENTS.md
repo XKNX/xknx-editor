@@ -156,7 +156,8 @@ These rules apply to every English text the GUI shows (the msgids in each `strin
 - **Texts from data** (KNX master data, xknx field names) shown as labels go through `editor_gui.widgets.dpt_value.title_case`.
 - **Counts:** a text with a number in it uses the right singular or plural word, in English and in every language, never a suffix like "device(s)" or "Gerät(e)". It goes through the translator's plural form (gettext `msgid_plural`, one `msgstr[n]` per form the language's `Plural-Forms` has, e.g. three in Czech, Polish and Russian, one in Japanese and Chinese). A sentence with several counts is put together from parts, each with its own count. A count that only stands beside a label ("Parameters (12)", "3/20") needs no plural form.
 - **Translations** (`locales/<language>`, one folder per UI language in `xknxeditor.app.languages`) follow the conventions of their own language, not these rules.
-  - After adding or changing a msgid, run `uv run python scripts/translations.py missing`, fill in the texts it lists for every language, and give them to `add`: it writes and compiles all `.po` files. Its docstring tells the format, also for a changed msgid. After editing a `.po` by hand, run `compile`. Do not use `pybabel compile`, it changes every `.mo` each time.
+  - After adding or changing a msgid, run `uv run python scripts/translations.py missing`, fill in the texts it lists for every language, and give them to `add`: it writes them to all `.po` files. Its docstring tells the format, also for a changed msgid.
+  - Git has only the `.po` files. The editor started from a checkout, the tests and the builds compile the `.mo` files that are missing or older (`xknxeditor.app.translation_files`), so never commit one.
   - `apps/editor-gui/tests/test_translations.py` checks that every msgid is translated; `test_text_properties.py` that every text can be shown in every language, keeps the `{placeholders}` of the English text, and that a label per field (a dict) has no label twice.
 
 ## MCP
@@ -175,4 +176,5 @@ Every new command-line option of the editor is documented in the same change: in
 
 1. Create `packages/<name>/` with `pyproject.toml` (`name = "xknxeditor-<name>"`), `src/xknxeditor/<name>/__init__.py`, `src/xknxeditor/<name>/py.typed`, and `tests/`
 2. In the root `pyproject.toml`, add `"xknxeditor-<name>"` to the dependencies and `[tool.uv.sources]`, and `packages/<name>/src` to `[tool.coverage.run]`; add it to `pyrightconfig.json` and to the list under "Architecture" too
-3. Run `uv sync`
+3. If it has translations, copy `hatch_build.py` and the lines that use it in `pyproject.toml` (`requires` and `[tool.hatch.build.hooks.custom]`) from `packages/vendor`: without them its wheel has none
+4. Run `uv sync`

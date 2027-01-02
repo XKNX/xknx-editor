@@ -230,7 +230,7 @@ plugins/myplugin/
   locales/
     nl/LC_MESSAGES/
       myplugin.po         # Dutch translations source
-      myplugin.mo         # compiled translations
+      myplugin.mo         # compiled translations (not in Git)
 ```
 
 ### Creating strings.py
@@ -279,12 +279,8 @@ msgid "Do Thing"
 msgstr "Doe Ding"
 ```
 
-2. Compile to `.mo` (see "UI Texts" in the root
-`AGENTS.md`):
-
-```bash
-uv run python scripts/translations.py compile myplugin   # in the main folder
-```
+2. Start the editor or run the tests: both compile it to `.mo`, which Git ignores (see "UI Texts" in
+the root `AGENTS.md`).
 
 A missing catalog falls back to the literal string (`create_translator` catches
 `FileNotFoundError`), but `tests/test_translations.py` requires every msgid to be translated in every

@@ -11,6 +11,7 @@ from xknxeditor.app.languages import default_locale, set_product_language, suppo
 from xknxeditor.app.messages import S
 from xknxeditor.app.regional import os_language
 from xknxeditor.app.settings import load_settings
+from xknxeditor.app.translation_files import compile_for_checkout
 
 
 def _restore_subprocess_library_path() -> None:
@@ -74,6 +75,7 @@ def main() -> None:
 
 
 def _main() -> None:
+    compile_for_checkout()
     # What is not understood is left out here and told once the log is there.
     arguments = start_options.check(sys.argv)
     argv = arguments.argv

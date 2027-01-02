@@ -42,6 +42,13 @@ for _pkg in ("imgui_bundle", "fastmcp", "mcp", "mcp_types", "uvicorn", "xknx", "
     _binaries += b
     _hiddenimports += h
 
+# Git has only the .po files of the translations.
+from pathlib import Path as _Path
+
+from xknxeditor.app.translation_files import compile_outdated
+
+compile_outdated(_Path(SPECPATH).parents[1])
+
 # Our own namespace packages: dynamic imports (parser_v2, model adapters, plugins) + data
 # (KNX XML schemas, i18n .mo locales, the app icon + fonts).
 for _pkg in ("xknxeditor", "editor_gui", "editor_mcp"):
@@ -72,8 +79,6 @@ with open(_fingerprint, "w", encoding="ascii") as _f:
 _datas.append((_fingerprint, "xknxeditor/app"))
 
 # The commit being built, which About shows next to the version (the frozen app has no checkout).
-from pathlib import Path as _Path
-
 from xknxeditor.app.build_info import COMMIT_FILE, git_commit
 
 _commit = git_commit(_Path(SPECPATH))
@@ -113,8 +118,9 @@ a = Analysis(
     hiddenimports=_hiddenimports,
     hookspath=[os.path.join(SPECPATH, "packaging", "hooks")],
     runtime_hooks=[],
-    # Pygments' unused image formatter pulls in Pillow's font renderer.
-    excludes=["pytest", "tkinter", "pygments.formatters.img"],
+    # Babel only compiled the translations above. Pygments' unused image formatter pulls in Pillow's
+    # font renderer.
+    excludes=["pytest", "tkinter", "babel", "pygments.formatters.img"],
     cipher=block_cipher,
 )
 # Drop ONLY the bundled ucrtbase.dll. A/B-confirmed on the target: when the bundled ucrtbase.dll is

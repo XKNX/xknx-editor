@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 *$py.class
+# Translations, compiled from the .po files (scripts/translations.py compile)
+*.mo
 *.so
 .Python
 build/
