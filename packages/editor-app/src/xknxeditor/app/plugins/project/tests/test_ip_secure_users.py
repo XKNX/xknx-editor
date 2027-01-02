@@ -238,18 +238,21 @@ def test_secured_service_families() -> None:
         bus_interfaces=[IpBusInterface("M-1_A-1_BI-1", "one", secure=True)]
     )
     both = {"Tunneling", "Routing"}
-    assert _secured_families(both, project, {1: "m"}, bytes(16)) == {
+    assert _secured_families(both, project, {1: "m"}, True) == {
         3: True,
         4: True,
         5: True,
     }
     # Without passwords neither device management nor tunnelling is touched.
-    assert _secured_families(both, project, {}, bytes(16)) == {5: True}
-    # Tunnels that are not secured; an interface without routing.
+    assert _secured_families(both, project, {}, True) == {5: True}
+    # The routing of a router whose product data lists its tunnels only, secured or switched off.
+    for routing in (True, False):
+        assert _secured_families({"Tunneling"}, project, {}, routing) == {5: routing}
+    # Tunnels that are not secured; the routing is left alone.
     plain = IpSecrets(
         bus_interfaces=[IpBusInterface("M-1_A-1_BI-1", "one", secure=False)]
     )
-    assert _secured_families({"Tunneling"}, plain, {1: "m"}, bytes(16)) == {
+    assert _secured_families({"Tunneling"}, plain, {1: "m"}, None) == {
         3: True,
         4: False,
     }

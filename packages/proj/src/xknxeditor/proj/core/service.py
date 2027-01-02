@@ -1376,12 +1376,13 @@ def _sequence_timestamp() -> str:
     return f"{now:%Y-%m-%dT%H:%M:%S}.{now.microsecond:06d}0Z"
 
 
-def _backbone_secured(attributes: Mapping[str, str]) -> bool:
-    """Whether devices route with the installation's backbone key."""
-    return (
-        bool(attributes.get("IPRoutingBackboneKey"))
-        and attributes.get("IPRoutingBackboneSecurity") != "Off"
-    )
+def _backbone_secured(attributes: Mapping[str, str]) -> bool | None:
+    """What a download tells the devices that can secure their routing: to route with the
+    installation's backbone key, or (switched off) without security. ``None``: nothing, without a
+    key."""
+    if attributes.get("IPRoutingBackboneSecurity") == "Off":
+        return False
+    return True if attributes.get("IPRoutingBackboneKey") else None
 
 
 def _key(value: str | None) -> bytes | None:
@@ -4926,8 +4927,8 @@ class ProjectService:
         gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
         project password it is refused. Stored directly: devices may hold the key. It changes the
         project's "Last Modified". ``devices`` are those whose download writes the backbone key:
-        once the backbone is secured, they do not hold it, so their medium configuration counts
-        as not loaded. When it no longer is, a download writes nothing for it."""
+        once the backbone is secured or switched off, they do not have it so, and their medium
+        configuration counts as not loaded."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -4947,15 +4948,15 @@ class ProjectService:
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
             attributes["IPRoutingBackboneSecurity"] = mode
-        if _backbone_secured(attributes) and not secured:
-            self._backbone_key_changed(state, devices)
+        if (now := _backbone_secured(attributes)) is not None and now != secured:
+            self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
         state.store.commit_history()
         if mode == "On":
             self.ensure_backbone_key(project_id, devices)
 
-    def _backbone_key_changed(self, state: _Open, devices: Iterable[int]) -> None:
+    def _backbone_security_changed(self, state: _Open, devices: Iterable[int]) -> None:
         for device_id in devices:
             device = state.session.get(Device, device_id)
             if device is not None:
@@ -4983,7 +4984,7 @@ class ProjectService:
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
-        self._backbone_key_changed(state, devices)
+        self._backbone_security_changed(state, devices)
         installation.extra_attributes = attributes
         state.session.commit()
         return True
@@ -5922,11 +5923,13 @@ class ProjectService:
         backbone_key: bytes | None = None,
         authentication_code_hash: bytes | None = None,
         management_password_hash: bytes | None = None,
+        routing_unsecured: bool = False,
     ) -> None:
         """Record the KNX IP Secure settings a secure download wrote: the backbone key
         (``@LoadedIPRoutingBackboneKey``) and the hashes of the device authentication code and the
         management password, all encrypted (a hash is what a client authenticates with). Stored
-        directly, like the Tool Keys."""
+        directly, like the Tool Keys. With ``routing_unsecured`` the device routes without
+        security now: the backbone key it had is forgotten."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -5943,6 +5946,8 @@ class ProjectService:
                 security.set(
                     name, state.cipher.seal(base64.b64encode(value).decode("ascii"))
                 )
+        if routing_unsecured:
+            security.attrib.pop("LoadedIPRoutingBackboneKey", None)
         self._store_security(state, device_id, security)
 
     def secure_commissioning(self, project_id: str, device_id: int) -> bool:
