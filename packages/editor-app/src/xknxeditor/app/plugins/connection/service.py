@@ -44,6 +44,7 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from xknxeditor.app.canceled_operation import CanceledWithHint
 from xknxeditor.app.error_text import without_credentials
+from xknxeditor.app.i18n import in_english
 from xknxeditor.app.identifying import Gateway, Identifying, RunnerKind
 from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.state import ConnectionState as ConnectionState
@@ -92,6 +93,16 @@ def _exc_traceback(exc: BaseException) -> str:
     bus operation so an intermittent, hard-to-reproduce error (e.g. a cross-thread DB race) keeps
     its stack instead of only a one-line message."""
     return "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+
+
+def _failure_reason(exc: BaseException) -> dict[str, str]:
+    """The ``reason`` a failed download is logged with: the text the operations history has for
+    it, in English. Empty for an error without one."""
+    from xknxeditor.app.plugins.project.download_error_text import download_error_text
+
+    with in_english():
+        reason = download_error_text(exc)
+    return {} if reason is None else {"reason": reason}
 
 
 @dataclass(frozen=True, slots=True)
@@ -2899,7 +2910,6 @@ class ConnectionService(ConnectionStateMonitor):
                 PartialDownloadError,
                 ProgrammingModeLeftOn,
             )
-            from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
             # raise no toast.
@@ -2930,6 +2940,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(cause),
+                    **_failure_reason(cause),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
@@ -2943,28 +2954,11 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(exc),
+                    **_failure_reason(exc),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
-                if self._log_connection_lost(exc):
-                    pass
-                elif confirmation_timed_out(exc):
-                    self._log.error(
-                        "The interface did not confirm the frames in time; a slow "
-                        "connection (a remote tunnel, a VPN) needs a longer Confirmation "
-                        "Timeout in Settings > Connection",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
-                elif isinstance(exc, ManagementConnectionError):
-                    # A full download of a virgin device first writes its address to the single
-                    # device in programming mode; nothing answering here usually means the device
-                    # is not in (or more than one device is in) programming mode.
-                    self._log.error(
-                        "No device responded at the address — for a new device put exactly "
-                        "one device into programming mode; otherwise check it is powered and "
-                        "reachable from this interface (line/coupler)",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
+                self._log_connection_lost(exc)
             self._set_program_notice(False)
         elif getattr(future.result(), "reset_unconfirmed", False):
             # An unload by a Master Reset, neither failed nor known to be complete.
