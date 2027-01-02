@@ -14,6 +14,7 @@ from xknxeditor.app.device import ComObject, Device
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
 )
+from xknxeditor.app.plugins.project.mass_linking import object_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests.bulk_undo_support import _secure_pair
@@ -75,10 +76,8 @@ def _object_id(proj: ProjectService, number: int, name: str = "Kitchen") -> int:
 
 def _entry(proj: ProjectService, number: int, name: str = "Kitchen") -> str:
     """The object in the drop-down of target objects, where each device has the same ones."""
-    from editor_gui.plugins.project.ui import mass_linker
-
     co = _object(proj, number, name)
-    return f"{mass_linker.object_text(co)}##c{co.db_id}"
+    return f"{object_text(co)}##c{co.db_id}"
 
 
 def _addresses(proj: ProjectService, *addresses: tuple[str, str, str]) -> list[int]:
