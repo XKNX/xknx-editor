@@ -44,6 +44,7 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    ExceededCapacity,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -896,3 +897,10 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     assert entry.verification.result == VERDICT_NOT_LOADED
     assert S.DETAIL_VERIFIED not in RecoverService.entry_detail(entry)
     assert S.DETAIL_VERIFY_NOT_LOADED in RecoverService.entry_detail(entry)
+    # A device without room for the configuration is not verified.
+    exceeded = (ExceededCapacity(1, 53, planned=3, capacity=2),)
+    report = PreflightReport(report.segments, (), exceeded_capacities=exceeded)
+    asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
+    detail = RecoverService.entry_detail(entry)
+    assert S.DETAIL_VERIFIED not in detail
+    assert S.DETAIL_VERIFY_FAILED % {"error": "the device holds at most 2"} in detail

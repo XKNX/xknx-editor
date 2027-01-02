@@ -46,7 +46,6 @@ from xknxeditor.app.programming import (
     PREFLIGHT_NOT_READ,
     PREFLIGHT_RUNTIME,
     VERDICT_BENIGN,
-    VERDICT_DIFFERENT,
     VERDICT_INCOMPLETE,
     VERDICT_MATCH,
     VERDICT_NOTHING_COMPARED,
@@ -331,6 +330,25 @@ class PreflightResultWindow:
             imgui.text_wrapped(S.PREFLIGHT_OUTDATED)
             imgui.pop_style_color()
 
+        if report.exceeded_capacities:
+            # Before everything else: no download changes anything until this is solved.
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(S.PREFLIGHT_TOO_LARGE)
+            imgui.indent()
+            for exceeded in report.exceeded_capacities:
+                imgui.text_wrapped(
+                    S.PREFLIGHT_CAPACITY.format(
+                        location=M.PREFLIGHT_PROP_LABEL.format(
+                            object=exceeded.object_index,
+                            property=exceeded.property_id,
+                        ),
+                        planned=exceeded.planned,
+                        capacity=exceeded.capacity,
+                    )
+                )
+            imgui.unindent()
+            imgui.pop_style_color()
+
         not_loaded = report.not_loaded
         if not_loaded:
             # First: the bytes can match all the same, after an unload or a download that
@@ -344,7 +362,7 @@ class PreflightResultWindow:
             imgui.pop_style_color()
 
         verdict = contents.verdict
-        if verdict == VERDICT_DIFFERENT:
+        if config_locations:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             imgui.text(
                 S.PREFLIGHT_WOULD_CHANGE.format(

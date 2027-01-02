@@ -7636,6 +7636,11 @@ msgstr "{needed} od {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (tok napajalnika neznan)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfiguracija ne gre v napravo. Programiranje bi bilo zavrnjeno, preden se karkoli zapiše:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: vnosi {planned}, največ {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Odprite aplikacijo na zavihku {tab}."
 

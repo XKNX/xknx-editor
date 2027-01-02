@@ -7385,6 +7385,11 @@ msgstr "{needed} af {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (strømforsyningens strøm er ukendt)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfigurationen kan ikke være i enheden. En download ville blive afvist, før noget skrives:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: poster {planned}, maksimum {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Åbn appen på fanen {tab}."
 

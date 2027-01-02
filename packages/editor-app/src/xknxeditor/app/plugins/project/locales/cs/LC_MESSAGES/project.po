@@ -7497,6 +7497,11 @@ msgstr "{needed} z {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (proud napájecího zdroje neznámý)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfigurace se do zařízení nevejde. Nahrání by bylo odmítnuto dříve, než se cokoli zapíše:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: záznamy {planned}, maximum {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Otevřete aplikaci na kartě {tab}."
 

@@ -7269,6 +7269,11 @@ msgstr "{needed} / {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（電源の電流は不明）"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "設定がデバイスに収まりません。ダウンロードは何も書き込まれる前に拒否されます："
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}：エントリ {planned}、最大 {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "「{tab}」タブでアプリを開いてください。"
 

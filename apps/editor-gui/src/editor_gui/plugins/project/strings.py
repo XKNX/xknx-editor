@@ -4465,6 +4465,18 @@ class ProjectStrings:
         )
 
     @property
+    def PREFLIGHT_TOO_LARGE(self) -> str:
+        # The properties follow in the next lines.
+        return _(
+            "The configuration does not fit into the device. A download would be refused "
+            "before anything is written:"
+        )
+
+    @property
+    def PREFLIGHT_CAPACITY(self) -> str:
+        return _("{location}: entries {planned}, maximum {capacity}")
+
+    @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
         # The parts with their load states follow in the next lines.
         return _(

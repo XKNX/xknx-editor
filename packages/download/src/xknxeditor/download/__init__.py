@@ -58,6 +58,7 @@ from .load_state import LoadEvent, LoadState
 from .merge import resolve_download_controls
 from .preflight import (
     ByteRange,
+    ExceededCapacity,
     FunctionCall,
     LoadablePart,
     PartLoadState,
@@ -114,6 +115,7 @@ __all__ = [
     "DownloadImage",
     "DownloadResult",
     "DownloadScope",
+    "ExceededCapacity",
     "FunctionCall",
     "GroupCommunication",
     "GroupObjectLink",

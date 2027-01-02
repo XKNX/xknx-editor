@@ -20,6 +20,7 @@ from xknxeditor.app.plugins.project.tests import _tested_device as tested
 from xknxeditor.app.programming import parameter_driven_bits, runtime_managed_addresses
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    ExceededCapacity,
     FunctionCall,
     LoadablePart,
     PartLoadState,
@@ -404,6 +405,34 @@ def test_what_was_not_compared_is_named_and_no_match(
     copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
     assert "## memory 0x0500 (3B) changed=0 unread=2" in copied
     assert "## object 4 property 9 changed=0 unread=1" in copied
+
+
+def test_a_configuration_without_room_in_the_device_is_told_first(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    exceeded = (ExceededCapacity(1, 53, planned=3, capacity=2),)
+    place = "Object 1 property 53: entries 3, maximum 2"
+    for segments in ((_SAME,), ()):
+        report = PreflightReport(segments, (), exceeded_capacities=exceeded)
+        window.submit_result("1.1.1", "all", report)
+        texts = draw(window)
+        assert texts.index(place) == texts.index(S.PREFLIGHT_TOO_LARGE) + 1
+        assert not any(getattr(S, name) in texts for name in _MESSAGES)
+        copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+        assert "\nresult: too large (" in copied
+        assert "download refused: the device holds at most 2 elements" in copied
+    # What else differs is still shown.
+    report = PreflightReport(
+        _REPORT.segments, _REPORT.properties, exceeded_capacities=exceeded
+    )
+    window.submit_result("1.1.1", "all", report, driven_bits=_DRIVEN)
+    texts = draw(window)
+    assert S.PREFLIGHT_TOO_LARGE in texts
+    assert any(t.startswith("Mismatch: ") for t in texts)
+    assert "Memory 0x0100" in texts and "Object 4 property 7" in texts
+    window.submit_result("1.1.1", "all", PreflightReport((_SAME,), ()))
+    assert S.PREFLIGHT_TOO_LARGE not in draw(window)
 
 
 def test_a_function_property_is_named_and_not_compared(

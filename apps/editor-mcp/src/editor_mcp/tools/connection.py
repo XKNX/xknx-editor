@@ -1794,13 +1794,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the operation starts prevents the preview. It never writes to the device.
 
         Returns {node_id, result, project_changed, not_downloaded, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, load_states, not_loaded, not_compared, summary,
+        changed_segments, changed_properties, load_states, not_loaded, not_compared,
+        exceeded_capacities, summary,
         locations}. ``result`` says what the test found as a whole: "match", "only_benign" (only
-        differences without a meaning: the device carries the configuration), "different" (a
+        differences without a meaning: the device carries the configuration), "too_large" (the
+        device has no room for the configuration: a download is refused before it writes
+        anything, see ``exceeded_capacities``; what else differs is still told), "different" (a
         configured value differs), "not_loaded" (the bytes match, but the device does not run
         them), "incomplete" (no configured difference, but ``not_compared`` lists what could not
         be compared) or "nothing_compared" (e.g. an unload scope). Only the first two say that
-        the device carries the configuration. ``project_changed`` is true when the project was
+        the device carries the configuration. ``exceeded_capacities`` lists the properties the
+        download would write past their end: {object (index), property, planned (the last element
+        written), capacity (the last one the device has room for)}; these writes are neither
+        compared nor in ``not_compared``. ``project_changed`` is true when the project was
         changed while the test ran: the result may be outdated, run it again. ``not_downloaded`` is
         null, or says why "Test Programming" in the editor refuses this device at the moment: the
         project was edited since it was opened and the device may not hold those edits yet, so
@@ -1932,6 +1938,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             },
             "not_loaded": [p.part.value for p in report.not_loaded],
             "not_compared": preflight_not_compared(report),
+            "exceeded_capacities": [
+                {
+                    "object": str(exceeded.object_index),
+                    "property": exceeded.property_id,
+                    "planned": exceeded.planned,
+                    "capacity": exceeded.capacity,
+                }
+                for exceeded in report.exceeded_capacities
+            ],
             "summary": report.summary(),
             "differences": preflight_differences(
                 explain(report, runtime_addresses, driven_bits, tested), tested

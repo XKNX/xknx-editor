@@ -56,6 +56,7 @@ from xknxeditor.app.programming import (
     VERDICT_INCOMPLETE,
     VERDICT_NOT_LOADED,
     VERDICT_NOTHING_COMPARED,
+    VERDICT_TOO_LARGE,
     PreflightClassification,
     ReadingRoutes,
     classify_preflight,
@@ -285,6 +286,10 @@ def _verify_text(entry: RecoverEntry) -> str:
     if entry.verification is None:
         return ""
     result = entry.verification.result
+    if result == VERDICT_TOO_LARGE:
+        exceeded = entry.verification.report.exceeded_capacities
+        error = "; ".join(f"the device {e}" for e in exceeded)
+        return S.DETAIL_VERIFY_FAILED % {"error": error}
     if result == VERDICT_DIFFERENT:
         count = entry.verification.classes.config_bytes
         return S.DETAIL_VERIFY_DIFFERS(count) % {"count": count}

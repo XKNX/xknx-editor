@@ -7516,6 +7516,11 @@ msgstr "{needed} von {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (Strom der Spannungsversorgung unbekannt)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Die Konfiguration passt nicht in das Gerät. Eine Programmierung würde abgelehnt, bevor etwas geschrieben wird:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: Einträge {planned}, Maximum {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Öffnen Sie das Programm im Reiter {tab}."
 

@@ -7391,6 +7391,11 @@ msgstr "{needed} nga {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (rryma e ushqyesit e panjohur)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Konfigurimi nuk hyn në pajisje. Programimi do të refuzohej para se të shkruhet diçka:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: regjistrime {planned}, maksimumi {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Hapni aplikacionin te skeda {tab}."
 

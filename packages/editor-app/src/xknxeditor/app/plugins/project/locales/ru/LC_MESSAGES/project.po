@@ -7498,6 +7498,11 @@ msgstr "{needed} из {supplied}"
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (ток блока питания неизвестен)"
 
+msgid "The configuration does not fit into the device. A download would be refused before anything is written:"
+msgstr "Конфигурация не помещается в устройство. Загрузка была бы отклонена до записи каких-либо данных:"
+
+msgid "{location}: entries {planned}, maximum {capacity}"
+msgstr "{location}: записи {planned}, максимум {capacity}"
 msgid "Open the app in the {tab} tab."
 msgstr "Откройте приложение на вкладке «{tab}»."
 

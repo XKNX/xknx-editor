@@ -14,6 +14,7 @@ from xknxeditor.app.plugins.project.program_queue import (
 )
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    ExceededCapacity,
     FunctionCall,
     LoadablePart,
     PartLoadState,
@@ -79,6 +80,25 @@ async def test_what_was_not_compared_is_listed(evaluate: Any) -> None:
     assert "object 5 function property 70" in evaluated["summary"]
     queue.report = PreflightReport((_SAME,), ())
     assert (await run())["not_compared"] == []
+
+
+async def test_a_configuration_without_room_in_the_device_is_told(
+    evaluate: Any,
+) -> None:
+    queue, _project, run = evaluate
+    exceeded = (ExceededCapacity(1, 53, planned=3, capacity=2),)
+    for segments, config_bytes in (((_SAME, _OTHER), 1), ((_SAME,), 0), ((), 0)):
+        queue.report = PreflightReport(segments, (), exceeded_capacities=exceeded)
+        evaluated = await run()
+        assert evaluated["result"] == "too_large"
+        assert evaluated["exceeded_capacities"] == [
+            {"object": "1", "property": 53, "planned": 3, "capacity": 2}
+        ]
+        assert evaluated["config_bytes"] == config_bytes
+        assert evaluated["not_compared"] == []
+        assert "download refused" in evaluated["summary"]
+    queue.report = PreflightReport((_SAME,), ())
+    assert (await run())["exceeded_capacities"] == []
 
 
 async def test_a_change_while_the_test_runs_is_told(evaluate: Any) -> None:

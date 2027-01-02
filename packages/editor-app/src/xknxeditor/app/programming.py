@@ -420,6 +420,7 @@ PREFLIGHT_NOT_READ = "not_read"
 
 # What a pre-flight as a whole found (see ``preflight_verdict``): one word for the window, its
 # exported text and MCP.
+VERDICT_TOO_LARGE = "too_large"  # the device has no room: a download is refused
 VERDICT_DIFFERENT = "different"  # a configured value differs
 VERDICT_NOT_LOADED = "not_loaded"  # the device does not run what it holds
 VERDICT_NOTHING_COMPARED = "nothing_compared"
@@ -616,6 +617,8 @@ def classify_preflight(
 def preflight_verdict(report: PreflightReport, classes: PreflightClassification) -> str:
     """What the pre-flight found as a whole, the most important first (``VERDICT_...``). Only
     ``VERDICT_MATCH`` and ``VERDICT_BENIGN`` say that the device carries the configuration."""
+    if report.exceeded_capacities:
+        return VERDICT_TOO_LARGE
     if classes.config_locations:
         return VERDICT_DIFFERENT
     if report.not_loaded:
