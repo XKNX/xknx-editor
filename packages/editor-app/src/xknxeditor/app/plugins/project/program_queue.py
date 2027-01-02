@@ -214,6 +214,10 @@ class QueueItem:
     current_address: str | None = None
     # Address the device by its serial number instead of programming mode.
     serial_number: bytes | None = None
+    # Confirmed by the user, as another device of the project has that serial number too.
+    shared_serial_number: bool = False
+    # ``full_download_question`` asks whether to use the serial number this device has too.
+    shared_serial_number_owner: str | None = None
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)
@@ -699,6 +703,7 @@ class ProgramQueue:
             queued.current_address = item.current_address
             queued.read_serial = item.read_serial
             queued.serial_number = item.serial_number
+            queued.shared_serial_number = item.shared_serial_number
             self._revision += 1
             self.tick()
             return

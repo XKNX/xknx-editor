@@ -969,6 +969,16 @@ class OperationsService:
             return None
         return f"{other.individual_address or '-'} {other.name}".strip()
 
+    def address_serial_owner(self, node_id: int, serial: bytes) -> str | None:
+        """``serial_owner`` for a download that can write the individual address by ``serial``:
+        that other device could take the address. None for a serial number that cannot tell
+        devices apart, which no download uses for it."""
+        from xknxeditor.download.serial_numbers import suspicious_serial_number
+
+        if suspicious_serial_number(serial):
+            return None
+        return self.serial_owner(node_id, serial)
+
     def set_serial_number(
         self,
         device: "Device",
@@ -1066,6 +1076,24 @@ class OperationsService:
         finally:
             item.devices_to_forget = 0
 
+    async def _confirm_shared_serial_number(self, item: QueueItem, owner: str) -> bool:
+        """Ask in the Operations panel whether the address may go to the device with the serial
+        number that ``owner``, another device of the project, has too. An MCP client gets it as
+        the error instead."""
+        if item.origin is not None:
+            from xknxeditor.app.programming import DeviceProgrammingError
+
+            raise DeviceProgrammingError(
+                S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
+            )
+        item.shared_serial_number_owner = owner
+        try:
+            return await self._confirm_full_download(
+                item, "serial number used by another device"
+            )
+        finally:
+            item.shared_serial_number_owner = None
+
     async def _confirm_serial_number(
         self, item: QueueItem, found: bytes, stored: bytes, *, at_address: bool = False
     ) -> bool:
@@ -1162,6 +1190,8 @@ class OperationsService:
             without_plugin=item.without_plugin,
             current_address=item.current_address,
             serial_number=serial_number if item.serial_number is not None else None,
+            # The question named the other device that has it.
+            shared_serial_number=True,
             reservation=item.reservation,
             origin=item.origin,
         )
@@ -1579,6 +1609,15 @@ class OperationsService:
             if item.read_serial == "required" and item.serial_number is None:
                 item.message = S.DEVICE_CHANGED
                 return None
+        owner = (
+            self.address_serial_owner(item.node_id, item.serial_number)
+            if item.serial_number is not None and not item.shared_serial_number
+            else None
+        )
+        # A full download only needs the serial number when no device answers at the address.
+        if owner is not None and item.scope is DownloadScope.INDIVIDUAL_ADDRESS:
+            item.message = S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
+            return None
         from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.proj import ProjectPasswordRequired
 
@@ -1617,6 +1656,11 @@ class OperationsService:
                     self._confirm_serial_number, item
                 ),
                 project_serial_number=self.project_serial(item.node_id),
+                confirm_shared_serial_number=functools.partial(
+                    self._confirm_shared_serial_number, item, owner
+                )
+                if owner is not None
+                else None,
                 confirm_other_device=functools.partial(
                     self._confirm_serial_number, item, at_address=True
                 ),

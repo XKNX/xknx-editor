@@ -379,6 +379,8 @@ class ProgramRequest:
     without_plugin: bool = False
     current_address: str | None = None
     use_serial_number: bool = False
+    # Confirmed, as another device of the project has that serial number too.
+    shared_serial_number: bool = False
 
 
 def direct_program_request(
@@ -2859,6 +2861,7 @@ class ConfigurePanel:
             else None
         )
         use_serial = serial is not None and self._program_use_serial
+        owner = None
         plugin_required = (
             self._program_plugin_required and not scope.individual_address_only
         )
@@ -2950,6 +2953,7 @@ class ConfigurePanel:
                         without_plugin=plugin_required,
                         current_address=current_address,
                         use_serial_number=use_serial,
+                        shared_serial_number=owner is not None,
                     ),
                 )
             imgui.close_current_popup()

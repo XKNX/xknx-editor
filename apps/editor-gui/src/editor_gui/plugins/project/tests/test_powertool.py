@@ -494,6 +494,8 @@ def test_gui_program_request_reuses_display_capabilities(tmp_path, monkeypatch):
     panel = SimpleNamespace(
         _download_scope=DownloadScope.FULL,
         _plugin_capabilities=project.plugin_capabilities,
+        _resolved_scope=lambda _device: DownloadScope.FULL,
+        _program_serial=lambda _device, _scope: (None, None),
     )
 
     request = ConfigurePanel._direct_program_request(panel, device)

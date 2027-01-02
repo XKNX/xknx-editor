@@ -25,6 +25,7 @@ from xknxeditor.download.errors import (
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     RestartUnconfirmed,
+    SerialNumberDeclined,
     SerialNumberNotFoundError,
     SerialNumberNotReadable,
 )
@@ -433,6 +434,26 @@ async def test_an_rf_download_by_serial_number(
         ("domain by serial", (_SERIAL, DOMAIN_ADDRESS)),
         ("address by serial", (_NEW, _SERIAL)),
     ]
+
+
+@pytest.mark.usefixtures("no_programming_mode")
+async def test_an_rf_device_with_a_shared_serial_number_gets_nothing_after_a_no(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _commissioning_bus(monkeypatch)
+
+    async def no() -> bool:
+        return False
+
+    with pytest.raises(SerialNumberDeclined):
+        await commissioning.program_individual_address(
+            cast("XKNX", None),
+            _NEW,
+            serial_number=_SERIAL,
+            domain_address=DOMAIN_ADDRESS,
+            confirm_shared_serial_number=no,
+        )
+    assert _without_routing(calls) == []
 
 
 @pytest.mark.usefixtures("no_programming_mode")

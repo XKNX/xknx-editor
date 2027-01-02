@@ -534,7 +534,9 @@ class ProjectPlugin(ParamEdits):
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
-            find_serial_owner=self._serial_owner,
+            find_serial_owner=lambda device, serial: (
+                self.operations.address_serial_owner(device.node_id, serial)
+            ),
             is_coupler=api.project.is_coupler,
             get_unloaded_address=self._unloaded_address,
             find_product=api.catalog.find_product,
@@ -2704,6 +2706,7 @@ class ProjectPlugin(ParamEdits):
                 without_plugin=request.without_plugin,
                 current_address=request.current_address,
                 serial_number=serial,
+                shared_serial_number=request.shared_serial_number,
                 read_serial=read_serial,
             )
         )
@@ -2747,6 +2750,7 @@ class ProjectPlugin(ParamEdits):
                     without_plugin=item.without_plugin,
                     current_address=item.current_address,
                     serial_number=item.serial_number,
+                    shared_serial_number=item.shared_serial_number,
                 )
             )
 

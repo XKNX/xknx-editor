@@ -2318,6 +2318,7 @@ class ConnectionService(ConnectionStateMonitor):
         in_programming_mode: bool = False,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         project_serial_number: bytes | None = None,
+        confirm_shared_serial_number: Callable[[], Awaitable[bool]] | None = None,
         confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
         confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     ) -> Future[DownloadResult] | None:
@@ -2340,6 +2341,8 @@ class ConnectionService(ConnectionStateMonitor):
         number (an address download without ``serial_number`` compares it with
         ``project_serial_number``), ``confirm_other_device`` when the device at the address has
         another one than ``project_serial_number``; an unload then fails without a question.
+        ``confirm_shared_serial_number`` is asked before a full download gives the address to the
+        device with ``serial_number``, when another device of the project has it too.
         ``confirm_forget`` is asked when a DALI gateway would forget so many lamps and sensors,
         which the project does not know; without it the download fails then.
         """
@@ -2437,6 +2440,7 @@ class ConnectionService(ConnectionStateMonitor):
                 serial_number_known=self._serial_number_known(device),
                 confirm_serial_number=confirm_serial_number,
                 project_serial_number=project_serial_number,
+                confirm_shared_serial_number=confirm_shared_serial_number,
                 confirm_other_device=confirm_other_device,
                 confirm_forget=confirm_forget,
                 **session,
