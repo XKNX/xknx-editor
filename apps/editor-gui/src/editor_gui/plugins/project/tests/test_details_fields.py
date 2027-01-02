@@ -725,6 +725,10 @@ def _in_use(address: str) -> str:
     return M.TOPOLOGY_ADDRESS_IN_USE.format(address=address)
 
 
+def _no_group_address() -> str:
+    return M.RANGE_ALLOWED.format(field=M.GA_ADDRESS, low="0/0/1", high="31/7/255")
+
+
 @pytest.mark.parametrize(
     ("name", "field", "text", "reason"),
     [
@@ -739,10 +743,10 @@ def _in_use(address: str) -> str:
         ("middle group", "address", "8", lambda: M.GROUP_MIDDLE_NUMBER_INVALID),
         ("middle group", "address", "", lambda: M.GROUP_MIDDLE_NUMBER_INVALID),
         ("middle group", "address", "3", lambda: _in_use("5/3")),
-        ("group address", "address", "5/2/256", lambda: M.GA_RENUMBER_FAILED),
-        ("group address", "address", "5/8/1", lambda: M.GA_RENUMBER_FAILED),
-        ("group address", "address", "5/2/8", lambda: M.GA_RENUMBER_FAILED),
-        ("group address", "address", "lamp", lambda: M.GA_RENUMBER_FAILED),
+        ("group address", "address", "5/2/256", lambda: _no_group_address()),
+        ("group address", "address", "5/8/1", lambda: _no_group_address()),
+        ("group address", "address", "5/2/8", lambda: _in_use("5/2/8 Neighbour")),
+        ("group address", "address", "lamp", lambda: _no_group_address()),
         ("group address", "dpt", "nonsense", None),
     ],
 )

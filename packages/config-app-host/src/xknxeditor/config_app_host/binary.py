@@ -15,6 +15,6 @@ def binary() -> Path | None:
     rid = f"{system}-{arch}"
     if rid not in {"win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-arm64"}:
         return None
-    name = "config-app-host.exe" if system == "win" else "config-app-host"
+    name = "etsapp-host.exe" if system == "win" else "etsapp-host"
     path = Path(__file__).parent / "_prebuilt" / rid / name
     return path if path.is_file() and os.access(path, os.X_OK) else None

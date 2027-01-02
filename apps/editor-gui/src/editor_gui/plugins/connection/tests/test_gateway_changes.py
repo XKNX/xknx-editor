@@ -44,6 +44,7 @@ def _plugin(
     plugin = cast("Any", object.__new__(ConnectionSession))
     plugin._persist_settings = True
     plugin._usb_target = None
+    plugin._gateways = []
     plugin._usb_addresses = {}
     plugin._usb_local_device = False
     plugin._ip_settings = SimpleNamespace(to_settings=lambda: {})
@@ -263,3 +264,20 @@ def test_a_bus_connection_that_is_no_tunnel_is_not_followed(
     plugin._follow_project_bus_connection()
     assert plugin._controller_ip == "192.168.0.221"
     assert plugin.started == []
+
+
+@pytest.mark.parametrize(
+    ("port", "endpoint"),
+    [("3671", "192.0.2.10"), ("3700", "192.0.2.10:3700")],
+)
+def test_a_bus_connection_in_the_older_notation_is_followed(
+    monkeypatch: pytest.MonkeyPatch, port: str, endpoint: str
+) -> None:
+    """As ETS 5 stores it (#2296)."""
+    bus = f"Name=Example;IpAddr=192.0.2.10;Port={port};"
+    plugin = _plugin(monkeypatch, project=_Project(bus))
+    plugin.set_use_project_bus(True)
+    plugin._follow_project_bus_connection()
+    assert plugin._controller_ip == endpoint
+    assert plugin._connection_type is ConnectionType.TUNNELING
+    assert plugin.started == ["_reopen"]

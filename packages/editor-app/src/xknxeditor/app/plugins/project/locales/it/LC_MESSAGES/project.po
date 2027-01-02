@@ -3358,6 +3358,9 @@ msgstr "È stato raggiunto il numero massimo di intervalli di gruppi."
 msgid "There is no group for the new group addresses."
 msgstr "Non c'è alcun gruppo per i nuovi indirizzi di gruppo."
 
+msgid "Restored '{device}' from a backup."
+msgstr "'{device}' ripristinato da un backup."
+
 msgid "Copied '{name}' to '{target}'."
 msgstr "'{name}' copiato in '{target}'."
 
@@ -7524,3 +7527,9 @@ msgstr "ETSApp è disponibile nell’editor autonomo."
 
 msgid "Apply ETSApp changes"
 msgstr "Applica le modifiche di ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Gruppi non scritti: il gateway ha questi alimentatori del progetto su altri indirizzi corti: {addresses}. Programmare prima gli indirizzi corti."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Gruppi non scritti: il gateway non conosce questi alimentatori del progetto: {addresses}. Scansionare il bus e sincronizzarlo nel progetto, poi controllare gruppi, nomi e dispositivi singoli."

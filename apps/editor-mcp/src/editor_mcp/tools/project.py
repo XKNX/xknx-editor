@@ -43,7 +43,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from editor_mcp.type_sizes import listed_mismatches, size_mismatches
-from xknxeditor.app import __version__, running_tasks
+from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
@@ -94,7 +94,6 @@ from xknxeditor.app.plugins.project.element_status import usage_label, usage_opt
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict, Newer
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.paste import PasteTarget
-from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
 from xknxeditor.app.plugins.project.service import DeviceProduct
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
@@ -104,7 +103,7 @@ from xknxeditor.app.plugins.project.service_mixins.app_change import (
 from xknxeditor.app.plugins.project.space_text import default_name, space_error_text
 from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
 from xknxeditor.app.runtime.projects import OpenFailed, ProjectFiles
-from xknxeditor.app.settings import config_dir, export_schema
+from xknxeditor.app.settings import export_schema
 from xknxeditor.app.time_format import time_pattern, time_text, unit_text
 from xknxeditor.app.word_search import (
     Words,
@@ -160,6 +159,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
     from xknxeditor.proj.core.knxproj_export import ExportResult
+    from xknxeditor.proj.core.service import GroupRangeInfo
 
 PROJECT_URI = "xknx://editor/project"
 
@@ -387,16 +387,6 @@ def bus_interface_dict(interface: BusInterfaceInfo) -> dict[str, Any]:
     }
 
 
-def _group_range_node(nodes: list[Any], wanted: int | str) -> Any:
-    """The main or middle group with the id or the printed address ``wanted``, or None."""
-    for node in nodes:
-        if wanted in (node.id, node.address):
-            return node
-        if (found := _group_range_node(node.children, wanted)) is not None:
-            return found
-    return None
-
-
 def require_bus_interface(
     project: ProjectService, device: Device, interface: str
 ) -> BusInterfaceInfo:
@@ -461,18 +451,11 @@ def _bus_interface_change(
         *(require_group_address_id(project, None, a) for a in group_addresses or ()),
     ]
     groups = [
-        *(group_range_ids or ()),
-        *(g.strip().removesuffix("/*") for g in group_ranges or ()),
+        *(require_group_range(project, i, None) for i in group_range_ids or ()),
+        *(require_group_range(project, None, g) for g in group_ranges or ()),
     ]
-    tree = project.get_group_range_tree() if groups else []
     for group in groups:
-        node = _group_range_node(tree, group)
-        if node is None:
-            raise ToolError(
-                f"no main or middle group {group!r}; call project_list_group_ranges "
-                "for the project's groups"
-            )
-        ids += project.group_range_address_ids(node.id)
+        ids += project.group_range_address_ids(group.id)
     if not ids and not groups:
         raise ToolError(
             "pass group_address_ids, group_addresses, group_range_ids or group_ranges"
@@ -1883,6 +1866,65 @@ def require_group_address_id(
             "project_list_group_addresses for valid ids"
         )
     return group_address_id
+
+
+@dataclass(frozen=True)
+class FoundGroup:
+    """A group of the group address tree and the id of the group it is in (None: it is a main
+    group)."""
+
+    node: GroupRangeInfo
+    parent_id: int | None
+
+
+def find_group_range(project: ProjectService, wanted: int | str) -> FoundGroup | None:
+    """The main or middle group with the id or the printed number ``wanted`` (nested at any
+    depth), None for none."""
+    stack: list[tuple[GroupRangeInfo, int | None]] = [
+        (node, None) for node in reversed(project.get_group_range_tree())
+    ]
+    while stack:
+        node, parent_id = stack.pop()
+        if wanted in (node.id, node.address):
+            return FoundGroup(node, parent_id)
+        stack.extend((child, node.id) for child in reversed(node.children))
+    return None
+
+
+def require_group_range(
+    project: ProjectService,
+    group_range_id: int | None = None,
+    group_range: str | None = None,
+) -> GroupRangeInfo:
+    """Find a main or middle group by its internal id OR its printed number ("1", "1/2" or
+    "1/2/*"). Exactly one must be given, and the group must exist."""
+    if (group_range_id is None) == (group_range is None):
+        raise ToolError(
+            "pass exactly one of group_range_id or group_range (e.g. '1' or '1/2')"
+        )
+    if group_range is not None:
+        number = group_range.strip().removesuffix("/*")
+        # Every group of the Free style has the number "".
+        if not number:
+            raise ToolError(
+                "group_range must not be empty; pass the number of a group (e.g. '1' or "
+                "'1/2') or its group_range_id (groups of the Free style have no number)"
+            )
+        found = find_group_range(project, number)
+        if found is None:
+            raise ToolError(
+                f"no group range {group_range!r}; call project_list_group_ranges for the "
+                "project's main and middle groups"
+            )
+        return found.node
+    assert group_range_id is not None  # proven by the exactly-one check above
+    found = find_group_range(project, group_range_id)
+    if found is None:
+        raise ToolError(
+            f"no group range with id {group_range_id}; call project_list_group_ranges "
+            "for valid ids"
+        )
+    return found.node
 
 
 def require_group_address_ids(
@@ -3309,8 +3351,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cleaned_texts: list[dict[str, str]] = []
         dest = str(with_ending(dest, ".knxproj"))
 
-        from xknxeditor.proj import export_knxproj
-
         with (
             running_tasks.running(
                 APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
@@ -3321,21 +3361,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             target = export_target(schema, stored_for_editor())
 
             def _write(target: Path) -> ExportResult:
-                inputs = _evaluated(prepared)
-                return export_knxproj(
-                    prepared.source,
-                    target,
-                    schema=schema,
-                    password=prepared.password,
-                    catalog_sources=prepared.catalog_sources,
-                    # The current signed master, cached with the app's master data.
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
-                    module_arguments=inputs.module_arguments,
-                    group_object_trees=inputs.group_object_trees,
-                    outdated_couplers=inputs.outdated_couplers,
-                    binary_data_transform=binary_data_for_export,
-                    editor_version=__version__,
+                return prepared.write_knxproj(
+                    target, _evaluated(prepared), schema=schema
                 )
 
             with writing(dest):
@@ -3474,7 +3501,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ets_local_add,
             ets_local_available,
             ets_local_sign,
-            export_knxproj,
         )
 
         if add_to_ets and not ets_local_available():
@@ -3511,20 +3537,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ):
                 # The slow ETS run happens after this, when the next export can start.
                 with _exported_copy() as prepared:
-                    inputs = _evaluated(prepared)
-                    staged_export = export_knxproj(
-                        prepared.source,
-                        staged,
-                        schema=schema,
-                        password=prepared.password,
-                        catalog_sources=prepared.catalog_sources,
-                        fetch_master=True,
-                        master_cache_dir=config_dir(),
-                        module_arguments=inputs.module_arguments,
-                        group_object_trees=inputs.group_object_trees,
-                        outdated_couplers=inputs.outdated_couplers,
-                        binary_data_transform=binary_data_for_export,
-                        editor_version=__version__,
+                    staged_export = prepared.write_knxproj(
+                        staged, _evaluated(prepared), schema=schema
                     )
                 if staged_export.missing_references:
                     raise ToolError(
@@ -4347,7 +4361,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {ref_id, label, value, default_value, access, widget}; for an enum, widget includes
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
         A time has ``value_text`` and its widget ``unit`` and ``format``, a field with a unit
-        behind it ``suffix``, as in project_list_parameters.
+        behind it ``suffix``, as in project_list_parameters. The ``max_length`` of a text counts
+        bytes: an umlaut takes two where the product stores its texts as UTF-8.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
         the number of all choices. A parameter the current configuration hides comes as
@@ -4639,28 +4654,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         check_part(offset, limit)
         if group_range_id is not None and group_range is not None:
             raise ToolError("pass group_range_id or group_range, not both")
-        printed_range = (group_range or "").strip().removesuffix("/*")
         wanted_dpt = _dpt_filter(dpt)
-
-        def _find_ranges(nodes: list[Any]) -> list[Any]:
-            found: list[Any] = []
-            for r in nodes:
-                if (
-                    r.id == group_range_id
-                    if group_range is None
-                    else r.address == printed_range
-                ):
-                    found.append(r)
-                else:
-                    found += _find_ranges(r.children)
-            return found
-
-        def _range_ids(r: Any) -> set[int]:
-            """The group addresses of the range ``r`` and of the ranges below it."""
-            ids = {g.id for g in r.group_addresses}
-            for child in r.children:
-                ids |= _range_ids(child)
-            return ids
 
         listed = group_address_ids is not None or group_addresses is not None
 
@@ -4669,16 +4663,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             every = project.group_addresses
             rows = [g for g in every if not needle or needle in g.name.lower()]
             if group_range_id is not None or group_range is not None:
-                found = _find_ranges(project.get_group_range_tree())
-                if not found:
-                    raise ToolError(
-                        f"no group range with id {group_range_id}; call "
-                        "project_list_group_ranges for valid ids"
-                        if group_range is None
-                        else f"no main or middle group {group_range!r}; call "
-                        "project_list_group_ranges for the project's groups"
-                    )
-                in_range = set[int]().union(*(_range_ids(r) for r in found))
+                group = require_group_range(project, group_range_id, group_range)
+                in_range = set(project.group_range_address_ids(group.id))
                 rows = [g for g in rows if g.id in in_range]
             if wanted_dpt is not None:
                 rows = [g for g in rows if _dpt_matches(g.datapoint_type, wanted_dpt)]
@@ -6610,8 +6596,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _rename() -> dict[str, Any]:
-            if not any(r["id"] == group_range_id for r in _group_ranges()):
-                raise ToolError(f"no group range with id {group_range_id}")
+            require_group_range(project, group_range_id)
             project.rename_group_range(group_range_id, name.strip())
             found = next(r for r in _group_ranges() if r["id"] == group_range_id)
             return {
@@ -6742,8 +6727,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
-            if not any(r["id"] == group_range_id for r in _group_ranges()):
-                raise ToolError(f"no group range with id {group_range_id}")
+            require_group_range(project, group_range_id)
             try:
                 project.set_group_range_security(group_range_id, mode)
             except ProjectPasswordRequired as e:
@@ -6751,27 +6735,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             except GroupAddressSecurityError as e:
                 raise ToolError(str(e)) from e
             found = next(r for r in _group_ranges() if r["id"] == group_range_id)
-            node = _range_node(group_range_id)
+            node = require_group_range(project, group_range_id)
             secured = sorted(ga.text for ga in _addresses_below(node) if ga.data_secure)
             return {**found, "secured": secured}
 
         return ctx.run_locked(_set)
 
-    def _range_node(group_range_id: int) -> Any:
-        def _find(nodes: list[Any]) -> Any:
-            for r in nodes:
-                if r.id == group_range_id:
-                    return r
-                found = _find(r.children)
-                if found is not None:
-                    return found
-            return None
-
-        return _find(project.get_group_range_tree())
-
-    def _addresses_below(node: Any) -> list[Any]:
-        if node is None:
-            return []
+    def _addresses_below(node: GroupRangeInfo) -> list[Any]:
         found = list(node.group_addresses)
         for child in node.children:
             found.extend(_addresses_below(child))
@@ -6911,7 +6881,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _move() -> dict[str, Any]:
             ids = _group_address_ids_of(group_address_ids, group_addresses)
-            _find_group_range(group_range_id)
+            require_group_range(project, group_range_id)
             reason = project.move_group_addresses(ids, group_range_id)
             if reason:
                 raise ToolError(reason)
@@ -6921,10 +6891,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_move, timeout=_SLOW)
-
-    def _find_group_range(group_range_id: int) -> None:
-        if all(r["id"] != group_range_id for r in _group_ranges()):
-            raise ToolError(f"no group range with id {group_range_id}")
 
     @tool("destructive", edits_project=True)
     def project_remove_group_addresses(

@@ -17,6 +17,7 @@ from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App
+from xknxeditor.app import export_snapshot
 from xknxeditor.app.plugins.project.tests.newer_product_support import (
     NEW,
     NEW_NAME,
@@ -40,7 +41,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     def export(*args: Any, **options: Any) -> Any:
         return export_knxproj(*args, **{**options, "fetch_master": False})
 
-    patch_app_global(monkeypatch, "export_knxproj", export)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", export)
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
     made = _App(tmp_path, Clicks(monkeypatch, main))
     patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
@@ -109,7 +110,7 @@ def test_a_second_export_that_fails_changes_neither_the_project_nor_the_file(
 ) -> None:
     file = tmp_path / "out.knxproj"
     before, content = _state(app), file.read_bytes()
-    patch_app_global(monkeypatch, "export_knxproj", _raise(error))
+    monkeypatch.setattr(export_snapshot, "export_knxproj", _raise(error))
     assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     app.wait_for_export()
     assert _state(app) == before

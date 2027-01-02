@@ -35,8 +35,8 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         RuntimeHooks(wake_for_request=lambda: rt.executor.drain()),
         master=MasterData(raw=None),
     )
-    # Bus tests run their stubs directly unless they build the Operations panel.
-    rt.api.queue_action = rt.api.queue_program = None
+    # Restarts, resets and DALI operations run their stubs directly unless a test queues them.
+    rt.api.queue_action = None
 
     def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         return fn()

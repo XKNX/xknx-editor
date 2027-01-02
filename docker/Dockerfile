@@ -104,7 +104,7 @@ COPY --from=builder /app /app
 COPY --from=config-host /host/ /app/packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt/
 USER 1000:1000
 RUN host_dir=/app/packages/config-app-host/src/xknxeditor/config_app_host/_prebuilt; \
-    HOME=/tmp "$host_dir"/*/config-app-host --check-render
+    HOME=/tmp "$host_dir"/*/etsapp-host --check-render
 USER root
 # Our precompiled key-extraction helpers (our code, no ETS content); run with the .NET runtime.
 COPY --from=dotnet-build /opt/xknx-keyextract /opt/xknx-keyextract
