@@ -284,6 +284,18 @@ def test_the_connection_goes_to_the_port_of_the_interface() -> None:
     assert (link.host, link.port) == ("10.0.0.5", 3700)
 
 
+def test_an_operation_connects_through_a_bus_connection_in_the_older_notation() -> None:
+    """As ETS 5 stores it (#2296)."""
+    plugin = _plugin(("Name=Example;IpAddr=192.0.2.10;Port=3700;", "Example"))
+    plugin.open_for_operation()
+    assert plugin.started == ["_connect_for_operation_async"]
+    assert (plugin._controller_ip, plugin._connection_type) == (
+        "192.0.2.10:3700",
+        ConnectionType.TUNNELING,
+    )
+    assert plugin.select_failures == []
+
+
 def test_the_bus_connection_is_opened_and_closed_for_the_operations() -> None:
     plugin = _plugin((_BUS, "IP-Interface (192.168.16.88:3671 Udp)"))
     pending = plugin.open_for_operation()

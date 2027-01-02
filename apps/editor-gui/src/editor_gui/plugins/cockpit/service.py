@@ -1,6 +1,6 @@
 """Commissioning cockpit data: one row per project device with catalog + health status.
 
-Rows are built from the live project and cached by the project revision, its device list and the
+Rows are built from the live project and cached by the project's generation and revision and the
 language, so the per-frame table render never hits the database. "Attention" is derived from the
 shared health checks."""
 

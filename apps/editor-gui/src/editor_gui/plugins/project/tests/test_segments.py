@@ -331,6 +331,14 @@ def test_bus_connections_as_shown() -> None:
         )
         == "IP Tunneling UDP (192.168.16.104:3671 Udp)"
     )
+    # The older notation of ETS 5; the name also from the element's own attribute.
+    old = "Name=Example;IpAddr=192.0.2.10;Port=3671;"
+    assert format_bus_access({"Name": "", "Parameter": old}) == (
+        "Example (192.0.2.10:3671)"
+    )
+    assert format_bus_access(
+        {"Name": "Example", "Parameter": "IpAddr=192.0.2.10;Port=3700"}
+    ) == ("Example (192.0.2.10:3700)")
     assert format_bus_access({"Name": "USB", "Parameter": "Type=Usb"}) == "USB"
     assert interface_bus_access("X", "10.0.0.1", 3700) == (
         "Type=IpTunneling;HostAddress=10.0.0.1;IpPort=3700;ProtocolType=Udp;Name=X"

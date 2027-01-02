@@ -14,7 +14,7 @@ From the repository root, run
 `uv run python scripts/build_config_app_host.py osx-arm64 /tmp/host-dev --test-app`
 with the local runtime identifier and an empty output directory. The script
 generates all build projects under `artifacts/projects`. For a cross-build,
-`--cross` defers `config-app-host --check` to the target machine.
+`--cross` defers `etsapp-host --check` to the target machine.
 
 A job with a `pipe` handle runs without a desktop window. The host reads
 input and panel commands on stdin and writes panel replies on stdout.
