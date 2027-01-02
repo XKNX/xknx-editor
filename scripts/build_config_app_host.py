@@ -303,7 +303,7 @@ PATCH_DRAWING = r"""  <Target Name="PatchDrawing" AfterTargets="CopyFilesToOutpu
 LAUNCHER = r"""  <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!-- Apps use the public assembly names provided by the generated forwarders. -->
-    <AssemblyName>config-app-host</AssemblyName>
+    <AssemblyName>etsapp-host</AssemblyName>
     <RootNamespace>AppHost.Launcher</RootNamespace>
     <TieredPGO>false</TieredPGO>
     <SatelliteResourceLanguages>cs;da;de;el;en;es;fi;fr;hu;is;it;ja;nb;nl;pl;pt;pt-PT;ro;ru;sk;sl;sq;sv;tr;uk;zh;zh-Hans;zh-CN</SatelliteResourceLanguages>
@@ -926,7 +926,7 @@ def generate_projects() -> None:
         "TestApp",
         sources="TestApp",
         refs=(*PORT, "System.Windows.Forms", "Platform"),
-        items="""<Reference Include="config-app-host" HintPath="$(HostAssembly)" />
+        items="""<Reference Include="etsapp-host" HintPath="$(HostAssembly)" />
         <Page Include="$(HostRoot)/Panel.xaml" Link="Panel.xaml" />""",
         extra=MARKUP,
     )
@@ -951,7 +951,7 @@ def fetch_wpf() -> None:
 
 
 def executable(folder: Path) -> Path:
-    return folder / ("config-app-host.exe" if os.name == "nt" else "config-app-host")
+    return folder / ("etsapp-host.exe" if os.name == "nt" else "etsapp-host")
 
 
 def build(rid: str, out: Path, *, cross: bool = False, shared: bool = False) -> None:
@@ -998,7 +998,7 @@ def check_app(out: Path) -> None:
             "TestApp",
             "-c",
             "Release",
-            f"-p:HostAssembly={out / 'config-app-host.dll'}",
+            f"-p:HostAssembly={out / 'etsapp-host.dll'}",
         ],
         cwd=PROJECTS,
         check=True,

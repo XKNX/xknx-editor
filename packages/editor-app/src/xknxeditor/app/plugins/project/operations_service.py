@@ -935,6 +935,8 @@ class OperationsService:
         device = self._api.project.find_device_by_node_id(node_id)
         if device is None:
             return None
+        if not test:
+            self._api.project.prepare_backbone_key()
         parts = self._api.project.download_parts(device.node_id, scope)
         item = QueueItem(
             node_id=device.node_id,

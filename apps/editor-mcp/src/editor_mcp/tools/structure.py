@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, replace
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
@@ -23,9 +23,11 @@ from editor_mcp.tools.project import (
     NumberAllocation,
     check_datapoint_type,
     com_object_hidden,
+    find_group_range,
     lost_with_group_addresses,
     require_device,
     require_group_address_id,
+    require_group_range,
     require_space,
     unsecured_ids,
 )
@@ -79,7 +81,6 @@ if TYPE_CHECKING:
         FunctionCandidate,
         FunctionGroupAddressInfo,
         FunctionInfo,
-        GroupRangeInfo,
     )
 
 # The function types the Buildings view offers (KNX FunctionType codes): custom, switchable light,
@@ -147,29 +148,6 @@ class FunctionAddress(BaseModel):
 def _suggestion_id(candidate: FunctionCandidate) -> str:
     """The device and channel of a suggested function: the same as long as it is suggested."""
     return f"{candidate.device_id}:{candidate.channel_id}"
-
-
-@dataclass(frozen=True)
-class _FoundGroup:
-    """A group of the group address tree and the id of the main group it is in (None: it is
-    a main group)."""
-
-    node: GroupRangeInfo
-    parent_id: int | None
-
-
-def _group_range(project: ProjectService, range_id: int | str) -> _FoundGroup | None:
-    """The group with the id or the printed address ``range_id`` in the group address tree
-    (nested at any depth), None for none."""
-    stack: list[tuple[GroupRangeInfo, int | None]] = [
-        (node, None) for node in project.get_group_range_tree()
-    ]
-    while stack:
-        node, parent_id = stack.pop()
-        if range_id in (node.id, node.address):
-            return _FoundGroup(node, parent_id)
-        stack.extend((child, node.id) for child in node.children)
-    return None
 
 
 def _used_addresses(project: ProjectService) -> set[int]:
@@ -361,7 +339,7 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
         }
 
     def group_ref(range_id: int) -> dict[str, Any]:
-        group = _group_range(project, range_id)
+        group = find_group_range(project, range_id)
         return {
             "group_range_id": range_id,
             "address": group.node.address if group else None,
@@ -1289,10 +1267,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _preview() -> dict[str, Any]:
-            if (group_range_id is None) == (group_range is None):
-                raise ToolError(
-                    "pass exactly one of group_range_id or group_range (e.g. '1/2')"
-                )
             if state_group_range_id is not None and state_group_range is not None:
                 raise ToolError(
                     "pass only one of state_group_range_id or state_group_range"
@@ -1300,19 +1274,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if project.find_space(space_id) is None:
                 raise ToolError(f"no space with id {space_id}")
 
-            def group_id(range_id: int | None, printed: str | None) -> int:
-                wanted = (
-                    range_id if printed is None else printed.strip().removesuffix("/*")
-                )
-                group = _group_range(project, wanted) if wanted else None
-                if group is None:
-                    raise ToolError(
-                        f"no group range {wanted!r}; call project_list_group_ranges for the "
-                        "project's groups"
-                    )
-                return group.node.id
-
-            new_in = group_id(group_range_id, group_range)
+            new_in = require_group_range(project, group_range_id, group_range).id
             use = {
                 role: require_group_address_id(project, ga_id, address)
                 for role, ga_id, address in (
@@ -1327,7 +1289,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
             ranges: dict[str, int] = {}
             if state_group_range_id is not None or state_group_range is not None:
-                ranges["InfoOnOff"] = group_id(state_group_range_id, state_group_range)
+                ranges["InfoOnOff"] = require_group_range(
+                    project, state_group_range_id, state_group_range
+                ).id
             names = {"InfoOnOff": state_name} if state_name.strip() else {}
             roles = [role for role, _dpt in preview_points(function_type)]
             for role in (*use, *ranges, *names, *(a.role for a in addresses or ())):
@@ -1351,7 +1315,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"pass only one of group_range_id or group_range for {role}"
                     )
                 if range_id is not None or printed is not None:
-                    ranges[role] = group_id(range_id, printed)
+                    ranges[role] = require_group_range(project, range_id, printed).id
                 if wanted.name.strip():
                     if role == roles[0]:
                         raise ToolError(
@@ -1570,10 +1534,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             low, high = 1, 0xFFFF
             siblings = project.get_group_range_tree()
             if parent_id is not None:
-                found = _group_range(project, parent_id)
-                if found is None:
-                    raise ToolError(f"no group range with id {parent_id}")
-                parent = found.node
+                parent = require_group_range(project, parent_id)
                 low, high = parent.range_start, parent.range_end
                 siblings = parent.children
             if number is not None:
@@ -1661,7 +1622,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             style = project.group_address_style
             free = style is GroupAddressStyle.FREE
-            group = _group_range(project, group_range_id)
+            group = find_group_range(project, group_range_id)
             if group is None or (
                 style is GroupAddressStyle.THREE_LEVEL and group.parent_id is None
             ):

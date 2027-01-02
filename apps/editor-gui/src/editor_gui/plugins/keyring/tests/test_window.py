@@ -41,6 +41,7 @@ from xknxeditor.app.plugins.keyring.tests.rings import (
 from xknxeditor.app.plugins.logger.service import log_text
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import DecryptedKeyring, load_and_decrypt
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.fdsk import Fdsk
 
 _needs_permissions = pytest.mark.skipif(
@@ -695,6 +696,44 @@ def test_the_window_shows_the_keyring_but_no_whole_key(
         "-",
     ]
     assert secrets_in("\n".join(editor.shown)) == []
+
+
+@pytest.mark.parametrize(
+    ("style", "address"),
+    [(GroupAddressStyle.TWO_LEVEL, "1/1"), (GroupAddressStyle.FREE, "2049")],
+)
+def test_the_window_shows_group_addresses_in_the_style_of_the_project(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    ring: Path,
+    style: GroupAddressStyle,
+    address: str,
+) -> None:
+    project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    editor = _Editor(monkeypatch, project)
+    project.new(tmp_path / "p.xknx", group_address_style=style)
+    project.set_project_password("project-Password")
+    group = project.create_group_address(address, "Light")
+    assert group is not None
+    project.set_group_address_security(group, "On")
+    editor.load(ring)
+    editor.screen.click(S.KEYRING_GROUP_ADDRESSES.format(count=1))
+    texts = editor.screen.texts
+    key = texts.index("c0c1c2c3…")
+    assert texts[key - 1 : key + 2] == [address, "c0c1c2c3…", "✓"]
+    project.close()
+
+
+def test_the_window_shows_three_levels_without_a_project(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ring: Path
+) -> None:
+    project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    editor = _Editor(monkeypatch, project)
+    editor.load(ring)
+    editor.screen.click(S.KEYRING_GROUP_ADDRESSES.format(count=1))
+    texts = editor.screen.texts
+    assert texts[texts.index("c0c1c2c3…") - 1] == "1/0/1"
+    assert "✓" not in texts
 
 
 def test_the_window_is_hidden_shown_and_closed(editor: _Editor, ring: Path) -> None:

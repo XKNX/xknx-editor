@@ -950,6 +950,10 @@ class ProjectMessages:
     def HISTORY_EV_COPIED(self) -> str:
         return _("Copied '{name}' to '{target}'.")
 
+    @property
+    def HISTORY_RESTORED_DEVICE(self) -> str:
+        return _("Restored '{device}' from a backup.")
+
     def HISTORY_EV_COPIED_DEVICES(self, count: int) -> str:
         return _.plural(
             "Copied {count} device to '{target}'.",
@@ -1698,6 +1702,14 @@ class ProjectMessages:
         return _("Identify")
 
     @property
+    def GIRA_DALI_DIM_UP(self) -> str:
+        return _("Dim Up")
+
+    @property
+    def GIRA_DALI_DIM_DOWN(self) -> str:
+        return _("Dim Down")
+
+    @property
     def GIRA_DALI_LEARN_SCENE(self) -> str:
         return _("Learn Scene")
 
@@ -1891,6 +1903,18 @@ class ProjectMessages:
     @property
     def GIRA_DALI_ERR_NO_IBN_PARAMS(self) -> str:
         return _("Device application has no readable Gira IBN parameters.")
+
+    @property
+    def GIRA_DALI_ERR_ECGS_MOVED(self) -> str:
+        return _(
+            "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+        )
+
+    @property
+    def GIRA_DALI_ERR_ECGS_UNKNOWN(self) -> str:
+        return _(
+            "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+        )
 
     @property
     def GIRA_DALI_ERR_SHORT_ADDRESS_RANGE(self) -> str:
@@ -2626,6 +2650,12 @@ class ProjectMessages:
     @property
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
+
+    @property
+    def RANGE_ALLOWED(self) -> str:
+        # Why what was typed in the field named is refused: the first and the last number (or
+        # group address) it takes.
+        return _('Allowed for "{field}": {low} to {high}.')
 
     @property
     def GA_CREATE_NONE_FREE(self) -> str:

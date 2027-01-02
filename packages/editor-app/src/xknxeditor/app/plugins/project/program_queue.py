@@ -30,7 +30,7 @@ from threading import Lock
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.plugins.connection.service import (
     ConnectionService,
     DownloadProgress,
@@ -721,9 +721,9 @@ class ProgramQueue:
         # Panels release their busy state even on cancellation. Some also save
         # readbacks, so run them before publishing success to history or MCP.
         if item.action is not None and item.action.ended is not None:
-            token = raise_on_refusal.set(True)
             try:
-                item.action.ended()
+                with refusals_raised():
+                    item.action.ended()
             except Exception as exc:
                 if state is OperationState.FINISHED:
                     state, item.message, item.result = (
@@ -731,8 +731,6 @@ class ProgramQueue:
                         str(exc),
                         None,
                     )
-            finally:
-                raise_on_refusal.reset(token)
         self._revision += 1
         item.state = state
         if (
@@ -898,15 +896,13 @@ class ProgramQueue:
         if state is OperationState.FINISHED:
             item.result = future.result()
             if item.action is not None and item.action.finish is not None:
-                token = raise_on_refusal.set(True)
                 try:
-                    item.result = item.action.finish(item.result)
+                    with refusals_raised():
+                        item.result = item.action.finish(item.result)
                 except Exception as exc:
                     item.result = None
                     item.message = str(exc)
                     state = OperationState.FAILED
-                finally:
-                    raise_on_refusal.reset(token)
             if self._on_finished is not None and state is OperationState.FINISHED:
                 try:
                     self._on_finished(item, item.result)
