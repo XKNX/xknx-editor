@@ -29,5 +29,6 @@ def labels() -> dict[str, str]:
         "done": _("Done"),
         "apply": _("Apply and Close"),
         "cancel": _("Cancel"),
-        "title": title(),
+        # The desktop window credits the author of the host it derives from.
+        "title": f"{title()} by shabunin",
     }
