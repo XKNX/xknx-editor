@@ -2775,7 +2775,26 @@ def _decode_float(raw: int, size_in_bit: int, tc: ParameterTypeTypeFloat) -> str
     """Inverse of :func:`_encode_float` (DPT9 two-octet float and IEEE single/double).
 
     A DPT 9 or single precision number is given without the digits that only come from
-    calculating or widening it, so a decimal value set reads back as it was written."""
+    calculating or widening it, so a decimal value set reads back as it was written. A
+    limit of the type's range that the encoding can only hold as a number outside the range
+    (1500 as 1500.16) is given as the limit, which a project can take."""
+    text = _decode_float_number(raw, size_in_bit, tc)
+    if text is None:
+        return None
+    number = float(text)
+    if number < tc.min_inclusive:
+        limit = str(float(tc.min_inclusive))
+    elif number > tc.max_inclusive:
+        limit = str(float(tc.max_inclusive))
+    else:
+        return text
+    return limit if _encode_float(limit, size_in_bit, tc) == raw else text
+
+
+def _decode_float_number(
+    raw: int, size_in_bit: int, tc: ParameterTypeTypeFloat
+) -> str | None:
+    """The number the octets of a float stand for, whatever the range of its type."""
     if tc.encoding == ParameterTypeTypeFloatEncoding.DPT_9 and size_in_bit == 16:
         exponent = (raw >> 11) & 0xF
         mantissa = raw & 0x7FF
