@@ -52,18 +52,21 @@ dev = ["pytest", "ruff", "pyright"]
 [dependency-groups]
 # Packaging the desktop app (tools/build_desktop.sh), in the versions of uv.lock.
 desktop = [
+    "babel>=2.17",  # the spec compiles the translations
     "pyinstaller>=6",
     "typer",  # mcp's command line needs it to be collected
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["babel>=2.17", "hatchling"]
 build-backend = "hatchling.build"
 
 # Single source of truth for the version: xknxeditor.app.__version__ (bump it there for each release; the
 # packaging metadata, the About screen and the update check all read from it).
 [tool.hatch.version]
 path = "../../packages/editor-app/src/xknxeditor/app/__init__.py"
+
+[tool.hatch.build.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/editor_gui"]

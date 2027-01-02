@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from xknxeditor.app.translation_files import compile_outdated
 from xknxeditor.namespaces import current_parse_progress
 from xknxeditor.namespaces.intermediate.knx import Knx
 from xknxeditor.prod import parse_cache
@@ -37,6 +38,9 @@ def pytest_configure(config: pytest.Config) -> None:
     # What platformdirs asks first: on Linux and macOS, and on Windows.
     for name in ("XDG_DATA_HOME", "WIN_PD_OVERRIDE_LOCAL_APPDATA"):
         os.environ[name] = folder.name
+    # Once, before the test processes of pytest-xdist start: a fresh checkout has none compiled.
+    if not hasattr(config, "workerinput"):
+        compile_outdated(Path(__file__).parent)
 
 
 def _parse_once(xml_bytes: bytes, version: str) -> Knx:

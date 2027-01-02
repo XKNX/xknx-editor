@@ -2,7 +2,7 @@
 
     uv run python scripts/translations.py missing > texts.json   # what lacks a translation
     uv run python scripts/translations.py add texts.json         # after filling it in
-    uv run python scripts/translations.py compile                # after editing a .po by hand
+    uv run python scripts/translations.py compile                # every .po file, or some domains
 
 ``missing`` prints every text without a translation, with an empty place for each language that
 lacks one (a list for a text with a count, one place per plural form of the language). It looks
@@ -16,9 +16,9 @@ first and writes nothing when one is wrong. A text that is there already gets th
 translation. For a msgid that was changed, add ``"replaces": "<the old msgid>"``: the new text
 takes its place, and a language not given keeps its translation.
 
-``missing`` and ``compile`` take domains (the names of the .po files) to look at only these. A
-.mo file whose texts are the same stays as it is: ``pybabel compile`` puts the time into it, so
-it changes the files of all languages every time.
+``missing`` and ``compile`` take domains (the names of the .po files) to look at only these. Git
+does not have the .mo files. The editor, the tests and the builds compile the ones that are missing
+or older than their .po themselves (``xknxeditor.app.translation_files``).
 """
 
 from __future__ import annotations
@@ -34,10 +34,10 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from babel.messages.catalog import Catalog
-from babel.messages.mofile import read_mo, write_mo
 from babel.messages.pofile import denormalize, escape, read_po
 
 from xknxeditor.app.languages import TRANSLATED
+from xknxeditor.app.translation_files import compile_file, po_files
 
 ROOT = Path(__file__).resolve().parents[1]
 # A text as a catalog knows it: the msgid, and the msgid_plural of a text with a count.
@@ -61,12 +61,7 @@ class Entry(NamedTuple):
 
 def locale_dirs(root: Path) -> dict[str, Path]:
     """The ``locales`` folder of every domain."""
-    found: dict[str, Path] = {}
-    for top in ("apps", "packages"):
-        for path in sorted((root / top).glob("**/locales/*/LC_MESSAGES/*.po")):
-            if ".venv" not in path.parts:
-                found[path.stem] = path.parents[2]
-    return found
+    return {path.stem: path.parents[2] for path in po_files(root)}
 
 
 def po_file(locales: Path, domain: str, language: str) -> Path:
@@ -314,43 +309,11 @@ def add_texts(root: Path, texts: Sequence[dict[str, Any]]) -> list[Path]:
 # --- Compiling ---
 
 
-def _compiled_texts(data: bytes) -> dict[Any, Any]:
-    catalog = read_mo(io.BytesIO(data))
-    header = [(k, v) for k, v in catalog.mime_headers if k != "POT-Creation-Date"]
-    return {"": header} | {
-        tuple(_forms(m.id)): _forms(m.string) for m in catalog if m.id
-    }
-
-
-def _compile(path: Path) -> bytes:
-    stream = io.BytesIO()
-    write_mo(stream, read_catalog(path))
-    return stream.getvalue()
-
-
-def is_compiled(path: Path) -> bool:
-    """Whether the .mo of a .po file has the same texts."""
-    target = path.with_suffix(".mo")
-    return target.is_file() and _compiled_texts(target.read_bytes()) == _compiled_texts(
-        _compile(path)
-    )
-
-
-def compile_file(path: Path) -> bool:
-    """Compile a .po file, unless its .mo has the same texts. Whether it was written."""
-    if is_compiled(path):
-        return False
-    path.with_suffix(".mo").write_bytes(_compile(path))
-    return True
-
-
 def compile_domains(root: Path, domains: Sequence[str] = ()) -> list[Path]:
     return [
         path.with_suffix(".mo")
-        for domain, locales in locale_dirs(root).items()
-        if not domains or domain in domains
-        for path in sorted(locales.glob(f"*/LC_MESSAGES/{domain}.po"))
-        if compile_file(path)
+        for path in po_files(root)
+        if (not domains or path.stem in domains) and compile_file(path)
     ]
 
 

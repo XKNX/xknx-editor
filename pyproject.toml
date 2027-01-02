@@ -26,8 +26,11 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Compiles the translations (xknxeditor.app.translation_files). Alone for the container image, which
+# takes nothing else of the development dependencies.
+translations = ["babel>=2.17"]
 dev = [
-    "babel>=2.17",  # scripts/translations.py: reads and compiles the .po files
+    { include-group = "translations" },
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
     "pytest-cov>=4.0",

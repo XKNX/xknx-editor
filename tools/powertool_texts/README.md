@@ -9,12 +9,11 @@ the suggested default. Stored text values and image defaults remain unchanged
 when the product language changes.
 
 Translations use the `powertool` gettext domain in the same package. After changing
-English texts, update the catalogs, translate the new entries in every language,
-and compile:
+English texts, update the catalogs, translate the new entries in every language
+and run the tests, which compile them:
 
 ```sh
 uv run --with babel python tools/powertool_texts/update.py
-uv run --with babel pybabel compile -d packages/vendor/src/xknxeditor/vendor/powertool/locales -D powertool
 uv run pytest apps/editor-gui/tests/test_translations.py -k powertool
 ```
 

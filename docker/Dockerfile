@@ -26,7 +26,10 @@ RUN pip install --no-cache-dir uv==0.14.0
 WORKDIR /app
 COPY --exclude=packages/config-app-host/host . /app
 # Install every workspace member (the GUI plus the MCP server it can launch) from the lock file.
-RUN uv sync --frozen --no-dev --all-packages
+# The first sync has Babel for the translations, the second one takes it out again.
+RUN uv sync --frozen --no-dev --group translations --all-packages \
+    && .venv/bin/python scripts/translations.py compile \
+    && uv sync --frozen --no-dev --all-packages
 # The workspace members are installed editable, so uv does not compile them (their tests never run here).
 RUN .venv/bin/python -m compileall -q -j 0 -x '/tests/' packages apps
 
