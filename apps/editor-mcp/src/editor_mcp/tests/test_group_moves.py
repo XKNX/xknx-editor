@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_mcp.tests.server_support import _build, _data
+from xknxeditor.app.plugins.project.messages import S
 
 
 async def test_group_address_and_middle_group_move(tmp_path: Path) -> None:
@@ -135,3 +137,46 @@ async def test_a_new_number_says_which_address_is_in_the_way(tmp_path: Path) -> 
                 element_id=second.id,
                 number="1",
             )
+
+
+async def test_a_refused_number_tells_its_own_reason(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        for address, name in (("5/0/1", "Lamp"), ("5/0/2", "Fan"), ("6/0/1", "Blind")):
+            await _data(
+                client, "project_create_group_address", address=address, name=name
+            )
+        by_name = {ga.name: ga for ga in project.group_addresses}
+
+        async def refused(kind: str, element_id: int, number: str) -> str:
+            steps = len(project.history())
+            with pytest.raises(ToolError) as raised:
+                await client.call_tool(
+                    "project_set_number",
+                    {"kind": kind, "element_id": element_id, "number": number},
+                )
+            assert len(project.history()) == steps
+            return str(raised.value)
+
+        fan = by_name["Fan"].id
+        assert await refused("group_address", fan, "5/0/1") == (
+            S.TOPOLOGY_ADDRESS_IN_USE.format(address="5/0/1 Lamp")
+        )
+        for invalid in ("5/0/999", "zz"):
+            assert await refused("group_address", fan, invalid) == (
+                S.RANGE_ALLOWED.format(field=S.GA_ADDRESS, low="0/0/1", high="31/7/255")
+            )
+
+        # 0/0/1 is stored outside the main group 6 it is in: with another number for that one
+        # it has no place, and no address is in use.
+        pid = project._pid  # pyright: ignore[reportPrivateUsage]
+        assert pid is not None
+        project._svc.set_fields(  # pyright: ignore[reportPrivateUsage]
+            pid, [["group_address", by_name["Blind"].id, {"address": 1}]]
+        )
+        six = project.get_group_range_tree()[1]
+        assert await refused("group_range", six.id, "5") == (
+            S.TOPOLOGY_ADDRESS_IN_USE.format(address="5")
+        )
+        assert await refused("group_range", six.id, "2") == S.GROUP_MOVE_NO_ROOM

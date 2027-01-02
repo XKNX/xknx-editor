@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from xknxeditor.proj import ProjectService
+from xknxeditor.proj import GroupAddressInUseError, ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
 
 
@@ -113,6 +113,26 @@ def test_renumber_rejects_out_of_range(tmp_path: Path) -> None:
     for bad in (0, 0x10000, -1):
         with pytest.raises(ValueError):
             svc.set_group_address_address(pid, ga, bad)
+
+
+def test_renumber_to_an_address_in_use_names_what_has_it(tmp_path: Path) -> None:
+    svc, pid = _mk(tmp_path)
+    first = svc.create_group_address(pid, 0, 0x0B01, "A")
+    second = svc.create_group_address(pid, 0, 0x0B02, "B")
+    third = svc.create_group_address(pid, 0, 0x0B03, "C")
+    before = svc.cursor(pid)
+
+    with pytest.raises(GroupAddressInUseError) as raised:
+        svc.set_group_address_address(pid, second, 0x0B01)
+    error = raised.value
+    assert (error.address, error.group_address_id, error.name) == ("1/3/1", first, "A")
+    # Given to another one just before, in the same step, by what had it.
+    with pytest.raises(GroupAddressInUseError) as raised:
+        svc.set_group_address_addresses(
+            pid, [(first, 0x0B04), (second, 0x0B01), (third, 0x0B01)]
+        )
+    assert (raised.value.group_address_id, raised.value.name) == (second, "B")
+    assert svc.cursor(pid) == before
 
 
 def test_renumber_same_address_is_a_noop(tmp_path: Path) -> None:

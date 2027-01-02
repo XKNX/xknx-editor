@@ -2652,6 +2652,12 @@ class ProjectMessages:
         return _("Invalid address or already in use.")
 
     @property
+    def RANGE_ALLOWED(self) -> str:
+        # Why what was typed in the field named is refused: the first and the last number (or
+        # group address) it takes.
+        return _('Allowed for "{field}": {low} to {high}.')
+
+    @property
     def GA_CREATE_NONE_FREE(self) -> str:
         return _("There is no free group address left.")
 

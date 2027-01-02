@@ -36,6 +36,9 @@ from xknxeditor.app.plugins.health.type_sizes import (
     find_size_mismatches,
     size_mismatch_text,
 )
+from xknxeditor.app.plugins.project.group_address_text import (
+    InvalidGroupAddressError,
+)
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -65,6 +68,7 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -466,15 +470,20 @@ class GroupLinksMixin(Declared):
     ) -> str | None:
         """Give several group addresses (id and new address) another number in this order, each
         as :meth:`set_group_address_address` does, one undo step: either all of them or none.
-        The address that cannot be assigned, or None. Raises as that does. The security tables
-        of the devices need room only for the result, not in between."""
+        The address that cannot be assigned, or None. Raises ``GroupAddressSecurityError``
+        as that does. The security tables of the devices need room only for the result, not in
+        between."""
         if not addresses or self._renumbered_together(addresses):
             return None
 
         # One after the other: that tells which of them is refused, and why.
         def renumber(one: Callable[[int, str], bool]) -> None:
             for ga_id, address in addresses:
-                if not one(ga_id, address):
+                try:
+                    done = one(ga_id, address)
+                except (GroupAddressInUseError, InvalidGroupAddressError) as exc:
+                    raise _NoneChanged(address) from exc
+                if not done:
                     raise _NoneChanged(address)
 
         refusal: ValueError | None = None
