@@ -499,11 +499,12 @@ def test_a_parameter_that_shows_and_hides_group_objects(
 
 
 def test_linking_without_secure_devices(plain: Sites, work: Work) -> None:
+    """One of them reads whether the object is linked to the group address already."""
     _check(
         work,
         plain,
         lambda site, turn: site.link(0, site.free[turn]),
-        selects=18,
+        selects=19,
         programs=0,
         project_securities=0,
     )

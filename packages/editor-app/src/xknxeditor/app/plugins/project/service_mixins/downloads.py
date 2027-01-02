@@ -920,6 +920,7 @@ class DownloadsMixin(Declared):
         (see :meth:`_record_downloads_cut_off`)."""
         if self._pid is None:
             return
+        self._cut_off_downloads.discard(node_id)
         try:
             with self._io_lock:
                 self._svc.note_running_download(
@@ -947,43 +948,78 @@ class DownloadsMixin(Declared):
     def _record_downloads_cut_off(self) -> None:
         """Record the downloads an editor was running when it ended without recording them, on
         opening the project; not those of another editor that has the project open and may still
-        run them. Whether a device took the Tool Key it was given is open."""
-        from xknxeditor.proj import ProjectPasswordRequired
-
-        if self._pid is None or self._read_only or self._model_snapshot:
-            return
+        run them. Whether a device took the Tool Key it was given is open. A device without its
+        product data, which tells about its Tool Key, waits for :meth:`_record_waiting_cut_off`."""
         if self._saved_session is not None:
             return  # saved as another file: its downloads go on in this one
+        self._cut_off_downloads.clear()
+        if self._pid is None or self._read_only or self._model_snapshot:
+            return
+        try:
+            self._cut_off_downloads.update(self._svc.running_downloads(self._pid))
+            if self._cut_off_downloads and with_project(str(self._path), others()):
+                self._cut_off_downloads.clear()
+        except Exception as e:
+            self._cut_off_not_recorded(e)
+        self._record_waiting_cut_off()
+
+    def _record_waiting_cut_off(self) -> None:
+        """Record the downloads found cut off on opening the project whose devices can be built by
+        now; called again when product data arrived. Never a download of this session."""
+        if self._pid is None or not self._cut_off_downloads:
+            return
         try:
             cut_off = self._svc.running_downloads(self._pid)
-            if not cut_off or with_project(str(self._path), others()):
-                return
-            for node_id, (scope_value, medium_config) in cut_off.items():
-                device = self.find_device_by_node_id(node_id)
-                if not isinstance(device, Device):
-                    continue  # until its product data is there: it tells about its Tool Key
-                try:
-                    tool_key = self.download_tool_key(device)
-                except ProjectPasswordRequired:
-                    tool_key = None
-                self.record_interrupted_download(
-                    node_id,
-                    scope_value,
-                    medium_config=medium_config,
-                    tool_key=tool_key,
-                    tool_key_sent=tool_key is not None,
-                )
-                self._svc.drop_running_download(self._pid, node_id)
-                self._log.warning(
-                    "the editor ended during a download: the device may be partially loaded",
-                    node_id=node_id,
-                    scope=scope_value,
-                )
         except Exception as e:
-            # The project opens all the same, and this is tried again the next time.
-            self._log.warning(
-                "interrupted downloads not recorded", error=f"{type(e).__name__}: {e}"
-            )
+            self._cut_off_not_recorded(e)
+            return
+        for node_id in sorted(self._cut_off_downloads):
+            if node_id not in cut_off:
+                self._cut_off_downloads.discard(node_id)
+                continue
+            try:
+                if self._record_cut_off(self._pid, node_id, *cut_off[node_id]):
+                    self._cut_off_downloads.discard(node_id)
+            except Exception as e:
+                # The others are recorded all the same.
+                self._cut_off_not_recorded(e)
+
+    def _record_cut_off(
+        self, pid: str, node_id: int, scope_value: str, medium_config: bool
+    ) -> bool:
+        """Record that the download of a device was cut off; False while its product data is
+        missing."""
+        from xknxeditor.proj import ProjectPasswordRequired
+
+        device = self.find_device_by_node_id(node_id)
+        if not isinstance(device, Device):
+            return False
+        try:
+            tool_key = self.download_tool_key(device)
+        except ProjectPasswordRequired:
+            tool_key = None
+        self.record_interrupted_download(
+            node_id,
+            scope_value,
+            medium_config=medium_config,
+            tool_key=tool_key,
+            tool_key_sent=tool_key is not None,
+        )
+        self._svc.drop_running_download(pid, node_id)
+        self._log.warning(
+            "the editor ended during a download: the device may be partially loaded",
+            node_id=node_id,
+            scope=scope_value,
+        )
+        return True
+
+    def _cut_off_not_recorded(self, error: Exception) -> None:
+        """The project opens all the same, and this is tried again when product data arrives and
+        the next time."""
+        self._log.warning(
+            "interrupted downloads not recorded",
+            error=f"{type(error).__name__}: {error}",
+        )
 
     def _serial_to_complete(self, node_id: int, serial: bytes) -> bytes | None:
         """``serial`` when the project has no serial number for the device yet and no other

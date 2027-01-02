@@ -880,6 +880,26 @@ class UpdateDeviceApplication(Event):
             return candidate
         return valid_unpadded.get(unpadded_id(candidate))
 
+    def _remap_instance(self, instance: str, old_ref: str, new_ref: str) -> str:
+        """The ``instance_ref_id`` of a group object whose ``ref_id`` changes from ``old_ref`` to
+        ``new_ref``: the device finds the object by it, so it gets the new spelling too."""
+        prefix = ""
+        # ETS4 can store a fully app-prefixed instance_ref_id; re-prefix it to the new
+        # application too, or the qualified lookup would double-prefix (NEWAPP_OLDAPP_...).
+        if instance.startswith(self.old_app_id):
+            prefix, instance = self.new_app_id, instance[len(self.old_app_id) :]
+        if (
+            old_ref.startswith(self.old_app_id)
+            and new_ref != self.new_app_id + old_ref[len(self.old_app_id) :]
+        ):
+            # Part by part: the number of a module instance is not in the ref.
+            parts = new_ref[len(self.new_app_id) :].split("_")
+            spelled = {unpadded_id(part): part for part in parts}
+            instance = "_".join(
+                spelled.get(unpadded_id(part), part) for part in instance.split("_")
+            )
+        return prefix + instance
+
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is None:
@@ -940,21 +960,30 @@ class UpdateDeviceApplication(Event):
                 self.renamed.append(["P", str(param.id), param.ref_id, new_ref])
                 param.ref_id = new_ref
 
-        for co in list(device.com_objects):
-            new_ref = self._remap(co.ref_id, valid, {})
+        # As the parameters, but a linked one first: of an object stored under two spellings, the
+        # row with the links is kept.
+        com_objects = sorted(
+            device.com_objects,
+            key=lambda co: (not co.links, self._remap(co.ref_id, valid, {}) is None),
+        )
+        kept_objects: set[str] = set()
+        for co in com_objects:
+            new_ref = self._remap(co.ref_id, valid, valid_unpadded)
+            new_inst = co.instance_ref_id
+            if new_ref is not None:
+                new_inst = self._remap_instance(new_inst, co.ref_id, new_ref)
+                # Module instances share the ref, so the instance tells them apart.
+                qualified = qualified_com_object_ref(new_ref, new_inst, self.new_app_id)
+                if qualified in kept_objects:
+                    new_ref = None
+                kept_objects.add(qualified)
             if new_ref is None:
                 self.deleted_com_objects.append(_snapshot_com_object(co))
                 session.delete(co)
                 continue
-            # ETS4 can store a fully app-prefixed instance_ref_id; re-prefix it to the new
-            # application too, or the qualified lookup would double-prefix (NEWAPP_OLDAPP_...).
-            if co.instance_ref_id.startswith(self.old_app_id):
-                new_inst = self.new_app_id + co.instance_ref_id[len(self.old_app_id) :]
-                if new_inst != co.instance_ref_id:
-                    self.renamed.append(
-                        ["OI", str(co.id), co.instance_ref_id, new_inst]
-                    )
-                    co.instance_ref_id = new_inst
+            if new_inst != co.instance_ref_id:
+                self.renamed.append(["OI", str(co.id), co.instance_ref_id, new_inst])
+                co.instance_ref_id = new_inst
             if new_ref != co.ref_id:
                 self.renamed.append(["O", str(co.id), co.ref_id, new_ref])
                 co.ref_id = new_ref

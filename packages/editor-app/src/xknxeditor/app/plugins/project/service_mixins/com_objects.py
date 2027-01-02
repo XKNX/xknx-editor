@@ -359,9 +359,15 @@ class ComObjectsMixin(Declared):
     ) -> int | None:
         """Link a group object to a group address; the id of the link, or None when it was
         refused. ``on_refused`` gets the reason when KNX Secure does not allow the link, before
-        it is logged."""
+        it is logged. One that is there already stays the only one, and its id is returned;
+        ``is_sending`` lets the object send on it."""
         if self._pid is None or self._link_blocked(com_object_id, group_address_id):
             return None
+        for link in self.get_links_for_com_object(com_object_id):
+            if link.group_address_id == group_address_id and (
+                link.is_sending or not is_sending
+            ):
+                return link.id
         from xknxeditor.proj import GroupAddressSecurityError
 
         def refuse(reason: str) -> None:
