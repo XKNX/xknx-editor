@@ -309,3 +309,37 @@ def test_a_link_to_a_group_address_that_is_gone_changes_nothing(site: _Site) -> 
     assert _stored(svc, pid) == before
     assert _session(svc, pid).get(GroupAddress, 999) is None
     assert svc.link_com_objects(pid, links[:1]) != [None]
+
+
+def test_linking_again_adds_no_second_link(site: _Site) -> None:
+    """One after the other and in one step, also twice in the same step. It only lets the object
+    send on the group address, where a new link would."""
+    _chain(site)
+    svc, pid = site.svc, site.pid
+    c, g1, g3 = site.objects["C"], site.gas["G1"], site.gas["G3"]
+
+    def links() -> dict[int, bool]:
+        rows = _session(svc, pid).query(ComObjectLink).filter_by(com_object_id=c)
+        found = [(row.group_address_id, row.is_sending) for row in rows]
+        assert len(found) == len(dict(found))
+        return dict(found)
+
+    for link in _session(svc, pid).get_one(ComObject, c).links[:]:
+        svc.unlink_com_object(pid, link.id)
+    first, again, other = svc.link_com_objects(
+        pid, [(c, g1, False), (c, g1, False), (c, g3, False)]
+    )
+    assert first == again != other
+    assert links() == {g1: True, g3: False}
+    steps = len(svc.history(pid))
+    assert svc.link_com_object(pid, c, g1, sending=True) == first
+    assert svc.link_com_object(pid, c, g3, derive_datapoint_type="DPST-1-1") == other
+    assert svc.link_com_objects(pid, [(c, g3, False), (c, g1, True)]) == [other, first]
+    assert len(svc.history(pid)) == steps
+    assert svc.link_com_object(pid, c, g3, sending=True) == other
+    assert links() == {g1: False, g3: True}
+    assert svc.link_com_objects(pid, [(c, g1, True)]) == [first]
+    assert links() == {g1: True, g3: False}
+    assert len(svc.history(pid)) == steps + 2
+    assert svc.undo(pid) and svc.undo(pid)
+    assert links() == {g1: True, g3: False}

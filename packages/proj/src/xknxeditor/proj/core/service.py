@@ -2971,13 +2971,24 @@ class ProjectService:
 
         When ``derive_datapoint_type`` is given, the link and the resulting group-address
         datapoint type are recorded as one undo step, so typing a group address
-        from the object it is linked to stays one action."""
+        from the object it is linked to stays one action.
+
+        An object that is linked to the group address already keeps that one link, whose id is
+        returned: the step only makes it the sending one where a new link would be, and there is
+        none when it is."""
         state = self._state(project_id)
+        existing, sent_on = self._existing_links(state.session, {com_object_id})
+        sends = sending or com_object_id not in sent_on
+        link_id = existing.get((com_object_id, group_address_id))
+        if link_id is not None:
+            if sends and sent_on.get(com_object_id) != group_address_id:
+                state.store.append(SetComObjectSending(link_id=link_id, target=target))
+            return link_id
         self._check_secure_link(state, com_object_id, group_address_id)
         event = LinkComObject(
             com_object_id=com_object_id,
             group_address_id=group_address_id,
-            is_sending=sending or self._sends_nowhere(state.session, com_object_id),
+            is_sending=sends,
             target=target,
         )
         if derive_datapoint_type:
@@ -3015,35 +3026,65 @@ class ProjectService:
             read += session.query(ComObject).filter(ComObject.id.in_(ids))
         for ids in portions({group_address_id for _, group_address_id, _ in links}):
             read += session.query(GroupAddress).filter(GroupAddress.id.in_(ids))
-        sending = self._sending_objects(session, objects)
-        events: list[LinkComObject | None] = []
+        existing, sent_on = self._existing_links(session, objects)
+        # The group address each object sends on after all of them.
+        sends_on = dict(sent_on)
+        new: dict[tuple[int, int], LinkComObject] = {}
+        made: list[tuple[int, int] | None] = []
         for com_object_id, group_address_id, sends in links:
-            try:
-                self._check_secure_link(state, com_object_id, group_address_id)
-            except GroupAddressSecurityError:
-                events.append(None)
-                continue
-            events.append(
-                LinkComObject(
-                    com_object_id=com_object_id,
-                    group_address_id=group_address_id,
-                    is_sending=sends or com_object_id not in sending,
+            pair = com_object_id, group_address_id
+            if pair not in existing and pair not in new:
+                try:
+                    self._check_secure_link(state, com_object_id, group_address_id)
+                except GroupAddressSecurityError:
+                    made.append(None)
+                    continue
+                new[pair] = LinkComObject(
+                    com_object_id=com_object_id, group_address_id=group_address_id
                 )
-            )
-            sending.add(com_object_id)
-        self._append_together(state, [event for event in events if event is not None])
-        return [None if event is None else event.link_id for event in events]
+            made.append(pair)
+            if sends or com_object_id not in sends_on:
+                sends_on[com_object_id] = group_address_id
+        events: list[Event] = []
+        for (com_object_id, group_address_id), event in new.items():
+            event.is_sending = sends_on[com_object_id] == group_address_id
+            events.append(event)
+        for pair in sends_on.items():
+            if pair in existing and sent_on.get(pair[0]) != pair[1]:
+                events.append(SetComObjectSending(link_id=existing[pair]))
+        self._append_together(state, events)
+        return [
+            None
+            if pair is None
+            else existing[pair]
+            if pair in existing
+            else new[pair].link_id
+            for pair in made
+        ]
 
     @staticmethod
-    def _sending_objects(session: Session, com_object_ids: Collection[int]) -> set[int]:
-        """Those of the group objects that have a sending link."""
-        return {
-            com_object_id
-            for ids in portions(com_object_ids)
-            for (com_object_id,) in session.query(ComObjectLink.com_object_id)
-            .filter(ComObjectLink.com_object_id.in_(ids))
-            .filter(ComObjectLink.is_sending.is_(True))
-        }
+    def _existing_links(
+        session: Session, com_object_ids: Collection[int]
+    ) -> tuple[dict[tuple[int, int], int], dict[int, int]]:
+        """The links of the group objects: the id of each by its group object and group address
+        (of two, the sending one), and the group address each object sends on."""
+        found: dict[tuple[int, int], int] = {}
+        sends_on: dict[int, int] = {}
+        for ids in portions(com_object_ids):
+            for link_id, com_object_id, group_address_id, is_sending in (
+                session.query(
+                    ComObjectLink.id,
+                    ComObjectLink.com_object_id,
+                    ComObjectLink.group_address_id,
+                    ComObjectLink.is_sending,
+                )
+                .filter(ComObjectLink.com_object_id.in_(ids))
+                .order_by(ComObjectLink.is_sending.desc(), ComObjectLink.id)
+            ):
+                found.setdefault((com_object_id, group_address_id), link_id)
+                if is_sending:
+                    sends_on.setdefault(com_object_id, group_address_id)
+        return found, sends_on
 
     @staticmethod
     def _sends_nowhere(session: Session, com_object_id: int) -> bool:

@@ -281,6 +281,7 @@ class ProductDataMixin(Declared):
                     return False
                 finally:
                     self.build_cancelled = None
+            self._record_waiting_cut_off()
             self._load_ahead_anew(kept_apps.values())
         return True
 

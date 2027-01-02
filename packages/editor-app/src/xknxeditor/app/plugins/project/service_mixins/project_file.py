@@ -1273,9 +1273,9 @@ class ProjectFileMixin(Declared):
         # pooled-connection hazard). A different working file needs no early close: open() tears
         # down the previous project after the swap.
         replaces_open = self._working_path is not None and (
-            self._working_path.resolve()
+            _same_file(self._working_path, working)
             # Open from its local copy, which the folder no longer needs.
-            in (working.resolve(), self._mirror_path(dest).resolve())
+            or _same_file(self._working_path, self._mirror_path(dest))
         )
         placed = False
         generation = self._generation

@@ -130,3 +130,11 @@ def test_group_objects_keep_settings_when_number_and_size_match() -> None:
     assert module["links"] == [[7, True]]
     assert resized is None and inactive is None
     assert (carried.kept, carried.dropped) == (2, 1)
+
+
+def test_group_objects_are_matched_whatever_the_leading_zeros() -> None:
+    row = _row(f"{OLD}_O-5_R-501", "O-5_R-501", links=[(5, True)])
+    sizes = {f"{OLD}_O-5_R-501": "1 Bit"}
+    new = [(f"{NEW}_O-05_R-0501", "1 Bit")]
+    (carried,) = carry_com_objects([row], sizes, OLD, new, NEW).data
+    assert carried is not None and carried["links"] == [[5, True]]

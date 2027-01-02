@@ -333,6 +333,9 @@ class ProjectService(
         # The session Save As is going on with: it closes and opens the project meanwhile, which
         # the window sees while Save As runs on a worker.
         self._saved_session: int | None = None
+        # The devices whose download was cut off before the project was opened and is not
+        # recorded yet, as their product data is missing (see _record_downloads_cut_off).
+        self._cut_off_downloads: set[int] = set()
         # What the application updates did since the project was opened, newest first.
         self._update_results: tuple[ApplicationUpdateResult, ...] = ()
         self._dali_reports: dict[

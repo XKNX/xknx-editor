@@ -322,6 +322,49 @@ def test_a_missing_product_file_is_offered_and_imported_again(tmp_path: Path) ->
     proj.close()
 
 
+@pytest.mark.parametrize("rebuild", [True, False])
+@pytest.mark.parametrize("saved_as", [True, False])
+@pytest.mark.parametrize("snapshot", [True, False])
+def test_a_download_cut_off_is_recorded_once_the_product_data_is_there(
+    tmp_path: Path, rebuild: bool, saved_as: bool, snapshot: bool
+) -> None:
+    """In the session the product is imported in, also after Save As; a download that session
+    runs itself is none. With the ``snapshot`` of its last state the device is shown without
+    its product data, which then is not there for its Tool Key."""
+    path, device_id, _program = _project_with_device(tmp_path)
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    proj = _service(catalog)
+    proj.open(path)
+    proj.record_download(device_id, "full", b"\x00\xfa\x01\x02\x03\x04")
+    proj.note_running_download(device_id, "full")
+    proj.close()
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE projects SET imported_product_members = NULL")
+        db.execute("DELETE FROM product_data")
+        if not snapshot:
+            db.execute("DELETE FROM device_snapshots")
+    moved = _move(tmp_path, with_files=False)
+
+    catalog = CatalogService(moved / "c.xknxcatalog")
+    proj = _service(catalog)
+    proj.open(moved / "p.xknx")
+    assert bool(proj.devices) == snapshot
+    # Nothing arrived yet: it goes on waiting.
+    proj.refresh_catalog_resolution(rebuild=rebuild)
+    if saved_as:
+        proj.save_as(moved / "other.xknx")
+    assert proj.pending_downloads() == {}
+    catalog.import_knxprod(_fixture())
+    proj.refresh_catalog_resolution(rebuild=rebuild)
+    assert "application_program" in proj.pending_downloads()[device_id]
+
+    proj.record_download(device_id, "full", b"\x00\xfa\x01\x02\x03\x04")
+    proj.note_running_download(device_id, "full")
+    proj.refresh_catalog_resolution(rebuild=rebuild)
+    assert proj.pending_downloads() == {}
+    proj.close()
+
+
 def test_without_master_data_the_devices_stay_unloaded(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

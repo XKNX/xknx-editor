@@ -240,3 +240,22 @@ def test_the_message_of_a_closed_project_is_dropped(
     site.project.close()
     site.project.new(tmp_path / "other.xknx")
     assert site.told() == []
+
+
+def test_linking_again_changes_nothing_and_tells_nothing(site: _Site) -> None:
+    ga, other = site.addresses(2)
+    link = site.link(ga)
+    site.link(other)
+    site.told()
+    steps, logged = len(site.project.history()), site.logged()
+    assert link is not None and site.link(ga) == link
+    assert (len(site.project.history()), site.logged()) == (steps, logged)
+    assert site.told() == []
+    co = _id(site.objects[0])
+    # Asked to send on the one it only listens to, it does so with the link it has.
+    again = site.project.link_com_object_to_ga(co, other, is_sending=True)
+    links = site.project.get_links_for_com_object(co)
+    assert [(x.id, x.group_address_id, x.is_sending) for x in links] == [
+        (link, ga, False),
+        (again, other, True),
+    ]

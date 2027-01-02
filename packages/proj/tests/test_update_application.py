@@ -2,8 +2,11 @@
 
 from pathlib import Path
 
+import pytest
+
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.models import ComObject
 
 OLD = "M-0001_A-0010-01-AAAA"
 NEW = "M-0001_A-0010-02-BBBB"
@@ -247,3 +250,98 @@ def test_application_change_clears_and_restores_loaded_image_attrs() -> None:
         "IsActivityCalculated": "true",
     }
     assert device.application_program_loaded is True
+
+
+def _update_padded(svc: ProjectService, pid: str, device_id: int) -> tuple[int, int]:
+    """To an application that writes the numbers of its ids with leading zeros."""
+    return svc.update_device_application(
+        pid,
+        device_id,
+        product_ref_id=NEW_PRODUCT,
+        hardware2program_ref_id=NEW_H2P,
+        old_app_id=OLD,
+        new_app_id=NEW,
+        valid_ref_ids=[f"{NEW}_O-05_R-0501", f"{NEW}_MD-1_O-2-0_R-01"],
+    )
+
+
+@pytest.mark.parametrize("prefix", ["", f"{OLD}_"])
+def test_update_keeps_objects_stored_under_another_spelling_of_their_id(
+    tmp_path: Path, prefix: str
+) -> None:
+    """With their links, also those of module instances, and the device finds them: it looks for
+    the ``@RefId`` an imported object is stored with (``prefix``: as ETS4 can write it)."""
+    svc, pid = _new(tmp_path)
+    device_id = svc.add_device(
+        pid,
+        _seg(svc, pid),
+        OLD_PRODUCT,
+        address=1,
+        hardware2program_ref_id=OLD_H2P,
+        application_program_ref_id=OLD,
+    )
+    state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+    for ref, instance in (
+        (f"{OLD}_O-5_R-501", f"{prefix}O-5_R-501"),
+        (f"{OLD}_MD-1_O-2-0_R-1", f"{prefix}MD-1_M-1_MI-1_O-2-0_R-1"),
+        (f"{OLD}_MD-1_O-2-0_R-1", f"{prefix}MD-1_M-1_MI-2_O-2-0_R-1"),
+    ):
+        state.session.add(
+            ComObject(device_id=device_id, ref_id=ref, instance_ref_id=instance)
+        )
+    state.session.commit()
+    for number, co in enumerate(svc.devices(pid)[0].com_objects, start=1):
+        ga = svc.create_group_address(pid, 0, number, "")
+        svc.link_com_object(pid, co.id, ga)
+
+    def stored() -> dict[str, tuple[str, list[int]]]:
+        state.session.expire_all()
+        return {
+            co.instance_ref_id: (
+                co.ref_id,
+                [link.group_address_id for link in co.links],
+            )
+            for co in svc.devices(pid)[0].com_objects
+        }
+
+    before = stored()
+    assert _update_padded(svc, pid, device_id) == (3, 0)
+    now = f"{NEW}_" if prefix else ""
+    gas = [ids for _, ids in before.values()]
+    assert stored() == {
+        f"{now}O-05_R-0501": (f"{NEW}_O-05_R-0501", gas[0]),
+        f"{now}MD-1_M-1_MI-1_O-2-0_R-01": (f"{NEW}_MD-1_O-2-0_R-01", gas[1]),
+        f"{now}MD-1_M-1_MI-2_O-2-0_R-01": (f"{NEW}_MD-1_O-2-0_R-01", gas[2]),
+    }
+    after = stored()
+    assert svc.undo(pid)
+    assert stored() == before
+    assert svc.redo(pid)
+    assert stored() == after
+
+
+def test_update_keeps_the_linked_one_of_an_object_stored_under_two_spellings(
+    tmp_path: Path,
+) -> None:
+    svc, pid = _new(tmp_path)
+    device_id = svc.add_device(
+        pid,
+        _seg(svc, pid),
+        OLD_PRODUCT,
+        address=1,
+        hardware2program_ref_id=OLD_H2P,
+        application_program_ref_id=OLD,
+        com_objects=[(f"{OLD}_O-05_R-0501", None), (f"{OLD}_O-5_R-501", None)],
+    )
+    ga = svc.create_group_address(pid, 0, 1, "GA")
+    _, linked = sorted(svc.devices(pid)[0].com_objects, key=lambda co: co.id)
+    svc.link_com_object(pid, linked.id, ga)
+    assert _update_padded(svc, pid, device_id) == (1, 1)
+    (kept,) = svc.devices(pid)[0].com_objects
+    assert (kept.id, kept.ref_id) == (linked.id, f"{NEW}_O-05_R-0501")
+    assert [link.group_address_id for link in kept.links] == [ga]
+    assert svc.undo(pid)
+    assert {co.ref_id for co in svc.devices(pid)[0].com_objects} == {
+        f"{OLD}_O-05_R-0501",
+        f"{OLD}_O-5_R-501",
+    }
