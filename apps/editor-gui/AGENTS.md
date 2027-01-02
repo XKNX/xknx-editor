@@ -3,6 +3,7 @@
 ## Required Reading
 
 Before making changes, read these docs:
+- `docs/user-interfaces.md` (main folder) - what holds for every user interface, this one too, and how to add another
 - `docs/architecture.md` - Template/instance pattern, data flow, key principles
 - "Features" in the `AGENTS.md` of the main folder - for every change, bug fixes too: read the file in `docs/features/` (main folder) that it names for each feature you work on, if it names one. A feature may already exist, and some of these files explain why something works the way it does.
 
@@ -13,12 +14,6 @@ Before making changes, read these docs:
 - Generate demo project: `uv run generate-demo`
 - Generate catalog from knxprod: `uv run generate-catalog [files...]`
 - Use `uv run` for all Python commands (not manual venv activation)
-
-## Adding a user interface
-
-Register `NAME = "package.module:INTERFACE"` under `[project.entry-points."xknx_editor.interfaces"]` in the package's `pyproject.toml`. Export an `xknxeditor.app.interfaces.Interface` with that stable name, a label translated when called, and `start(start: Start)`. Import the UI toolkit and services inside `start`, which runs until the interface closes.
-
-The launcher sets up the host and languages. Each interface must show `Start.messages` to the user, honour `--no-connect` and `--no-bus-writes` in the checked `Start.argv`, and skip `Start.left_out` when opening projects. Settings > General selects the next interface. If it fails to start, `--interface=classic` opens the built-in interface for one start.
 
 ## Plugin architecture
 
@@ -42,17 +37,12 @@ An integration can supply a `program_socket` factory on `GuiIntegration` that ta
 - Add new `KnxGuiApp` members to the matching module in `editor_gui/app/`. Declare the attributes and methods they use from other app modules in `Declared` under `TYPE_CHECKING`.
 - A new program-wide setting belongs in the Settings window (`settings_window.py`), not in a menu.
 - A new menu item belongs in the menu and in the command palette (`menu_actions()`, `widgets/menu_action.py`), which `src/editor_gui/tests/test_palette_menus.py` checks.
-- New filters use the shared `editor_gui.widgets.filter_box` and find rows with `xknxeditor.app.word_search`: each word anywhere in the row or the groups above it, in any order.
+- New filters use the shared `editor_gui.widgets.filter_box` and find rows with `xknxeditor.app.word_search`.
 - Drop-downs use `combo`, or `begin_combo` with each entry drawn by `combo_entry` (`editor_gui.widgets.combo`), not `imgui.selectable`.
 - Do NOT `set_assets_folder` to a dir without `fonts/`, or the default font breaks.
 - All user-facing strings must be defined in each plugin's `strings.py` (or the `src/editor_gui/strings/` package for app-wide strings, `widgets/strings.py` for shared widgets) for i18n support
 - Panels hold their own internal state; shared state is accessed via dependency-injected callbacks
 - A view that reads the whole project only to tell something (Health, Device Overview, monitor names, status bar) follows an edit through `PluginAPI.late_view` (`late_views.py`): one per frame, after the frame that shows the edit, keeping its old content until then. What an action uses (an export, a value sent, an edit) is read anew when it runs
-- Catalog search results must distinguish file and application variants directly in the table: show filename, program number/version, mask version, size and update date alongside name, manufacturer and order numbers. Expose all remaining metadata in selectable details.
-- Alternative catalog columns start with a header-width manufacturer column, then name, order number, a header-width "Version" column, filename, followed by the remaining metadata. Give columns explicit initial widths and change the table ID when an incompatible column layout would otherwise restore unusable saved widths.
-- Alternative catalog program versions are hexadecimal bytes. Display them through `application_version_text(int(value, 16))` (23 becomes 2.3, 2A becomes 2.10), keeping the raw value in metadata.
-- Catalog text search ranks manufacturer matches before incidental matches in hexadecimal application IDs; never let normalization match across adjacent metadata fields. Reset the table scroll position when the search changes. Size the manufacturer column to its header, not its longest cell.
-- Local catalog search results must remain fully accessible in the GUI. Render only visible rows instead of imposing an arbitrary result limit; keep clipped table rows a uniform height.
 - ImGui collapsing headers do not create an ID scope. Give their contents a `push_id` scope when a button can have the same translated label as the header; test forms with all sections open.
 
 ## Browser UI (`--web`)
@@ -75,7 +65,7 @@ The same app also runs without a window: `--web` serves it to web browsers (`src
 
 - **Clipboard:** the clipboard reaches the browser through ImGui's clipboard functions. Use `imgui.set_clipboard_text` / `get_clipboard_text`, not OS clipboard libraries.
 - **Narrow screens:** tablets and phones get narrow layouts. Let button rows wrap (`widgets/flow.py`), use `begin_data_table` for tables, and `begin_dialog` for dialogs.
-- **Touch:** touch screens have no hover and no modifier keys. Anything reachable only by hovering, by Shift/Ctrl+click or by a keyboard shortcut also needs a click, a button or a context-menu entry. A long press is the right click.
+- **Touch:** a long press is the right click.
 - **Shared state:** all connected browsers share one UI state, and one of them controls it. State that should differ per browser (like the zoom) is held by the page.
 
 Tests: `src/editor_gui/tests/test_web.py`, `src/editor_gui/tests/test_touch.py`. Try a change with `uv run python -m editor_gui.main --web` (add `--web-no-browser` to keep the browser closed).
