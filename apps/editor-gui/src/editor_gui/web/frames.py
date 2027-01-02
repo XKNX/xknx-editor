@@ -75,9 +75,19 @@ _TEXTURE_HEADER = struct.Struct("<IB3xIIIIII")
 _texture_ids = itertools.count(1)
 
 
+class TextureMessage(bytes):
+    texture_id: int
+    operation: int
+
+
 def message(kind: int, body: bytes) -> bytes:
     """One wire message: the kind byte and the compressed body."""
-    return bytes((kind,)) + zlib.compress(body, 1)
+    data = bytes((kind,)) + zlib.compress(body, 1)
+    if kind == KIND_TEXTURE and len(body) >= _TEXTURE_HEADER.size:
+        texture = TextureMessage(data)
+        texture.texture_id, texture.operation = struct.unpack_from("<IB", body)
+        return texture
+    return data
 
 
 def _index_size(draw_list: imgui.ImDrawList) -> int:
@@ -307,21 +317,9 @@ class TextureMirror:
         for texture in textures:
             status = texture.status
             if status == imgui.ImTextureStatus.want_create:
-                texture_id = next(_texture_ids)
                 pixels = _rgba(texture, 0, 0, texture.width, texture.height)
-                with self._lock:
-                    self._textures[texture_id] = _Mirror(
-                        texture.width, texture.height, bytearray(pixels)
-                    )
-                size = (texture.width, texture.height)
-                out.append(
-                    message(
-                        KIND_TEXTURE,
-                        texture_body(
-                            texture_id, TEX_CREATE, size, (0, 0, *size), pixels
-                        ),
-                    )
-                )
+                texture_id, msg = self.create(texture.width, texture.height, pixels)
+                out.append(msg)
                 texture.set_tex_id(texture_id)
                 texture.set_status(imgui.ImTextureStatus.ok)
             elif status == imgui.ImTextureStatus.want_updates:
@@ -329,36 +327,44 @@ class TextureMirror:
                 rect = texture.update_rect
                 x, y, w, h = rect.x, rect.y, rect.w, rect.h
                 pixels = _rgba(texture, x, y, w, h)
-                with self._lock:
-                    mirror = self._textures.get(texture_id)
-                    if mirror is not None:
-                        _blit(mirror, x, y, w, h, pixels)
-                out.append(
-                    message(
-                        KIND_TEXTURE,
-                        texture_body(
-                            texture_id,
-                            TEX_UPDATE,
-                            (texture.width, texture.height),
-                            (x, y, w, h),
-                            pixels,
-                        ),
-                    )
-                )
+                out.append(self.update(texture_id, (x, y, w, h), pixels))
                 texture.set_status(imgui.ImTextureStatus.ok)
             elif status == imgui.ImTextureStatus.want_destroy:
                 texture_id = int(texture.get_tex_id())
-                with self._lock:
-                    self._textures.pop(texture_id, None)
-                out.append(
-                    message(
-                        KIND_TEXTURE,
-                        texture_body(texture_id, TEX_DESTROY, (0, 0), (0, 0, 0, 0)),
-                    )
-                )
+                out.append(self.destroy(texture_id))
                 texture.set_tex_id(0)
                 texture.set_status(imgui.ImTextureStatus.destroyed)
         return out
+
+    def create(self, width: int, height: int, pixels: bytes) -> tuple[int, bytes]:
+        texture_id = next(_texture_ids)
+        with self._lock:
+            self._textures[texture_id] = _Mirror(width, height, bytearray(pixels))
+        size = (width, height)
+        return texture_id, message(
+            KIND_TEXTURE,
+            texture_body(texture_id, TEX_CREATE, size, (0, 0, *size), pixels),
+        )
+
+    def update(
+        self, texture_id: int, rect: tuple[int, int, int, int], pixels: bytes
+    ) -> bytes:
+        with self._lock:
+            mirror = self._textures[texture_id]
+            _blit(mirror, *rect, pixels)
+        return message(
+            KIND_TEXTURE,
+            texture_body(
+                texture_id, TEX_UPDATE, (mirror.width, mirror.height), rect, pixels
+            ),
+        )
+
+    def destroy(self, texture_id: int) -> bytes:
+        with self._lock:
+            self._textures.pop(texture_id, None)
+        return message(
+            KIND_TEXTURE, texture_body(texture_id, TEX_DESTROY, (0, 0), (0, 0, 0, 0))
+        )
 
     def add_encoded(self, data: bytes, width: int, height: int) -> tuple[int, bytes]:
         """Register an encoded image (PNG): its texture id and the message for the browser."""
@@ -371,23 +377,26 @@ class TextureMirror:
             texture_body(texture_id, TEX_ENCODED, size, (0, 0, *size), data),
         )
 
+    def ids(self) -> list[int]:
+        with self._lock:
+            return list(self._textures)
+
+    def replacement(self, texture_id: int) -> bytes | None:
+        with self._lock:
+            mirror = self._textures.get(texture_id)
+            if mirror is None:
+                return None
+            size = (mirror.width, mirror.height)
+            pixels = mirror.encoded or bytes(mirror.pixels)
+        operation = TEX_ENCODED if mirror.encoded else TEX_CREATE
+        return message(
+            KIND_TEXTURE,
+            texture_body(texture_id, operation, size, (0, 0, *size), pixels),
+        )
+
     def snapshot(self) -> list[bytes]:
         """A create message for every texture the browser needs."""
-        with self._lock:
-            items = list(self._textures.items())
-        out: list[bytes] = []
-        for texture_id, mirror in items:
-            size = (mirror.width, mirror.height)
-            if mirror.encoded:
-                body = texture_body(
-                    texture_id, TEX_ENCODED, size, (0, 0, *size), mirror.encoded
-                )
-            else:
-                body = texture_body(
-                    texture_id, TEX_CREATE, size, (0, 0, *size), bytes(mirror.pixels)
-                )
-            out.append(message(KIND_TEXTURE, body))
-        return out
+        return [msg for i in self.ids() if (msg := self.replacement(i)) is not None]
 
 
 def _rgba(texture: imgui.ImTextureData, x: int, y: int, w: int, h: int) -> bytes:

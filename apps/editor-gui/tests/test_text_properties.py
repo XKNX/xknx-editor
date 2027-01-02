@@ -25,6 +25,7 @@ _APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor
 _PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 _INTEGRATIONS = (
     _PACKAGES / "home-assistant/src/xknxeditor/home_assistant",
+    _PACKAGES / "config-app-host/src/xknxeditor/config_app_host",
     _PACKAGES / "gira-x1/src/xknxeditor/gira_x1",
 )
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
@@ -78,6 +79,10 @@ def _english_afterwards() -> Iterator[None]:
 
 
 def test_texts_found() -> None:
+    assert any(
+        name.startswith("editor_gui.plugins.config_app_host.strings.")
+        for name, *_ in _TEXTS
+    )
     assert len(_TEXTS) > 1000
     assert any(
         name.startswith("xknxeditor.home_assistant.messages.") for name, *_ in _TEXTS

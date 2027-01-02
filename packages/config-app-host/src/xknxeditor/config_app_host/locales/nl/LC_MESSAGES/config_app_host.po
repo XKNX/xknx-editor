@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Toepassen en sluiten"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Add App File…"
+msgstr "Appbestand toevoegen…"
+
+msgid "Open in ETSApp…"
+msgstr "Openen in ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Goedkeuren en openen"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Experimenteel. De editor biedt geen busverbinding."
+
+msgid "In the project"
+msgstr "In het project"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "De app heeft het volgende buiten dit apparaat gewijzigd. Deze wijzigingen worden niet overgenomen."
+
+msgid "Discard"
+msgstr "Verwerpen"
+
+msgid "Apply"
+msgstr "Toepassen"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "The app is open in its own window."
+msgstr "De app is geopend in een eigen venster."
+
+msgid "Starting the app…"
+msgstr "App wordt gestart…"
+
+msgid "Checking…"
+msgstr "Controleren…"
+
+msgid "Changes"
+msgstr "Wijzigingen"
+
+msgid "No changes"
+msgstr "Geen wijzigingen"
+
+msgid "Canceled"
+msgstr "Geannuleerd"
+
+msgid "Blocked"
+msgstr "Geblokkeerd"
+
+msgid "Version unknown"
+msgstr "Versie onbekend"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Parameters"
+msgstr "Parameters"
+
+msgid "Module Instances"
+msgstr "Module-instanties"
+
+msgid "Binary Data"
+msgstr "Binaire gegevens"
+
+msgid "Group Objects"
+msgstr "Groepsobjecten"
+
+msgid "Could not add the app file."
+msgstr "Kan het appbestand niet toevoegen."
+
+msgid "MCP is controlling the app."
+msgstr "MCP bestuurt de app."
+
+msgid "Take Over"
+msgstr "Besturing overnemen"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "App added."
+msgstr "App toegevoegd."
+
+msgid "From the app cache"
+msgstr "Uit de appcache"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Gebruik eerst het tabblad {tab}. ETSApp is een alternatief."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Kan de app niet openen of de wijzigingen niet toepassen."
+
+msgid "The project changed. Reopen the app."
+msgstr "Het project is gewijzigd. Open de app opnieuw."
+
+msgid "The result contains protected data."
+msgstr "Het resultaat bevat beschermde gegevens."
+
+msgid "Product data is missing."
+msgstr "Productgegevens ontbreken."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Het voorbeeld kon de wijzigingen niet reproduceren."
+
+msgid "Unsupported changes in {category}."
+msgstr "Niet-ondersteunde wijzigingen in {category}."
+
+msgid "BCU Key"
+msgstr "BCU-sleutel"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "BCU-sleutel van de apparaten (8 hexadecimale cijfers)"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "Helpbestand"
+
+msgid "The app has no help."
+msgstr "Er is geen hulp beschikbaar voor deze app."
+
+msgid "Exporting the project…"
+msgstr "Project wordt geëxporteerd…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "„{name}” is een app voor het hele project, niet voor het configureren van een apparaat. Hij kan hier niet worden geopend."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "„{name}” noemt geen applicatieprogramma dat het configureert."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Het bestand is geen geldig app-bestand (.etsapp)."
