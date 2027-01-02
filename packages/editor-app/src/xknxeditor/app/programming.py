@@ -821,6 +821,7 @@ async def eval_device(
     master: MasterData | None = None,
     security: DeviceSecurity | None = None,
     ip_config: IpDeviceConfig | None = None,
+    memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
     factory_image: FactoryData | None = None,
     second_application: Application | None = None,
@@ -834,7 +835,9 @@ async def eval_device(
     an ``UNLOAD`` scope and for applications with a default/merged procedure style.
     ``security`` (KNX Data Secure tool key) secures the point-to-point reads when the
     device is commissioned secure; ``None`` reads in the clear.
-    ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
+    ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames,
+    ``memory_service_count`` is the learned limit it starts with (see
+    :mod:`xknxeditor.app.memory_cap_cache`).
     ``factory_image`` is the product's ``LoadedImage`` (see ``Device.factory_image``),
     ``second_application`` its second application program (``Device.second_application``),
     ``access_key`` the project's access key. ``route_couplers`` are the couplers between
@@ -864,6 +867,7 @@ async def eval_device(
             scope=scope,
             security=security,
             ip_config=ip_config,
+            memory_service_count=memory_service_count,
             interface_max_apdu_length=interface_max_apdu_length,
             application2=second_application,
             access_key=access_key,

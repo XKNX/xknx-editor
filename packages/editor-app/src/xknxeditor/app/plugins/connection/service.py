@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypedDict, cast
 
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
@@ -414,6 +414,19 @@ def _needs_master(device: Device, scope: DownloadScope) -> bool:
         scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
         or style != LoadProcedureStyle.PRODUCT_PROCEDURE
     )
+
+
+class _SessionOptions(TypedDict):
+    """What a download and the test before it are given alike, by the names of their parameters
+    (see :func:`xknxeditor.app.programming.download_device`)."""
+
+    memory_service_count: int | None
+    interface_max_apdu_length: int | None
+    factory_image: FactoryData | None
+    second_application: Application | None
+    access_key: int
+    route_couplers: list[IndividualAddress]
+    coupler_answers: KeptAnswers
 
 
 def _public(text: str) -> str:
@@ -2391,7 +2404,6 @@ class ConnectionService(ConnectionStateMonitor):
                 device=device.name,
                 shown=LOG_ONLY,  # the user has just confirmed it
             )
-        from xknxeditor.app.memory_cap_cache import learned_memory_cap
         from xknxeditor.app.programming import download_device
 
         # Before the bus slot is taken: a missing device certificate is reported to the caller.
@@ -2401,16 +2413,8 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("program", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
-        app_id = getattr(getattr(device, "app", None), "id", None)
-        couplers = self._route_couplers(device)
-        frame_path = self._frame_path(device, couplers)
-        seed_cap = learned_memory_cap(app_id, frame_path)
-        if seed_cap is not None:
-            self._log.info(
-                "Using learned memory-service cap",
-                device=device.name,
-                cap=seed_cap,
-            )
+        session = self._session_options(device)
+        frame_path = self._frame_path(device, session["route_couplers"])
         self._log.info(
             "Programming device",
             device=device.name,
@@ -2439,15 +2443,8 @@ class ConnectionService(ConnectionStateMonitor):
                 if disable_security and security is not None
                 else None,
                 routing_blocking=routing_blocking if security is not None else None,
-                memory_service_count=seed_cap,
-                interface_max_apdu_length=self.interface_max_apdu_length,
-                factory_image=_factory_image(device),
-                second_application=_second_application(device),
-                access_key=self._access_key(),
                 in_programming_mode=in_programming_mode,
                 waiting=waiting,
-                route_couplers=couplers,
-                coupler_answers=self.coupler_answers,
                 rf_domain_address=self._rf_domain_address(device),
                 rf_interface_domain=self._interface_domain_address(device) is not None,
                 ip_domain_address=ip_domain[0],
@@ -2457,6 +2454,7 @@ class ConnectionService(ConnectionStateMonitor):
                 project_serial_number=project_serial_number,
                 confirm_other_device=confirm_other_device,
                 confirm_forget=confirm_forget,
+                **session,
             )
         )
         if future is not None:
@@ -2464,9 +2462,9 @@ class ConnectionService(ConnectionStateMonitor):
             future.add_done_callback(
                 functools.partial(
                     self._remember_memory_cap,
-                    application_id=app_id,
+                    application_id=_application_id(device),
                     path=frame_path,
-                    started=seed_cap,
+                    started=session["memory_service_count"],
                 )
             )
             if device.individual_address == self.interface_address:
@@ -2474,6 +2472,28 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._clear_busy()
         return future
+
+    def _session_options(self, device: Device) -> _SessionOptions:
+        """How a download and the test before it reach ``device`` and read its product."""
+        from xknxeditor.app.memory_cap_cache import learned_memory_cap
+
+        couplers = self._route_couplers(device)
+        cap = learned_memory_cap(
+            _application_id(device), self._frame_path(device, couplers)
+        )
+        if cap is not None:
+            self._log.info(
+                "Using learned memory-service cap", device=device.name, cap=cap
+            )
+        return {
+            "memory_service_count": cap,
+            "interface_max_apdu_length": self.interface_max_apdu_length,
+            "factory_image": _factory_image(device),
+            "second_application": _second_application(device),
+            "access_key": self._access_key(),
+            "route_couplers": couplers,
+            "coupler_answers": self.coupler_answers,
+        }
 
     def _with_master[**P, T](
         self, operation: Callable[P, Awaitable[T]], needed: bool
@@ -3088,12 +3108,7 @@ class ConnectionService(ConnectionStateMonitor):
                 group_communication,
                 security=security,
                 ip_config=ip_config,
-                interface_max_apdu_length=self.interface_max_apdu_length,
-                factory_image=_factory_image(device),
-                second_application=_second_application(device),
-                access_key=self._access_key(),
-                route_couplers=self._route_couplers(device),
-                coupler_answers=self.coupler_answers,
+                **self._session_options(device),
             )
         )
         if future is not None:
@@ -3831,6 +3846,10 @@ def _knx_medium(medium: str) -> KnxMedium:
             {"MT-1": KnxMedium.PL, "MT-2": KnxMedium.RF, "MT-5": KnxMedium.IP}
         )
     return _KNX_MEDIA.get(medium, KnxMedium.TP)
+
+
+def _application_id(device: Device) -> str | None:
+    return getattr(getattr(device, "app", None), "id", None)
 
 
 def _factory_image(device: Device) -> FactoryData | None:

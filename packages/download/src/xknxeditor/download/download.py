@@ -1663,6 +1663,7 @@ async def preflight(
     expected_descriptor: int | None = None,
     security: DeviceSecurity | None = None,
     ip_config: IpDeviceConfig | None = None,
+    memory_service_count: int | None = None,
     interface_max_apdu_length: int | None = None,
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
@@ -1679,7 +1680,8 @@ async def preflight(
     procedure's compare controls). Pass a pre-built ``image`` to skip assembly.
     ``interface_max_apdu_length`` limits the negotiated APDU length as for
     :func:`download`; when a long frame gets no response, the preview is repeated with
-    shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
+    shorter ones. ``memory_service_count`` is the memory-service cap it starts with, as a
+    download over the same path found it. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
     add it (only to read: a preview writes nothing). ``long_frame_lost`` is called as for
@@ -1739,7 +1741,7 @@ async def preflight(
     apdu_ceiling, negotiate_apdu = _apdu_settings(
         max_apdu_length, interface_max_apdu_length
     )
-    memory_cap: int | None = None
+    memory_cap = memory_service_count
     while True:
         manager = _connection_manager(xknx, address, security)
         runner = LoadProcedureRunner(
