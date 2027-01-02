@@ -289,11 +289,11 @@ def test_a_text_the_setting_refuses_is_named_below_its_field(
         SettingsModel(lambda: [SettingsPage("mcp", lambda: "MCP", [port])])
     )
     drawn: list[str] = []
-    real = imgui.text_colored
+    real = settings_window.status_text
     monkeypatch.setattr(
-        settings_window.imgui,
-        "text_colored",
-        lambda color, text: (drawn.append(text), real(color, text)),
+        settings_window,
+        "status_text",
+        lambda text, kind: (drawn.append(text), real(text, kind)),
     )
     window.open("mcp")
     _frames(window)

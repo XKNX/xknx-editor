@@ -10,7 +10,6 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent
 from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.flow import button_width, same_line_if_fits
@@ -20,6 +19,7 @@ from editor_gui.widgets.tables import (
     columns_width,
     data_table_headers,
 )
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.project.tab_blocks import (
     ActionView,
     CellView,
@@ -47,23 +47,13 @@ _AMONG_OTHERS = (
 )
 
 
-def colored(text: str, color: imgui.ImVec4) -> None:
-    imgui.push_style_color(imgui.Col_.text, color)
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
-
-
-def hint(text: str) -> None:
-    colored(text, imgui.get_style_color_vec4(imgui.Col_.text_disabled))
-
-
 def draw_notices(notices: Iterable[Notice], *, dim_hints: bool = True) -> None:
     """``dim_hints``: hints in the color of secondary text instead of the one of normal text."""
     for notice in notices:
         if notice.kind != "hint":
-            colored(notice.text, status_color(notice.kind))
+            status_text(notice.text, notice.kind)
         elif dim_hints:
-            hint(notice.text)
+            dimmed_text(notice.text)
         else:
             imgui.text_wrapped(notice.text)
 
@@ -297,7 +287,7 @@ class BlockDrawer:
         imgui.push_id(table.key)
         if table.selection:
             if table.selected is None:
-                hint(table.selection)
+                dimmed_text(table.selection)
             else:
                 imgui.text(table.selection)
         for action in table.actions:

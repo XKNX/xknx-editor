@@ -110,8 +110,7 @@ class _Frames:
             begin_disabled(disabled)
 
         def spy_hint(text: str) -> None:
-            if text != S.TOOLS_REPLACE_DESC:
-                self.hints.append(text)
+            self.hints.append(text)
             text_disabled(text)
 
         def pressed(text: str, *args: Any) -> bool:

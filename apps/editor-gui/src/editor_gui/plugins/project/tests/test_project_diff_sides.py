@@ -88,6 +88,8 @@ class _Tab:
 
         monkeypatch.setattr(tools.imgui, "text_colored", text_colored)
         monkeypatch.setattr(tools.imgui, "text_wrapped", text_wrapped)
+        # What the tab is for, above the entries.
+        monkeypatch.setattr(tools, "dimmed_text", lambda _text: None)
         monkeypatch.setattr(tools.imgui, "set_tooltip", self.tooltips.append)
 
     def show(self, name: str, outcome: DiffOutcome) -> None:

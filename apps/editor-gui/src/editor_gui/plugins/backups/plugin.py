@@ -34,6 +34,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app import exit_notes, running_tasks
 from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.file_size import human_size
@@ -88,9 +89,7 @@ def _comment_line(backup: Backup) -> None:
     """The comment given to ``backup``, below the question about it."""
     if backup.info.comment:
         imgui.spacing()
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.COMMENT_LINE.format(comment=backup.info.comment))
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.COMMENT_LINE.format(comment=backup.info.comment))
 
 
 def _made_from(backup: Backup) -> str:
@@ -393,9 +392,7 @@ class BackupsPlugin:
 
     def _render_folder_notice(self) -> None:
         if notice := self._service.settings.folder_notice:
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(notice)
-            imgui.pop_style_color()
+            status_text(notice, "warning")
 
     def _notify(self, text: str) -> None:
         if self._api.notify is not None:
@@ -458,9 +455,7 @@ class BackupsPlugin:
             self._render_progress(job)
         if self._busy:
             busy_bar("##backups_busy", imgui.ImVec2(-1, 0), self._busy)
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.FOLDER.format(path=self._service.folder()))
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.FOLDER.format(path=self._service.folder()))
         self._render_folder_notice()
         if not backups:
             imgui.spacing()
@@ -903,16 +898,15 @@ class BackupsPlugin:
             return
         source, own = backup.info.source, str(self._api.project.path)
         names = short_names({source, own})
-        imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-        imgui.text_wrapped(
+        status_text(
             S.RESTORE_OTHER_FILE.format(
                 backup_path=source,
                 open_path=own,
                 backup=names[source],
                 open=names[own],
-            )
+            ),
+            "warning",
         )
-        imgui.pop_style_color()
 
     def _render_password(self, title: str) -> None:
         if not begin_dialog(title, width=440.0):
@@ -1056,17 +1050,13 @@ class BackupsPlugin:
         if job is not None and not done:
             self._render_progress(job)
         elif job is not None and job.future.exception() is not None:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(S.FAILED.format(error=job.future.exception()))
-            imgui.pop_style_color()
+            status_text(S.FAILED.format(error=job.future.exception()), "error")
         elif job is not None:
             backup = job.future.result()
             if backup is not None:
                 imgui.text_wrapped(S.CREATED.format(name=backup.path.name))
                 imgui.spacing()
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(S.FOLDER.format(path=backup.path.parent))
-                imgui.pop_text_wrap_pos()
+                dimmed_text(S.FOLDER.format(path=backup.path.parent))
         if dialog_buttons(S.BTN_OK, enabled=[done]) == 0 and done:
             self._creating = None
             imgui.close_current_popup()
@@ -1200,9 +1190,7 @@ class BackupsPlugin:
         elif imgui.is_item_deactivated() and not self._folder_error:
             self._folder_text = None
         if self._folder_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._folder_error)
-            imgui.pop_style_color()
+            status_text(self._folder_error, "error")
         self._render_folder_notice()
         if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:
             self._folder_dialog = file_dialogs.select_folder(

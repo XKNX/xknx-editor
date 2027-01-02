@@ -478,6 +478,8 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
     fake_imgui.text_wrapped.side_effect = rendered.append
     fake_imgui.button.return_value = False
     monkeypatch.setattr(ui, "imgui", fake_imgui)
+    monkeypatch.setattr(ui, "status_text", lambda text, _kind: rendered.append(text))
+    monkeypatch.setattr(ui, "dimmed_text", rendered.append)
     monkeypatch.setattr(ui, "icon_button", lambda *_: False)
     monkeypatch.setattr(ui, "px", lambda value: value)
     monkeypatch.setattr(ui, "status_color", lambda _: None)

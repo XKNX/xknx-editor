@@ -30,6 +30,7 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.whole_number import whole_number, whole_number_field
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -310,9 +311,7 @@ class AddDialog:
         if self._error:
             imgui.text_colored(status_color("error"), self._error)
         if self._refused is not None:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._refused[1])
-            imgui.pop_text_wrap_pos()
+            status_text(self._refused[1], "error")
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
         if clicked == 0 and (reason := self._refusal()):
             self._refused = (self._filled_in(), reason)

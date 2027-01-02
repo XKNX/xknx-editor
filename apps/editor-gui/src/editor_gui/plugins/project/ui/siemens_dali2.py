@@ -24,6 +24,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.number_field import number_field
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.messages import S as M
@@ -452,9 +453,7 @@ class SiemensDali2Panel:
                 scan = state.scans.get((state.line, state.sensors))
                 outdated = (state.line, state.sensors) in state.outdated
             if outdated and error != M.SIEMENS_DALI2_OUTDATED:
-                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                imgui.text_wrapped(M.SIEMENS_DALI2_OUTDATED)
-                imgui.pop_style_color()
+                status_text(M.SIEMENS_DALI2_OUTDATED, "warning")
             assignments = self._assignments(device, state)
             if scan is None:
                 imgui.text_disabled(S.SIEMENS_DALI2_NO_SCAN)
@@ -690,13 +689,12 @@ class SiemensDali2Panel:
         item = saved.to_unassign
         if item is None or saved.here:
             return
-        imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-        imgui.text_wrapped(
+        status_text(
             S.SIEMENS_DALI2_UNASSIGN_HINT.format(
                 short_address=item.short_address, address=f"{item.random_address:06X}"
-            )
+            ),
+            "warning",
         )
-        imgui.pop_style_color()
 
     @staticmethod
     def _found(scan: Scan | None) -> dict[int, int]:
@@ -717,18 +715,14 @@ class SiemensDali2Panel:
         imgui.separator_text(S.SIEMENS_DALI2_ASSIGNMENTS)
         if not assignments.writable:
             if assignments.writable_reason:
-                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                imgui.text_wrapped(assignments.writable_reason)
-                imgui.pop_style_color()
+                status_text(assignments.writable_reason, "warning")
             if state.sensors:
                 self._sensor_assignments_table(state, assignments, selectable=False)
             else:
                 self._ecg_assignments_table(state, assignments, selectable=False)
             return
         if state.assign_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(state.assign_error)
-            imgui.pop_style_color()
+            status_text(state.assign_error, "error")
         if state.sensors:
             self._render_sensor_assignments(device, state, assignments, scan)
         else:
@@ -1213,9 +1207,7 @@ class SiemensDali2Panel:
                 imgui.table_next_column()
                 if own.moved or own.other:
                     # Longer than the column is wide.
-                    imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                    imgui.text_wrapped(text)
-                    imgui.pop_style_color()
+                    status_text(text, "warning")
                 else:
                     imgui.text_unformatted(text)
         imgui.end_table()

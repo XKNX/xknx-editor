@@ -55,6 +55,7 @@ from editor_gui.widgets.tree import (
     row_height,
     tree_node,
 )
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app import running_tasks
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.hardware_text import bus_current_text, rail_text
@@ -924,9 +925,7 @@ class CatalogPanel:
             imgui.text_wrapped(failure)
             imgui.spacing()
         if message:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(message)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(message)
         if kept:
             imgui.text_wrapped(kept)
         if dialog_buttons(WIDGET_S.OK) == 0:
@@ -962,13 +961,12 @@ class CatalogPanel:
                 imgui.text_wrapped(value)
         if self._delete_affected > 0:
             imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(
+            status_text(
                 S.DELETE_AFFECTED(self._delete_affected).format(
                     count=self._delete_affected
-                )
+                ),
+                "warning",
             )
-            imgui.pop_style_color()
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0 and self._affects_more():
             pass  # The question stays, with the devices it is about now.
@@ -1293,9 +1291,7 @@ class CatalogPanel:
         ):
             if count:
                 imgui.align_text_to_frame_padding()
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(text(count).format(count=count))
-                imgui.pop_text_wrap_pos()
+                dimmed_text(text(count).format(count=count))
         same_line_if_fits(button_width(S.ONLINE_SHOW_HIDDEN))
         return imgui.button(f"{S.ONLINE_SHOW_HIDDEN}##show_hidden_{key}")
 
@@ -1565,11 +1561,7 @@ class CatalogPanel:
         # Beside the fetch button when it fits, else on its own line, wrapped (narrow screens).
         if not fits_beside(imgui.calc_text_size(text).x):
             imgui.new_line()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        dimmed_text(text)
 
     def _render_online_filters(self) -> None:
         """The market and the product language the products are shown for, with how many of the

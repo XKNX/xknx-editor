@@ -13,6 +13,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.fonts import bold
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, node_label, tree_node
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugins.project.griesser_jax.strings import S
 from xknxeditor.vendor.griesser import jax
 
@@ -407,9 +408,7 @@ def _status(view: View) -> None:
                 imgui.pop_style_color()
         imgui.end_table()
     for text, color in view.warnings:
-        imgui.push_style_color(imgui.Col_.text, status_color(color))
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        status_text(text, color)
 
 
 def _settings_table(str_id: str, rows: tuple[_Row, ...]) -> None:

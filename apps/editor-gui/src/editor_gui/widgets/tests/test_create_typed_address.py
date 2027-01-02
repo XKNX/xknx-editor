@@ -68,15 +68,15 @@ class _Form(_Window):
 
             return draw
 
-        colored = imgui.text_colored
+        status_text = widgets.status_text
 
-        def noted_text(color: Any, text: str) -> None:
+        def noted_text(text: str, kind: str) -> None:
             self.told.append(text)
-            colored(color, text)
+            status_text(text, kind)
 
         for name in ("button", "input_text", "input_text_with_hint"):
             monkeypatch.setattr(imgui, name, noted(getattr(imgui, name)))
-        monkeypatch.setattr(imgui, "text_colored", noted_text)
+        monkeypatch.setattr(widgets, "status_text", noted_text)
 
     def _create(
         self, _device: Device, _object: ComObject, address: str, _name: str

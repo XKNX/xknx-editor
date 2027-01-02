@@ -38,6 +38,7 @@ from editor_gui.widgets.tree import (
     leaf_rows,
     tree_node,
 )
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from editor_gui.widgets.x_button import x_button
 
 if TYPE_CHECKING:
@@ -142,22 +143,8 @@ def interface_label(interface: BusInterfaceInfo) -> str:
     return "  ".join(part for part in parts if part)
 
 
-def _wrapped(text: str, color: imgui.ImVec4) -> None:
-    imgui.push_style_color(imgui.Col_.text, color)
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
-
-
 def _not_in_project(count: int) -> str:
     return S.TUNNEL_GAS_NOT_IN_PROJECT(count).format(count=count)
-
-
-def _hint(text: str) -> None:
-    _wrapped(text, imgui.get_style_color_vec4(imgui.Col_.text_disabled))
-
-
-def _error(text: str) -> None:
-    _wrapped(text, status_color("error"))
 
 
 class TunnelGroupAddresses:
@@ -217,9 +204,9 @@ class TunnelGroupAddresses:
     def render_list(self, node_id: int) -> None:
         """Every bus interface of the device with its group addresses."""
         self._follow(node_id)
-        _hint(S.TUNNEL_GAS_HINT)
+        dimmed_text(S.TUNNEL_GAS_HINT)
         if self._error:
-            _error(self._error)
+            status_text(self._error, "error")
         for interface in self._get_interfaces(node_id):
             imgui.push_id(interface.ref_id)
             self._render_interface(node_id, interface)
@@ -236,7 +223,7 @@ class TunnelGroupAddresses:
             shift = 0.0 if opened else label_offset()
             if shift:
                 imgui.indent(shift)
-            _hint(S.TUNNEL_GAS_NOT_IN_USE)
+            dimmed_text(S.TUNNEL_GAS_NOT_IN_USE)
             if shift:
                 imgui.unindent(shift)
         if not opened:
@@ -274,9 +261,9 @@ class TunnelGroupAddresses:
             if imgui.button(S.TUNNEL_GAS_SUGGEST):
                 self._open(interface, suggested)
             return
-        _hint(S.TUNNEL_GAS_NOTHING_MISSING)
+        dimmed_text(S.TUNNEL_GAS_NOTHING_MISSING)
         if suggested.not_in_project:
-            _hint(_not_in_project(suggested.not_in_project))
+            dimmed_text(_not_in_project(suggested.not_in_project))
 
     # -- the dialog --------------------------------------------------------
 
@@ -328,13 +315,13 @@ class TunnelGroupAddresses:
         tree = self._get_range_tree()
         imgui.text_wrapped(interface_label(interface))
         if not _in_use(interface):
-            _hint(S.TUNNEL_GAS_NOT_IN_USE)
+            dimmed_text(S.TUNNEL_GAS_NOT_IN_USE)
         if suggested is None:
-            _hint(S.TUNNEL_GAS_SNAPSHOT)
+            dimmed_text(S.TUNNEL_GAS_SNAPSHOT)
         else:
-            _hint(S.TUNNEL_GAS_SUGGEST_HINT)
+            dimmed_text(S.TUNNEL_GAS_SUGGEST_HINT)
             if suggested.not_in_project:
-                _hint(_not_in_project(suggested.not_in_project))
+                dimmed_text(_not_in_project(suggested.not_in_project))
         # Enter ends the typing in the filter. It must not press Apply in the same frame, which
         # would also assign what the filter hides.
         entered = imgui.is_any_item_active() and (
@@ -373,7 +360,7 @@ class TunnelGroupAddresses:
         imgui.end_child()
         self._render_couplers()
         if self._dialog_error:
-            _error(self._dialog_error)
+            status_text(self._dialog_error, "error")
         clicked = dialog_buttons(
             S.TUNNEL_GAS_APPLY,
             S.BTN_CANCEL,
@@ -417,7 +404,7 @@ class TunnelGroupAddresses:
         """How many group addresses each coupler lets through before and after the change."""
         imgui.spacing()
         if not self._couplers:
-            _hint(S.TUNNEL_GAS_NO_COUPLERS)
+            dimmed_text(S.TUNNEL_GAS_NO_COUPLERS)
             return
         imgui.text_disabled(S.TUNNEL_GAS_COUPLERS)
         flags = (

@@ -9,7 +9,6 @@ from collections.abc import Callable, Sequence
 from imgui_bundle import imgui
 
 from editor_gui.strings import S
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
@@ -21,6 +20,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.text_util import control_hint
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage
 
 # Below this width (unscaled pixels) the pages are a drop-down above the settings, and a name is
@@ -150,9 +150,7 @@ class SettingsWindow:
         for page in pages:
             if page.key == self._page:
                 if page.intro is not None:
-                    imgui.push_text_wrap_pos(0.0)
-                    imgui.text_disabled(page.intro())
-                    imgui.pop_text_wrap_pos()
+                    dimmed_text(page.intro())
                     imgui.spacing()
                 self._render_settings(page.settings, narrow)
 
@@ -230,9 +228,7 @@ def _render_refused(setting: Setting) -> None:
     if not imgui.is_item_active():
         _refused.clear()
         return
-    imgui.push_text_wrap_pos(0.0)
-    imgui.text_colored(status_color("error"), S.SETTING_VALUE_REFUSED)
-    imgui.pop_text_wrap_pos()
+    status_text(S.SETTING_VALUE_REFUSED, "error")
 
 
 def _render_control(setting: Setting, label: str) -> None:

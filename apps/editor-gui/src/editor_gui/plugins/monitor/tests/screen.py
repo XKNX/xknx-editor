@@ -66,6 +66,7 @@ class Screen:
             ("text_unformatted", 0),
             ("text_disabled", 0),
             ("text_colored", 1),
+            ("text_wrapped", 0),
         ):
             self.monkeypatch.setattr(
                 imgui, name, self._noted(getattr(imgui, name), position)

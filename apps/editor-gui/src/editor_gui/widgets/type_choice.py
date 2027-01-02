@@ -10,6 +10,7 @@ from imgui_bundle import imgui
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.flow import same_line_if_fits, text_width
 from editor_gui.widgets.strings import S
+from editor_gui.widgets.wrapping import dimmed_text
 
 
 class TypeChoice:
@@ -67,9 +68,7 @@ class TypeChoice:
         imgui.pop_id()
         if not names:
             same_line_if_fits(text_width(S.DPT_TYPES_MISSING))
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(S.DPT_TYPES_MISSING)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(S.DPT_TYPES_MISSING)
         if not changed or token == self._token:
             return False
         self._token = token

@@ -19,7 +19,6 @@ from editor_gui.plugins.project.ui.status_field import (
     choice_combo,
     status_combo,
 )
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.dpt_select import dpt_combo
@@ -28,7 +27,12 @@ from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.text_layout import text_width, widest_word
 from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import node_label
-from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
+from editor_gui.widgets.wrapping import (
+    dimmed_text,
+    status_text,
+    wrap_lines,
+    wrapped_text,
+)
 from xknxeditor.app.plugins.project.medium_text import (
     backbone_media,
     line_media,
@@ -328,9 +332,7 @@ class ElementDetailsPanel:
                 self._on_show_function(function.function_id)
             if shown != text and imgui.is_item_hovered():
                 imgui.set_tooltip(text)
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(below)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(below)
 
     def _status_field(self, details: ElementDetails, status: str) -> None:
         chosen = status_combo("##element_status", status)
@@ -393,9 +395,7 @@ class ElementDetailsPanel:
                 or ""
             )
         if self._domain_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._domain_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._domain_error, "error")
 
     def _dpt_field(self, details: ElementDetails, token: str) -> None:
         """A group address's data point type: chosen from the master data's, or without it
@@ -420,9 +420,7 @@ class ElementDetailsPanel:
             if not imgui.is_item_active():
                 self._dpt = token
         if self._dpt_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._dpt_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._dpt_error, "error")
 
     def _backbone_rows(self, details: ElementDetails, latency: int) -> list[_Row]:
         """What only the backbone has: the network latency, the multicast address and the
@@ -459,9 +457,7 @@ class ElementDetailsPanel:
         if not imgui.is_item_active():
             self._multicast = details.multicast_address
         if self._routing_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._routing_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._routing_error, "error")
 
     def _backbone_security_field(self, details: ElementDetails) -> None:
         chosen = choice_combo(
@@ -472,9 +468,7 @@ class ElementDetailsPanel:
         if chosen is not None:
             self._security_error = self._on_set_backbone_security(chosen) or ""
         if self._security_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._security_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._security_error, "error")
 
     def _bus_connection_field(self, details: ElementDetails) -> None:
         current, stored, configured, found = bus_connection_choices(
@@ -505,17 +499,13 @@ class ElementDetailsPanel:
             )
         forced = details.forced_by
         if forced is not None:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(
+            dimmed_text(
                 S.SECURITY_FORCED_BY.format(
                     name=forced.name, mode=dict(options).get(forced.mode, forced.mode)
                 )
             )
-            imgui.pop_text_wrap_pos()
         if self._security_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._security_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._security_error, "error")
 
     def _written_field(self, details: ElementDetails, written: bool) -> None:
         """Whether another program (a visualisation, Home Assistant) writes the group address,
@@ -538,11 +528,7 @@ class ElementDetailsPanel:
                 else S.GROUP_WRITTEN_BY_ANOTHER_PROGRAM_HINT
             )
         if marked_by is not None:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(
-                S.WRITTEN_BY_ANOTHER_PROGRAM_FROM.format(name=marked_by.name)
-            )
-            imgui.pop_text_wrap_pos()
+            dimmed_text(S.WRITTEN_BY_ANOTHER_PROGRAM_FROM.format(name=marked_by.name))
 
     def _name_field(self, details: ElementDetails) -> None:
         imgui.set_next_item_width(-1)
@@ -579,9 +565,7 @@ class ElementDetailsPanel:
         if not imgui.is_item_active() and self._address != details.address:
             self._address = details.address
         if self._error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._error, "error")
 
     def _medium_field(self, details: ElementDetails, medium: str) -> None:
         """A line offers every medium, a segment those of a sub-segment; a change the media do
@@ -602,9 +586,7 @@ class ElementDetailsPanel:
                 self._on_set_medium(details.kind, details.element_id, chosen) or ""
             )
         if self._medium_error:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._medium_error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._medium_error, "error")
 
     def _description_field(self, details: ElementDetails) -> None:
         """Two lines high, like a device's description."""

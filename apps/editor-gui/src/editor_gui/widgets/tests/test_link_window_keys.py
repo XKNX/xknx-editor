@@ -60,10 +60,10 @@ class _User(_Window):
         )
 
     def _note(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        button, text, disabled = (
+        button, text, wrapped = (
             imgui.button,
             imgui.text_unformatted,
-            imgui.text_disabled,
+            imgui.text_wrapped,
         )
         filter_box = widgets.filter_box
 
@@ -89,7 +89,7 @@ class _User(_Window):
 
         monkeypatch.setattr(imgui, "button", noted_button)
         monkeypatch.setattr(imgui, "text_unformatted", noted(text))
-        monkeypatch.setattr(imgui, "text_disabled", noted(disabled))
+        monkeypatch.setattr(imgui, "text_wrapped", noted(wrapped))
         monkeypatch.setattr(widgets, "filter_box", noted_filter)
 
     def _create(

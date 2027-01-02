@@ -45,6 +45,7 @@ from editor_gui.widgets.value_pickers import (
 )
 from editor_gui.widgets.wrapping import (
     LINE_GAP,
+    status_text,
     text_height,
     vertical_space,
     wrap_lines,
@@ -195,9 +196,7 @@ def _render_button(
         buttons.on_click(device, button)
     error = buttons.error(device, button) if buttons is not None else None
     if error:
-        imgui.push_style_color(imgui.Col_.text, theme.status_color("error"))
-        imgui.text_wrapped(error)
-        imgui.pop_style_color()
+        status_text(error, "error")
 
 
 def _page_button(

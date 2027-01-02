@@ -10,10 +10,9 @@ import re
 
 from imgui_bundle import imgui
 
-# The module, not status_color: the theme module imports the widgets package itself.
-from editor_gui import theme
 from editor_gui.widgets.flow import same_line_if_fits, text_width
 from editor_gui.widgets.strings import S
+from editor_gui.widgets.wrapping import status_text
 
 _WHOLE_NUMBER = re.compile(r"\s*[+-]?[0-9]+\s*")
 # No range needs more digits, and int() refuses thousands of them.
@@ -44,9 +43,7 @@ def show_range(minimum: int, maximum: int) -> None:
     text = range_text(minimum, maximum)
     right = imgui.get_cursor_screen_pos().x + imgui.get_content_region_avail().x
     same_line_if_fits(text_width(text), right=right)
-    imgui.push_style_color(imgui.Col_.text, theme.status_color("error"))
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
+    status_text(text, "error")
 
 
 def _stepped(text: str, minimum: int, maximum: int) -> int | None:

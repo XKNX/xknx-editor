@@ -40,6 +40,7 @@ from editor_gui.widgets.text_util import (
     text_clipped_tooltip,
 )
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.plugins.base import PanelDefinition
 from xknxeditor.app.plugins.connection import bus_settings
@@ -345,11 +346,9 @@ class ConnectionPlugin:
             else S.SELECT_CONNECTION_AUTOMATIC
         )
         for name, error in failures:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(
-                S.SELECT_CONNECTION_FAILED.format(name=name, error=error)
+            status_text(
+                S.SELECT_CONNECTION_FAILED.format(name=name, error=error), "error"
             )
-            imgui.pop_style_color()
         if self.session.select_unsecured_refused:
             imgui.text_wrapped(
                 S.SELECT_CONNECTION_UNSECURED.format(action=S.MENU_CONNECT_UNSECURED)
@@ -750,9 +749,7 @@ class ConnectionPlugin:
         if self.session.ip_server_busy:
             loading("##ip_spinner", M.IP_SERVER_BUSY)
         elif error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(error)
-            imgui.pop_style_color()
+            status_text(error, "error")
         self._render_ip_server_state()
         imgui.pop_id()
 
@@ -778,9 +775,7 @@ class ConnectionPlugin:
         if status is None:
             error = self.session.ip_server_error
             if error and not self._ip_error:
-                imgui.push_style_color(imgui.Col_.text, status_color("error"))
-                imgui.text_wrapped(error)
-                imgui.pop_style_color()
+                status_text(error, "error")
             else:
                 imgui.text_disabled(S.IP_SERVER_STOPPED)
             return
@@ -905,27 +900,18 @@ class ConnectionPlugin:
                 else S.USB_ADDRESS_SETTING,
             )
         elif self.session.usb_address_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self.session.usb_address_error)
-            imgui.pop_style_color()
+            status_text(self.session.usb_address_error, "error")
         elif self.session.usb_address_free is not None:
             address, free = self.session.usb_address_free
-            imgui.push_style_color(
-                imgui.Col_.text, status_color("success" if free else "warning")
-            )
-            imgui.text_wrapped(
+            status_text(
                 (S.USB_ADDRESS_IS_FREE if free else S.USB_ADDRESS_NOT_FREE).format(
                     address=address
-                )
+                ),
+                "success" if free else "warning",
             )
-            imgui.pop_style_color()
         if not target.keeps_address:
             # wrapped: a line of its own would widen the dialog past a narrow screen
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style().color_(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(S.USB_ADDRESS_HINT_VOLATILE)
-            imgui.pop_style_color()
+            dimmed_text(S.USB_ADDRESS_HINT_VOLATILE)
         if info is not None and info.medium is KNXMedium.RF:
             self._render_usb_domain_address(info.rf_domain_address, busy)
         imgui.separator()
@@ -972,9 +958,7 @@ class ConnectionPlugin:
         if self.session.writing_usb_domain:
             loading("##usb_domain_spinner", S.USB_DOMAIN_ADDRESS_SETTING)
         elif self.session.usb_domain_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self.session.usb_domain_error)
-            imgui.pop_style_color()
+            status_text(self.session.usb_domain_error, "error")
         control_hint(S.USB_DOMAIN_ADDRESS_HINT)
 
     def _start_usb_domain_address(self) -> None:
@@ -1025,9 +1009,7 @@ class ConnectionPlugin:
         if self.session.switching_local_device:
             loading("##usb_local_spinner", S.USB_LOCAL_DEVICE_SWITCHING)
         elif self.session.usb_local_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self.session.usb_local_error)
-            imgui.pop_style_color()
+            status_text(self.session.usb_local_error, "error")
         control_hint(S.SETTING_USB_LOCAL_DEVICE_HINT)
 
     def _render_progmode_contents(self) -> None:
@@ -1038,16 +1020,12 @@ class ConnectionPlugin:
         if self._progmode_scanning:
             imgui.same_line()
             loading("##progmode-spinner", S.PROGMODE_SEARCHING)
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.PROGMODE_HINT)
-        imgui.pop_text_wrap_pos()
+        dimmed_text(S.PROGMODE_HINT)
         imgui.separator()
 
         if not self._progmode_results:
             if self._progmode_error is not None:
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_colored(status_color("error"), self._progmode_error)
-                imgui.pop_text_wrap_pos()
+                status_text(self._progmode_error, "error")
             elif self._progmode_scanned and not self._progmode_scanning:
                 imgui.text_disabled(S.PROGMODE_NONE)
             return
@@ -1087,12 +1065,7 @@ class ConnectionPlugin:
 
         overview = found.overview
         if overview is None:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(
-                status_color("error"),
-                S.PROGMODE_READ_FAILED.format(error=found.error or ""),
-            )
-            imgui.pop_text_wrap_pos()
+            status_text(S.PROGMODE_READ_FAILED.format(error=found.error or ""), "error")
             imgui.unindent()
             return
 

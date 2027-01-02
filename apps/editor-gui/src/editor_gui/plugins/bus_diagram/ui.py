@@ -41,6 +41,7 @@ from editor_gui.widgets.project_session import (
     never_busy,
     one_session,
 )
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.device import Device, address_order, device_label
 from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 
@@ -202,11 +203,7 @@ class BusDiagramPanel:
             imgui.text_disabled(text)
             return
         imgui.new_line()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style().color_(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(text)
-        imgui.pop_style_color()
+        dimmed_text(text)
 
     def _tree_layout(self) -> _Layout:
         building = self._mode == "building"

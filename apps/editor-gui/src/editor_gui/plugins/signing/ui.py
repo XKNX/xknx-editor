@@ -16,6 +16,7 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.signing.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app import signing_key
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.proj import (
@@ -187,10 +188,7 @@ class SigningPanel:
         imgui.text_wrapped(S.PICK_HINT)
         backend = extraction_backend()
         if backend is None:
-            # text_colored does not wrap; push the colour so text_wrapped handles the line break.
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(S.NO_BACKEND)
-            imgui.pop_style_color()
+            status_text(S.NO_BACKEND, "error")
         if self._extracting:
             imgui.text_disabled(S.EXTRACTING)
         else:
@@ -213,8 +211,4 @@ class SigningPanel:
 
         imgui.separator()
         # Wrapped, so a narrow dialog (a phone) shows it whole.
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.CREDIT)
-        imgui.pop_style_color()
+        dimmed_text(S.CREDIT)

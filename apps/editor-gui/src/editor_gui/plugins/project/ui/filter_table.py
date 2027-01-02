@@ -13,7 +13,6 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
-from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     begin_dialog,
     dialog_buttons,
@@ -24,6 +23,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label, type_label
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.csv_file import csv_text, write_csv
 
 if TYPE_CHECKING:
@@ -85,9 +85,7 @@ class FilterTableDialog:
             self._render_table(table)
         if self._error:
             imgui.spacing()
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), self._error)
-            imgui.pop_text_wrap_pos()
+            status_text(self._error, "error")
         clicked = dialog_buttons(S.FILTER_TABLE_EXPORT, S.BTN_CLOSE)
         if clicked == 0:
             self._save = file_dialogs.save_file(

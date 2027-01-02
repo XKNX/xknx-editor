@@ -72,7 +72,7 @@ class _Window:
             (configured_ui, "checkbox"),
         ):
             monkeypatch.setattr(module, name, self._noting(getattr(module, name)))
-        for name in ("text_colored", "text_disabled"):
+        for name in ("text_colored", "text_disabled", "text_wrapped"):
             monkeypatch.setattr(imgui, name, self._reading(getattr(imgui, name)))
 
     def _noting(self, real: Callable[..., Any]) -> Callable[..., Any]:

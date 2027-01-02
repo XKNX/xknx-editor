@@ -52,6 +52,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.connection.service import BusmonitorState
 from xknxeditor.app.plugins.monitor import frames
 from xknxeditor.app.plugins.monitor.address_filter import (
@@ -865,31 +866,23 @@ class TelegramView:
         if self.kind is MonitorKind.BUS:
             state = self._connection.busmonitor_state
             if state is BusmonitorState.RUNNING:
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_colored(status_color("warning"), S.STATUS_BUSMON_RUNNING)
-                imgui.pop_text_wrap_pos()
+                status_text(S.STATUS_BUSMON_RUNNING, "warning")
             elif (
                 state is BusmonitorState.OFF
                 and (operation := self._connection.busmonitor_operation()) is not None
             ):
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(S.BUSMON_OPERATION.format(operation=operation))
-                imgui.pop_text_wrap_pos()
+                dimmed_text(S.BUSMON_OPERATION.format(operation=operation))
             elif state is BusmonitorState.OFF and self._connection.busmonitor_error:
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_colored(status_color("error"), self._busmon_error_text())
-                imgui.pop_text_wrap_pos()
+                status_text(self._busmon_error_text(), "error")
                 detail = self._connection.busmonitor_error_detail
                 if detail and imgui.is_item_hovered():
                     imgui.set_tooltip(detail)
         if self._message is not None:
             text, error = self._message
-            imgui.push_text_wrap_pos(0.0)
             if error:
-                imgui.text_colored(status_color("error"), text)
+                status_text(text, "error")
             else:
-                imgui.text_disabled(text)
-            imgui.pop_text_wrap_pos()
+                dimmed_text(text)
 
     def _busmon_error_text(self) -> str:
         error = self._connection.busmonitor_error

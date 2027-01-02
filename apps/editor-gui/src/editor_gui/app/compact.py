@@ -4,7 +4,6 @@ from imgui_bundle import imgui
 
 from editor_gui.app._declared import Declared
 from editor_gui.strings import S
-from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -13,6 +12,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.cache import cache_has_files, clear_cache
 from xknxeditor.app.file_size import human_size
 from xknxeditor.proj import CompactCancelled, CompactChanged, ProjectWriteError
@@ -239,9 +239,7 @@ class CompactMixin(Declared):
             imgui.end_table()
         if not report.nothing_removed:
             imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.COMPACT_WARNING)
-            imgui.pop_style_color()
+            status_text(S.COMPACT_WARNING, "warning")
         clicked = dialog_buttons(S.COMPACT_CONFIRM, S.BTN_CANCEL)
         if clicked == 0:
             self._compact_analysis = None

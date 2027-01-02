@@ -160,6 +160,7 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
     line_count as siemens_classic_line_count,
 )
@@ -2497,11 +2498,9 @@ class ConfigurePanel:
         if not imgui.is_item_active() and buffer != value and not rejected:
             self._ip_buffers[field] = value
         if rejected and self._ip_error is not None:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
             _, message, text = self._ip_error
             # Told on as long as the refused text is in the field, not once it is corrected.
-            imgui.text_wrapped(refused(message) if buffer == text else message)
-            imgui.pop_style_color()
+            status_text(refused(message) if buffer == text else message, "error")
 
     def _ip_read_only(self, label: str, value: str) -> None:
         imgui.align_text_to_frame_padding()
@@ -2572,9 +2571,7 @@ class ConfigurePanel:
                 )
             imgui.end_disabled()
         if self._additional_error:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._additional_error)
-            imgui.pop_style_color()
+            status_text(self._additional_error, "error")
         flags = (
             imgui.TableFlags_.row_bg
             | imgui.TableFlags_.borders_inner_h

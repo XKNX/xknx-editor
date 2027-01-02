@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.programming_led import Led
@@ -57,6 +58,4 @@ def programming_led_state(actions: ProgrammingLedActions, device: Device) -> Non
     else:
         minutes, seconds = divmod(led.seconds_left, 60)
         text = S.PROGRAMMING_LED_IS_ON.format(time=f"{minutes}:{seconds:02}")
-    imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-    imgui.text_wrapped(text)
-    imgui.pop_style_color()
+    status_text(text, "warning")

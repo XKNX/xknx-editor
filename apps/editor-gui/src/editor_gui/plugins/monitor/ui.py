@@ -40,6 +40,7 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.type_choice import TypeChoice
+from editor_gui.widgets.wrapping import status_text
 from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import (
     ProjectIndex,
@@ -295,9 +296,7 @@ class MonitorPanel:
             imgui.set_item_tooltip(S.MONITOR_INVALID_ADDRESS)
         if protected:
             imgui.set_item_tooltip(protected)
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("warning"), protected)
-            imgui.pop_text_wrap_pos()
+            status_text(protected, "warning")
         if not connected:
             same_line_if_fits(text_width(S.MONITOR_DISCONNECTED))
             imgui.text_disabled(S.MONITOR_DISCONNECTED)
@@ -460,9 +459,7 @@ class MonitorPanel:
             imgui.set_item_tooltip(protected)
         imgui.end_disabled()
         if protected:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("warning"), protected)
-            imgui.pop_text_wrap_pos()
+            status_text(protected, "warning")
         if not connected:
             # Right after the buttons, as in the other monitors.
             same_line_if_fits(text_width(S.MONITOR_DISCONNECTED))

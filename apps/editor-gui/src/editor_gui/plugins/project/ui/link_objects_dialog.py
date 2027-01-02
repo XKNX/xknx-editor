@@ -21,6 +21,7 @@ from editor_gui.widgets.dialog import dialog_buttons, end_dialog
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.group_objects_widgets import sizes_differ
 from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app.device import object_size_text
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
@@ -229,13 +230,11 @@ class LinkObjectsDialog(Question):
         ):
             lines = self._lines_shown()
             if not lines:
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(
+                dimmed_text(
                     S.GA_LINK_OBJECTS_NONE_FOUND
                     if self._words
                     else S.GA_LINK_OBJECTS_NONE
                 )
-                imgui.pop_text_wrap_pos()
             clipper = imgui.ListClipper()
             clipper.begin(len(lines), row_height)
             while clipper.step():

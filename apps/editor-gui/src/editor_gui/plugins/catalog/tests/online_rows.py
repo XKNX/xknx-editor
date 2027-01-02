@@ -26,6 +26,7 @@ def _rows(
         patch.setattr(panel_module, "tree_node", record)
         patch.setattr(panel_module, "filter_box", lambda *_args: search)
         patch.setattr(imgui, "text_disabled", rows.append)
+        patch.setattr(panel_module, "dimmed_text", rows.append)
         imgui.new_frame()
         imgui.set_next_window_size(imgui.ImVec2(900, 700))
         imgui.begin("Catalog")

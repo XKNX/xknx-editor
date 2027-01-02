@@ -24,6 +24,7 @@ from editor_gui.widgets.row_press import RowPress
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import label_offset, row_height, tree_node
+from editor_gui.widgets.wrapping import colored_text, status_text
 from xknxeditor.app.device_info import serial_text
 from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import recent_text
@@ -381,11 +382,10 @@ def _render_serial_number_question(item: QueueItem) -> None:
         )
     )
     if item.serial_number_owner is not None:
-        imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-        imgui.text_wrapped(
-            M.SERIAL_NUMBER_ALREADY_USED.format(device=item.serial_number_owner)
+        status_text(
+            M.SERIAL_NUMBER_ALREADY_USED.format(device=item.serial_number_owner),
+            "warning",
         )
-        imgui.pop_style_color()
     imgui.text_wrapped(
         S.SERIAL_NUMBER_QUESTION_AT_ADDRESS if at_address else S.SERIAL_NUMBER_QUESTION
     )
@@ -410,9 +410,7 @@ def _message_color(item: QueueItem) -> imgui.ImVec4:
 
 def _render_details(item: QueueItem) -> None:
     if item.message:
-        imgui.push_style_color(imgui.Col_.text, _message_color(item))
-        imgui.text_wrapped(item.message)
-        imgui.pop_style_color()
+        colored_text(item.message, _message_color(item))
     elif item.details:
         _render_result(item.details)
     else:

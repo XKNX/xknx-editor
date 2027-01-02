@@ -14,12 +14,12 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.plugins.connection.strings import S
 from editor_gui.strings import S as app_strings
-from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.wrapping import dimmed_text, status_text
 from xknxeditor.app.plugins.connection.configured import (
     PROTOCOLS,
     ConfiguredConnection,
@@ -73,12 +73,6 @@ def _conflict_text(conflict: Conflict) -> str:
     if not theirs:
         return S.CONFIGURED_DELETED_ELSEWHERE.format(mine=mine)
     return S.CONFIGURED_CHANGED_ELSEWHERE.format(mine=mine, theirs=theirs)
-
-
-def _status_text(text: str, kind: str = "error") -> None:
-    imgui.push_text_wrap_pos(0.0)
-    imgui.text_colored(status_color(kind), text)
-    imgui.pop_text_wrap_pos()
 
 
 class ConfiguredConnectionsDialog:
@@ -385,7 +379,7 @@ class ConfiguredConnectionsDialog:
         for connection in self.connections:
             error = host_error(connection.host)
             if error is not None:
-                _status_text(f"{connection_label(connection)}: {error}")
+                status_text(f"{connection_label(connection)}: {error}", "error")
                 return
 
     def _render_conflicts(self) -> None:
@@ -394,7 +388,7 @@ class ConfiguredConnectionsDialog:
         keys = {connection.key for connection in self.connections}
         for key, text in self._conflicts.items():
             if key in keys:
-                _status_text(text, "warning")
+                status_text(text, "warning")
 
     def _render_actions(self) -> None:
         if imgui.button(f"{S.CONFIGURED_NEW}##configured_new"):
@@ -436,7 +430,7 @@ class ConfiguredConnectionsDialog:
             self.update(host=host.strip())
         error = host_error(connection.host)
         if error is not None:
-            _status_text(error)
+            status_text(error, "error")
         imgui.text(S.CONFIGURED_PORT)
         imgui.set_next_item_width(px(140))
         changed, port = imgui.input_int("##configured_port", connection.port)
@@ -465,9 +459,7 @@ class ConfiguredConnectionsDialog:
         imgui.end_disabled()
         if not self._project_open:
             # why it is off, also on a touch screen
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(S.CONFIGURED_NO_PROJECT)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(S.CONFIGURED_NO_PROJECT)
 
     def _poll_file_dialogs(self) -> None:
         if self._import_dialog is not None and self._import_dialog.ready():

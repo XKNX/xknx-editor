@@ -34,6 +34,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import fit_text, text_clipped_tooltip
+from editor_gui.widgets.wrapping import status_text
 from editor_gui.widgets.x_button import x_button
 from xknxeditor.app.device import address_order, com_object_display_name, device_label
 from xknxeditor.app.dpt import dpt_from_token
@@ -860,9 +861,7 @@ class LightFromObjects:
         if self._error:
             lines.insert(0, (self._error, "error"))
         for text, kind in lines:
-            imgui.push_style_color(imgui.Col_.text, status_color(kind))
-            imgui.text_wrapped(text)
-            imgui.pop_style_color()
+            status_text(text, kind)
 
     def _point_name(self, code: str) -> str:
         """The text of a point of the preview, whose type may not be the chosen one any more."""

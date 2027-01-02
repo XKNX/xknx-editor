@@ -40,6 +40,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
+from editor_gui.widgets.wrapping import dimmed_text
 from xknxeditor.app import interfaces
 from xknxeditor.app.cache import cache_dir, cache_size
 from xknxeditor.app.export_outcome import ExportTarget, export_target
@@ -460,9 +461,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         ) -> Setting:
             def render() -> None:
                 imgui.align_text_to_frame_padding()
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(str(path()))
-                imgui.pop_text_wrap_pos()
+                dimmed_text(str(path()))
                 if imgui.button(f"{S.BTN_OPEN_FOLDER}##{key}"):
                     self._open_folder(path())
                 if key == "cache_folder":
@@ -624,13 +623,11 @@ class SettingsPagesMixin(SettingsValuesMixin):
 
     def _render_mcp_clients(self) -> None:
         """The chosen AI app: what to do there, with the text to copy."""
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(
+        dimmed_text(
             S.MCP_COMMANDS_HINT_HOME_ASSISTANT
             if self._mcp_token_is_placeholder()
             else S.MCP_COMMANDS_HINT
         )
-        imgui.pop_text_wrap_pos()
         apps = self._ai_apps()
         chosen = next((a for a in apps if a.name == self._ai_app), apps[0])
         imgui.set_next_item_width(-1)
@@ -656,9 +653,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
             if text_with_copy_button(f"mcp_term_{chosen.name}", chosen.command):
                 self._flash_toast(S.COPIED)
         if chosen.note:
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(chosen.note)
-            imgui.pop_text_wrap_pos()
+            dimmed_text(chosen.note)
 
     def _open_ai_app(self, app: AiApp) -> None:
         assert app.link is not None

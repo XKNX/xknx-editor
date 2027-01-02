@@ -99,16 +99,13 @@ def test_no_filter_before_the_catalog_was_fetched(
         get_online_index_status=lambda: status,
         build_online_index=lambda *_args: None,
     )
-    texts: list[str] = []
-    monkeypatch.setattr(panel_module.imgui, "text_wrapped", texts.append)
-    _rows(panel, monkeypatch)
+    rows = _rows(panel, monkeypatch)
     assert options == []
-    assert S.ONLINE_INDEX_NONE in texts
+    assert S.ONLINE_INDEX_NONE in rows
 
     status = OnlineIndexStatus(3, 12, "2026-12-27T07:00:00")
-    texts.clear()
-    _rows(panel, monkeypatch)
-    assert S.ONLINE_INDEX_NONE not in texts
+    rows = _rows(panel, monkeypatch)
+    assert S.ONLINE_INDEX_NONE not in rows
     assert len(options) == 1
 
 
