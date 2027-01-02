@@ -26,6 +26,7 @@ from typing import Any, cast
 
 from xknxeditor.proj.core.function_roles import (
     FUNCTION_POINTS,
+    STATE_TYPE,
     LinkRole,
     function_roles,
     link_roles,
@@ -325,7 +326,12 @@ def could_have_entity(
         kind = _TYPES.get(function.function_type)
         if kind is None:
             continue
-        guessed = function_roles(function.function_type, _typed_links(function, lookup))
+        # Earlier versions took a state for any address of its main type.
+        links = [
+            (role, "DPT-1" if dpt == STATE_TYPE else dpt)
+            for role, dpt in _typed_links(function, lookup)
+        ]
+        guessed = function_roles(function.function_type, links)
         if all(role in guessed for role in kind.required):
             found.add(function_key(project_guid, function.id))
     return found

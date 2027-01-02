@@ -306,12 +306,13 @@ def _secured_families(
     kinds: set[str],
     project: "IpSecrets",
     passwords: dict[int, str],
-    backbone: bytes | None,
+    routing: bool | None,
 ) -> dict[int, bool]:
     """Which KNXnet/IP service families a secure download makes require security: device
     management and tunnelling once their passwords are written (the tunnels as their bus
-    interfaces say, ``@IsSecureEnabled``), routing with the backbone key. A family the
-    application has no bus interface for is left alone, as is one without its passwords."""
+    interfaces say, ``@IsSecureEnabled``), routing as ``routing`` tells. Tunnelling without a bus
+    interface for it is left alone, as is a family without its passwords and the routing with
+    None."""
     from xknxeditor.download.ip_secure import (
         SERVICE_FAMILY_DEVICE_MANAGEMENT,
         SERVICE_FAMILY_ROUTING,
@@ -325,8 +326,8 @@ def _secured_families(
             families[SERVICE_FAMILY_TUNNELLING] = all(
                 bus_interface.secure for bus_interface in project.bus_interfaces
             )
-    if "Routing" in kinds and backbone is not None:
-        families[SERVICE_FAMILY_ROUTING] = True
+    if routing is not None:
+        families[SERVICE_FAMILY_ROUTING] = routing
     return families
 
 

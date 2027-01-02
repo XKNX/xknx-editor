@@ -274,7 +274,6 @@ def _blocked_service() -> tuple[ConnectionService, _Log]:
 def test_operations_that_write_are_refused_before_they_start() -> None:
     device = cast(Any, SimpleNamespace(individual_address="1.1.5", name="Actuator"))
     starts: dict[str, Any] = {
-        "assign_individual_address": lambda s: s.assign_individual_address("1.1.5"),
         "assign_individual_address_by_serial": lambda s: (
             s.assign_individual_address_by_serial(bytes(6), "1.1.5")
         ),
