@@ -2700,6 +2700,21 @@ class ConnectionService(ConnectionStateMonitor):
         )
         return [coupler for coupler in couplers if lookup(str(coupler)) is not None]
 
+    def _over_route[T](
+        self, device: Device, operation: Callable[[int | None], Awaitable[T]]
+    ) -> Coroutine[Any, Any, T]:
+        """``operation`` on ``device`` with the longest frames that the interface and the
+        couplers on the way pass (the project is read here, not on the bus thread)."""
+        from xknxeditor.app.programming import over_route
+
+        return over_route(
+            self._connected_xknx,
+            self._route_couplers(device),
+            self.interface_max_apdu_length,
+            self.coupler_answers,
+            operation,
+        )
+
     def _rf_domain_address(self, device: Device) -> bytes | None:
         """The domain address of the device's KNX RF line, read here (not on the bus thread)."""
         getter = self.project_rf_domain_address
@@ -3471,16 +3486,21 @@ class ConnectionService(ConnectionStateMonitor):
         security = self._security_for(device)
         app_id = device.app.id if device.app is not None else None
         object_index_base = dali_object_index_base(app_id)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("dali", device, channel))
         future = self.run_async(
-            run_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                channel,
-                self.identifying.tracked(op, Gateway.of("dali", device, channel)),
-                object_index_base=object_index_base,
-                app_id=app_id,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    channel,
+                    tracked,
+                    object_index_base=object_index_base,
+                    app_id=app_id,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is not None:
@@ -3572,13 +3592,18 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("siemens_dali", device))
         future = self.run_async(
-            run_siemens_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                self.identifying.tracked(op, Gateway.of("siemens_dali", device)),
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_siemens_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    tracked,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3621,13 +3646,17 @@ class ConnectionService(ConnectionStateMonitor):
         async def _runner(programmer: Any) -> int:
             return await program_configuration(programmer, config)
 
+        xknx = self._connected_xknx
         future = self.run_async(
-            run_siemens_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                _runner,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_siemens_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    _runner,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3662,14 +3691,19 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
+        xknx = self._connected_xknx
+        tracked = self.identifying.tracked(op, Gateway.of("gira_dali", device))
         future = self.run_async(
-            run_gira_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                security,
-                self.identifying.tracked(op, Gateway.of("gira_dali", device)),
-                app_id=device.app.id if device.app is not None else None,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_gira_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    tracked,
+                    app_id=device.app.id if device.app is not None else None,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:
@@ -3706,13 +3740,18 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("abb_ibus", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        xknx = self._connected_xknx
+        security = self._security_for(device)
         future = self.run_async(
-            run_gira_dali_operation(
-                self._connected_xknx,
-                device.individual_address,
-                self._security_for(device),
-                op,
-                interface_max_apdu_length=self.interface_max_apdu_length,
+            self._over_route(
+                device,
+                lambda limit: run_gira_dali_operation(
+                    xknx,
+                    device.individual_address,
+                    security,
+                    op,
+                    interface_max_apdu_length=limit,
+                ),
             )
         )
         if future is None:

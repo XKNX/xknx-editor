@@ -680,6 +680,21 @@ def _forgetting_route_on_failure(
         raise
 
 
+async def over_route[T](
+    xknx: XKNX,
+    couplers: Sequence[IndividualAddress],
+    interface_max_apdu_length: int | None,
+    kept: route.KeptAnswers | None,
+    operation: Callable[[int | None], Awaitable[T]],
+) -> T:
+    """Run ``operation`` on a device behind ``couplers`` with the maximum APDU length of the
+    interface, lowered to what they pass. As for a download, what they told is ``kept`` for the
+    next operation, and they are asked again after one that failed."""
+    limit = await _route_limited(xknx, couplers, interface_max_apdu_length, kept)
+    with _forgetting_route_on_failure(couplers, kept):
+        return await operation(limit)
+
+
 def _standard_frames_only(interface_max_apdu_length: int | None) -> bool:
     """Whether the interface takes no longer frames than the standard ones. No coupler is asked
     then: these pass every one, and a secured question does not fit in them."""
