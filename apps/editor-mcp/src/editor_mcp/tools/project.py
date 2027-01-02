@@ -23,12 +23,12 @@ import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast, overload
 
 from fastmcp.exceptions import ToolError
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from editor_mcp.context import (
     HostPath,
@@ -43,6 +43,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from editor_mcp.type_sizes import listed_mismatches, size_mismatches
+from editor_mcp.unknown_names import unknown_names
 from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
@@ -1916,6 +1917,18 @@ class GroupAddressLink:
     device_address: str | None = None
     group_address_id: int | None = None
     group_address: str | None = None
+
+
+def _known_link_keys(pairs: object) -> object:
+    """Refuse a key no pair has, which pydantic would drop without a word."""
+    if isinstance(pairs, list):
+        allowed = [field.name for field in fields(GroupAddressLink)]
+        for index, pair in enumerate(cast("list[object]", pairs)):
+            if isinstance(pair, dict) and (
+                issue := unknown_names("keys", cast("dict[str, Any]", pair), allowed)
+            ):
+                raise ToolError(f"pair {index}: {issue}")
+    return cast(object, pairs)
 
 
 def require_space(project: ProjectService, space_id: int) -> None:
@@ -6985,11 +6998,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("write", edits_project=True)
-    def project_link_group_addresses(pairs: list[GroupAddressLink]) -> dict[str, Any]:
+    def project_link_group_addresses(
+        pairs: Annotated[list[GroupAddressLink], BeforeValidator(_known_link_keys)],
+    ) -> dict[str, Any]:
         """Link group objects to existing group addresses in one project_undo step.
         Each pair needs com_object_ref_id from project_list_com_objects, node_id OR
         device_address (like "1.1.30"), and group_address_id OR group_address (like
-        "1/2/3"). All are resolved before editing. The first link sends and subsequent
+        "1/2/3"). All are resolved before editing, and an unknown key in any pair refuses the
+        whole call and names the pair's index. The first link sends and subsequent
         links keep that sender. To create a new address per pair of objects use
         project_link_com_objects.
 
