@@ -647,7 +647,7 @@ async def test_an_interface_that_goes_away_a_moment_after_its_restart(
 
 
 async def test_the_restart_of_xknx_is_checked_as_well(line: _Line) -> None:
-    """The one behind the "Restart" button."""
+    """Sent with xknx alone, without a session."""
     line.lost_restarts = 100
     with pytest.raises(RestartNotTaken):
         await dm_restart(line.xknx, _ADDRESS)
