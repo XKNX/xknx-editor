@@ -216,6 +216,46 @@ async def test_senders_and_receivers_per_group_address(tmp_path: Path) -> None:
         await _error(client, "project_link_graph", "no device", node_id=10_000)
 
 
+async def test_free_group_addresses_have_no_main_group(tmp_path: Path) -> None:
+    """A free project lists its links in address order, and refuses a main group."""
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(
+            client,
+            "project_new",
+            path=str(tmp_path / "p.xknx"),
+            group_address_style="Free",
+        )
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0][
+            "product_ref_id"
+        ]
+        sender = await _device(
+            client,
+            product,
+            communication=True,
+            transmit=True,
+            write=False,
+            update=False,
+        )
+        receiver = await _device(
+            client, product, communication=True, transmit=False, write=True
+        )
+        await _data(client, "project_create_group_address", address="2563")
+        await _link(client, sender, "2563", sending=True)
+        await _link(client, receiver, "2563")
+        assert _shown(await _data(client, "project_link_graph")) == [
+            ("2563", [sender[0]], [receiver[0]])
+        ]
+        for main_group in (1, 2563):
+            await _error(
+                client,
+                "project_link_graph",
+                "in no main group",
+                main_group=main_group,
+            )
+
+
 async def test_group_objects_and_channels(tmp_path: Path) -> None:
     """The device of a device scope lists the group objects it links with, with their channels;
     a channel scope shows the group addresses of the channel's group objects."""

@@ -24,6 +24,8 @@ from xknxeditor.app.plugins.bus_diagram.flow import (
     chosen_device,
     device_group_objects,
     in_scope,
+    main_groups,
+    main_of,
     project_hubs,
 )
 
@@ -116,6 +118,52 @@ def test_main_group_and_device_scopes() -> None:
     assert next(n for n in device.nodes if n.key == ("r", 2)).inside is False
     assert chosen_device(Scope("device", 1)) == 1
     assert chosen_device(Scope("main", 2)) is None
+
+
+def test_two_and_three_level_addresses_are_in_their_main_group() -> None:
+    # 1/515 and 1/2/3 are the same group address, in two notations.
+    assert main_of("1/515") == main_of("1/2/3") == 1
+    hubs = [
+        _hub(1, "10/1", "", (1, True, False), (2, False, True)),
+        _hub(2, "1/515", "", (1, True, False), (2, False, True)),
+        _hub(3, "1/2/3", "", (1, True, False), (2, False, True)),
+        # One device links nothing, so its main group is not offered.
+        _hub(4, "4/0/1", "", (1, True, False)),
+    ]
+    assert main_groups(hubs) == [1, 10]
+    layout = build_flow(hubs, Scope("main", 1), {}, LABELS, NAMES)
+    assert {n.key: n.color for n in layout.nodes if n.column == 1} == {
+        ("g", 2): 1,
+        ("g", 3): 1,
+    }
+
+
+def test_free_addresses_are_in_no_main_group_but_keep_links_order_and_colours() -> None:
+    hubs = [
+        _hub(1, "10000", "Dim", (1, True, False), (2, False, True)),
+        _hub(2, "2563", "Light", (1, True, False), (2, False, True)),
+        _hub(3, "1", "First", (1, True, False), (3, False, True)),
+    ]
+    assert main_of("2563") is None
+    assert main_groups(hubs) == []
+    assert in_scope(hubs, Scope("main", 1), {})[0] == []
+    layout = build_flow(hubs, Scope("all"), {}, LABELS, NAMES)
+    assert _keys(layout, 1) == [("g", 3), ("g", 2), ("g", 1)]
+    assert layout.headers == []
+    colors = {n.key: n.color for n in layout.nodes if n.column == 1}
+    assert colors == {("g", 3): 1, ("g", 2): 2563, ("g", 1): 10000}
+    assert (("s", 1), ("g", 2), 2563) in layout.edges
+    assert (("g", 2), ("r", 2), 2563) in layout.edges
+    # A group address keeps its colour in a smaller part of the project.
+    part = build_flow(hubs, Scope("device", 3), {}, LABELS, NAMES)
+    assert [(n.key, n.color) for n in part.nodes if n.column == 1] == [(("g", 3), 1)]
+
+
+def test_an_address_that_cannot_be_read_is_in_no_main_group() -> None:
+    hubs = [_hub(1, "x/1", "", (1, True, False), (2, False, True))]
+    assert main_groups(hubs) == []
+    layout = build_flow(hubs, Scope("all"), {}, LABELS, NAMES)
+    assert next(n for n in layout.nodes if n.key == ("g", 1)).color == 0
 
 
 def test_the_device_shown_stands_out_on_both_sides() -> None:

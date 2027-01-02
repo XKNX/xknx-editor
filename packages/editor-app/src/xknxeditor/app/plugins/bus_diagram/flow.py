@@ -86,7 +86,8 @@ class FlowNode:
     column: int  # 0 senders, 1 group addresses, 2 receivers
     y: float
     label: str
-    main: int = 0
+    # Group address nodes: the number they are coloured by (see color_of).
+    color: int = 0
     # A device inside the scope (always true for group addresses).
     inside: bool = True
     # Group address nodes: the address and name, drawn apart.
@@ -125,7 +126,7 @@ class FlowMore:
 @dataclass
 class FlowLayout:
     nodes: list[FlowNode] = field(default_factory=list[FlowNode])
-    # (source, target, main group): sender -> group address -> receiver
+    # (source, target, color_of the group address): sender -> group address -> receiver
     edges: list[tuple[NodeKey, NodeKey, int]] = field(
         default_factory=list[tuple[NodeKey, NodeKey, int]]
     )
@@ -210,8 +211,26 @@ def address_key(address: str) -> tuple[int, ...]:
         return (1 << 30,)
 
 
-def main_of(address: str) -> int:
-    """The main group number of a group address ("1/2/3" -> 1); 0 when unparseable."""
+def main_of(address: str) -> int | None:
+    """The main group number of a group address ("1/2/3" and "1/515" -> 1); ``None`` for a free
+    address ("2563"), which is in no main group, and when unparseable."""
+    if "/" not in address:
+        return None
+    try:
+        return int(address.split("/", 1)[0])
+    except ValueError:
+        return None
+
+
+def main_groups(hubs: Sequence[Hub]) -> list[int]:
+    """The main groups with a group address that links devices, in order; none in free style."""
+    mains = {main_of(hub.address) for hub in hubs if len(hub.members) > 1}
+    return sorted(main for main in mains if main is not None)
+
+
+def color_of(address: str) -> int:
+    """The number a group address is coloured by: its main group, or a free address itself; 0
+    when unparseable."""
     try:
         return int(address.split("/", 1)[0])
     except ValueError:
@@ -321,7 +340,7 @@ def build_flow(
                 1,
                 y,
                 f"{hub.address}  {hub.name}".strip(),
-                main_of(hub.address),
+                color_of(hub.address),
                 address=hub.address,
                 name=hub.name,
             )
@@ -401,7 +420,7 @@ def build_flow(
             bottom = max(bottom, row_y)
     placed = {n.key for n in layout.nodes}
     for hub in kept:
-        main = main_of(hub.address)
+        color = color_of(hub.address)
         target: NodeKey = ("g", hub.ga_id)
         for m in hub.members:
             for side, on, index in (("s", m.sends, 1), ("r", m.receives, 2)):
@@ -414,9 +433,9 @@ def build_flow(
                 ]
                 for end in ends or [(side, m.node_id)]:
                     if side == "s":
-                        _link(layout, end, target, main)
+                        _link(layout, end, target, color)
                     else:
-                        _link(layout, target, end, main)
+                        _link(layout, target, end, color)
     layout.height = bottom
     return layout
 
@@ -481,7 +500,7 @@ def _place(
     return placed
 
 
-def _link(layout: FlowLayout, source: NodeKey, target: NodeKey, main: int) -> None:
-    layout.edges.append((source, target, main))
+def _link(layout: FlowLayout, source: NodeKey, target: NodeKey, color: int) -> None:
+    layout.edges.append((source, target, color))
     layout.adj.setdefault(source, set()).add(target)
     layout.adj.setdefault(target, set()).add(source)

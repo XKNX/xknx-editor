@@ -253,6 +253,50 @@ def _addresses(links: LinkView) -> list[str]:
     return [n.address for n in layout.nodes if n.column == 1]
 
 
+@pytest.mark.parametrize(
+    ("addresses", "offered"),
+    [
+        (("2563", "10000"), []),
+        (("1/2/3", "1/515"), ["1/*  Lights"]),
+    ],
+)
+def test_main_groups_are_offered_only_where_there_are_some(
+    clicks: Clicks,
+    monkeypatch: pytest.MonkeyPatch,
+    addresses: tuple[str, str],
+    offered: list[str],
+) -> None:
+    """Free group addresses are in no main group: the choice has no such section, and the links
+    are shown all the same."""
+    hubs = [
+        Hub(20 + i, address, "", (Member(1, True, False), Member(2, False, True)))
+        for i, address in enumerate(addresses)
+    ]
+    panel = _panel([], hubs=hubs)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    entries: list[str] = []
+    sections: list[str] = []
+    real_entry, real_section = links_view.combo_entry, imgui.separator_text
+
+    def combo_entry(label: str, *args: Any, **kwargs: Any) -> bool:
+        entries.append(label)
+        return real_entry(label, *args, **kwargs)
+
+    def separator_text(label: str) -> None:
+        sections.append(label)
+        real_section(label)
+
+    monkeypatch.setattr(links_view, "combo_entry", combo_entry)
+    monkeypatch.setattr(imgui, "separator_text", separator_text)
+    clicks.combos.add("##topo_scope")
+    _frames(panel, count=1)
+    assert S.BUS_DIAGRAM_SCOPE_ALL in entries
+    assert [e for e in entries if "/*" in e] == offered
+    assert (S.BUS_DIAGRAM_SCOPE_MAINS in sections) is bool(offered)
+    assert _addresses(_links(panel)) == list(addresses)
+
+
 def test_two_rooms_with_the_same_name_show_their_own_devices(
     clicks: Clicks, monkeypatch: pytest.MonkeyPatch
 ) -> None:
