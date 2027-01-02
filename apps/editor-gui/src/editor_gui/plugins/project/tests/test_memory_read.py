@@ -84,7 +84,7 @@ def test_read_button_and_save_use_device_bytes(tmp_path, monkeypatch):
         imgui.end()
         imgui.end_frame()
         window._segments = {"x": b"changed"}
-        window._poll_dialogs()
+        window._files.poll()
         assert path.read_bytes() == b"xyz"
     finally:
         imgui.destroy_context(context)
@@ -146,9 +146,10 @@ def test_preview_keeps_selected_device_after_lazy_rebuild(tmp_path):
         node_id=2, individual_address="1.1.2", app=None, changed=True
     )
     path = tmp_path / "memory.bin"
-    window._save_dialog = SimpleNamespace(ready=lambda: True, result=lambda: str(path))
-    window._save_seg_id = "x"
-    window._save_data = b"abc"
+    window._files.ask(
+        SimpleNamespace(ready=lambda: True, result=lambda: str(path)),
+        lambda chosen: window._write_dump(chosen, b"abc"),
+    )
     window.render()
     assert window._device is devices[1]
     assert window._read_data["x"].data == b"abc"

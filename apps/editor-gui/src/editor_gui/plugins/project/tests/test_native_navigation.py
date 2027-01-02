@@ -298,13 +298,13 @@ def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_
     add = PluginAction("Add…", {"action": "add"}, open_filters=("Pictures", "*.bmp"))
     panel._press(device, add)
     assert asked == [("Add…", ["Pictures", "*.bmp"])] and not actions
-    panel._poll_files()
+    panel._files.poll()
     assert actions == [{"action": "add", "file": "Logo.bmp", "data": b"BM picture"}]
 
     # A file that cannot be read is reported, nothing runs.
     source.unlink()
     panel._press(device, add)
-    panel._poll_files()
+    panel._files.poll()
     assert len(actions) == 1 and panel._edit_errors[1].startswith("Add…: ")
 
     target = tmp_path / "out.bmp"
@@ -312,7 +312,7 @@ def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_
         file_dialogs, "save_file", lambda *args, **kwargs: _Dialog(str(target))
     )
     panel._press(device, PluginAction("Export…", {}, save=("logo.bmp", b"BM data")))
-    panel._poll_files()
+    panel._files.poll()
     assert target.read_bytes() == b"BM data" and len(actions) == 1
 
     # A file chosen while another project opens is not imported into it.
@@ -323,5 +323,5 @@ def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_
     panel._press(device, add)
     generation[0] = 2
     panel._sync_project()
-    panel._poll_files()
+    panel._files.poll()
     assert len(actions) == 1

@@ -562,13 +562,8 @@ class ProjectPlugin(ParamEdits):
             _generation=lambda: self._api.project.generation,
         )
         api.project.subscribe("closing", self._memory_preview.release)
-        # Pending triton LCD ".prj" import: the open dialog and the device it was started for.
-        self._triton_prj_dialog: file_dialogs.OpenFileDialog | None = None
-        self._triton_prj_device: Device | None = None
-        self._triton_prj_generation = 0
-        # Pending triton LCD ".prj" export: the save dialog and the bytes queued for it.
-        self._triton_prj_save: file_dialogs.SaveFileDialog | None = None
-        self._triton_prj_save_data: bytes | None = None
+        # The dialogs to import and export the ".prj" of a triton LCD.
+        self._triton_files = file_dialogs.Asked()
 
         self._group_address_import = GroupAddressImportDialog(
             api.project.import_group_addresses,
@@ -1887,8 +1882,7 @@ class ProjectPlugin(ParamEdits):
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
         """Render configuration actions, optional comparison and editable parameters."""
-        self._poll_triton_prj_dialog()
-        self._poll_triton_prj_save()
+        self._triton_files.poll()
         self._mdt_firmware_panel.render(
             device,
             self._api.project,
@@ -1939,35 +1933,25 @@ class ProjectPlugin(ParamEdits):
             return
 
     def _handle_import_prj(self, device: "Device") -> None:
-        """Open a file picker for a Busch-Jaeger LVS ".prj"; the result is handled on a later
-        frame by :meth:`_poll_triton_prj_dialog`."""
-        if self._triton_prj_dialog is not None:
+        """Choose a Busch-Jaeger LVS ".prj" and import it."""
+        if self._triton_files.waiting("import"):
             return  # a pick is already in flight; ignore a second trigger
-        self._triton_prj_device = device
-        self._triton_prj_generation = self._api.project.generation
-        self._triton_prj_dialog = file_dialogs.open_file(
-            S.PLUGIN_PARAMS_LOAD_PRJ,
-            "",
-            [S.PLUGIN_PARAMS_PRJ_FILTER, "*.prj", S.MEMORY_ALL_FILES, "*"],
-        )
+        generation = self._api.project.generation
 
-    def _poll_triton_prj_dialog(self) -> None:
-        """When the ".prj" file picker has a result, read and import the file."""
-        dialog = self._triton_prj_dialog
-        if dialog is None or not dialog.ready():
-            return
-        result = dialog.result()
-        device = self._triton_prj_device
-        generation = self._triton_prj_generation
-        self._triton_prj_dialog = None
-        self._triton_prj_device = None
-        if not result or device is None:
-            return
-        if generation != self._api.project.generation:
-            # The project was closed or swapped while the picker was open; dropping the stale
-            # import keeps it from writing into a different project's device.
-            return
-        self._import_triton_prj(device, result[0])
+        def chosen(files: list[str]) -> None:
+            # Another project may be open by now: nothing is written into its device.
+            if generation == self._api.project.generation:
+                self._import_triton_prj(device, files[0])
+
+        self._triton_files.ask(
+            file_dialogs.open_file(
+                S.PLUGIN_PARAMS_LOAD_PRJ,
+                "",
+                [S.PLUGIN_PARAMS_PRJ_FILTER, "*.prj", S.MEMORY_ALL_FILES, "*"],
+            ),
+            chosen,
+            about="import",
+        )
 
     def _import_triton_prj(self, device: "Device", path: str) -> None:
         """Read the LVS ".prj" at ``path`` and set up this device from its matching display."""
@@ -1998,7 +1982,7 @@ class ProjectPlugin(ParamEdits):
         """Build this device's LCD config as an LVS ".prj" and open a save dialog for it."""
         from xknxeditor.vendor.triton import PrjError
 
-        if self._triton_prj_save is not None:
+        if self._triton_files.waiting("export"):
             return  # a save is already in flight; ignore a second trigger
         try:
             data = self._api.project.export_triton_prj(device)
@@ -2015,24 +1999,17 @@ class ProjectPlugin(ParamEdits):
         if data is None:
             return
         stem = (device.individual_address or "display").replace(".", "_")
-        self._triton_prj_save_data = data
-        self._triton_prj_save = file_dialogs.save_file(
-            S.PLUGIN_PARAMS_EXPORT_PRJ,
-            f"{stem}.prj",
-            [S.PLUGIN_PARAMS_PRJ_FILTER, "*.prj", S.MEMORY_ALL_FILES, "*"],
+        self._triton_files.ask(
+            file_dialogs.save_file(
+                S.PLUGIN_PARAMS_EXPORT_PRJ,
+                f"{stem}.prj",
+                [S.PLUGIN_PARAMS_PRJ_FILTER, "*.prj", S.MEMORY_ALL_FILES, "*"],
+            ),
+            lambda dest: self._write_triton_prj(dest, data),
+            about="export",
         )
 
-    def _poll_triton_prj_save(self) -> None:
-        """When the ".prj" save dialog has a result, write the queued bytes to it."""
-        dialog = self._triton_prj_save
-        if dialog is None or not dialog.ready():
-            return
-        dest = dialog.result()
-        data = self._triton_prj_save_data
-        self._triton_prj_save = None
-        self._triton_prj_save_data = None
-        if not dest or data is None:
-            return
+    def _write_triton_prj(self, dest: str, data: bytes) -> None:
         try:
             write_whole(dest, data)
         except OSError as exc:

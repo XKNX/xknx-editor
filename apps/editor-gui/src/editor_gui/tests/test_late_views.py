@@ -216,7 +216,7 @@ def test_no_frame_after_an_edit_makes_more_than_one_view(window: _Window) -> Non
 
 
 def test_what_is_done_with_the_list_of_health_rests_on_the_project_as_it_is(
-    window: _Window, monkeypatch: pytest.MonkeyPatch
+    window: _Window, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     project, panel = window.project, window.health._panel
     assert window.ga is not None
@@ -234,13 +234,17 @@ def test_what_is_done_with_the_list_of_health_rests_on_the_project_as_it_is(
     (other,) = project.group_addresses
     assert not other.has_another_program_sender
 
-    monkeypatch.setattr(file_dialogs, "save_file", lambda *_args: None)
+    file = tmp_path / "health.csv"
+    chosen = SimpleNamespace(ready=lambda: True, result=lambda: str(file))
+    monkeypatch.setattr(file_dialogs, "save_file", lambda *_args: chosen)
     real = imgui.button
     monkeypatch.setattr(
         imgui, "button", lambda text, *a: real(text, *a) or "health_export" in text
     )
     window.frame()
-    assert "1/1/1" not in panel._export[0]
+    window.frame()
+    written = file.read_text("utf-8-sig")
+    assert written and "1/1/1" not in written
 
 
 def test_a_copy_and_the_command_bar_have_the_current_names_and_types(

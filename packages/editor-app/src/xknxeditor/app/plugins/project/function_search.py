@@ -4,9 +4,9 @@ project, as evaluating the devices added in the editor takes long."""
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING
 
 from xknxeditor.app import running_tasks
@@ -43,36 +43,16 @@ class FunctionSearch:
 @dataclass(frozen=True)
 class _Job:
     search: FunctionSearch
-    wake: Callable[[], None]
-    cancel: threading.Event = field(default_factory=threading.Event)
-    found: Future[list[FunctionCandidate]] = field(
-        default_factory=Future["list[FunctionCandidate]"]
-    )
-
-    def run(self) -> None:
-        try:
-            self.found.set_result(self.search.find(self.cancel))
-        except BaseException as exc:
-            self.found.set_exception(exc)
-        finally:
-            self.wake()
-
-
-def _start_worker(run: Callable[[], None]) -> None:
-    threading.Thread(target=run, name="function-search", daemon=True).start()
+    cancel: threading.Event
+    found: Future[list[FunctionCandidate]]
 
 
 class FunctionSearcher:
     """Keeps the suggested functions in step with the open project, while a window asks for them
     each frame (:meth:`update`). For the thread of the window."""
 
-    def __init__(
-        self,
-        project: ProjectService,
-        start_worker: Callable[[Callable[[], None]], None] = _start_worker,
-    ) -> None:
+    def __init__(self, project: ProjectService) -> None:
         self._project = project
-        self._start_worker = start_worker
         self._job: _Job | None = None
         # The state of the project last searched, successfully or not.
         self._searched: SearchStamp | None = None
@@ -121,8 +101,13 @@ class FunctionSearcher:
         if search is None:
             return
         self.error = ""
-        self._job = job = _Job(search, self._project.wake_ui)
-        self._start_worker(job.run)
+        wake = self._project.wake_ui
+        cancel = threading.Event()
+        found = running_tasks.start_result(
+            partial(search.find, cancel), name="function-search"
+        )
+        found.add_done_callback(lambda _found: wake())
+        self._job = _Job(search, cancel, found)
 
     def _take(self, job: _Job) -> None:
         try:

@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
 from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.widgets.toasts import Toasts
@@ -53,7 +54,7 @@ class _App:
             refused_inputs=lambda: self.refused,
         )
         self._toasts = Toasts()
-        self._save_as_dialog: object = None
+        self._files = file_dialogs.Asked()
 
     def _open_palette(self) -> None: ...
 
@@ -125,7 +126,11 @@ def test_ctrl_s_offers_save_as_for_an_untitled_project() -> None:
     app.save()
     assert app.asked == [True]
     # Not a second file dialog while the first one is open.
-    app._save_as_dialog = object()
+    app._files.ask(
+        SimpleNamespace(ready=lambda: False, result=str),
+        print,
+        about="save as",
+    )
     app.save()
     assert app.asked == [True]
     assert app.toasts == []

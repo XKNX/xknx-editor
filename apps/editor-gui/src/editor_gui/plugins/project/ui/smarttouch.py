@@ -51,7 +51,6 @@ from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.smarttouch import ALARMS, ROOT, cells
 
 if TYPE_CHECKING:
-    from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.prod.parser_v2.ui import UiNode
@@ -351,11 +350,7 @@ class SmartTouchPanel:
     def __init__(self) -> None:
         self._states: dict[int, _State] = {}
         self._generation: int | None = None
-        self._open: OpenFileDialog | None = None
-        self._save: SaveFileDialog | None = None
-        self._export = b""
-        # The project generation and device a file dialog is for.
-        self._file_target: tuple[int, int] | None = None
+        self._files = file_dialogs.Asked()
         # The project generation and device shown, and whether the panel is set up: the open
         # dialogs are about them.
         self._shown: tuple[int, int, bool] | None = None
@@ -381,7 +376,7 @@ class SmartTouchPanel:
             imgui.text_wrapped(error_text(exc))
             return
         self._show((project.generation, device.node_id, panel["has_main_homepage"]))
-        self._poll(project)
+        self._files.poll()
         imgui.push_id("smarttouch")
         try:
             if not panel["has_main_homepage"]:
@@ -543,10 +538,27 @@ class SmartTouchPanel:
         imgui.separator()
 
     def _choose_import(self, project: ProjectService, node_id: int) -> None:
-        self._file_target = (project.generation, node_id)
-        self._open = file_dialogs.open_file(
-            S.SMARTTOUCH_BTN_IMPORT_PROJECT,
-            filters=[S.SMARTTOUCH_PROJECT_FILTER, "*.stpl"],
+        generation = project.generation
+
+        def chosen(files: list[str]) -> None:
+            if generation != project.generation:
+                return
+            state = self._states.setdefault(node_id, _State())
+            try:
+                state.import_data = Path(files[0]).read_bytes()
+            except OSError as exc:
+                state.error = str(exc)
+            else:
+                state.import_assignments = False
+                state.open_import = True
+
+        self._files.ask(
+            file_dialogs.open_file(
+                S.SMARTTOUCH_BTN_IMPORT_PROJECT,
+                filters=[S.SMARTTOUCH_PROJECT_FILTER, "*.stpl"],
+            ),
+            chosen,
+            about="import",
         )
 
     def _save_file(
@@ -558,42 +570,24 @@ class SmartTouchPanel:
         default_path: str,
         filters: list[str],
     ) -> None:
-        self._file_target = (project.generation, node_id)
-        self._export = data
-        self._save = file_dialogs.save_file(
-            title, default_path=default_path, filters=filters
-        )
+        generation = project.generation
 
-    def _poll(self, project: ProjectService) -> None:
-        """Take the result of a file dialog when it is there."""
-        target = self._file_target
-        state = (
-            self._states.setdefault(target[1], _State())
-            if target is not None and target[0] == project.generation
-            else None
+        def chosen(path: str) -> None:
+            if generation != project.generation:
+                return
+            state = self._states.setdefault(node_id, _State())
+            try:
+                write_whole(path, data)
+                file_dialogs.saved(path)
+                state.error = ""
+            except OSError as exc:
+                state.error = str(exc)
+
+        self._files.ask(
+            file_dialogs.save_file(title, default_path=default_path, filters=filters),
+            chosen,
+            about="export",
         )
-        if self._open is not None and self._open.ready():
-            result = self._open.result()
-            self._open = None
-            if result and state is not None:
-                try:
-                    state.import_data = Path(result[0]).read_bytes()
-                except OSError as exc:
-                    state.error = str(exc)
-                else:
-                    state.import_assignments = False
-                    state.open_import = True
-        if self._save is not None and self._save.ready():
-            result = self._save.result()
-            self._save = None
-            if result and state is not None:
-                try:
-                    write_whole(result, self._export)
-                    file_dialogs.saved(result)
-                    state.error = ""
-                except OSError as exc:
-                    state.error = str(exc)
-            self._export = b""
 
     def _delete(
         self, state: _State, project: ProjectService, node_id: int, item_id: int

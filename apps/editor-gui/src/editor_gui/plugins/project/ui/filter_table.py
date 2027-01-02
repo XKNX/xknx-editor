@@ -48,7 +48,7 @@ class FilterTableDialog:
         self._dpt_names = dpt_names
         self._pending: int | None = None
         self._table: CouplerFilterTable | None = None
-        self._save: file_dialogs.SaveFileDialog | None = None
+        self._files = file_dialogs.Asked()
         self._error = ""
 
     def open(self, node_id: int) -> None:
@@ -62,7 +62,7 @@ class FilterTableDialog:
 
     def render(self) -> None:
         """Draw the dialog; call once per frame in the window that opens it."""
-        self._poll_save()
+        self._files.poll()
         if self._pending is not None:
             imgui.open_popup(S.FILTER_TABLE_TITLE)
             self._pending = None
@@ -90,10 +90,13 @@ class FilterTableDialog:
             imgui.pop_text_wrap_pos()
         clicked = dialog_buttons(S.FILTER_TABLE_EXPORT, S.BTN_CLOSE)
         if clicked == 0:
-            self._save = file_dialogs.save_file(
-                S.FILTER_TABLE_EXPORT,
-                default_path=f"filter-table-{table.device_address}.csv",
-                filters=["CSV", "*.csv"],
+            self._files.ask(
+                file_dialogs.save_file(
+                    S.FILTER_TABLE_EXPORT,
+                    default_path=f"filter-table-{table.device_address}.csv",
+                    filters=["CSV", "*.csv"],
+                ),
+                self._write,
             )
         elif clicked == 1:
             imgui.close_current_popup()
@@ -130,12 +133,8 @@ class FilterTableDialog:
                 text_clipped_tooltip(type_label(entry.datapoint_type, names))
         imgui.end_table()
 
-    def _poll_save(self) -> None:
-        if self._save is None or not self._save.ready():
-            return
-        path = self._save.result()
-        self._save = None
-        if path and self._table is not None:
+    def _write(self, path: str) -> None:
+        if self._table is not None:
             path = file_dialogs.with_extension(path, ".csv")
             try:
                 write_csv(path, _csv(self._table))

@@ -13,11 +13,13 @@ import zlib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui import classic as main
+from editor_gui import file_dialogs
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
 from editor_gui.strings import S, in_locale
@@ -106,8 +108,8 @@ class _ImportApp(_App):
         """Import ``source``, with ``dest`` chosen in the file dialog."""
         dialog = _FileDialog()
         dialog.answer = str(dest)
-        self._import_knxproj_source = str(source)
-        self._import_knxproj_save_dialog = dialog  # pyright: ignore[reportAttributeAccessIssue]
+        with patch.object(file_dialogs, "save_file", lambda *_, **__: dialog):
+            self._prompt_import_dest(str(source))
         self.frames()
 
     def import_file(self, source: Path, dest: Path) -> None:

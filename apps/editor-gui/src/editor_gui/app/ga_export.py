@@ -20,6 +20,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.plugins.project.group_address_files import (
     GroupAddressFileError,
     code_page_of,
@@ -221,16 +222,27 @@ class GaExportMixin(Declared):
             self._warn_toast(cleaned_notice(cleaned))
 
     def _prompt_ga_export_dest(self, source: str) -> None:
-        """Remember the GA-export source and ask where to save the imported .xknx project."""
+        """Ask where to save the .xknx project imported from the GA export ``source``."""
         if not self._can_launch_file_dialog():
             return
-        self._import_ga_export_source = source
-        self._import_ga_export_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
-            Path(source).with_suffix(".xknx").name,
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-            beside_project=False,
+
+        def chosen(dest: str) -> None:
+            dest = file_dialogs.renamed(dest, with_ending(dest, ".xknx"))
+            self._maybe_replace_project(
+                dest, lambda: self._do_import_ga_export(source, dest)
+            )
+
+        self._files.ask(
+            file_dialogs.save_file(
+                S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
+                Path(source).with_suffix(".xknx").name,
+                [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+                pfd.opt.force_overwrite,
+                beside_project=False,
+            ),
+            chosen,
+            cancelled=lambda: self._warn_toast(S.IMPORT_DEST_CANCELLED),
+            about="import group addresses",
         )
 
     def _do_import_ga_export(self, source: str, dest: str) -> None:

@@ -51,7 +51,6 @@ from xknxeditor.vendor.carel import gateway, rules
 from xknxeditor.vendor.carel.files import CROSSTABLES, parse_2cf, read_variable_files
 
 if TYPE_CHECKING:
-    from editor_gui.file_dialogs import OpenFileDialog
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.app.plugins.project.service_mixins.carel import CarelState
@@ -218,9 +217,7 @@ class CarelPanel:
     def __init__(self) -> None:
         self._states: dict[int, _State] = {}
         self._generation: int | None = None
-        self._open: OpenFileDialog | None = None
-        # The project generation and device the file dialog is for.
-        self._file_target: tuple[int, int] | None = None
+        self._files = file_dialogs.Asked()
         # The Add dialog's filter, kept between openings, and the device it is open for.
         self._add_filter = ""
         self._add_device: int | None = None
@@ -236,7 +233,7 @@ class CarelPanel:
             self._generation = project.generation
             self._add_device = None
         self._scope = f"{project.generation}_{device.node_id}"
-        self._poll(project)
+        self._files.poll()
         state = self._states.setdefault(device.node_id, _State())
         try:
             carel = project.carel(device.node_id)
@@ -425,24 +422,22 @@ class CarelPanel:
                 )
         imgui.spacing()
         if imgui.button(S.IMPORT):
-            self._file_target = (project.generation, node_id)
-            self._open = file_dialogs.open_file(
-                S.IMPORT,
-                filters=[S.IMPORT_FILTER, "*.2cf *.2ct"],
-                options=pfd.opt.multiselect,
+            generation = project.generation
+            self._files.ask(
+                file_dialogs.open_file(
+                    S.IMPORT,
+                    filters=[S.IMPORT_FILTER, "*.2cf *.2ct"],
+                    options=pfd.opt.multiselect,
+                ),
+                lambda paths: self._read_files(project, generation, node_id, paths),
             )
 
-    def _poll(self, project: ProjectService) -> None:
-        """Take the files chosen in the file dialog when they are there."""
-        dialog = self._open
-        if dialog is None or not dialog.ready():
+    def _read_files(
+        self, project: ProjectService, generation: int, node_id: int, paths: list[str]
+    ) -> None:
+        """Import the files chosen, unless another project is open by now."""
+        if generation != project.generation:
             return
-        paths = dialog.result()
-        self._open = None
-        target, self._file_target = self._file_target, None
-        if not paths or target is None or target[0] != project.generation:
-            return
-        node_id = target[1]
         state = self._states.setdefault(node_id, _State())
         try:
             files = read_variable_files([Path(p) for p in paths])

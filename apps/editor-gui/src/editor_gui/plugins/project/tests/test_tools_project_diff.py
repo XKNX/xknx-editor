@@ -148,7 +148,6 @@ def test_a_comparison_asked_from_elsewhere_shows_the_tab() -> None:
 @pytest.mark.usefixtures("context")
 def test_the_backups_are_shown_from_the_tab(monkeypatch: pytest.MonkeyPatch) -> None:
     panel = _job_panel(DiffJob())
-    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
     panel._diff_other_name = ""  # pyright: ignore[reportPrivateUsage]
     shown: list[bool] = []
     panel.show_backups = lambda: shown.append(True)
@@ -168,7 +167,6 @@ def test_what_it_was_compared_with_is_a_line_with_the_outcome(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     panel = _job_panel(DiffJob())
-    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
     panel._diff_other_name = "Backup of 2026-10-27 12:00"  # pyright: ignore[reportPrivateUsage]
     panel._diff_result = DiffResult(devices=[], group_addresses=[])  # pyright: ignore[reportPrivateUsage]
     lines: list[str] = []
@@ -330,7 +328,6 @@ def test_every_section_is_shown_with_what_differs_in_it(
         trades=[DiffEntry("Electrics", "changed", "", (member,))],
     )
     panel = _job_panel(DiffJob())
-    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
     panel._diff_result = result  # pyright: ignore[reportPrivateUsage]
     titles: list[str] = []
     shown: list[str] = []
@@ -406,7 +403,6 @@ def test_the_ip_routing_of_the_backbone_is_shown_as_its_fields_show_it() -> None
 @pytest.mark.usefixtures("context")
 def test_the_tab_names_what_is_not_compared(monkeypatch: pytest.MonkeyPatch) -> None:
     panel = _job_panel(DiffJob())
-    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
     dimmed: list[str] = []
     monkeypatch.setattr(tools.imgui, "text_disabled", dimmed.append)
     for result, times in (

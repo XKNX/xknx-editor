@@ -70,6 +70,7 @@ class _App:
             "_new_project_name": "house",
             "_new_project_style": GroupAddressStyle.THREE_LEVEL,
             "_can_launch_file_dialog": lambda: True,
+            "_files": file_dialogs.Asked(),
             "_start_import": lambda _password: self.ran.append("import"),
             "_run_bg": self._run_bg,
             "_run_short": lambda _text, work: work(),

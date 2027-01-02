@@ -84,14 +84,8 @@ class MemoryPreviewWindow:
         self._hex_views: dict[str, HexView] = {}
         self._ref_data: dict[str, bytes] = {}
         self._encode_error: str | None = None
-        # File dialogs and the segment each one is for.
-        self._save_dialog: file_dialogs.SaveFileDialog | None = None
-        self._save_seg_id: str | None = None
-        self._ref_dialog: file_dialogs.OpenFileDialog | None = None
-        self._ref_seg_id: str | None = None
-        self._ref_owner: tuple[int, int, str, str | None] | None = None
+        self._files = file_dialogs.Asked()
         self._file_error: str | None = None
-        self._save_data: bytes = b""
 
     def open(self, device: Device) -> None:
         self._device = device
@@ -172,7 +166,7 @@ class MemoryPreviewWindow:
         if not devices:
             self._owner = None
             self._kept = None
-            self._poll_dialogs()
+            self._files.poll()
             return
         selected_id = self._device.node_id if self._device is not None else None
         self._device = next(
@@ -181,7 +175,7 @@ class MemoryPreviewWindow:
 
         device = self._device
         self._sync_device(device)
-        self._poll_dialogs()
+        self._files.poll()
         if not self._show:
             self._kept = None
             return
@@ -309,20 +303,21 @@ class MemoryPreviewWindow:
             imgui.end_disabled()
             imgui.set_item_tooltip(S.MEMORY_READ_HINT)
         same_line_if_fits(button_width(S.MEMORY_SAVE))
-        idle = self._save_dialog is None and self._ref_dialog is None
-        imgui.begin_disabled(not idle)
+        imgui.begin_disabled(self._files.waiting())
         if imgui.button(f"{S.MEMORY_SAVE}##sv{idx}"):
-            self._save_seg_id = seg_id
-            self._save_data = (
+            dump = (
                 self._read_data[seg_id].data
                 if self._show_device_memory and seg_id in self._read_data
                 else data
             )
             self._file_error = None
-            self._save_dialog = file_dialogs.save_file(
-                S.MEMORY_SAVE_DUMP_TITLE,
-                self._dump_name(seg_id),
-                [S.MEMORY_FILE_FILTER, "*.bin", S.MEMORY_ALL_FILES, "*"],
+            self._files.ask(
+                file_dialogs.save_file(
+                    S.MEMORY_SAVE_DUMP_TITLE,
+                    self._dump_name(seg_id),
+                    [S.MEMORY_FILE_FILTER, "*.bin", S.MEMORY_ALL_FILES, "*"],
+                ),
+                lambda path: self._write_dump(path, dump),
             )
         same_line_if_fits(
             button_width(
@@ -334,13 +329,15 @@ class MemoryPreviewWindow:
                 del self._ref_data[seg_id]
                 self._read_data.pop(seg_id, None)
         elif imgui.button(f"{S.MEMORY_DIFF}##df{idx}"):
-            self._ref_seg_id = seg_id
-            self._ref_owner = self._owner
+            owner = self._owner
             self._file_error = None
-            self._ref_dialog = file_dialogs.open_file(
-                S.MEMORY_LOAD_REF_TITLE,
-                "",
-                [S.MEMORY_FILE_FILTER, "*.bin", S.MEMORY_ALL_FILES, "*"],
+            self._files.ask(
+                file_dialogs.open_file(
+                    S.MEMORY_LOAD_REF_TITLE,
+                    "",
+                    [S.MEMORY_FILE_FILTER, "*.bin", S.MEMORY_ALL_FILES, "*"],
+                ),
+                lambda files: self._read_reference(files[0], seg_id, owner),
             )
         imgui.end_disabled()
         if seg_id in self._read_data:
@@ -376,26 +373,23 @@ class MemoryPreviewWindow:
         name = "-".join(part for part in (address, seg_id) if part) or "memory"
         return re.sub(r'[<>:"/\\|?*\s]+', "_", name) + ".bin"
 
-    def _poll_dialogs(self) -> None:
-        if self._save_dialog is not None and self._save_dialog.ready():
-            result = self._save_dialog.result()
-            self._save_dialog = None
-            seg_id = self._save_seg_id
-            if result and seg_id is not None:
-                path = Path(result)
-                if not path.suffix:
-                    path = Path(file_dialogs.with_extension(result, ".bin"))
-                try:
-                    write_whole(path, self._save_data)
-                    file_dialogs.saved(path)
-                except OSError as exc:
-                    self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)
-        if self._ref_dialog is not None and self._ref_dialog.ready():
-            result = self._ref_dialog.result()
-            self._ref_dialog = None
-            seg_id = self._ref_seg_id
-            if result and seg_id is not None and self._ref_owner == self._owner:
-                try:
-                    self._ref_data[seg_id] = Path(result[0]).read_bytes()
-                except OSError as exc:
-                    self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)
+    def _write_dump(self, chosen: str, dump: bytes) -> None:
+        path = Path(chosen)
+        if not path.suffix:
+            path = Path(file_dialogs.with_extension(chosen, ".bin"))
+        try:
+            write_whole(path, dump)
+            file_dialogs.saved(path)
+        except OSError as exc:
+            self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)
+
+    def _read_reference(
+        self, path: str, seg_id: str, owner: tuple[int, int, str, str | None] | None
+    ) -> None:
+        """Compare with the file chosen, unless another device is shown by now."""
+        if owner != self._owner:
+            return
+        try:
+            self._ref_data[seg_id] = Path(path).read_bytes()
+        except OSError as exc:
+            self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)

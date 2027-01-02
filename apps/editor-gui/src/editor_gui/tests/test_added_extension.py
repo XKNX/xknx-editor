@@ -7,9 +7,11 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
+from editor_gui import file_dialogs
 from editor_gui.plugins.backups.plugin import BackupsPlugin
 from editor_gui.plugins.connection.configured_ui import ConfiguredConnectionsDialog
 from editor_gui.plugins.health.ui import HealthPanel
@@ -30,20 +32,21 @@ def _ignore(*_args: object, **_kwargs: object) -> None:
 
 
 def _keyring(path: Path) -> Path:
-    panel: Any = SimpleNamespace(_save_dialog=_closed(path))
-    KeyringPanel._poll_save_dialog(panel)
+    panel: Any = SimpleNamespace()
+    KeyringPanel._ask_export_password(panel, str(path))
     return Path(panel._pending_export_path)
 
 
 def _backup(path: Path) -> Path:
     exported: list[Path] = []
     plugin: Any = SimpleNamespace(
-        _folder_dialog=None,
-        _export_dialog=_closed(path),
-        _exporting=object(),
+        _files=file_dialogs.Asked(),
         _export=lambda _backup, dest: exported.append(dest),
     )
-    BackupsPlugin._poll_dialogs(plugin)
+    backup: Any = SimpleNamespace(path=path)
+    with patch.object(file_dialogs, "save_file", lambda *_: _closed(path)):
+        BackupsPlugin._ask_export(plugin, backup)
+    plugin._files.poll()
     return exported[0]
 
 
@@ -56,56 +59,39 @@ def _written(path: Path) -> Path:
 
 def _connections(path: Path) -> Path:
     dialog: Any = SimpleNamespace(
-        _import_dialog=None,
-        _export_dialog=_closed(path),
         export_data=lambda: b"new",
         _notify=_ignore,
         _warn=pytest.fail,
     )
-    ConfiguredConnectionsDialog._poll_file_dialogs(dialog)
+    ConfiguredConnectionsDialog._export_file(dialog, str(path))
     return _written(path)
 
 
 def _health(path: Path) -> Path:
-    panel: Any = SimpleNamespace(_save=_closed(path), _export=("new", 1))
-    HealthPanel._poll_save(panel)
+    panel: Any = SimpleNamespace()
+    HealthPanel._write_export(panel, str(path), "new", 1)
     return _written(path)
 
 
 def _monitor(path: Path) -> Path:
-    view: Any = SimpleNamespace(_pending_export=[], _pending_state=None, _message=None)
-    TelegramView._write_export(view, str(path))
+    view: Any = SimpleNamespace(_message=None)
+    TelegramView._write_export(view, str(path), [], None)
     return _written(path)
 
 
 def _memory(path: Path) -> Path:
-    window: Any = SimpleNamespace(
-        _save_dialog=_closed(path),
-        _save_seg_id="RS-04",
-        _save_data=b"new",
-        _ref_dialog=None,
-    )
-    MemoryPreviewWindow._poll_dialogs(window)
+    MemoryPreviewWindow(lambda: [])._write_dump(str(path), b"new")
     return _written(path)
 
 
 def _preflight(path: Path) -> Path:
-    window: Any = SimpleNamespace(
-        _save_dialog=_closed(path),
-        _save_text="new",
-    )
-    PreflightResultWindow._poll_export(window)
+    PreflightResultWindow()._write_export(str(path), "new")
     return _written(path)
 
 
 def _labels(path: Path) -> Path:
-    panel: Any = SimpleNamespace(
-        _label_dialog=_closed(path),
-        _label_open_after=False,
-        _label_prints_sheet=False,
-        _label_content="new",
-    )
-    ToolsPanel._poll_label_dialog(panel)
+    panel: Any = SimpleNamespace()
+    ToolsPanel._write_label_table(panel, str(path), "new")
     return _written(path)
 
 

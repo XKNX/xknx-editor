@@ -73,7 +73,8 @@ class _App(KnxGuiApp):
         self._finder_file = self._file_told_waiting = None
         self._bg_thread = self._import_thread = None
         self._short_tasks = collections.deque()
-        self._import_knxproj_save_dialog = self._import_knxproj_source = None
+        self._files = file_dialogs.Asked()
+        self._import_knxproj_source = None
         self._idle_frames = 0
         self._session_started = True
         self._exit_requested = False

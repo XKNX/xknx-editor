@@ -49,7 +49,6 @@ from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.triton import DeviceType
 
 if TYPE_CHECKING:
-    from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -154,11 +153,8 @@ class PluginParamsPanel:
     # the tree's id generation (a new one forgets the open nodes below closed ones).
     _open_all: bool | None = None
     _tree_generation: int = 0
-    # The file dialog of a section button that opens or saves a file.
-    _action_open: tuple[Device, PluginAction, OpenFileDialog] | None = None
-    _action_save: tuple[Device, bytes, SaveFileDialog] | None = None
-    # The project generation the file is saved from.
-    _save_generation: int | None = None
+    # The file dialogs of the section buttons that open or save a file.
+    _files: file_dialogs.Asked = field(default_factory=file_dialogs.Asked)
 
     _e64_write: EditHandler | None = None
     _e64_project: ProjectService | None = None
@@ -199,13 +195,11 @@ class PluginParamsPanel:
             self._confirmations.clear()
             self._links_question = LinksQuestion()
             self._selected_section.clear()
-            # A file chosen for the previous project is not imported into this one.
-            self._action_open = None
         self._project_generation = generation
 
     def render(self, device: Device) -> None:
         self._sync_project()
-        self._poll_files()
+        self._files.poll()
         imgui.push_id(f"plugin_parameters_{self._project_generation}_{device.node_id}")
         try:
             self._render(device)
@@ -962,49 +956,53 @@ class PluginParamsPanel:
         return self._generation(), self._revision()
 
     def _press(self, device: Device, action: PluginAction) -> None:
+        generation = self._generation()
         if action.save is not None:
             name, data = action.save
-            dialog = file_dialogs.save_file(action.label, name)
-            self._action_save = (device, data, dialog)
-            self._save_generation = self._generation()
-        elif action.open_filters:
-            dialog = file_dialogs.open_file(
-                action.label, filters=[*action.open_filters]
+            self._files.ask(
+                file_dialogs.save_file(action.label, name),
+                lambda path: self._write_file(device, generation, path, data),
+                about="save",
             )
-            self._action_open = (device, action, dialog)
+        elif action.open_filters:
+            self._files.ask(
+                file_dialogs.open_file(action.label, filters=[*action.open_filters]),
+                lambda files: self._read_file(
+                    device, generation, action, Path(files[0])
+                ),
+                about="open",
+            )
         else:
             self._run_action(device, action.edit, action.label)
 
-    def _poll_files(self) -> None:
-        """Take the file of a section button's dialog; once per frame."""
-        if self._action_open is not None and self._action_open[2].ready():
-            device, action, dialog = self._action_open
-            self._action_open = None
-            paths = dialog.result()
-            if paths:
-                try:
-                    with Path(paths[0]).open("rb") as source:
-                        data = source.read(_ACTION_FILE_LIMIT + 1)
-                    if len(data) > _ACTION_FILE_LIMIT:
-                        raise OSError(M.PLUGIN_ACTION_FILE_TOO_LARGE)
-                except OSError as exc:
-                    self._edit_errors[device.node_id] = f"{action.label}: {exc}"
-                else:
-                    edit = {**action.edit, "file": Path(paths[0]).name, "data": data}
-                    self._run_action(device, edit, action.label)
-        if self._action_save is not None and self._action_save[2].ready():
-            device, data, dialog = self._action_save
-            self._action_save = None
-            target = dialog.result()
-            if target:
-                try:
-                    write_whole(target, data)
-                    file_dialogs.saved(target)
-                    self._edit_errors.pop(device.node_id, None)
-                except OSError as exc:
-                    # Another project opened meanwhile may have another device of this id.
-                    if self._save_generation == self._generation():
-                        self._edit_errors[device.node_id] = str(exc)
+    def _read_file(
+        self, device: Device, generation: int, action: PluginAction, path: Path
+    ) -> None:
+        # A file chosen for the previous project is not imported into this one.
+        if generation != self._generation():
+            return
+        try:
+            with path.open("rb") as source:
+                data = source.read(_ACTION_FILE_LIMIT + 1)
+            if len(data) > _ACTION_FILE_LIMIT:
+                raise OSError(M.PLUGIN_ACTION_FILE_TOO_LARGE)
+        except OSError as exc:
+            self._edit_errors[device.node_id] = f"{action.label}: {exc}"
+        else:
+            edit = {**action.edit, "file": path.name, "data": data}
+            self._run_action(device, edit, action.label)
+
+    def _write_file(
+        self, device: Device, generation: int, path: str, data: bytes
+    ) -> None:
+        try:
+            write_whole(path, data)
+            file_dialogs.saved(path)
+            self._edit_errors.pop(device.node_id, None)
+        except OSError as exc:
+            # Another project opened meanwhile may have another device of this id.
+            if generation == self._generation():
+                self._edit_errors[device.node_id] = str(exc)
 
     def _run_action(
         self, device: Device, edit: Mapping[str, object], label: str = ""

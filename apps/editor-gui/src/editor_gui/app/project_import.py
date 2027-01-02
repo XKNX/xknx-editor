@@ -331,19 +331,37 @@ class ProjectImportMixin(Declared):
         self._import_project_password = None
 
     def _prompt_import_dest(self, source: str) -> None:
-        """Remember the .knxproj source and ask where to save the imported .xknx project."""
+        """Ask where to save the .xknx project imported from the .knxproj ``source``."""
         if not self._can_launch_file_dialog():
             return
-        self._import_knxproj_source = source
+        self._log.debug("opening knxproj import destination dialog", source=source)
+
+        def chosen(dest: str) -> None:
+            self._log.debug("knxproj import destination dialog ready")
+            self._log.info("knxproj import destination dialog result", result=dest)
+            dest = file_dialogs.renamed(dest, with_ending(dest, ".xknx"))
+            self._maybe_replace_project(
+                dest, lambda: self._do_import_knxproj(source, dest)
+            )
+
+        def cancelled() -> None:
+            self._log.debug("knxproj import destination dialog ready")
+            self._log.info("knxproj import destination dialog result", result="")
+            self._warn_toast(S.IMPORT_DEST_CANCELLED)
+
         # Pass only the default file name, not a full path: on macOS a path with "/" in the save
         # dialog's name field gets mangled into ":"-separated segments.
-        self._log.debug("opening knxproj import destination dialog", source=source)
-        self._import_knxproj_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
-            Path(source).with_suffix(".xknx").name,
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-            beside_project=False,
+        self._files.ask(
+            file_dialogs.save_file(
+                S.FILE_DIALOG_IMPORT_PROJECT_SAVE_TITLE,
+                Path(source).with_suffix(".xknx").name,
+                [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+                pfd.opt.force_overwrite,
+                beside_project=False,
+            ),
+            chosen,
+            cancelled=cancelled,
+            about="import project",
         )
         self._log.debug("knxproj import destination dialog opened", source=source)
 

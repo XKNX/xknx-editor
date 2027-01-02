@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui import portal_save
 from editor_gui.portal_save import PortalSaveDialog, parse_save_response
 from xknxeditor.app.tests.waiting import until
 
@@ -86,6 +87,41 @@ def _dialog() -> PortalSaveDialog:
 
 async def _finished(dialog: PortalSaveDialog) -> None:
     await until(dialog.ready, "the end of the dialog")
+
+
+@pytest.mark.parametrize(
+    ("answer", "shown"),
+    [
+        (
+            ("/home/steve/House.knxproj", _ETS5),
+            ("/home/steve/House.knxproj", _ETS5, ""),
+        ),
+        (None, ("", "", "")),
+        (OSError("no bus"), ("", "", "OSError: no bus")),
+    ],
+    ids=["chosen", "canceled", "failed"],
+)
+def test_the_answer_is_there_once_the_dialog_is_over(
+    monkeypatch: pytest.MonkeyPatch,
+    answer: tuple[str, str] | Exception | None,
+    shown: tuple[str, str, str],
+) -> None:
+    """Without a portal, so on every system."""
+    go = threading.Event()
+
+    async def save(*_args: object) -> tuple[str, str] | None:
+        assert go.wait(60)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(portal_save, "_save", save)
+    dialog = _dialog()
+    assert not dialog.ready()
+    assert (dialog.result(), dialog.selected_filter, dialog.error) == ("", "", "")
+    go.set()
+    asyncio.run(_finished(dialog))
+    assert (dialog.result(), dialog.selected_filter, dialog.error) == shown
 
 
 @linux_only

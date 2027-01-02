@@ -180,6 +180,17 @@ class LifecycleMixin(Declared):
             self._file_dialog_error_requested = True
         return self._file_dialogs_available
 
+    def _no_project_chosen(self) -> None:
+        self._log.debug("project file dialog ready")
+        self._log.info("project file dialog result", result="")
+        if sys.platform == "linux":
+            # Empty result on Linux usually means the helper could not display a window (no
+            # display server reachable), not a user cancel. Record the environment so the cause
+            # is visible in the log.
+            self._log.warning(
+                "file dialog returned no selection", **_linux_display_env()
+            )
+
     def _render_file_dialog_error_modal(self) -> None:
         title = f"{S.FILE_DIALOG_UNAVAILABLE_TITLE}###file-dialog-unavailable"
         if self._file_dialog_error_requested and not _any_popup_open():
@@ -205,67 +216,7 @@ class LifecycleMixin(Declared):
         self._poll_import()
         self._poll_bg()
 
-        if self._open_file_dialog is not None and self._open_file_dialog.ready():
-            result = self._open_file_dialog.result()
-            self._open_file_dialog = None
-            if result:
-                self._load_product(*result)
-
-        if self._url_folder_dialog is not None and self._url_folder_dialog.ready():
-            folder = self._url_folder_dialog.result()
-            self._url_folder_dialog = None
-            if folder:
-                self._start_folder_import(folder)
-
-        if self._url_files_dialog is not None and self._url_files_dialog.ready():
-            paths = self._url_files_dialog.result()
-            self._url_files_dialog = None
-            if paths:
-                self._start_files_import(paths)
-
-        if self._save_project_dialog is not None and self._save_project_dialog.ready():
-            result = self._save_project_dialog.result()
-            self._save_project_dialog = None
-            if result:
-                result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_project(
-                    result,
-                    lambda r=result: self._do_new_project(r),
-                )
-
-        if self._save_as_dialog is not None and self._save_as_dialog.ready():
-            result = self._save_as_dialog.result()
-            self._save_as_dialog = None
-            session = self._save_as_session
-            if result and self._project_service.download_generation != session:
-                # Not asked first whether to replace a file.
-                self._refuse_save_as(result)
-            elif result:
-                result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_project(
-                    result,
-                    lambda r=result, s=session: self._run_short(
-                        S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
-                    ),
-                    save_in_place_ok=True,
-                )
-
-        if self._open_project_dialog is not None and self._open_project_dialog.ready():
-            self._log.debug("project file dialog ready")
-            result = self._open_project_dialog.result()
-            self._log.info(
-                "project file dialog result", result=result[0] if result else ""
-            )
-            self._open_project_dialog = None
-            if result:
-                self._do_open_project(result[0])
-            elif sys.platform == "linux":
-                # Empty result on Linux usually means the helper could not display a window (no
-                # display server reachable), not a user cancel. Record the environment so the cause
-                # is visible in the log.
-                self._log.warning(
-                    "file dialog returned no selection", **_linux_display_env()
-                )
+        self._files.poll()
 
         if (
             self._export_knxproj_dialog is not None
@@ -361,44 +312,6 @@ class LifecycleMixin(Declared):
                 if guid:
                     store, session = pending_store
                     self._prepare_projectstore_export(store, guid, session)
-
-        if (
-            self._import_knxproj_save_dialog is not None
-            and self._import_knxproj_save_dialog.ready()
-        ):
-            self._log.debug("knxproj import destination dialog ready")
-            result = self._import_knxproj_save_dialog.result()
-            self._log.info(
-                "knxproj import destination dialog result", result=result or ""
-            )
-            self._import_knxproj_save_dialog = None
-            source = self._import_knxproj_source
-            self._import_knxproj_source = None
-            if result and source is not None:
-                result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_project(
-                    result,
-                    lambda r=result, s=source: self._do_import_knxproj(s, r),
-                )
-            elif source is not None:
-                self._warn_toast(S.IMPORT_DEST_CANCELLED)
-
-        if (
-            self._import_ga_export_save_dialog is not None
-            and self._import_ga_export_save_dialog.ready()
-        ):
-            result = self._import_ga_export_save_dialog.result()
-            self._import_ga_export_save_dialog = None
-            source = self._import_ga_export_source
-            self._import_ga_export_source = None
-            if result and source is not None:
-                result = file_dialogs.renamed(result, with_ending(result, ".xknx"))
-                self._maybe_replace_project(
-                    result,
-                    lambda r=result, s=source: self._do_import_ga_export(s, r),
-                )
-            elif source is not None:
-                self._warn_toast(S.IMPORT_DEST_CANCELLED)
 
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""

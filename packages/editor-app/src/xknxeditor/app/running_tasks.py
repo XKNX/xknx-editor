@@ -8,6 +8,7 @@ import os
 import threading
 import time
 from collections.abc import Callable, Generator
+from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import dataclass
 
@@ -76,6 +77,36 @@ def start(
         _end(task)
         raise
     return thread
+
+
+def start_result[T](
+    work: Callable[[], T],
+    *,
+    name: str,
+    label: str | None = None,
+    asks: bool = True,
+    cancel: Callable[[], None] | None = None,
+) -> Future[T]:
+    """Run ``work`` on a daemon thread ``name``. The future returned gets its result or its error,
+    for a later frame to take. With a ``label`` exiting knows it as a task, as with :func:`start`,
+    else it is cut off without a word."""
+    future: Future[T] = Future()
+
+    def run() -> None:
+        if not future.set_running_or_notify_cancel():
+            return
+        try:
+            result = work()
+        except BaseException as exc:
+            future.set_exception(exc)
+        else:
+            future.set_result(result)
+
+    if label is None:
+        threading.Thread(target=run, name=name, daemon=True).start()
+    else:
+        start(label, run, name=name, asks=asks, cancel=cancel)
+    return future
 
 
 def expect(label: str) -> Callable[[], None]:

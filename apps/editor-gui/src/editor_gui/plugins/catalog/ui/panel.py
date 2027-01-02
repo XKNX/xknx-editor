@@ -533,8 +533,7 @@ class CatalogPanel:
         # Export a local product's original .knxprod archive. The save dialog is polled each frame
         # (desktop or browser); on a chosen path the callback copies the stored archive there.
         self._export_product_cb = export_product
-        self._export_dialog: file_dialogs.SaveFileDialog | None = None
-        self._export_target: ProductSummary | None = None
+        self._files = file_dialogs.Asked()
         self.render_alternative: Callable[[], None] | None = None
 
     def _keep_space(self, space_id: int | None) -> None:
@@ -588,7 +587,7 @@ class CatalogPanel:
             imgui.end_tab_bar()
         self._render_delete_modal()
         self._render_download_error_modal()
-        self._poll_export()
+        self._files.poll()
 
     def _render_local_catalog(self) -> None:
         self._follow_products()
@@ -877,21 +876,16 @@ class CatalogPanel:
         stem = _safe_stem(
             product.order_number or product.name or product.product_ref_id
         )
-        self._export_target = product
-        self._export_dialog = file_dialogs.save_file(
-            S.EXPORT_KNXPROD_TITLE,
-            f"{stem}.knxprod",
-            [S.EXPORT_KNXPROD_FILTER, "*.knxprod"],
+        export = self._export_product_cb
+        assert export is not None
+        self._files.ask(
+            file_dialogs.save_file(
+                S.EXPORT_KNXPROD_TITLE,
+                f"{stem}.knxprod",
+                [S.EXPORT_KNXPROD_FILTER, "*.knxprod"],
+            ),
+            lambda dest: export(product, dest),
         )
-
-    def _poll_export(self) -> None:
-        if self._export_dialog is None or not self._export_dialog.ready():
-            return
-        dest = self._export_dialog.result()
-        self._export_dialog = None
-        product, self._export_target = self._export_target, None
-        if dest and product is not None and self._export_product_cb is not None:
-            self._export_product_cb(product, dest)
 
     def _request_delete(self, product: ProductSummary) -> None:
         """Open the delete confirmation, with the number of project devices it affects."""

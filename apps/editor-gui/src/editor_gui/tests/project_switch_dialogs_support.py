@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
 from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.widgets.password_form import NewPasswordForm
@@ -55,19 +56,12 @@ class _App(KnxGuiApp):
         self._bg_thread = self._import_thread = self._myknx_thread = None
         self._bg_followups = deque()
         self._short_tasks = deque()
+        self._files = file_dialogs.Asked()
         for name in (
-            "open_file",
-            "url_folder",
-            "url_files",
-            "save_project",
-            "save_as",
-            "open_project",
             "export_knxproj",
             "export_ga_export",
             "projectstore",
             "installer_guid",
-            "import_knxproj_save",
-            "import_ga_export_save",
         ):
             setattr(self, f"_{name}_dialog", None)
         self._overwrite_queue = []

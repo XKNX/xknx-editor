@@ -4,16 +4,20 @@ progress and result."""
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import nullcontext
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
 from editor_gui.plugins.project.ui.plugin_files import ButtonRows, PluginFilesPanel
+from editor_gui.strings import S as AppS
 
 _DEVICE: Any = SimpleNamespace(node_id=4)
 _PROJECT: Any = SimpleNamespace(generation=2)
@@ -31,6 +35,57 @@ def context() -> Iterator[None]:
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     yield
     imgui.destroy_context(ctx)
+
+
+class _Files:
+    """Presses one button of the rows and answers the file dialog it opens."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._pressed = ""
+        self._answer: Any = None
+        for name in ("open_file", "save_file", "select_folder"):
+            monkeypatch.setattr(file_dialogs, name, self._open)
+        monkeypatch.setattr(
+            ButtonRows, "button", lambda _rows, label: self._button(label)
+        )
+        monkeypatch.setattr(ButtonRows, "explain", lambda *_: None)
+
+    def _open(self, *_args: Any, **_options: Any) -> Any:
+        self._answer = None
+        return SimpleNamespace(
+            ready=lambda *_: self._answer is not None, result=lambda: self._answer
+        )
+
+    def _button(self, label: str) -> bool:
+        pressed = label == self._pressed
+        if pressed:
+            self._pressed = ""
+        return pressed
+
+    def press(self, label: str) -> None:
+        self._pressed = label
+
+    def answer(self, answer: list[str] | str) -> None:
+        self._answer = answer
+
+
+def _in_window(draw: Callable[[], object]) -> None:
+    imgui.new_frame()
+    imgui.begin("Rows")
+    draw()
+    imgui.end()
+    imgui.end_frame()
+
+
+def _products(panel: PluginFilesPanel, provider: Any) -> None:
+    capabilities: Any = SimpleNamespace(
+        product_data_import=True,
+        product_data_url="",
+        product_data_filter=(),
+        product_data_hint="",
+        product_data_folder_hint="",
+    )
+    _in_window(lambda: panel.render_products(provider, capabilities, ButtonRows()))
 
 
 def _frame(rows: ButtonRows, width: float) -> list[tuple[imgui.ImVec2, imgui.ImVec2]]:
@@ -115,8 +170,11 @@ def test_import_shows_progress_then_success_and_the_products(
     monkeypatch.setattr(imgui, "text_wrapped", lines.append)
     monkeypatch.setattr(imgui, "text_colored", lambda _color, text: lines.append(text))
     panel = PluginFilesPanel()
-    panel._provider = provider
-    panel._import_products(("tool.zip",))
+    files = _Files(monkeypatch)
+    files.press(S.PLUGIN_PRODUCT_IMPORT)
+    _products(panel, provider)
+    files.answer(["tool.zip"])
+    panel.poll(project)
     assert reported.wait(60)
     panel.render_status(_DEVICE, _PROJECT, provider, capabilities)
     assert lines == [S.PLUGIN_PRODUCT_IMPORTING_PROGRESS.format(done=1, total=2)]
@@ -146,8 +204,11 @@ def test_a_failed_import_shows_its_error(
     lines: list[str] = []
     monkeypatch.setattr(imgui, "text_colored", lambda _color, text: lines.append(text))
     panel = PluginFilesPanel()
-    panel._provider = provider
-    panel._import_products(("folder",))
+    files = _Files(monkeypatch)
+    files.press(AppS.URL_PROMPT_BROWSE_FOLDER)
+    _products(panel, provider)
+    files.answer("folder")
+    panel.poll(SimpleNamespace())
     future = panel._future
     assert future is not None
     with pytest.raises(ValueError):
@@ -257,3 +318,95 @@ def test_import_without_links_is_offered_only_where_the_provider_can(
         S.PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES.format(message="message")
     ]
     assert panel._missing is not None
+
+
+@pytest.mark.parametrize("switched", [False, True])
+def test_the_project_file_chosen_goes_to_the_device_it_was_asked_for(
+    context: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, switched: bool
+) -> None:
+    source = tmp_path / "panel.prj"
+    source.write_bytes(b"panel")
+    imported: list[bytes] = []
+    project: Any = SimpleNamespace(
+        generation=2,
+        find_device_by_node_id=lambda _node_id: _DEVICE,
+        refuse_removed_links=nullcontext,
+        import_plugin_project=lambda _device, data, **_options: (
+            imported.append(data) or []
+        ),
+    )
+    capabilities: Any = SimpleNamespace(
+        project_file_extension=".prj", compiled_file_import=False, configured=False
+    )
+    files = _Files(monkeypatch)
+    panel = PluginFilesPanel()
+    files.press(S.SMARTTOUCH_BTN_IMPORT_PROJECT)
+    _in_window(lambda: panel.render_files(_DEVICE, project, capabilities, ButtonRows()))
+    panel.poll(project)
+    assert imported == []
+    if switched:
+        project.generation += 1
+    files.answer([str(source)])
+    panel.poll(project)
+    assert imported == ([] if switched else [b"panel"])
+
+
+def test_the_project_file_is_written_where_it_was_chosen(
+    context: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    saved: list[str] = []
+    monkeypatch.setattr(file_dialogs, "saved", saved.append)
+    project: Any = SimpleNamespace(
+        generation=2, export_plugin_project=lambda _device: b"panel"
+    )
+    capabilities: Any = SimpleNamespace(
+        project_file_extension=".prj",
+        compiled_file_import=False,
+        compiled_file_extension="",
+        configured=True,
+        project_file_export=True,
+    )
+    files = _Files(monkeypatch)
+    panel = PluginFilesPanel()
+    files.press(S.SMARTTOUCH_BTN_EXPORT_PROJECT)
+    _in_window(lambda: panel.render_files(_DEVICE, project, capabilities, ButtonRows()))
+    target = str(tmp_path / "out.prj")
+    files.answer(target)
+    panel.poll(project)
+    assert Path(target).read_bytes() == b"panel"
+    assert saved == [target]
+
+
+def test_a_configuration_file_is_read_and_written_where_it_was_chosen(
+    context: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    source, target = tmp_path / "in.json", tmp_path / "out.json"
+    source.write_bytes(b"in")
+    imported: list[bytes] = []
+    project: Any = SimpleNamespace(
+        generation=2,
+        find_device_by_node_id=lambda _node_id: _DEVICE,
+        refuse_removed_links=nullcontext,
+        import_plugin_config=lambda _device, data, **_options: (
+            imported.append(data) or []
+        ),
+        export_plugin_config=lambda _device: b"out",
+    )
+    capabilities: Any = SimpleNamespace(configured=True)
+    files = _Files(monkeypatch)
+    panel = NativePluginPanel()
+
+    def choose(button: str, answer: list[str] | str) -> None:
+        files.press(button)
+        _in_window(
+            lambda: panel._config_files(
+                _DEVICE, project, capabilities, ButtonRows(), "tool"
+            )
+        )
+        files.answer(answer)
+        panel._dialogs.poll()
+
+    choose(S.PLUGIN_NATIVE_EXPORT, str(target))
+    assert target.read_bytes() == b"out" and imported == []
+    choose(S.PLUGIN_NATIVE_IMPORT, [str(source)])
+    assert imported == [b"in"]

@@ -30,20 +30,16 @@ class NativePluginPanel:
     def __init__(self) -> None:
         self._files = PluginFilesPanel()
         self._rows = ButtonRows()
-        self._open: file_dialogs.OpenFileDialog | None = None
-        self._save: file_dialogs.SaveFileDialog | None = None
-        self._target: tuple[int, int] | None = None
-        self._data: bytes = b""
+        self._dialogs = file_dialogs.Asked()
         self._errors: dict[tuple[int, int], str] = {}
         self._generation: int | None = None
-        self._save_target: tuple[int, int] | None = None
         self._question = LinksQuestion()
 
     def render(self, device: Device, project: ProjectService) -> None:
         if self._generation != project.generation:
             self._errors.clear()
             self._generation = project.generation
-        self._poll(project)
+        self._dialogs.poll()
         key = (project.generation, device.node_id)
         try:
             capabilities = project.plugin_capabilities(device)
@@ -108,18 +104,24 @@ class NativePluginPanel:
     ) -> None:
         key = (project.generation, device.node_id)
         if rows.button(S.PLUGIN_NATIVE_IMPORT):
-            self._target = key
-            self._open = file_dialogs.open_file(
-                title=S.PLUGIN_NATIVE_IMPORT, filters=["JSON", "*.json"]
+            self._dialogs.ask(
+                file_dialogs.open_file(
+                    title=S.PLUGIN_NATIVE_IMPORT, filters=["JSON", "*.json"]
+                ),
+                lambda files: self._import(project, key, files[0]),
+                about="import",
             )
         if capabilities.configured and rows.button(S.PLUGIN_NATIVE_EXPORT):
             try:
-                self._data = project.export_plugin_config(device)
-                self._save_target = key
-                self._save = file_dialogs.save_file(
-                    title=S.PLUGIN_NATIVE_EXPORT,
-                    default_path=f"{provider_id}-config.json",
-                    filters=["JSON", "*.json"],
+                data = project.export_plugin_config(device)
+                self._dialogs.ask(
+                    file_dialogs.save_file(
+                        title=S.PLUGIN_NATIVE_EXPORT,
+                        default_path=f"{provider_id}-config.json",
+                        filters=["JSON", "*.json"],
+                    ),
+                    lambda path: self._write(key, path, data),
+                    about="export",
                 )
             except Exception as exc:
                 self._errors[key] = failure(exc)
@@ -148,36 +150,25 @@ class NativePluginPanel:
         except Exception as exc:
             self._errors[key] = failure(exc)
 
-    def _poll(self, project: ProjectService) -> None:
-        if self._open is not None and self._open.ready():
-            result = self._open.result()
-            self._open = None
-            if (
-                result
-                and self._target is not None
-                and self._target[0] == project.generation
-            ):
-                key = self._target
-                device = project.find_device_by_node_id(key[1])
-                if device is not None:
-                    try:
-                        data = Path(result[0]).read_bytes()
-                    except OSError as exc:
-                        self._errors[key] = str(exc)
-                    else:
-                        self._change(
-                            project,
-                            key,
-                            lambda: project.import_plugin_config(device, data),
-                        )
-        if self._save is not None and self._save.ready():
-            result = self._save.result()
-            self._save = None
-            if result and self._save_target is not None:
-                key = self._save_target
-                try:
-                    write_whole(result, self._data)
-                    file_dialogs.saved(result)
-                    self._errors.pop(key, None)
-                except OSError as exc:
-                    self._errors[key] = str(exc)
+    def _import(self, project: ProjectService, key: tuple[int, int], path: str) -> None:
+        if key[0] != project.generation:
+            return
+        device = project.find_device_by_node_id(key[1])
+        if device is None:
+            return
+        try:
+            data = Path(path).read_bytes()
+        except OSError as exc:
+            self._errors[key] = str(exc)
+        else:
+            self._change(
+                project, key, lambda: project.import_plugin_config(device, data)
+            )
+
+    def _write(self, key: tuple[int, int], path: str, data: bytes) -> None:
+        try:
+            write_whole(path, data)
+            file_dialogs.saved(path)
+            self._errors.pop(key, None)
+        except OSError as exc:
+            self._errors[key] = str(exc)

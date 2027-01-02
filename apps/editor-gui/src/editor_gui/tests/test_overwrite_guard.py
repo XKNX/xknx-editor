@@ -18,6 +18,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from editor_gui import file_dialogs
 from editor_gui.classic import KnxGuiApp
 
 
@@ -158,36 +159,34 @@ class _Chosen:
         return self._path
 
 
-@pytest.mark.parametrize("dialog", ["_save_project_dialog", "_save_as_dialog"])
+@pytest.mark.parametrize("ask", ["_open_new_project_save_dialog", "_save_as"])
 def test_new_project_and_save_as_say_that_the_project_is_kept(
-    tmp_path: Path, dialog: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ask: str
 ) -> None:
     dest = tmp_path / "House.xknx"
     dest.write_text("data")
     app = MagicMock()
     for name in (
-        "_open_file_dialog",
-        "_url_folder_dialog",
-        "_url_files_dialog",
-        "_save_project_dialog",
-        "_save_as_dialog",
-        "_open_project_dialog",
         "_export_knxproj_dialog",
         "_export_ga_export_dialog",
         "_projectstore_dialog",
         "_installer_guid_dialog",
-        "_import_knxproj_save_dialog",
-        "_import_ga_export_save_dialog",
     ):
         setattr(app, name, None)
     app._project_service = SimpleNamespace(
-        path=tmp_path / "other.xknx", file_in_place=True, download_generation=1
+        is_open=True,
+        path=tmp_path / "other.xknx",
+        file_in_place=True,
+        download_generation=1,
     )
-    app._save_as_session = 1
+    app._files = file_dialogs.Asked()
     app._overwrite_queue = []
+    app._new_project_name = "House"
     for name in ("_maybe_replace_project", "_maybe_overwrite_then"):
         setattr(app, name, partial(getattr(KnxGuiApp, name), app))
-    setattr(app, dialog, _Chosen(dest.with_suffix("")))
+    chosen = _Chosen(dest.with_suffix(""))
+    monkeypatch.setattr(file_dialogs, "save_file", lambda *_, **__: chosen)
+    getattr(KnxGuiApp, ask)(app)
     KnxGuiApp._poll_dialogs(app)
     [(path, _action, text)] = app._overwrite_queue
     assert path == str(dest)

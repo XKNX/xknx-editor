@@ -302,7 +302,6 @@ def test_config_import_failure_is_atomic(tmp_path, monkeypatch):
 
 
 def test_gui_parameter_and_file_actions_share_service(tmp_path, monkeypatch):
-    from types import SimpleNamespace
 
     from imgui_bundle import imgui
 
@@ -320,18 +319,14 @@ def test_gui_parameter_and_file_actions_share_service(tmp_path, monkeypatch):
     source = tmp_path / "incoming.json"
     source.write_bytes(incoming)
     panel = NativePluginPanel()
-    panel._target = (proj.generation, nid)
-    panel._open = SimpleNamespace(ready=lambda: True, result=lambda: [str(source)])
-    panel._poll(proj)
+    panel._import(proj, (proj.generation, nid), str(source))
     assert not panel._errors
     dev = current(proj, nid)
     assert configuration(dev).channels[0].function == "dim_button"
-    panel._data = to_json_bytes(configuration(dev))
-    panel._save_target = (proj.generation, nid)
+    data = to_json_bytes(configuration(dev))
     output = tmp_path / "export.json"
-    panel._save = SimpleNamespace(ready=lambda: True, result=lambda: str(output))
-    panel._poll(proj)
-    assert output.read_bytes() == panel._data
+    panel._write((proj.generation, nid), str(output), data)
+    assert output.read_bytes() == data
     mapping = mapping_for(dev.app.id)
     assert mapping
     rows = collect_from_device(dev, mapping)

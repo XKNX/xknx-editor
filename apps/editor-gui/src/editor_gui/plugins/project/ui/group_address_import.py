@@ -54,7 +54,7 @@ class GroupAddressImportDialog:
     ) -> None:
         self._on_import = on_import
         self._on_import_again = on_import_again
-        self._file_dialog: file_dialogs.OpenFileDialog | None = None
+        self._files = file_dialogs.Asked()
         self._open_result = False
         self._message = ""
         # The code page the file was read with, when it is not Unicode, and what reads it again
@@ -81,15 +81,18 @@ class GroupAddressImportDialog:
 
     def start(self) -> None:
         """Ask for a group address file and import it into the open project."""
-        if self._file_dialog is None:
-            self._file_dialog = file_dialogs.open_file(
-                S.GA_IMPORT_TITLE,
-                "",
-                [S.GA_IMPORT_FILTER, "*.xml *.csv", S.GA_IMPORT_ALL_FILES, "*"],
+        if not self._files.waiting():
+            self._files.ask(
+                file_dialogs.open_file(
+                    S.GA_IMPORT_TITLE,
+                    "",
+                    [S.GA_IMPORT_FILTER, "*.xml *.csv", S.GA_IMPORT_ALL_FILES, "*"],
+                ),
+                lambda files: self.import_file(Path(files[0])),
             )
 
     def render(self) -> None:
-        self._poll()
+        self._files.poll()
         # Another dialog, such as the progress window of a new project's import, stays, and one
         # opened in place of the result only delays it: it is shown until it is closed with OK.
         if closed_by_error(S.GA_IMPORT_TITLE):
@@ -99,14 +102,6 @@ class GroupAddressImportDialog:
         ):
             imgui.open_popup(S.GA_IMPORT_TITLE)
         self._render_result()
-
-    def _poll(self) -> None:
-        dialog = self._file_dialog
-        if dialog is None or not dialog.ready():
-            return
-        self._file_dialog = None
-        if paths := dialog.result():
-            self.import_file(Path(paths[0]))
 
     def import_file(self, path: Path) -> None:
         """Import ``path`` into the open project and show what it gave."""

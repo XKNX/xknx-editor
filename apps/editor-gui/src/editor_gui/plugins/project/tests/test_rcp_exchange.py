@@ -1,7 +1,6 @@
 """Raw panel file exchange, profile validation and full link replacement."""
 
 from collections import OrderedDict
-from types import SimpleNamespace
 
 import pytest
 
@@ -193,16 +192,11 @@ def test_file_dialogs_use_the_service_and_preserve_bytes(tmp_path, monkeypatch):
     panel = PluginFilesPanel()
     source = tmp_path / "source.rcp"
     source.write_bytes(raw_project())
-    panel._target = project.generation, nid
-    panel._operation = "project"
-    panel._open = SimpleNamespace(ready=lambda: True, result=lambda: [str(source)])
-    panel.poll(project)
+    panel._read_project(project, (project.generation, nid), str(source))
     assert not panel._errors
     target = tmp_path / "target.rcp"
-    panel._save_target = project.generation, nid
-    panel._data = project.export_plugin_project(current(project, nid))
-    panel._save = SimpleNamespace(ready=lambda: True, result=lambda: str(target))
-    panel.poll(project)
+    data = project.export_plugin_project(current(project, nid))
+    panel._write((project.generation, nid), str(target), data)
     assert target.read_bytes() == source.read_bytes()
     project.close()
     project._catalog._service.close()
@@ -211,13 +205,9 @@ def test_file_dialogs_use_the_service_and_preserve_bytes(tmp_path, monkeypatch):
 def test_file_dialog_ignores_another_project_generation(tmp_path, monkeypatch):
     project, nid = exchange_project(tmp_path, monkeypatch)
     panel = PluginFilesPanel()
-    panel._target = project.generation - 1, nid
-    panel._operation = "project"
-    panel._open = SimpleNamespace(
-        ready=lambda: True, result=lambda: [str(tmp_path / "absent.rcp")]
-    )
     before = len(project.history())
-    panel.poll(project)
+    another = (project.generation - 1, nid)
+    panel._read_project(project, another, str(tmp_path / "absent.rcp"))
     assert not panel._errors
     assert len(project.history()) == before
     project.close()

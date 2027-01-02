@@ -13,7 +13,7 @@ from contextlib import closing
 from functools import partial
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from imgui_bundle import portable_file_dialogs as pfd
@@ -120,8 +120,7 @@ def test_the_open_project_downloads_from_the_list_as_it_is_now(
     browser.hub.file_in_use = lambda path: held_open(path, [service.path])
     browser.hub.project_file = lambda: service.path
     browser.hub.copy_project = service.copy_to
-    app._save_as()
-    asked = app._save_as_dialog
+    asked = _asked(app._save_as)
     assert isinstance(asked, WebDialog) and asked.folder == house
     asked.kill()
     service.create_group_address(address="1/2/3", name="last change")
@@ -130,9 +129,27 @@ def test_the_open_project_downloads_from_the_list_as_it_is_now(
     assert _addresses(downloaded, browser.root) == ["last change"]
 
 
+def _asked(ask: Callable[[], None]) -> Any:
+    """The file dialog ``ask`` opens."""
+    opened: list[Any] = []
+    save_file = file_dialogs.save_file
+
+    def noted(*args: Any, **options: Any) -> Any:
+        opened.append(save_file(*args, **options))
+        return opened[-1]
+
+    with patch.object(file_dialogs, "save_file", noted):
+        ask()
+    (dialog,) = opened
+    return dialog
+
+
 def _save_as(app: _App) -> Any:
-    app._save_as()
-    return app._save_as_dialog
+    return _asked(app._save_as)
+
+
+def _import_addresses(app: _App, source: Path) -> Any:
+    return _asked(lambda: app._prompt_ga_export_dest(str(source)))
 
 
 def _export(app: _App, file_format: str = "csv") -> Any:
@@ -200,13 +217,11 @@ def test_a_project_made_is_downloaded(
     app: _App, folder: Path, browser: _Browser, start: str
 ) -> None:
     if start == "new":
-        app._open_new_project_save_dialog()
-        dialog = app._save_project_dialog
+        dialog = _asked(app._open_new_project_save_dialog)
     else:
         source = folder.parent / "addresses.xml"
         source.write_text(_GA_EXPORT, encoding="utf-8")
-        app._prompt_ga_export_dest(str(source))
-        dialog = app._import_ga_export_save_dialog
+        dialog = _import_addresses(app, source)
     browser.answer(dialog, "mine", _ALL_FILES)
     app._poll_dialogs()
     found = browser.downloads()
@@ -224,8 +239,7 @@ def test_a_project_from_a_table_is_downloaded_with_the_encoding_chosen(
     app._project_plugin.group_address_import = result  # pyright: ignore[reportAttributeAccessIssue]
     source = folder.parent / "addresses.csv"
     source.write_bytes("Свет;1/0/1\n".encode("cp1251"))
-    app._prompt_ga_export_dest(str(source))
-    browser.answer(app._import_ga_export_save_dialog, "mine", _ALL_FILES)
+    browser.answer(_import_addresses(app, source), "mine", _ALL_FILES)
     app._poll_dialogs()
     result.choose_code_page("cp1251")
     assert browser.downloads() == {}
@@ -246,8 +260,7 @@ def test_a_project_from_a_table_is_downloaded_after_a_wrong_encoding_was_chosen(
         heading = f"N;{M.GA_ADDRESS};{M.GA_CSV_NAME}\n"
     source = folder.parent / "addresses.csv"
     source.write_bytes(f"{heading}1;1/0/1;Свет\n".encode("cp1251"))
-    app._prompt_ga_export_dest(str(source))
-    browser.answer(app._import_ga_export_save_dialog, "mine", _ALL_FILES)
+    browser.answer(_import_addresses(app, source), "mine", _ALL_FILES)
     app._poll_dialogs()
     result.choose_code_page("cp1252")
     assert browser.downloads() == {}
@@ -384,31 +397,24 @@ def test_the_file_completed_by_the_caller_is_downloaded(
     assert browser.downloads() == {}  # only once
 
 
-def _preflight(dialog: Any) -> Any:
+def _preflight(dialog: Any) -> None:
     window = object.__new__(PreflightResultWindow)
-    window._save_dialog, window._save_text = dialog, "text"
-    window._poll_export()
-    return window
+    window._write_export(dialog.result(), "text")
 
 
 def _memory(dialog: Any) -> None:
     window = object.__new__(MemoryPreviewWindow)
-    window._save_dialog, window._ref_dialog = dialog, None
-    window._save_seg_id, window._save_data = "seg", b"text"
-    window._poll_dialogs()
+    window._write_dump(dialog.result(), b"text")
 
 
 def _monitor(dialog: Any) -> None:
     table = object.__new__(TelegramView)
-    table._save_dialog, table._open_dialog = dialog, None
-    table._pending_export, table._pending_state = [], None
-    table._poll_dialogs()
+    table._write_export(dialog.result(), [], None)
 
 
 def _keyring(dialog: Any) -> None:
     window = MagicMock()
-    window._save_dialog = dialog
-    KeyringPanel._poll_save_dialog(window)
+    KeyringPanel._ask_export_password(window, dialog.result())
     Path(window._pending_export_path).write_bytes(b"text")
     file_dialogs.saved(window._pending_export_path)
 
@@ -422,9 +428,7 @@ def _snapshot(dialog: Any) -> None:
 
 
 def _triton(dialog: Any) -> None:
-    plugin = MagicMock()
-    plugin._triton_prj_save, plugin._triton_prj_save_data = dialog, b"text"
-    ProjectPlugin._poll_triton_prj_save(plugin)
+    ProjectPlugin._write_triton_prj(MagicMock(), dialog.result(), b"text")
 
 
 @pytest.mark.parametrize(

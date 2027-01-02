@@ -134,6 +134,7 @@ class Declared:
         _file_dialog_install_command: str
         _file_dialog_missing: list[str]
         _file_dialogs_available: bool | None
+        _files: file_dialogs.Asked
         _finder_file: str | None
         _finder_file_waits: int
         _focus_after_dialog: list[str]
@@ -148,10 +149,7 @@ class Declared:
         _highlight_changes: bool
         _integrations: tuple[IntegrationPlugin, ...]
         _idle_frames: int
-        _import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None
-        _import_ga_export_source: str | None
         _import_knxproj_dest: str | None
-        _import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None
         _import_knxproj_source: str | None
         _import_needs_password: bool
         _import_needs_project_password: bool
@@ -216,14 +214,12 @@ class Declared:
         _new_project_name: str
         _new_project_requested: bool
         _new_project_style: GroupAddressStyle
-        _open_file_dialog: file_dialogs.OpenFileDialog | None
         _open_password: str
         _open_password_conflict: Choice | None
         _open_password_newer: Newer | None
         _open_password_error: str | None
         _open_password_path: str | None
         _open_password_requested: bool
-        _open_project_dialog: file_dialogs.OpenFileDialog | None
         _operations: OperationsService
         _overwrite_queue: list[tuple[str, Callable[[], None], str]]
         _palette_focus: bool
@@ -255,9 +251,6 @@ class Declared:
         _read_only_notice: str | None
         _recover_plugin: RecoverPlugin
         _registry: Registry | None
-        _save_as_dialog: file_dialogs.SaveFileDialog | None
-        _save_as_session: int
-        _save_project_dialog: file_dialogs.SaveFileDialog | None
         _section_proportions: SectionProportions
         _session_started: bool
         _settings_page_list: list[SettingsPage] | None
@@ -301,8 +294,6 @@ class Declared:
         _update_other_editors: bool
         _update_prompt_requested: bool
         _update_thread: threading.Thread | None
-        _url_files_dialog: file_dialogs.OpenFileDialog | None
-        _url_folder_dialog: file_dialogs.SelectFolderDialog | None
         _url_input: str
         _url_prompt_requested: bool
         _vd_password: str
@@ -428,6 +419,7 @@ class Declared:
         def _mcp_url(self) -> str: ...
         def _new_project(self) -> None: ...
         def _new_untitled_project(self) -> None: ...
+        def _no_project_chosen(self) -> None: ...
         def _offer_cancel(self, cancel: threading.Event) -> None: ...
         def _open_feedback(self, url: str) -> None: ...
         def _open_folder(self, path: Path) -> None: ...
