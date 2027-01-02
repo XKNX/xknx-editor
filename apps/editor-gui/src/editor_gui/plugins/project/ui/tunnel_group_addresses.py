@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.group_addresses import group_text
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.dialog import (
@@ -26,6 +25,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.group_text import group_text
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,

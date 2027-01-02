@@ -14,10 +14,10 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import add_dialog, group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import (
     GroupAddressesPanel,
-    group_text,
 )
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.topology import TopologyPanel
+from editor_gui.widgets.group_text import group_text
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
