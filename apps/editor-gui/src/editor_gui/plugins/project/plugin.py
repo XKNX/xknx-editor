@@ -90,7 +90,7 @@ from editor_gui.widgets.icons import (
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.device import (
     ComObject,
     com_object_display_name,
@@ -1440,9 +1440,11 @@ class ProjectPlugin(ParamEdits):
             )
 
         # A device being programmed refuses the link: told below, like the other reasons.
-        token = raise_on_refusal.set(True)
         try:
-            with project.one_undo_step(label, atomic=True, structural=False):
+            with (
+                refusals_raised(),
+                project.one_undo_step(label, atomic=True, structural=False),
+            ):
                 ga_id = project.create_group_address(
                     address.strip() or None,
                     (name.strip() or com_object.name)[:MAX_NAME],
@@ -1467,8 +1469,6 @@ class ProjectPlugin(ParamEdits):
         except (NotLinked, ValueError) as error:
             self._api.tell_refused(str(error))
             return str(error)
-        finally:
-            raise_on_refusal.reset(token)
         self._api.log.info(
             "group address created and linked",
             plugin="project",
@@ -2287,11 +2287,8 @@ class ProjectPlugin(ParamEdits):
             return refused, []
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
-        token = raise_on_refusal.set(True)
-        try:
+        with refusals_raised():
             _, errors = link(pairs, lambda index, why: refused.append((index, why)))
-        finally:
-            raise_on_refusal.reset(token)
         return refused, errors
 
     def _tell_not_linked(self, refused: Sequence[tuple[str, str]]) -> None:
@@ -2870,15 +2867,13 @@ class ProjectPlugin(ParamEdits):
     ) -> str | None:
         """Assign group addresses to a tunnel of the device and take others from it, in one undo
         step; the message to show where it was changed when refused."""
-        token = raise_on_refusal.set(True)
         try:
-            self._api.project.change_bus_interface_group_addresses(
-                node_id, ref_id, add=add, remove=remove
-            )
+            with refusals_raised():
+                self._api.project.change_bus_interface_group_addresses(
+                    node_id, ref_id, add=add, remove=remove
+                )
         except ValueError as exc:
             return str(exc)
-        finally:
-            raise_on_refusal.reset(token)
         return None
 
     def _assign_additional_addresses(self, device: "Device") -> str | None:
