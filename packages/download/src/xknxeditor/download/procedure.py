@@ -360,8 +360,7 @@ _CLIENT_SIDE = (
 # :meth:`LoadProcedureRunner._execute`). Used to pre-validate a resolved,
 # scoped procedure before touching the device, so an unsupported control is
 # reported up front instead of after earlier controls have already unloaded or
-# written the device (a real master procedure can contain e.g.
-# ``LdCtrlClearLCFilterTable``, which is not implemented).
+# written the device.
 _SUPPORTED_CONTROLS = frozenset(
     {
         "PropertyAlternatives",
