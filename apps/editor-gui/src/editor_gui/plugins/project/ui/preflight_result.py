@@ -62,7 +62,6 @@ from xknxeditor.proj.core.whole_file import write_whole_text
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from editor_gui.file_dialogs import SaveFileDialog
     from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.preflight import (
         FunctionCall,
@@ -162,8 +161,7 @@ class PreflightResultWindow:
         self._show = False
         # The export's file dialog while it is open, and the text it saves: another result can
         # come in meanwhile.
-        self._save_dialog: SaveFileDialog | None = None
-        self._save_text = ""
+        self._files = file_dialogs.Asked()
         self._export_error: str | None = None
 
     # -- worker thread: no imgui here -------------------------------------
@@ -207,7 +205,7 @@ class PreflightResultWindow:
 
     # -- UI thread --------------------------------------------------------
     def render(self) -> None:
-        self._poll_export()
+        self._files.poll()
         self._take_pending()
         if not self._show:
             return
@@ -404,7 +402,7 @@ class PreflightResultWindow:
             )
         )
 
-        imgui.begin_disabled(self._save_dialog is not None)
+        imgui.begin_disabled(self._files.waiting())
         if imgui.button(S.PREFLIGHT_EXPORT):
             self._start_export(report)
         imgui.end_disabled()
@@ -649,25 +647,21 @@ class PreflightResultWindow:
         a file of the server, downloaded to the browser if wanted)."""
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         name = re.sub(r'[<>:"/\\|?*\s]+', "_", self._label).strip("_") or "device"
-        self._save_text = self._export_text(report)
+        text = self._export_text(report)
         self._export_error = None
-        self._save_dialog = file_dialogs.save_file(
-            S.PREFLIGHT_EXPORT_TITLE,
-            f"{name}-{stamp}.txt",
-            [S.PREFLIGHT_TEXT_FILES, "*.txt", S.PREFLIGHT_ALL_FILES, "*"],
+        self._files.ask(
+            file_dialogs.save_file(
+                S.PREFLIGHT_EXPORT_TITLE,
+                f"{name}-{stamp}.txt",
+                [S.PREFLIGHT_TEXT_FILES, "*.txt", S.PREFLIGHT_ALL_FILES, "*"],
+            ),
+            lambda chosen: self._write_export(chosen, text),
         )
 
-    def _poll_export(self) -> None:
-        dialog, text = self._save_dialog, self._save_text
-        if dialog is None or not dialog.ready():
-            return
-        self._save_dialog, self._save_text = None, ""
-        result = dialog.result()
-        if not result:
-            return
-        path = Path(result)
+    def _write_export(self, chosen: str, text: str) -> None:
+        path = Path(chosen)
         if not path.suffix:
-            path = Path(file_dialogs.with_extension(result, ".txt"))
+            path = Path(file_dialogs.with_extension(chosen, ".txt"))
         try:
             write_whole_text(path, text)
             file_dialogs.saved(path)

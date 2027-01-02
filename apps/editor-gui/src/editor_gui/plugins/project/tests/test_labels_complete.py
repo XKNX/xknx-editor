@@ -81,7 +81,8 @@ def project() -> _Project:
 
 @pytest.fixture(autouse=True)
 def _no_dialog(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    monkeypatch.setattr(file_dialogs, "save_file", lambda *_a: None)
+    chosen = SimpleNamespace(ready=lambda: True, result=lambda: "/labels")
+    monkeypatch.setattr(file_dialogs, "save_file", lambda *_a: chosen)
 
 
 @pytest.fixture
@@ -97,8 +98,12 @@ def context() -> Iterator[None]:
 def _export(panel: ToolsPanel, project: _Project, mode: int, fields: set[str]) -> str:
     panel._label_mode = mode
     panel._label_fields = fields
+    written: list[str] = []
+    panel._write_label_table = lambda _path, table: written.append(table)
+    panel._write_label_page = lambda _path, content, _sheet: written.append(content)
     panel._start_label_export(project.devices)
-    return panel._label_content
+    panel._files.poll()
+    return written[0]
 
 
 def _csv_rows(content: str) -> list[list[str]]:

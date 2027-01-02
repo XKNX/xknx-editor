@@ -94,12 +94,12 @@ class KeyringPanel:
         # Tells that nothing was exported to a path, as another project is open.
         self._refuse_export = refuse_export
         # import: file dialog -> password modal
-        self._dialog: file_dialogs.OpenFileDialog | None = None
+        self._import_files = file_dialogs.Asked()
         self._pending_path: str | None = None
         self._password = ""
         self._error: str | None = None
         # export: save dialog -> new-password modal
-        self._save_dialog: file_dialogs.SaveFileDialog | None = None
+        self._export_files = file_dialogs.Asked()
         self._pending_export_path: str | None = None
         # The session of the project to export; None: the loaded keyring.
         self._export_session: int | None = None
@@ -113,24 +113,23 @@ class KeyringPanel:
 
     def begin_import(self) -> None:
         """Open the file dialog to pick a ``.knxkeys`` keyring (triggered from the menu)."""
-        self._dialog = file_dialogs.open_file(
-            S.KEYRING_IMPORT, "", [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"]
+        self._import_files.ask(
+            file_dialogs.open_file(
+                S.KEYRING_IMPORT, "", [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"]
+            ),
+            lambda files: self._ask_password(files[0]),
         )
 
-    def _poll_dialog(self) -> None:
-        if self._dialog is not None and self._dialog.ready():
-            result = self._dialog.result()
-            self._dialog = None
-            if result:
-                self._pending_path = result[0]
-                self._password = ""
-                self._error = None
+    def _ask_password(self, path: str) -> None:
+        self._pending_path = path
+        self._password = ""
+        self._error = None
 
     def render_import_prompt(self) -> None:
         """Poll the file dialog; once a file is picked, show a small password modal to load it.
 
         Call every frame (from the app's overlay pass)."""
-        self._poll_dialog()
+        self._import_files.poll()
         if closed_by_error(S.KEYRING_IMPORT):
             self._end_import()
         if self._pending_path is None or not keep_dialog_open(S.KEYRING_IMPORT):
@@ -170,36 +169,31 @@ class KeyringPanel:
     def begin_project_export(self, default_name: str) -> None:
         """Open the save dialog to export the open project's key material as a keyring."""
         self._export_session = self._get_session()
-        self._save_dialog = file_dialogs.save_file(
-            S.KEYRING_EXPORT_PROJECT,
-            f"{default_name}.knxkeys",
-            [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"],
-        )
+        self._ask_export_path(S.KEYRING_EXPORT_PROJECT, f"{default_name}.knxkeys")
 
     def begin_export(self) -> None:
         """Open the save dialog to pick the target ``.knxkeys`` path."""
         self._export_session = None
-        default = "keyring.knxkeys"
-        self._save_dialog = file_dialogs.save_file(
-            S.KEYRING_EXPORT, default, [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"]
+        self._ask_export_path(S.KEYRING_EXPORT, "keyring.knxkeys")
+
+    def _ask_export_path(self, title: str, default: str) -> None:
+        self._export_files.ask(
+            file_dialogs.save_file(
+                title, default, [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"]
+            ),
+            self._ask_export_password,
         )
 
-    def _poll_save_dialog(self) -> None:
-        if self._save_dialog is not None and self._save_dialog.ready():
-            result = self._save_dialog.result()
-            self._save_dialog = None
-            if result:
-                self._pending_export_path = file_dialogs.with_extension(
-                    result, ".knxkeys"
-                )
-                self._export_password = ""
-                self._export_error = None
+    def _ask_export_password(self, path: str) -> None:
+        self._pending_export_path = file_dialogs.with_extension(path, ".knxkeys")
+        self._export_password = ""
+        self._export_error = None
 
     def render_export_prompt(self) -> None:
         """Poll the save dialog; once a path is picked, prompt for the target password.
 
         Call every frame (from the app's overlay pass)."""
-        self._poll_save_dialog()
+        self._export_files.poll()
         if closed_by_error(S.KEYRING_EXPORT):
             self._end_export()
         path, session = self._pending_export_path, self._export_session

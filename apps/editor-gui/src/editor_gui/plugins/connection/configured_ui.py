@@ -108,11 +108,9 @@ class ConfiguredConnectionsDialog:
         self._conflicts: dict[int, str] = {}
         self._open = False
         self._shown = False
-        self._import_dialog: file_dialogs.OpenFileDialog | None = None
-        # Counts the times it was opened; the one the import was started in.
+        # Counts the times it was opened.
         self._opened = 0
-        self._import_opened = 0
-        self._export_dialog: file_dialogs.SaveFileDialog | None = None
+        self._files = file_dialogs.Asked()
 
     # --- the draft --------------------------------------------------------------------------
 
@@ -325,7 +323,7 @@ class ConfiguredConnectionsDialog:
     # --- drawing ----------------------------------------------------------------------------
 
     def render(self) -> None:
-        self._poll_file_dialogs()
+        self._files.poll()
         title = f"{S.CONFIGURED_TITLE}{_TITLE_ID}"
         if self._open and not self._shown:
             imgui.open_popup(title)
@@ -406,17 +404,25 @@ class ConfiguredConnectionsDialog:
         imgui.end_disabled()
         same_line_if_fits(button_width(S.CONFIGURED_IMPORT))
         if imgui.button(f"{S.CONFIGURED_IMPORT}##configured_import"):
-            self._import_opened = self._opened
-            self._import_dialog = file_dialogs.open_file(
-                S.CONFIGURED_IMPORT_TITLE, "", [S.CONFIGURED_FILE_FILTER, "*.xml"]
+            opened = self._opened
+            self._files.ask(
+                file_dialogs.open_file(
+                    S.CONFIGURED_IMPORT_TITLE, "", [S.CONFIGURED_FILE_FILTER, "*.xml"]
+                ),
+                lambda files: self._import_file(Path(files[0]), opened),
+                about="import",
             )
         same_line_if_fits(button_width(S.CONFIGURED_EXPORT))
         imgui.begin_disabled(not self._entries)
         if imgui.button(f"{S.CONFIGURED_EXPORT}##configured_export"):
-            self._export_dialog = file_dialogs.save_file(
-                S.CONFIGURED_EXPORT_TITLE,
-                "BusConnections.xml",
-                [S.CONFIGURED_FILE_FILTER, "*.xml"],
+            self._files.ask(
+                file_dialogs.save_file(
+                    S.CONFIGURED_EXPORT_TITLE,
+                    "BusConnections.xml",
+                    [S.CONFIGURED_FILE_FILTER, "*.xml"],
+                ),
+                self._export_file,
+                about="export",
             )
         imgui.end_disabled()
 
@@ -469,30 +475,24 @@ class ConfiguredConnectionsDialog:
             imgui.text_disabled(S.CONFIGURED_NO_PROJECT)
             imgui.pop_text_wrap_pos()
 
-    def _poll_file_dialogs(self) -> None:
-        if self._import_dialog is not None and self._import_dialog.ready():
-            chosen = self._import_dialog.result()
-            self._import_dialog = None
-            if not self._open or self._import_opened != self._opened:
-                chosen = []  # closed since: the draft it was for is gone
-            for path in chosen[:1]:
-                try:
-                    added = self.import_data(Path(path).read_bytes())
-                except (OSError, ValueError) as error:
-                    self._warn(S.CONFIGURED_IMPORT_FAILED.format(error=error))
-                else:
-                    self._notify(S.CONFIGURED_IMPORTED(added))
-        if self._export_dialog is not None and self._export_dialog.ready():
-            dest = self._export_dialog.result()
-            self._export_dialog = None
-            if dest:
-                path = Path(dest)
-                if not path.suffix:
-                    path = Path(file_dialogs.with_extension(dest, ".xml"))
-                try:
-                    write_whole(path, self.export_data())
-                except OSError as error:
-                    self._warn(S.CONFIGURED_EXPORT_FAILED.format(error=error))
-                else:
-                    file_dialogs.saved(path)
-                    self._notify(S.CONFIGURED_EXPORTED.format(name=path.name))
+    def _import_file(self, path: Path, opened: int) -> None:
+        if not self._open or opened != self._opened:
+            return  # closed since: the draft it was for is gone
+        try:
+            added = self.import_data(path.read_bytes())
+        except (OSError, ValueError) as error:
+            self._warn(S.CONFIGURED_IMPORT_FAILED.format(error=error))
+        else:
+            self._notify(S.CONFIGURED_IMPORTED(added))
+
+    def _export_file(self, dest: str) -> None:
+        path = Path(dest)
+        if not path.suffix:
+            path = Path(file_dialogs.with_extension(dest, ".xml"))
+        try:
+            write_whole(path, self.export_data())
+        except OSError as error:
+            self._warn(S.CONFIGURED_EXPORT_FAILED.format(error=error))
+        else:
+            file_dialogs.saved(path)
+            self._notify(S.CONFIGURED_EXPORTED.format(name=path.name))

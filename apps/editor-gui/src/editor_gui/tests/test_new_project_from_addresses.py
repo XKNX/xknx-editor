@@ -5,11 +5,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui import classic as main
+from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui import group_address_import
@@ -63,8 +65,8 @@ class _AddressApp(_App):
         source.write_text("".join(f'"";"";"n";"{a}"\n' for a in addresses))
         dialog = _FileDialog()
         dialog.answer = str(self.folder / "new.xknx")
-        self._import_ga_export_source = str(source)
-        self._import_ga_export_save_dialog = dialog  # pyright: ignore[reportAttributeAccessIssue]
+        with patch.object(file_dialogs, "save_file", lambda *_, **__: dialog):
+            self._prompt_ga_export_dest(str(source))
         self.frames()
         return self.result.message
 
@@ -173,8 +175,8 @@ def _open_russian(app: _AddressApp, monkeypatch: pytest.MonkeyPatch) -> None:
     source.write_bytes(f"{_RUSSIAN};1/0/1\n".encode("cp1251"))
     dialog = _FileDialog()
     dialog.answer = str(app.folder / "new.xknx")
-    app._import_ga_export_source = str(source)
-    app._import_ga_export_save_dialog = dialog  # pyright: ignore[reportAttributeAccessIssue]
+    with patch.object(file_dialogs, "save_file", lambda *_, **__: dialog):
+        app._prompt_ga_export_dest(str(source))
     app.frames()
 
 

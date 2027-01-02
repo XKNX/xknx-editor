@@ -228,7 +228,7 @@ class MenusMixin(Declared):
             if all(toast.text != text for toast in self._toasts.items):
                 self._warn_toast(text)
         if project.is_untitled:
-            if self._save_as_dialog is None and not _any_popup_open():
+            if not self._files.waiting("save as") and not _any_popup_open():
                 self._save_as()
         elif not refused and not any(
             toast.level in ("warning", "error", "critical") and toast.key not in told

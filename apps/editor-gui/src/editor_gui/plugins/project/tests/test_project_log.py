@@ -422,4 +422,4 @@ def test_a_canceled_file_dialog_starts_nothing(
     panel._begin_extract()
     _extracted(panel, extraction)
     assert extraction.asked == []
-    assert panel._dialog is None
+    assert not panel._files.waiting()

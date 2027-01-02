@@ -381,23 +381,29 @@ class ProductImportMixin(Declared):
             imgui.text_wrapped(S.URL_PROMPT_FILES_HINT)
             if imgui.button(S.URL_PROMPT_CHOOSE_FILES):
                 imgui.close_current_popup()
-                self._url_files_dialog = file_dialogs.open_file(
-                    S.FILES_IMPORT_TITLE,
-                    "",
-                    [
-                        S.FILES_IMPORT_FILTER,
-                        f"{_PRODUCT_PATTERNS} *.xml",
-                        S.FILE_DIALOG_ALL_FILES,
-                        "*",
-                    ],
-                    pfd.opt.multiselect,
+                self._files.ask(
+                    file_dialogs.open_file(
+                        S.FILES_IMPORT_TITLE,
+                        "",
+                        [
+                            S.FILES_IMPORT_FILTER,
+                            f"{_PRODUCT_PATTERNS} *.xml",
+                            S.FILE_DIALOG_ALL_FILES,
+                            "*",
+                        ],
+                        pfd.opt.multiselect,
+                    ),
+                    self._start_files_import,
+                    about="product files",
                 )
         else:
             imgui.text_wrapped(S.URL_PROMPT_FOLDER_HINT)
             if imgui.button(S.URL_PROMPT_BROWSE_FOLDER):
                 imgui.close_current_popup()
-                self._url_folder_dialog = file_dialogs.select_folder(
-                    S.FOLDER_IMPORT_TITLE
+                self._files.ask(
+                    file_dialogs.select_folder(S.FOLDER_IMPORT_TITLE),
+                    self._start_folder_import,
+                    about="product folder",
                 )
         imgui.spacing()
         clicked = dialog_buttons(S.URL_PROMPT_LOAD, S.URL_PROMPT_CANCEL)
@@ -936,16 +942,20 @@ class ProductImportMixin(Declared):
         """Choose product files to import into the catalog."""
         if not self._can_launch_file_dialog():
             return
-        self._open_file_dialog = file_dialogs.open_file(
-            S.FILE_DIALOG_PRODUCT_TITLE,
-            "",
-            [
-                S.FILE_DIALOG_PRODUCT_FILTER,
-                _PRODUCT_PATTERNS,
-                S.FILE_DIALOG_ALL_FILES,
-                "*",
-            ],
-            pfd.opt.multiselect,
+        self._files.ask(
+            file_dialogs.open_file(
+                S.FILE_DIALOG_PRODUCT_TITLE,
+                "",
+                [
+                    S.FILE_DIALOG_PRODUCT_FILTER,
+                    _PRODUCT_PATTERNS,
+                    S.FILE_DIALOG_ALL_FILES,
+                    "*",
+                ],
+                pfd.opt.multiselect,
+            ),
+            lambda files: self._load_product(*files),
+            about="products",
         )
 
     def _render_knxprod_result_modal(self) -> None:

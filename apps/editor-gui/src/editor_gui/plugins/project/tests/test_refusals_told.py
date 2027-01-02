@@ -11,6 +11,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from editor_gui import file_dialogs
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
@@ -261,16 +262,14 @@ def test_a_triton_display_that_fails_is_told_once(
     from xknxeditor.vendor.triton import DeviceType
 
     plugin = cast(Any, editor.plugin)
+    plugin._triton_files = file_dialogs.Asked()
     plugin._handle_setup_display(editor.device, next(iter(DeviceType)).value)
     assert editor.take()[0] == [S.PLUGIN_PARAMS_PRJ_FAILED.format(error="too long")]
-    plugin._triton_prj_save = None
     plugin._handle_export_prj(editor.device)
     failed = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED
     assert editor.take()[0] == [failed.format(error="too long")]
     target = str(tmp_path / "missing" / "display.prj")
-    plugin._triton_prj_save = SimpleNamespace(ready=lambda: True, result=lambda: target)
-    plugin._triton_prj_save_data = b"x"
-    plugin._poll_triton_prj_save()
+    plugin._write_triton_prj(target, b"x")
     shown, record = editor.take()
     assert shown == [failed.format(error=record.payload["error"])]
 

@@ -127,7 +127,7 @@ class HealthPanel:
         self.shown: set[Severity] = set(_ORDER)
         # A group the user opened or closed, by its check; the others follow their size.
         self.open_groups: dict[str, bool] = {}
-        self._save: file_dialogs.SaveFileDialog | None = None
+        self._files = file_dialogs.Asked()
         # Kept from frame to frame with what they were made from: how many findings there are of
         # each kind, and the groups the list shows.
         self._counts: (
@@ -138,9 +138,6 @@ class HealthPanel:
         ) = None
         # The ids of the rows of those groups, by check.
         self._keys: dict[str, list[str]] = {}
-        # The CSV text of the findings "Export…" was clicked for and how many they are, written
-        # once a file is chosen.
-        self._export: tuple[str, int] = ("", 0)
         # The outcome of the last export, and whether it failed.
         self.status = ""
         self.status_error = False
@@ -179,7 +176,7 @@ class HealthPanel:
     def render(self) -> None:
         if self._session.switched():
             close_dialogs_here()
-        self._poll_save()
+        self._files.poll()
         if not self._is_open():
             imgui.text_disabled(S.HEALTH_EMPTY)
             return
@@ -361,20 +358,16 @@ class HealthPanel:
     def export(self, findings: list[Finding]) -> None:
         """Ask where to save ``findings`` as a CSV file; written once a file is chosen. The text is
         made now: another project may be open by then, where their ids are other elements."""
-        self._export = (self._service.export_csv(findings), len(findings))
-        self._save = file_dialogs.save_file(
-            S.HEALTH_EXPORT_TITLE, "health.csv", ["CSV", "*.csv"]
+        text, count = self._service.export_csv(findings), len(findings)
+        self._files.ask(
+            file_dialogs.save_file(
+                S.HEALTH_EXPORT_TITLE, "health.csv", ["CSV", "*.csv"]
+            ),
+            lambda path: self._write_export(path, text, count),
         )
 
-    def _poll_save(self) -> None:
-        if self._save is None or not self._save.ready():
-            return
-        path = self._save.result()
-        self._save = None
-        if not path:
-            return
+    def _write_export(self, path: str, text: str, count: int) -> None:
         path = file_dialogs.with_extension(path, ".csv")
-        text, count = self._export
         try:
             write_csv(path, text)
         except OSError as exc:

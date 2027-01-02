@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -28,30 +28,36 @@ from xknxeditor.app.plugins.project.service_mixins import project_file
 _NAMES = ["Haus 2.0", "Müller 25.12.2026", "Haus Nr. 5", "house"]
 
 
+def _answered(path: Path) -> Any:
+    """The next save dialog is answered with ``path``."""
+    return patch.object(file_dialogs, "save_file", lambda *_, **__: _Answer(path))
+
+
 def _new(app: _App, path: Path) -> None:
-    app._save_project_dialog = _Answer(path)
+    with _answered(path):
+        app._open_new_project_save_dialog()
 
 
 def _save_as(app: _App, path: Path) -> None:
     app._project_service.new_untitled()
-    app._save_as_session = app._project_service.download_generation
-    app._save_as_dialog = _Answer(path)
+    with _answered(path):
+        app._save_as()
 
 
 def _import_ga(app: _App, path: Path) -> None:
     source = path.parent.parent / "addresses.xml"
     source.write_text(_GA_EXPORT, encoding="utf-8")
-    app._import_ga_export_source = str(source)
-    app._import_ga_export_save_dialog = _Answer(path)
+    with _answered(path):
+        app._prompt_ga_export_dest(str(source))
 
 
 def _import_knxproj(app: _App, path: Path) -> None:
-    app._import_knxproj_source = str(_fixture())
     # Without the thread and the progress window.
     app._start_import = lambda *_: app._try_import_knxproj(  # type: ignore[method-assign]
         str(_fixture()), cast(str, app._import_knxproj_dest), None
     )
-    app._import_knxproj_save_dialog = _Answer(path)
+    with _answered(path):
+        app._prompt_import_dest(str(_fixture()))
 
 
 def _fixture() -> Path:

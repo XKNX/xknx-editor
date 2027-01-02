@@ -391,14 +391,8 @@ class ToolsPanel:
         self._label_kept = self._label_settings()
         # The label the first sheet begins at, for one sheet that was started before.
         self._label_first = 1
-        self._label_dialog: file_dialogs.SaveFileDialog | None = None
-        self._label_content = ""  # pending file body (CSV or HTML)
-        self._label_open_after = (
-            False  # open the file in the browser after saving (HTML)
-        )
-        self._label_prints_sheet = False  # the pending file is a label sheet
-        # Project Diff: the file picker handle.
-        self._diff_dialog: file_dialogs.OpenFileDialog | None = None
+        # The dialogs to save labels and to choose the project to compare with.
+        self._files = file_dialogs.Asked()
         # The comparison running on a worker thread, and the project it compares with.
         self._diff_job: DiffJob | None = None
         self._diff_job_path = ""
@@ -466,8 +460,7 @@ class ToolsPanel:
         if not self._is_open():
             imgui.text_disabled(S.TOOLS_NO_PROJECT)
             return
-        self._poll_label_dialog()
-        self._poll_diff_dialog()
+        self._files.poll()
         if begin_tab_bar("##tools_tabs"):
             for tab, render in self._tabs():
                 flags = self._tab_request.flags(tab.key)
@@ -1070,7 +1063,7 @@ class ToolsPanel:
         can_export = bool(chosen) and bool(self._label_fields)
         if not self._label_fields:
             imgui.text_colored(status_color("warning"), S.TOOLS_LABELS_NO_FIELDS)
-        imgui.begin_disabled(not can_export or self._label_dialog is not None)
+        imgui.begin_disabled(not can_export or self._files.waiting("labels"))
         button = (
             S.TOOLS_LABELS_EXPORT
             if self._label_mode == _MODE_CSV
@@ -1209,16 +1202,19 @@ class ToolsPanel:
         fields = label_render.order_fields(self._label_fields)
         records = [self._label_record(d) for d in devices]
         header, rows = label_render.build_table(records, fields, S.TOOLS_LABEL_FIELDS)
-        self._label_prints_sheet = self._label_mode == _MODE_SHEET
         if self._label_mode == _MODE_CSV:
-            self._label_content = csv_text(header, rows)
-            self._label_open_after = False
-            self._label_dialog = file_dialogs.save_file(
-                S.TOOLS_LABELS_EXPORT, "labels.csv", ["CSV", "*.csv"]
+            table = csv_text(header, rows)
+            self._files.ask(
+                file_dialogs.save_file(
+                    S.TOOLS_LABELS_EXPORT, "labels.csv", ["CSV", "*.csv"]
+                ),
+                lambda path: self._write_label_table(path, table),
+                about="labels",
             )
             return
-        if self._label_mode == _MODE_SHEET:
-            self._label_content = label_render.render_labels_html(
+        prints_sheet = self._label_mode == _MODE_SHEET
+        if prints_sheet:
+            content = label_render.render_labels_html(
                 rows,
                 self._label_sheet(),
                 first=self._label_first,
@@ -1228,12 +1224,15 @@ class ToolsPanel:
         else:
             title = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
             heading = title if self._legend_heading is None else self._legend_heading
-            self._label_content = label_render.render_legend_html(
+            content = label_render.render_legend_html(
                 header, rows, fields, heading=heading.strip(), title=title
             )
-        self._label_open_after = True
-        self._label_dialog = file_dialogs.save_file(
-            S.TOOLS_LABELS_EXPORT_HTML, "labels.html", ["HTML", "*.html"]
+        self._files.ask(
+            file_dialogs.save_file(
+                S.TOOLS_LABELS_EXPORT_HTML, "labels.html", ["HTML", "*.html"]
+            ),
+            lambda path: self._write_label_page(path, content, prints_sheet),
+            about="labels",
         )
 
     def _label_record(self, device: Device) -> dict[str, str]:
@@ -1275,27 +1274,26 @@ class ToolsPanel:
         desc = self._unnamed_description(device)
         return f"{shown}  ·  {desc}" if desc else shown
 
-    def _poll_label_dialog(self) -> None:
-        if self._label_dialog is None or not self._label_dialog.ready():
-            return
-        path = self._label_dialog.result()
-        self._label_dialog = None
-        if not path:
-            return
-        is_html = self._label_open_after
-        path = file_dialogs.with_extension(path, ".html" if is_html else ".csv")
+    def _write_label_table(self, path: str, table: str) -> None:
+        path = file_dialogs.with_extension(path, ".csv")
         try:
-            if is_html:
-                write_whole_text(path, self._label_content)
-            else:
-                write_csv(path, self._label_content)
+            write_csv(path, table)
             file_dialogs.saved(path)
             self._status = S.TOOLS_LABELS_DONE.format(path=path)
-            if self._label_prints_sheet:
+        except OSError as exc:
+            self._status = f"{exc}"
+
+    def _write_label_page(self, path: str, content: str, prints_sheet: bool) -> None:
+        """Write the page and open it in the browser."""
+        path = file_dialogs.with_extension(path, ".html")
+        try:
+            write_whole_text(path, content)
+            file_dialogs.saved(path)
+            self._status = S.TOOLS_LABELS_DONE.format(path=path)
+            if prints_sheet:
                 # That sheet is used now, the next one can be a full one.
                 self._label_first = 1
-            if is_html:
-                open_path(path)
+            open_path(path)
         except OSError as exc:
             self._status = f"{exc}"
 
@@ -1308,15 +1306,19 @@ class ToolsPanel:
         running = self._diff_job is not None
         imgui.begin_disabled(running)
         if imgui.button(S.TOOLS_DIFF_PICK):
-            self._diff_dialog = file_dialogs.open_file(
-                S.TOOLS_DIFF_PICK_TITLE,
-                "",
-                [
-                    S.TOOLS_DIFF_FILTER,
-                    "*.knxproj *.xknx *.zip",
-                    S.TOOLS_SELECT_ALL,
-                    "*",
-                ],
+            self._files.ask(
+                file_dialogs.open_file(
+                    S.TOOLS_DIFF_PICK_TITLE,
+                    "",
+                    [
+                        S.TOOLS_DIFF_FILTER,
+                        "*.knxproj *.xknx *.zip",
+                        S.TOOLS_SELECT_ALL,
+                        "*",
+                    ],
+                ),
+                lambda files: self._compare_with(files[0]),
+                about="project diff",
             )
         if self.show_backups is not None:
             same_line_if_fits(button_width(S.TOOLS_DIFF_BACKUPS))
@@ -1559,14 +1561,7 @@ class ToolsPanel:
             imgui.end_table()
         imgui.tree_pop()
 
-    def _poll_diff_dialog(self) -> None:
-        if self._diff_dialog is None or not self._diff_dialog.ready():
-            return
-        files = self._diff_dialog.result()
-        self._diff_dialog = None
-        if not files:
-            return
-        path = files[0]
+    def _compare_with(self, path: str) -> None:
         self._diff_other_name = Path(path).name
         self._diff_password = ""
         self._run_diff(path, None)

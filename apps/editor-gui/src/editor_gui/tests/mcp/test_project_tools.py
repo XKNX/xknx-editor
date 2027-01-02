@@ -85,7 +85,7 @@ async def test_triton_import_dropped_when_project_swapped(
         await _data(client, "project_new", path=str(tmp_path / "b.xknx"))
         project.find_or_create_segment_for_address("1.1.1")
         node_b = await _device(client, "1.1.1")
-        plugin._poll_triton_prj_dialog()  # stale: generation changed -> no write
+        plugin._triton_files.poll()  # stale: generation changed -> no write
         device_b = project.find_device_by_node_id(node_b)
         assert project.device_binary_data(device_b, BLOB_NAME) is None
 

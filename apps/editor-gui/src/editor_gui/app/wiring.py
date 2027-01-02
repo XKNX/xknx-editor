@@ -164,30 +164,23 @@ class WiringMixin(Declared):
     def __init__(self, catalog_path: Path, *, browser: bool = False) -> None:
         self._catalog_service_path = catalog_path
 
-        self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
-        self._save_file_dialog: file_dialogs.SaveFileDialog | None = None
-        self._open_project_dialog: file_dialogs.OpenFileDialog | None = None
-        self._save_project_dialog: file_dialogs.SaveFileDialog | None = None
+        # The file dialogs, without those of the exports.
+        self._files = file_dialogs.Asked()
         # New-project wizard: collected before the save dialog opens, then applied to the fresh file.
         self._new_project_requested = False
         self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
-        self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
-        # The project session (see ProjectService.download_generation) Save As was chosen in.
-        self._save_as_session = 0
         # The untitled project made last: its file, the file's content then and the project's GUID.
         # While the content is the same, the file goes away with the project (see
         # _drop_unchanged_untitled).
         self._fresh_untitled: tuple[Path, bytes, str] | None = None
-        self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
-        self._import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None = None
-        self._import_ga_export_source: str | None = None
         self._export_knxproj_dialog: (
             file_dialogs.SaveFileDialog | PortalSaveDialog | None
         ) = None
         self._export_knxproj_default = ""
-        # The project session each of these dialogs was opened in. One of its own for each: the
-        # next export can be chosen while a file dialog of the one before is still open.
+        # The project session (see ProjectService.download_generation) each of these dialogs was
+        # opened in. One of its own for each: the next export can be chosen while a file dialog of
+        # the one before is still open.
         self._export_knxproj_session = 0
         self._ga_export_options_session = 0
         self._export_ga_export_session = 0
@@ -344,10 +337,6 @@ class WiringMixin(Declared):
         # "Load product from URL" prompt (imports a .knxprod / OpenKNX release / product XML).
         self._url_prompt_requested = False
         self._url_input = ""
-        # Folder picker launched from that prompt, to import every product source in a folder.
-        self._url_folder_dialog: file_dialogs.SelectFolderDialog | None = None
-        # In the browser UI, a pick of product files (uploaded or in the file folder) instead.
-        self._url_files_dialog: file_dialogs.OpenFileDialog | None = None
         # Background import (keeps the UI responsive during the slow parse/catalog/device build).
         self._import_thread: threading.Thread | None = None
         self._import_pw: str | None = None

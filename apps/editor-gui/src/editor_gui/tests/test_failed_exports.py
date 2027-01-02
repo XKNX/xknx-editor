@@ -23,6 +23,7 @@ from editor_mcp.tools import (
 from fastmcp.exceptions import ToolError
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
 from editor_gui.plugins.connection.configured_ui import ConfiguredConnectionsDialog
 from editor_gui.plugins.health.ui import HealthPanel
 from editor_gui.plugins.monitor.table import TelegramView
@@ -81,8 +82,8 @@ _DEVICE: Any = SimpleNamespace(
 
 
 def _monitor(path: Path) -> str:
-    view: Any = SimpleNamespace(_pending_export=[], _pending_state=None, _message=None)
-    TelegramView._write_export(view, str(path))
+    view: Any = SimpleNamespace(_message=None)
+    TelegramView._write_export(view, str(path), [], None)
     text, failed = view._message
     return text if failed else ""
 
@@ -90,38 +91,34 @@ def _monitor(path: Path) -> str:
 def _connections(path: Path) -> str:
     told: list[str] = []
     dialog: Any = SimpleNamespace(
-        _import_dialog=None,
-        _export_dialog=_closed(path),
         export_data=lambda: b"new",
         _notify=lambda _text: None,
         _warn=told.append,
     )
-    ConfiguredConnectionsDialog._poll_file_dialogs(dialog)
+    ConfiguredConnectionsDialog._export_file(dialog, str(path))
     return "".join(told)
 
 
 def _health(path: Path) -> str:
-    panel: Any = SimpleNamespace(_save=_closed(path), _export=("new", 1))
-    HealthPanel._poll_save(panel)
+    panel: Any = SimpleNamespace()
+    HealthPanel._write_export(panel, str(path), "new", 1)
     return panel.status if panel.status_error else ""
 
 
 def _triton(path: Path) -> str:
     told: list[str] = []
     plugin: Any = SimpleNamespace(
-        _triton_prj_save=_closed(path),
-        _triton_prj_save_data=b"new",
         _api=SimpleNamespace(log=MagicMock(), tell_refused=told.append, notify=None),
     )
-    ProjectPlugin._poll_triton_prj_save(plugin)
+    ProjectPlugin._write_triton_prj(plugin, str(path), b"new")
     return "".join(told)
 
 
 def _smarttouch(path: Path) -> str:
     panel = SmartTouchPanel()
-    panel._file_target = (GENERATION, NODE)
-    panel._save, panel._export = _closed(path), b"new"
-    panel._poll(_project())
+    with patch.object(file_dialogs, "save_file", lambda *_, **__: _closed(path)):
+        panel._save_file(_project(), NODE, b"new", "Export", "panel", [])
+    panel._files.poll()
     return panel._states[NODE].error
 
 
@@ -136,14 +133,11 @@ def _mdt(path: Path) -> str:
 
 def _labels(*, html: bool) -> Export:
     def export(path: Path) -> str:
-        panel: Any = SimpleNamespace(
-            _label_dialog=_closed(path),
-            _label_open_after=html,
-            _label_prints_sheet=False,
-            _label_content="new",
-            _status="",
-        )
-        ToolsPanel._poll_label_dialog(panel)
+        panel: Any = SimpleNamespace(_status="")
+        if html:
+            ToolsPanel._write_label_page(panel, str(path), "new", False)
+        else:
+            ToolsPanel._write_label_table(panel, str(path), "new")
         return panel._status
 
     return export
@@ -151,9 +145,8 @@ def _labels(*, html: bool) -> Export:
 
 def _filter_table(path: Path) -> str:
     dialog = FilterTableDialog(lambda _node: None)
-    dialog._save = _closed(path)
     dialog._table = SimpleNamespace(entries=[])  # pyright: ignore[reportAttributeAccessIssue]
-    dialog._poll_save()
+    dialog._write(str(path))
     return dialog._error
 
 
@@ -177,43 +170,31 @@ def _insta(path: Path) -> str:
 
 def _native_config(path: Path) -> str:
     panel = NativePluginPanel()
-    panel._save_target = (GENERATION, NODE)
-    panel._save, panel._data = _closed(path), b"new"
-    panel._poll(_project())
+    panel._write((GENERATION, NODE), str(path), b"new")
     return panel._errors.get((GENERATION, NODE), "")
 
 
 def _plugin_file(path: Path) -> str:
     panel = PluginFilesPanel()
-    panel._save_target = (GENERATION, NODE)
-    panel._save, panel._data = _closed(path), b"new"
-    panel.poll(_project())
+    panel._write((GENERATION, NODE), str(path), b"new")
     return panel._errors.get((GENERATION, NODE), "")
 
 
 def _plugin_action(path: Path) -> str:
     panel = PluginParamsPanel(MagicMock())
-    panel._action_save = (_DEVICE, b"new", _closed(path))
-    panel._save_generation = panel._generation()
-    panel._poll_files()
+    panel._write_file(_DEVICE, panel._generation(), str(path), b"new")
     return panel._edit_errors.get(NODE, "")
 
 
 def _memory(path: Path) -> str:
     window = MemoryPreviewWindow(lambda: [])
-    window._save_dialog = _closed(path)
-    window._save_seg_id, window._save_data = "RS-04", b"new"
-    window._poll_dialogs()
+    window._write_dump(str(path), b"new")
     return window._file_error or ""
 
 
 def _preflight(path: Path) -> str:
-    window: Any = SimpleNamespace(
-        _save_dialog=_closed(path),
-        _save_text="new",
-        _export_error="",
-    )
-    PreflightResultWindow._poll_export(window)
+    window: Any = SimpleNamespace(_export_error="")
+    PreflightResultWindow._write_export(window, str(path), "new")
     return window._export_error
 
 

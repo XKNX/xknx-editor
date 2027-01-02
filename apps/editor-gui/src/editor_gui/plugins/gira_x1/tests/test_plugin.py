@@ -40,7 +40,7 @@ class _Dialog:
     def __init__(self, chosen: Any) -> None:
         self._chosen = chosen
 
-    def ready(self, _timeout: int) -> bool:
+    def ready(self, _timeout: int = 0) -> bool:
         return True
 
     def result(self) -> Any:

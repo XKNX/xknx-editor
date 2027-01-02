@@ -29,7 +29,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.replace_file import project_kept_prompt
-from xknxeditor.app.file_names import file_name
+from xknxeditor.app.file_names import file_name, with_ending
 from xknxeditor.app.instances import others, same_file, with_project
 from xknxeditor.app.local_time import MISSING, date_time_text
 from xknxeditor.app.plugins.monitor import persistence
@@ -128,23 +128,51 @@ class ProjectFilesMixin(Declared):
     def _open_new_project_save_dialog(self) -> None:
         if not self._can_launch_file_dialog():
             return
-        self._save_project_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            f"{file_name(self._new_project_name) or 'New project'}.xknx",
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-            beside_project=False,
+
+        def chosen(path: str) -> None:
+            path = file_dialogs.renamed(path, with_ending(path, ".xknx"))
+            self._maybe_replace_project(path, lambda: self._do_new_project(path))
+
+        self._files.ask(
+            file_dialogs.save_file(
+                S.FILE_DIALOG_PROJECT_SAVE_TITLE,
+                f"{file_name(self._new_project_name) or 'New project'}.xknx",
+                [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+                pfd.opt.force_overwrite,
+                beside_project=False,
+            ),
+            chosen,
+            about="new project",
         )
 
     def _save_as(self) -> None:
         if not self._project_service.is_open or not self._can_launch_file_dialog():
             return
-        self._save_as_session = self._project_service.download_generation
-        self._save_as_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_SAVE_AS_TITLE,
-            "",
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
+        session = self._project_service.download_generation
+
+        def chosen(path: str) -> None:
+            if self._project_service.download_generation != session:
+                # Not asked first whether to replace a file.
+                self._refuse_save_as(path)
+                return
+            path = file_dialogs.renamed(path, with_ending(path, ".xknx"))
+            self._maybe_replace_project(
+                path,
+                lambda: self._run_short(
+                    S.PROGRESS_SAVE_AS, lambda: self._do_save_as(path, session)
+                ),
+                save_in_place_ok=True,
+            )
+
+        self._files.ask(
+            file_dialogs.save_file(
+                S.FILE_DIALOG_SAVE_AS_TITLE,
+                "",
+                [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+                pfd.opt.force_overwrite,
+            ),
+            chosen,
+            about="save as",
         )
 
     def _open_project(self) -> None:
@@ -153,23 +181,33 @@ class ProjectFilesMixin(Declared):
         # Accept .knxproj and .xml here too: _do_open_project routes .knxproj archives and ETS
         # group-address exports (ga-export/01 .xml) through their importers.
         self._log.debug("opening project file dialog")
-        self._open_project_dialog = file_dialogs.open_file(
-            S.FILE_DIALOG_PROJECT_TITLE,
-            "",
-            [
-                S.FILE_DIALOG_OPEN_FILTER,
-                "*.xknx *.knxproj *.xml *.csv",
-                S.FILE_DIALOG_PROJECT_FILTER,
-                "*.xknx",
-                S.FILE_DIALOG_KNXPROJ_FILTER,
-                "*.knxproj",
-                S.FILE_DIALOG_GA_IMPORT_FILTER,
-                "*.xml *.csv",
-                S.FILE_DIALOG_ALL_FILES,
-                "*",
-            ],
+        self._files.ask(
+            file_dialogs.open_file(
+                S.FILE_DIALOG_PROJECT_TITLE,
+                "",
+                [
+                    S.FILE_DIALOG_OPEN_FILTER,
+                    "*.xknx *.knxproj *.xml *.csv",
+                    S.FILE_DIALOG_PROJECT_FILTER,
+                    "*.xknx",
+                    S.FILE_DIALOG_KNXPROJ_FILTER,
+                    "*.knxproj",
+                    S.FILE_DIALOG_GA_IMPORT_FILTER,
+                    "*.xml *.csv",
+                    S.FILE_DIALOG_ALL_FILES,
+                    "*",
+                ],
+            ),
+            lambda files: self._open_chosen_project(files[0]),
+            cancelled=self._no_project_chosen,
+            about="open project",
         )
         self._log.debug("project file dialog opened")
+
+    def _open_chosen_project(self, path: str) -> None:
+        self._log.debug("project file dialog ready")
+        self._log.info("project file dialog result", result=path)
+        self._do_open_project(path)
 
     def _maybe_consent_then(
         self,

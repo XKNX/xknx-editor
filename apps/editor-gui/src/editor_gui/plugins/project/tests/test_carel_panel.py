@@ -116,8 +116,10 @@ def test_import_through_the_file_dialog_with_a_crosstable(carel, tmp_path, monke
             return [str(tmp_path / "plant.2cf")]
 
     panel = CarelPanel()
-    panel._open = Chosen()  # pyright: ignore[reportAttributeAccessIssue]
-    panel._file_target = (proj.generation, node_id)
+    panel._files.ask(
+        Chosen(),
+        lambda paths: panel._read_files(proj, proj.generation, node_id, paths),
+    )
     answer: list[int | None] = [None]
     monkeypatch.setattr(ui, "dialog_buttons", lambda *_a, **_k: answer[0])
     with imgui_context():
@@ -203,8 +205,10 @@ def test_unreadable_file(carel, tmp_path):
             return [str(path)]
 
     panel = CarelPanel()
-    panel._open = Chosen()  # pyright: ignore[reportAttributeAccessIssue]
-    panel._file_target = (proj.generation, node_id)
+    panel._files.ask(
+        Chosen(),
+        lambda paths: panel._read_files(proj, proj.generation, node_id, paths),
+    )
     with imgui_context():
         draw(lambda: panel.render(device(proj, node_id), proj, {}), frames=1)
     assert panel._states[node_id].error.startswith("The variable file cannot be read")

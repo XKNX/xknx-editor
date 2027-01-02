@@ -460,10 +460,10 @@ def test_export_saves_where_the_file_dialog_says(tmp_path, monkeypatch) -> None:
     assert title == S.PREFLIGHT_EXPORT_TITLE
     assert default.startswith("1.1.5_Dimmer_Kitchen-") and default.endswith(".txt")
     assert filters == [S.PREFLIGHT_TEXT_FILES, "*.txt", S.PREFLIGHT_ALL_FILES, "*"]
-    w._poll_export()
+    w._files.poll()
     # Saved with the text suffix, and the dialog is done.
     assert "generated: 01" in (tmp_path / "result.txt").read_text(encoding="utf-8")
-    assert w._save_dialog is None and w._export_error is None
+    assert not w._files.waiting() and w._export_error is None
 
 
 def test_powertool_preflight_explains_comparison_scope(monkeypatch):

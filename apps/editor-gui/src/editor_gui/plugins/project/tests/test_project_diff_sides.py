@@ -55,7 +55,7 @@ class _Tab:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, width: float = _WIDTH) -> None:
         self.panel: Any = object.__new__(ToolsPanel)
-        self.panel._diff_dialog = self.panel._diff_job = None
+        self.panel._diff_job = None
         self.panel._diff_password = ""
         self.panel.show_backups = None
         self.width = width

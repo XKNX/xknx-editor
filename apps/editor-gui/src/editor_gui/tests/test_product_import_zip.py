@@ -214,6 +214,7 @@ def test_the_dialog_takes_several_files_and_zips(
     asked: list[tuple[Any, ...]] = []
     monkeypatch.setattr(file_dialogs, "open_file", lambda *args: asked.append(args))
     app._can_launch_file_dialog = lambda: True  # type: ignore[method-assign]
+    app._files = file_dialogs.Asked()
     app._choose_product_file()
     ((_title, _folder, filters, options),) = asked
     assert "*.zip" in filters[1].split()
@@ -229,17 +230,19 @@ class _Dialogs(SimpleNamespace):
         return None
 
 
-def test_every_chosen_file_reaches_the_import() -> None:
+def test_every_chosen_file_reaches_the_import(monkeypatch: pytest.MonkeyPatch) -> None:
     loaded: list[tuple[str, ...]] = []
     app = _Dialogs(
         _load_product=lambda *paths: loaded.append(paths),
-        _open_file_dialog=SimpleNamespace(
-            ready=lambda: True, result=lambda: ["/a.zip", "/b.vd5"]
-        ),
+        _can_launch_file_dialog=lambda: True,
+        _files=file_dialogs.Asked(),
     )
-    KnxGuiApp._poll_dialogs(cast(Any, app))
+    chosen = SimpleNamespace(ready=lambda: True, result=lambda: ["/a.zip", "/b.vd5"])
+    monkeypatch.setattr(file_dialogs, "open_file", lambda *_: chosen)
+    KnxGuiApp._choose_product_file(cast(Any, app))
+    for _ in range(2):
+        KnxGuiApp._poll_dialogs(cast(Any, app))
     assert loaded == [("/a.zip", "/b.vd5")]
-    assert app._open_file_dialog is None
 
 
 def test_a_project_among_the_files_is_imported_after_them(

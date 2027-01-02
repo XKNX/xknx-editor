@@ -183,10 +183,8 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
         queue.assert_called_once_with(1, "mdt_firmware")
         path = tmp_path / "catalog.zip"
         path.write_bytes(metadata_archive())
-        panel._open = SimpleNamespace(ready=lambda: True, result=lambda: [str(path)])
-        panel._import_target = (-1, project.revision)
         cursor = project.cursor
-        panel._poll(project)
+        panel._import_catalog(project, (-1, project.revision), path)
         assert project.cursor == cursor and panel._error == S.MDT_IMPORT_STALE
     finally:
         imgui.destroy_context(context)
@@ -195,8 +193,7 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
 def _params_tab_plugin(project, comparable=False):
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project),
-        _poll_triton_prj_dialog=Mock(),
-        _poll_triton_prj_save=Mock(),
+        _triton_files=Mock(),
         _has_plugin_comparison=lambda _device: comparable,
         _mdt_firmware_panel=Mock(),
         _mdt_dca_panel=Mock(),

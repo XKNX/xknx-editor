@@ -63,7 +63,7 @@ class SigningPanel:
         self._private_exponent = ""
         self._public_exponent = ""
         self._loaded = False
-        self._dialog: file_dialogs.OpenFileDialog | None = None
+        self._files = file_dialogs.Asked()
         self._error: str | None = None
         self._status: str | None = None
         self._extraction: Future[tuple[int, int, int]] | None = None
@@ -86,18 +86,14 @@ class SigningPanel:
 
     def begin_extract(self) -> None:
         # Point the picker at the detected ETS install and default the filter to the exact file.
-        self._dialog = file_dialogs.open_file(
-            S.EXTRACT,
-            default_dll_path(),
-            [DLL_NAME, DLL_NAME, S.DLL_FILTER, "*.dll", S.ALL_FILES, "*"],
+        self._files.ask(
+            file_dialogs.open_file(
+                S.EXTRACT,
+                default_dll_path(),
+                [DLL_NAME, DLL_NAME, S.DLL_FILTER, "*.dll", S.ALL_FILES, "*"],
+            ),
+            lambda files: self._start_extraction(files[0]),
         )
-
-    def _poll_dialog(self) -> None:
-        if self._dialog is not None and self._dialog.ready():
-            result = self._dialog.result()
-            self._dialog = None
-            if result:
-                self._start_extraction(result[0])
 
     def _start_extraction(self, dll_path: str) -> None:
         self._error = None
@@ -150,7 +146,7 @@ class SigningPanel:
     def render_contents(self) -> None:
         if not self._loaded:
             self._load_from_signer()
-        self._poll_dialog()
+        self._files.poll()
         self._apply_extraction_result()
 
         if signing_key_is_placeholder():

@@ -57,8 +57,7 @@ class MdtFirmwarePanel:
         self._queue = queue
         self._generation = -1
         self._operations: dict[int, _Read] = {}
-        self._open: file_dialogs.OpenFileDialog | None = None
-        self._import_target: tuple[int, int] | None = None
+        self._files = file_dialogs.Asked()
         self._error = ""
 
     def _poll(self, project: ProjectService) -> None:
@@ -66,20 +65,22 @@ class MdtFirmwarePanel:
             self._operations.clear()
             self._error = ""
             self._generation = project.generation
-        if self._open is not None and self._open.ready():
-            paths = self._open.result()
-            self._open = None
-            if paths:
-                try:
-                    if self._import_target != (project.generation, project.revision):
-                        raise ValueError(S.MDT_IMPORT_STALE)
-                    path = Path(paths[0])
-                    with path.open("rb") as stream:
-                        data = stream.read(MAX_ARCHIVE_SIZE + 1)
-                    project.import_mdt_firmware_catalog(data, path.name)
-                    self._error = ""
-                except (OSError, ValueError) as exc:
-                    self._error = str(exc)
+        self._files.poll()
+
+    def _import_catalog(
+        self, project: ProjectService, asked_for: tuple[int, int], path: Path
+    ) -> None:
+        """Import the firmware catalog chosen, unless the project changed since it was
+        ``asked_for``."""
+        try:
+            if asked_for != (project.generation, project.revision):
+                raise ValueError(S.MDT_IMPORT_STALE)
+            with path.open("rb") as stream:
+                data = stream.read(MAX_ARCHIVE_SIZE + 1)
+            project.import_mdt_firmware_catalog(data, path.name)
+            self._error = ""
+        except (OSError, ValueError) as exc:
+            self._error = str(exc)
 
     def render(
         self, device: Device, project: ProjectService, *, default_open: bool
@@ -137,12 +138,15 @@ class MdtFirmwarePanel:
             self._start(device, project)
         imgui.end_disabled()
         same_line_if_fits(button_width(M.MDT_FIRMWARE_IMPORT))
-        imgui.begin_disabled(self._open is not None)
+        imgui.begin_disabled(self._files.waiting())
         if imgui.button(M.MDT_FIRMWARE_IMPORT):
-            self._import_target = (project.generation, project.revision)
-            self._open = file_dialogs.open_file(
-                title=M.MDT_FIRMWARE_IMPORT,
-                filters=[S.CONFIGURE_FIRMWARE, "*.etsapp *.zip"],
+            state = (project.generation, project.revision)
+            self._files.ask(
+                file_dialogs.open_file(
+                    title=M.MDT_FIRMWARE_IMPORT,
+                    filters=[S.CONFIGURE_FIRMWARE, "*.etsapp *.zip"],
+                ),
+                lambda files: self._import_catalog(project, state, Path(files[0])),
             )
         imgui.end_disabled()
         if message := self._message(device.node_id, project):

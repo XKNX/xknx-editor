@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from imgui_bundle import portable_file_dialogs as pfd
 
@@ -27,6 +27,53 @@ class SaveFileDialog(Protocol):
 
 
 SelectFolderDialog = SaveFileDialog
+
+
+class _Dialog[Answer](Protocol):
+    def ready(self, timeout: int = ...) -> bool: ...
+    def result(self) -> Answer: ...
+
+
+class Asked:
+    """The file dialogs a window asked with, each with what it does with the answer. The window
+    calls :meth:`poll` once per frame, and what follows runs there."""
+
+    def __init__(self) -> None:
+        self._asked: dict[str, tuple[_Dialog[Any], Callable[[], object]]] = {}
+
+    def ask[Answer](
+        self,
+        dialog: _Dialog[Answer],
+        then: Callable[[Answer], object],
+        *,
+        cancelled: Callable[[], object] | None = None,
+        about: str = "",
+    ) -> None:
+        """Call ``then`` with what the user chooses in ``dialog``, or ``cancelled`` when nothing
+        was chosen. A window with several dialogs names what each is ``about``: a dialog that is
+        still open about the same is forgotten."""
+
+        def answered() -> None:
+            answer = dialog.result()
+            if answer:
+                then(answer)
+            elif cancelled is not None:
+                cancelled()
+
+        self._asked[about] = (dialog, answered)
+
+    def waiting(self, about: str | None = None) -> bool:
+        """Whether a dialog is open: any of them, or the one ``about`` this."""
+        return bool(self._asked) if about is None else about in self._asked
+
+    def poll(self) -> None:
+        """Go on with the dialogs answered since the last frame."""
+        for about in list(self._asked):
+            dialog, answered = self._asked[about]
+            if dialog.ready():
+                del self._asked[about]
+                answered()
+
 
 # The system's dialogs that may still be shown (see ``any_open``).
 _shown: list[OpenFileDialog | SaveFileDialog] = []

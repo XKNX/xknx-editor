@@ -285,11 +285,7 @@ class TelegramView:
         self._scope_action: str | None = None
         self._scope_choice = 0
         self._scope_opened = False
-        self._save_dialog: file_dialogs.SaveFileDialog | None = None
-        self._open_dialog: file_dialogs.OpenFileDialog | None = None
-        self._pending_export: list[MonitorRecord] = []
-        # The log's state an export of all its telegrams is of; None for an export of a part.
-        self._pending_state: LogState | None = None
+        self._files = file_dialogs.Asked()
         self._message: tuple[str, bool] | None = None
         self._replay_reported: tuple[int, bool] | None = None
         self._last_index = ProjectIndex()
@@ -502,7 +498,7 @@ class TelegramView:
         self._handle_copy_shortcut()
         self._render_question()
         self._render_scope()
-        self._poll_dialogs()
+        self._files.poll()
 
     def _follow_clicks(self) -> None:
         """Tell the clicks that go on in this frame from the new ones."""
@@ -736,7 +732,7 @@ class TelegramView:
         channel = self._channel
         has_records = len(channel.log) > 0
         busmon = self._connection.busmonitor_state
-        idle_dialogs = self._save_dialog is None and self._open_dialog is None
+        idle_dialogs = not self._files.waiting()
         if self.kind is MonitorKind.BUS:
             can_start = (
                 busmon is BusmonitorState.OFF
@@ -1282,8 +1278,12 @@ class TelegramView:
             self._open_import()
 
     def _open_import(self) -> None:
-        self._open_dialog = file_dialogs.open_file(
-            S.TOOL_IMPORT, "", [S.FILE_FILTER, "*.xml", S.FILE_ALL, "*"]
+        self._files.ask(
+            file_dialogs.open_file(
+                S.TOOL_IMPORT, "", [S.FILE_FILTER, "*.xml", S.FILE_ALL, "*"]
+            ),
+            lambda files: self._read_import(files[0]),
+            about="import",
         )
 
     def _open_scope(self, action: str) -> None:
@@ -1300,13 +1300,15 @@ class TelegramView:
         return self._channel.log.snapshot_state()
 
     def _export(self, records: list[MonitorRecord], state: LogState | None) -> None:
-        self._pending_export = records
-        self._pending_state = state
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        self._save_dialog = file_dialogs.save_file(
-            S.TOOL_EXPORT,
-            f"{_FILE_NAMES[self.kind]}-{stamp}.xml",
-            [S.FILE_FILTER, "*.xml", S.FILE_ALL, "*"],
+        self._files.ask(
+            file_dialogs.save_file(
+                S.TOOL_EXPORT,
+                f"{_FILE_NAMES[self.kind]}-{stamp}.xml",
+                [S.FILE_FILTER, "*.xml", S.FILE_ALL, "*"],
+            ),
+            lambda path: self._write_export(path, records, state),
+            about="export",
         )
 
     def _print(self, records: list[MonitorRecord], index: ProjectIndex) -> None:
@@ -1468,36 +1470,25 @@ class TelegramView:
                     self._print(records, self._get_current_index())
         end_dialog()
 
-    def _poll_dialogs(self) -> None:
-        if self._save_dialog is not None and self._save_dialog.ready():
-            path = self._save_dialog.result()
-            self._save_dialog = None
-            if path:
-                self._write_export(path)
-        if self._open_dialog is not None and self._open_dialog.ready():
-            paths = self._open_dialog.result()
-            self._open_dialog = None
-            if paths:
-                self._read_import(paths[0])
-
-    def _write_export(self, path: str) -> None:
+    def _write_export(
+        self, path: str, records: list[MonitorRecord], state: LogState | None
+    ) -> None:
+        """``state`` is the log's for an export of all its telegrams, None for one of a part."""
         path = file_dialogs.with_extension(path, ".xml")
-        records = self._pending_export
         try:
             write_whole(path, export_xml(records))
         except OSError as err:
             self._message = (S.EXPORT_FAILED.format(error=err), True)
             return
         file_dialogs.saved(path)
-        if self._pending_state is not None:
+        if state is not None:
             # Telegrams that arrived while the dialog was open are not in the file.
-            self._channel.log.mark_saved(self._pending_state)
+            self._channel.log.mark_saved(state)
         count = sum(1 for record in records if record.kind is RecordKind.TELEGRAM)
         text = S.EXPORTED(count).format(count=count, path=path)
         if any(key_removed(record_without_key(record).raw) for record in records):
             text += ". " + S.EXPORTED_WITHOUT_KEYS
         self._message = (text, False)
-        self._pending_export = []
 
     def _read_import(self, path: str) -> None:
         try:

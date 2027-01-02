@@ -74,23 +74,16 @@ class ButtonRows:
 
 class PluginFilesPanel:
     def __init__(self) -> None:
-        self._open: file_dialogs.OpenFileDialog | None = None
-        self._save: file_dialogs.SaveFileDialog | None = None
-        self._folder: file_dialogs.SelectFolderDialog | None = None
-        self._target: tuple[int, int] | None = None
-        self._operation = ""
-        self._data = b""
+        self._files = file_dialogs.Asked()
         # What went wrong with the product data, which all devices share, and with a file of a
         # device: by (project generation, node id).
         self._product_error = ""
         self._errors: dict[tuple[int, int], str] = {}
-        self._save_target: tuple[int, int] | None = None
         self._question = LinksQuestion()
         self._imported = False
         self._future: Future[list[dict[str, Any]]] | None = None
         # (products read, products) of the running import, set by its thread.
         self._progress: tuple[int, int] | None = None
-        self._provider: ProjectFileProvider | None = None
         # A project file whose group addresses the project lacks: (target, data, message).
         self._missing: tuple[tuple[int, int], bytes, str] | None = None
 
@@ -110,17 +103,22 @@ class PluginFilesPanel:
             if capabilities.product_data_url and rows.button(S.PLUGIN_PRODUCT_DOWNLOAD):
                 os_open.open_url(capabilities.product_data_url)
             if rows.button(S.PLUGIN_PRODUCT_IMPORT) and self._future is None:
-                self._provider = file_provider
-                self._operation = "products"
-                self._open = file_dialogs.open_file(
-                    title=S.PLUGIN_PRODUCT_IMPORT,
-                    filters=list(capabilities.product_data_filter),
-                    options=pfd.opt.multiselect,
+                self._files.ask(
+                    file_dialogs.open_file(
+                        title=S.PLUGIN_PRODUCT_IMPORT,
+                        filters=list(capabilities.product_data_filter),
+                        options=pfd.opt.multiselect,
+                    ),
+                    lambda files: self._import_products(file_provider, tuple(files)),
+                    about="open",
                 )
             rows.explain(capabilities.product_data_hint or S.PLUGIN_FILES_PRODUCT_HINT)
             if rows.button(AppS.URL_PROMPT_BROWSE_FOLDER) and self._future is None:
-                self._provider = file_provider
-                self._folder = file_dialogs.select_folder(S.PLUGIN_PRODUCT_IMPORT)
+                self._files.ask(
+                    file_dialogs.select_folder(S.PLUGIN_PRODUCT_IMPORT),
+                    lambda folder: self._import_products(file_provider, (folder,)),
+                    about="folder",
+                )
             rows.explain(
                 capabilities.product_data_folder_hint or S.PLUGIN_FILES_FOLDER_HINT
             )
@@ -140,31 +138,32 @@ class PluginFilesPanel:
         try:
             if extension := capabilities.project_file_extension:
                 if rows.button(S.SMARTTOUCH_BTN_IMPORT_PROJECT):
-                    self._target = key
                     self._missing = None
-                    self._operation = "project"
                     extensions = [extension]
                     if capabilities.compiled_file_import:
                         extensions.append(capabilities.compiled_file_extension)
-                    self._open = file_dialogs.open_file(
-                        title=S.SMARTTOUCH_BTN_IMPORT_PROJECT,
-                        filters=[
-                            ", ".join(extensions),
-                            " ".join("*" + e for e in extensions),
-                        ],
+                    self._files.ask(
+                        file_dialogs.open_file(
+                            title=S.SMARTTOUCH_BTN_IMPORT_PROJECT,
+                            filters=[
+                                ", ".join(extensions),
+                                " ".join("*" + e for e in extensions),
+                            ],
+                        ),
+                        lambda files: self._read_project(project, key, files[0]),
+                        about="open",
                     )
                 if (
                     capabilities.configured
                     and capabilities.project_file_export
                     and rows.button(S.SMARTTOUCH_BTN_EXPORT_PROJECT)
                 ):
-                    self._save_target = key
                     try:
-                        self._data = project.export_plugin_project(device)
-                        self._save = file_dialogs.save_file(
-                            title=S.SMARTTOUCH_BTN_EXPORT_PROJECT,
-                            default_path="panel" + extension,
-                            filters=[extension, "*" + extension],
+                        self._ask_save(
+                            key,
+                            project.export_plugin_project(device),
+                            S.SMARTTOUCH_BTN_EXPORT_PROJECT,
+                            extension,
                         )
                     except Exception as exc:
                         self._errors[key] = failure(exc)
@@ -180,19 +179,52 @@ class PluginFilesPanel:
                 extension := capabilities.compiled_file_extension
             ):
                 if rows.button(S.PLUGIN_EXPORT_IMAGE):
-                    self._save_target = key
                     try:
-                        self._data = project.export_plugin_image(device)
-                        self._save = file_dialogs.save_file(
-                            title=S.PLUGIN_EXPORT_IMAGE,
-                            default_path="panel" + extension,
-                            filters=[extension, "*" + extension],
+                        self._ask_save(
+                            key,
+                            project.export_plugin_image(device),
+                            S.PLUGIN_EXPORT_IMAGE,
+                            extension,
                         )
                     except Exception as exc:
                         self._errors[key] = failure(exc)
                 rows.explain(S.PLUGIN_FILES_IMAGE_HINT.format(extension=extension))
         finally:
             imgui.pop_id()
+
+    def _ask_save(
+        self, key: tuple[int, int], data: bytes, title: str, extension: str
+    ) -> None:
+        self._files.ask(
+            file_dialogs.save_file(
+                title=title,
+                default_path="panel" + extension,
+                filters=[extension, "*" + extension],
+            ),
+            lambda path: self._write(key, path, data),
+            about="save",
+        )
+
+    def _write(self, key: tuple[int, int], path: str, data: bytes) -> None:
+        try:
+            write_whole(path, data)
+            file_dialogs.saved(path)
+            self._errors.pop(key, None)
+        except OSError as exc:
+            self._errors[key] = str(exc)
+
+    def _read_project(
+        self, project: ProjectService, key: tuple[int, int], path: str
+    ) -> None:
+        if key[0] != project.generation:
+            return
+        try:
+            with Path(path).open("rb") as source:
+                data = source.read((64 << 20) + 1)
+        except OSError as exc:
+            self._errors[key] = str(exc)
+        else:
+            self._import_project(project, key, data)
 
     def render_status(
         self,
@@ -326,22 +358,16 @@ class PluginFilesPanel:
     def _report(self, done: int, total: int) -> None:
         self._progress = (done, total)
 
-    def _import_products(self, paths: tuple[str, ...]) -> None:
-        assert self._provider is not None
+    def _import_products(
+        self, provider: ProjectFileProvider, paths: tuple[str, ...]
+    ) -> None:
         self._progress = None
         self._imported = False
         self._product_error = ""
-        self._future = _WORKER.submit(
-            self._provider.import_product_data, paths, self._report
-        )
+        self._future = _WORKER.submit(provider.import_product_data, paths, self._report)
 
     def poll(self, project: ProjectService) -> None:
         """Take the results of the dialogs and of the product import; once per frame."""
-        if self._folder is not None and self._folder.ready():
-            path = self._folder.result()
-            self._folder = None
-            if path and self._provider is not None:
-                self._import_products((path,))
         if self._future is not None and self._future.done():
             future, self._future = self._future, None
             try:
@@ -350,30 +376,7 @@ class PluginFilesPanel:
                 self._imported = True
             except Exception as exc:
                 self._product_error = failure(exc)
-        if self._open is not None and self._open.ready():
-            paths = self._open.result()
-            self._open = None
-            if paths:
-                if self._operation == "products" and self._provider is not None:
-                    self._import_products(tuple(paths))
-                elif self._target is not None and self._target[0] == project.generation:
-                    try:
-                        with Path(paths[0]).open("rb") as source:
-                            data = source.read((64 << 20) + 1)
-                    except OSError as exc:
-                        self._errors[self._target] = str(exc)
-                    else:
-                        self._import_project(project, self._target, data)
-        if self._save is not None and self._save.ready():
-            target = self._save.result()
-            self._save = None
-            if target and self._save_target is not None:
-                try:
-                    write_whole(target, self._data)
-                    file_dialogs.saved(target)
-                    self._errors.pop(self._save_target, None)
-                except OSError as exc:
-                    self._errors[self._save_target] = str(exc)
+        self._files.poll()
 
 
 def _product(entry: dict[str, Any]) -> str:

@@ -60,7 +60,7 @@ class ProjectLogPanel:
         self._sort_key = 0
         self._sort_desc = True
         # Key extraction (background thread; the .NET call takes a moment).
-        self._dialog: file_dialogs.OpenFileDialog | None = None
+        self._files = file_dialogs.Asked()
         self._extraction: Future[tuple[bytes, bytes, str]] | None = None
         self._error: str | None = None
         # The tool that extracts the key (see extraction_backend), once looked up.
@@ -73,7 +73,7 @@ class ProjectLogPanel:
         self._dates: dict[str, str] = {}
 
     def render(self) -> None:
-        self._poll_dialog()
+        self._files.poll()
         self._apply_extraction_result()
         self._render_key_bar()
 
@@ -170,27 +170,23 @@ class ProjectLogPanel:
         imgui.separator()
 
     def _begin_extract(self) -> None:
-        self._dialog = file_dialogs.open_file(
-            S.PROJECT_LOG_EXTRACT,
-            default_trace_dll_path(),
-            [
-                TRACE_DLL_NAME,
-                TRACE_DLL_NAME,
-                S.PROJECT_LOG_DLL_FILTER,
-                "*.dll",
-                S.PROJECT_LOG_ALL_FILES,
-                "*",
-            ],
-            # The assembly with log4net.dll (in the browser both are uploaded together).
-            pfd.opt.multiselect,
+        self._files.ask(
+            file_dialogs.open_file(
+                S.PROJECT_LOG_EXTRACT,
+                default_trace_dll_path(),
+                [
+                    TRACE_DLL_NAME,
+                    TRACE_DLL_NAME,
+                    S.PROJECT_LOG_DLL_FILTER,
+                    "*.dll",
+                    S.PROJECT_LOG_ALL_FILES,
+                    "*",
+                ],
+                # The assembly with log4net.dll (in the browser both are uploaded together).
+                pfd.opt.multiselect,
+            ),
+            lambda files: self._start_extraction(_trace_assembly(files)),
         )
-
-    def _poll_dialog(self) -> None:
-        if self._dialog is not None and self._dialog.ready():
-            result = self._dialog.result()
-            self._dialog = None
-            if result:
-                self._start_extraction(_trace_assembly(result))
 
     def _start_extraction(self, dll_path: str) -> None:
         self._error = None

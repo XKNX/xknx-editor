@@ -435,8 +435,7 @@ def test_comparison_section_is_optional_and_does_not_hide_editor(
     comparison = GenericPluginPanel(lambda _device, **_kw: _view())
     project = SimpleNamespace(plugin_mapping=lambda _device: object())
     plugin = SimpleNamespace(
-        _poll_triton_prj_dialog=lambda: None,
-        _poll_triton_prj_save=lambda: None,
+        _triton_files=SimpleNamespace(poll=lambda: None),
         _has_plugin_configuration=lambda _device: True,
         _api=SimpleNamespace(project=project, connection=SimpleNamespace(master=None)),
         _mdt_firmware_panel=SimpleNamespace(render=lambda *_args, **_kw: None),
@@ -587,16 +586,15 @@ def test_native_import_error_stays_with_its_device(context, tmp_path, monkeypatc
             imgui.end()
             imgui.end_frame()
 
-    panel._target = (1, 1)
-    dialog = SimpleNamespace(ready=lambda: True, result=lambda: [str(path)])
-    panel._open = dialog
+    render(second)
+    panel._import(project, (1, 1), str(path))
     render(second)
     assert imported == [(1, b"invalid")] and not shown
     render(first)
     assert shown == ["Invalid configuration"]
     shown.clear()
     project.generation = 2
-    panel._open = dialog
+    panel._import(project, (1, 1), str(path))
     render(first)
     assert not shown and imported == [(1, b"invalid")]
 

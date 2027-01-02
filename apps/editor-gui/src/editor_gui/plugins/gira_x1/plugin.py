@@ -58,7 +58,6 @@ from xknxeditor.gira_x1.service import (
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 if TYPE_CHECKING:
-    from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import PluginAPI
     from xknxeditor.app.plugins.project.service import GroupAddressInfo
@@ -235,8 +234,7 @@ class GiraX1Plugin(IntegrationPlugin):
         self._api = api
         self._service = service
         self._start = start
-        self._open_dialog: OpenFileDialog | None = None
-        self._save_dialog: SaveFileDialog | None = None
+        self._files = file_dialogs.Asked()
         # The file chosen while the loaded logic has unsaved edits, until the user answers, and
         # the logic asked about.
         self._waiting: str | None = None
@@ -265,7 +263,6 @@ class GiraX1Plugin(IntegrationPlugin):
         # The data points the user is asked to rename.
         self._renames: list[NameRow] = []
         self._rename_requested = False
-        self._csv_dialog: SaveFileDialog | None = None
 
     @classmethod
     def attach(cls, runtime: Runtime) -> GiraX1Plugin:
@@ -277,11 +274,24 @@ class GiraX1Plugin(IntegrationPlugin):
     # --- loading and saving ---
 
     def _choose_file(self) -> None:
-        self._open_dialog = file_dialogs.open_file(
-            S.BTN_OPEN,
-            "",
-            [S.FILTER, "*.gpa *.zip", app_strings.FILE_DIALOG_ALL_FILES, "*"],
+        self._files.ask(
+            file_dialogs.open_file(
+                S.BTN_OPEN,
+                "",
+                [S.FILTER, "*.gpa *.zip", app_strings.FILE_DIALOG_ALL_FILES, "*"],
+            ),
+            lambda files: self._open_chosen(files[0]),
+            about="open",
         )
+
+    def _open_chosen(self, path: str) -> None:
+        project = self._service.project
+        if project is not None and project.unsaved_edits:
+            self._waiting = path
+            self._asked_about = project
+            self._discard_requested = True
+        else:
+            self._open(path, False)
 
     def _choose_target(self) -> None:
         project = self._service.project
@@ -292,12 +302,16 @@ class GiraX1Plugin(IntegrationPlugin):
             else ""
         )
         # The logic never replaces a file, so the dialog does not ask about one.
-        self._save_dialog = file_dialogs.save_file(
-            S.BTN_SAVE,
-            default,
-            [S.FILTER, "*.gpa *.zip"],
-            pfd.opt.force_overwrite,
-            beside_project=False,
+        self._files.ask(
+            file_dialogs.save_file(
+                S.BTN_SAVE,
+                default,
+                [S.FILTER, "*.gpa *.zip"],
+                pfd.opt.force_overwrite,
+                beside_project=False,
+            ),
+            self._save,
+            about="save",
         )
 
     def _open(self, path: str, discard_changes: bool) -> None:
@@ -361,27 +375,7 @@ class GiraX1Plugin(IntegrationPlugin):
         self._start(S.TASK_SAVE, work, True)
 
     def _poll(self) -> None:
-        if self._open_dialog is not None and self._open_dialog.ready(0):
-            chosen = self._open_dialog.result()
-            self._open_dialog = None
-            if chosen:
-                project = self._service.project
-                if project is not None and project.unsaved_edits:
-                    self._waiting = chosen[0]
-                    self._asked_about = project
-                    self._discard_requested = True
-                else:
-                    self._open(chosen[0], False)
-        if self._save_dialog is not None and self._save_dialog.ready(0):
-            target = self._save_dialog.result()
-            self._save_dialog = None
-            if target:
-                self._save(target)
-        if self._csv_dialog is not None and self._csv_dialog.ready(0):
-            target = self._csv_dialog.result()
-            self._csv_dialog = None
-            if target:
-                self._export_csv(target)
+        self._files.poll()
         while self._service.lost_edits:
             count = self._service.lost_edits.pop(0)
             self._api.tell_refused(S.EDITS_LOST(count).format(count=count))
@@ -445,11 +439,15 @@ class GiraX1Plugin(IntegrationPlugin):
     def _choose_csv(self) -> None:
         project = self._service.project
         stem = Path(project.source).stem if project is not None else ""
-        self._csv_dialog = file_dialogs.save_file(
-            S.EXPORT_CSV_TITLE,
-            f"{stem or 'gira'} data points.csv",
-            ["CSV", "*.csv"],
-            beside_project=False,
+        self._files.ask(
+            file_dialogs.save_file(
+                S.EXPORT_CSV_TITLE,
+                f"{stem or 'gira'} data points.csv",
+                ["CSV", "*.csv"],
+                beside_project=False,
+            ),
+            self._export_csv,
+            about="csv",
         )
 
     def _export_csv(self, chosen: str) -> None:

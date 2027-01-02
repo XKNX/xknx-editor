@@ -76,6 +76,10 @@ def _labels(names: list[str], path: Path) -> list[list[str]]:
         _label_mode=0,
         _get_device_info=infos.get,
         _status="",
+        _files=file_dialogs.Asked(),
+    )
+    panel._write_label_table = lambda path, table: ToolsPanel._write_label_table(
+        panel, path, table
     )
     panel._label_record = lambda device: ToolsPanel._label_record(panel, device)
     devices: list[Any] = [
@@ -83,7 +87,7 @@ def _labels(names: list[str], path: Path) -> list[list[str]]:
         for i, name in enumerate(names)
     ]
     ToolsPanel._start_label_export(panel, devices)
-    ToolsPanel._poll_label_dialog(panel)
+    panel._files.poll()
     assert str(path) in panel._status
     fields = S.TOOLS_LABEL_FIELDS
     return [
@@ -102,10 +106,13 @@ def _health(names: list[str], path: Path) -> list[list[str]]:
         {},
     )
     panel: Any = SimpleNamespace(
-        _service=SimpleNamespace(export_csv=labels.to_csv), status_error=None
+        _service=SimpleNamespace(export_csv=labels.to_csv),
+        status_error=None,
+        _files=file_dialogs.Asked(),
     )
+    panel._write_export = lambda *args: HealthPanel._write_export(panel, *args)
     HealthPanel.export(panel, findings)
-    HealthPanel._poll_save(panel)
+    panel._files.poll()
     assert not panel.status_error
     return [
         list(labels.header),
@@ -123,8 +130,7 @@ def _filter_table(names: list[str], path: Path) -> list[list[str]]:
             for i, name in enumerate(names)
         ],
     )
-    dialog._save = _closed(path)
-    dialog._poll_save()
+    dialog._write(str(path))
     assert not dialog._error
     return [
         [S.GA_WRITE_ADDRESS, S.FILTER_TABLE_NAME, S.GA_WRITE_DPT],

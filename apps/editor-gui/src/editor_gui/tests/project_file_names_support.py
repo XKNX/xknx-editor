@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from editor_gui import file_dialogs
 from editor_gui.app import lifecycle
 from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
@@ -78,18 +79,10 @@ class _App(KnxGuiApp):
 
 
 _DIALOGS = (
-    "open_file",
-    "url_folder",
-    "url_files",
-    "save_project",
-    "save_as",
-    "open_project",
     "export_knxproj",
     "export_ga_export",
     "projectstore",
     "installer_guid",
-    "import_knxproj_save",
-    "import_ga_export_save",
 )
 
 
@@ -114,6 +107,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     app._overwrite_queue = []
     app._new_project_name = "Haus"
     app._new_project_style = GroupAddressStyle.THREE_LEVEL
+    app._files = file_dialogs.Asked()
     for name in _DIALOGS:
         setattr(app, f"_{name}_dialog", None)
     yield app

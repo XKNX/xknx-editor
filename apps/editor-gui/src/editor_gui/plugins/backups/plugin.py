@@ -166,11 +166,7 @@ class BackupsPlugin:
         self._folder_error = ""
         # Whether it was told that the stored folder is not a full path.
         self._folder_told = False
-        self._folder_dialog: file_dialogs.SelectFolderDialog | None = None
-        # Where to export a backup is asked in a window of its own: the backup is not the
-        # ``_target``, as the list can ask about another one meanwhile.
-        self._export_dialog: file_dialogs.SaveFileDialog | None = None
-        self._exporting: Backup | None = None
+        self._files = file_dialogs.Asked()
         # A project that could not be opened, what the dialog says, and its newest backup.
         self._damaged: tuple[Path, str, Backup | None] | None = None
         # A message to show in a dialog (the outcome of a check).
@@ -350,7 +346,7 @@ class BackupsPlugin:
         self._report_finished()
         self._poll_step()
         self._tell_folder_notice()
-        self._poll_dialogs()
+        self._files.poll()
         title = f"{S.WINDOW_TITLE}###backups_list"
         if self._list_requested:
             imgui.open_popup(title)
@@ -742,10 +738,20 @@ class BackupsPlugin:
         self._request = "over_damaged"
 
     def _ask_export(self, backup: Backup) -> None:
-        self._exporting = backup
         name = f"{backup.path.stem}.xknx"
-        self._export_dialog = file_dialogs.save_file(
-            S.EXPORT_TITLE, name, [S.EXPORT_FILTER, "*.xknx"]
+
+        def chosen(dest: str) -> None:
+            path = with_ending(dest, ".xknx")
+            if path != Path(dest):
+                # The dialog asked about the name as typed, not about this file.
+                path = unique(path)
+                file_dialogs.renamed(dest, path)
+            self._export(backup, path)
+
+        self._files.ask(
+            file_dialogs.save_file(S.EXPORT_TITLE, name, [S.EXPORT_FILTER, "*.xknx"]),
+            chosen,
+            about="export",
         )
 
     def _export(self, backup: Backup, dest: Path) -> None:
@@ -801,24 +807,6 @@ class BackupsPlugin:
                 self._on_ui(reopen)
 
         self._background(S.PROGRESS_RESTORE, work)
-
-    def _poll_dialogs(self) -> None:
-        if self._folder_dialog is not None and self._folder_dialog.ready():
-            folder = self._folder_dialog.result()
-            self._folder_dialog = None
-            if folder:
-                self._change_folder(str(Path(folder).absolute()))
-        if self._export_dialog is not None and self._export_dialog.ready():
-            dest = self._export_dialog.result()
-            self._export_dialog = None
-            backup, self._exporting = self._exporting, None
-            if dest and backup is not None:
-                path = with_ending(dest, ".xknx")
-                if path != Path(dest):
-                    # The dialog asked about the name as typed, not about this file.
-                    path = unique(path)
-                    file_dialogs.renamed(dest, path)
-                self._export(backup, path)
 
     # --- dialogs ----------------------------------------------------------------
 
@@ -1204,9 +1192,11 @@ class BackupsPlugin:
             imgui.text_wrapped(self._folder_error)
             imgui.pop_style_color()
         self._render_folder_notice()
-        if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:
-            self._folder_dialog = file_dialogs.select_folder(
-                S.CHOOSE_FOLDER_TITLE, str(settings.root)
+        if imgui.button(S.BTN_CHOOSE_FOLDER) and not self._files.waiting("folder"):
+            self._files.ask(
+                file_dialogs.select_folder(S.CHOOSE_FOLDER_TITLE, str(settings.root)),
+                lambda folder: self._change_folder(str(Path(folder).absolute())),
+                about="folder",
             )
         imgui.same_line()
         imgui.begin_disabled(not settings.folder and not self._folder_error)
