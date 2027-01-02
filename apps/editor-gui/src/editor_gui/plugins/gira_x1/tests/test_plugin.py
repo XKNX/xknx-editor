@@ -13,9 +13,10 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.gira_x1.plugin import GiraX1Plugin
+from editor_gui.plugins.gira_x1.plugin import GiraX1Plugin, _tile_rows
 from editor_gui.plugins.gira_x1.strings import S
 from editor_gui.strings import S as app_strings
+from xknxeditor.gira_x1.content import read
 from xknxeditor.gira_x1.edits import rename_datapoints
 from xknxeditor.gira_x1.service import GiraX1Service
 from xknxeditor.gira_x1.tests.gpa_support import (
@@ -23,6 +24,8 @@ from xknxeditor.gira_x1.tests.gpa_support import (
     LOCKED_GPA,
     SWITCH,
     SWITCH_ADDRESS,
+    gpa,
+    internal_datapoint,
     write_gpa,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -391,3 +394,9 @@ def test_names_changed_while_asked_are_not_taken(tab: _Tab, tmp_path: Path) -> N
     project = tab.service.project
     assert project is not None
     assert project.content.datapoints[SWITCH].name == "Wall Switch"
+
+
+def test_a_tile_shows_the_internal_data_points_of_its_slots() -> None:
+    ((_, cells, search),) = _tile_rows(read(gpa(), internal_datapoint(), None))
+    assert cells[3] == "OnOff: Kitchen Light; Status: Door State"
+    assert "door state" in search

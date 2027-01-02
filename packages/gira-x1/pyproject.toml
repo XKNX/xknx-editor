@@ -4,7 +4,7 @@ dynamic = ["version"]
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
-    "fastmcp>=4.2.6",
+    "fastmcp>=4.2.12",
     "xknx-editor-app",
     "xknx-editor-mcp",
     "xknxeditor-proj",

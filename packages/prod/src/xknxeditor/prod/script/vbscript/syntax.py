@@ -132,8 +132,10 @@ def _decimal_literal(digits: str) -> Value:
     return float(n)
 
 
-def _radix_literal(n: int) -> Value:
-    if n <= 0xFFFF:
+def _radix_literal(n: int, long: bool) -> Value:
+    """The value of a hexadecimal or octal literal; ``long`` with a ``&`` at its end: up to 16 bits
+    are then no signed Integer (``&hFFFF`` is -1, ``&hFFFF&`` 65535)."""
+    if n <= 0xFFFF and not long:
         v = n - 0x10000 if n >= 0x8000 else n
     else:
         v = n - 0x100000000 if n >= 0x80000000 else n
@@ -304,10 +306,12 @@ def _radix(text: str, i: int, tokens: list[Token], line: int, line_start: int) -
     value = int(digits, base)
     if value > 0xFFFFFFFF:
         raise VBCompileError("Syntax error", line, start - line_start + 1)
-    if i < n and text[i] == "&":
+    long = i < n and text[i] == "&"
+    if long:
         i += 1
+    column = start - line_start + 1
     tokens.append(
-        Token("num", _radix_literal(value), text[start:i], line, start - line_start + 1)
+        Token("num", _radix_literal(value, long), text[start:i], line, column)
     )
     return i
 

@@ -79,10 +79,6 @@ def tile_row(content: Content, tile: Tile, *, full: bool = False) -> dict[str, A
     def names(ids: tuple[str, ...]) -> list[str]:
         return [content.place_name(i) for i in ids]
 
-    def dp_name(dp_id: str) -> str:
-        dp = content.datapoints.get(dp_id)
-        return dp.name if dp else dp_id
-
     row: dict[str, Any] = {
         "id": tile.id,
         "name": tile.name,
@@ -95,7 +91,8 @@ def tile_row(content: Content, tile: Tile, *, full: bool = False) -> dict[str, A
                 "id": s.id,
                 "name": s.name,
                 "type": s.type,
-                "datapoints": [dp_name(i) for i in s.datapoints],
+                "datapoints": [content.datapoint_name(i) for i in s.datapoints],
+                "internal_datapoints": [content.datapoint_name(i) for i in s.others],
                 **({"datapoint_ids": list(s.datapoints), "urn": s.urn} if full else {}),
             }
             for s in tile.slots
@@ -271,8 +268,8 @@ def register(
             limit: at most this many items.
 
         Returns ``items``, each with ``id``, ``name``, ``type``, ``icon``, ``rooms``, ``trades``
-        and ``slots`` (``id``, ``name``, ``type``, ``datapoints``: the names of the data points
-        linked);
+        and ``slots`` (``id``, ``name``, ``type``, ``datapoints``: the names of the KNX data
+        points linked, ``internal_datapoints``: those of the X1 itself, without a group address);
         ``count`` is the number of all that match.
         """
         content = loaded()
@@ -313,8 +310,10 @@ def register(
         Returns ``places`` (``id``, ``name``, ``path`` from below the top of its tree, ``kind``:
         Location or Trade, ``subtype``), ``devices`` (``name``, ``part``, ``system``, ``type``,
         ``channel_types``: number of channels per type), ``users`` (names; passwords are never
-        read) and ``timers`` (``name``, ``tile``, ``datapoints`` by name, ``schedules`` with
-        ``time``, ``kind``, ``weekdays``, ``recurrence``, ``enabled``).
+        read) and ``timers`` (those with times or data points: ``name``, ``tile``, ``datapoints``
+        by name, ``schedules`` with ``time``, ``kind``, ``weekdays``, ``recurrence``, ``enabled``;
+        at dawn or dusk ``time`` is empty, and ``offset``, ``direction`` (before or after) and
+        ``earliest`` tell when).
         """
         content = loaded()
         return {
@@ -343,11 +342,7 @@ def register(
                 {
                     "name": t.name,
                     "tile": t.tile,
-                    "datapoints": [
-                        content.datapoints[i].name
-                        for i in t.datapoints
-                        if i in content.datapoints
-                    ],
+                    "datapoints": [content.datapoint_name(i) for i in t.datapoints],
                     "schedules": [
                         {
                             "time": s.time,
@@ -355,6 +350,9 @@ def register(
                             "weekdays": s.weekdays,
                             "recurrence": s.recurrence,
                             "enabled": s.enabled,
+                            "offset": s.offset,
+                            "direction": s.direction,
+                            "earliest": s.earliest,
                         }
                         for s in t.schedules
                     ],
@@ -371,7 +369,8 @@ def register(
         Returns ``type_clashes`` (``group_address`` and ``datapoints`` by name: data points of
         different main types on one address), ``shared_writes`` (several data points send on one
         address), ``without_address``, ``unused`` (data points no tile, logic page or timer uses)
-        and ``empty_slots`` (``tile``, ``slot``: slots linked to no data point).
+        and ``empty_slots`` (``tile``, ``slot``: slots linked to no data point; not those of a tile
+        that shows a channel of the device, such as an audio player).
         """
         content = loaded()
         check = content.check

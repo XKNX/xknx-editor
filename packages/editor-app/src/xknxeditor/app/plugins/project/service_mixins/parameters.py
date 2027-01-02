@@ -508,7 +508,7 @@ class ParametersMixin(Declared):
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
         if self._pid is None or device.app is None:
             return
-        if not values and not binary_data and not after_script:
+        if not changes and not binary_data and not after_script:
             return
         shown_as = None
         if label is None and values:

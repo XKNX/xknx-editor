@@ -1740,8 +1740,8 @@ msgstr "メーカーはこのデバイスのデータの一部を独自のプラ
 msgid "The manufacturer plugin is not available here:"
 msgstr "メーカーのプラグインはここでは利用できません："
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能はここの{tab}タブで使用できます。"
+msgid "The {tab} tab provides all functions."
+msgstr "「{tab}」タブではすべての機能を利用できます。"
 
 msgid "Only it can program the device."
 msgstr "プラグインだけがデバイスをプログラムできます。"
@@ -1761,11 +1761,11 @@ msgstr "このデバイスは、メーカーの別のソフトウェアでも設
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。デバイスの標準パラメータは引き続きプログラムできますが、このアプリが提供する追加機能はプログラムできません。"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能の一部はここの{tab}タブで使用できます。"
+msgid "The {tab} tab provides some functions."
+msgstr "「{tab}」タブでは一部の機能を利用できます。"
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editorではメーカーのプラグインを実行できません。データはここの{tab}タブで表示されるだけです。"
+msgid "The {tab} tab shows the data read-only."
+msgstr "「{tab}」タブのデータは読み取り専用です。"
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれていますが、その機能の一部はここの{tab}タブで使用できます。"
@@ -7265,3 +7265,12 @@ msgstr "{needed} / {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed}（電源の電流は不明）"
+
+msgid "Open the app in the {tab} tab."
+msgstr "「{tab}」タブでアプリを開いてください。"
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp はスタンドアロン版のエディターで利用できます。"
+
+msgid "Apply ETSApp changes"
+msgstr "ETSApp の変更を適用"

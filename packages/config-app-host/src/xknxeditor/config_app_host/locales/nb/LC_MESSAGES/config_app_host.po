@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Bruk og lukk"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Add App File…"
+msgstr "Legg til appfil…"
+
+msgid "Open in ETSApp…"
+msgstr "Åpne i ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Godkjenn og åpne"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Eksperimentell funksjon. Redigeringsprogrammet gir ingen busstilkobling."
+
+msgid "In the project"
+msgstr "I prosjektet"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Appen har endret følgende utenfor denne enheten. Disse endringene tas ikke med."
+
+msgid "Discard"
+msgstr "Forkast"
+
+msgid "Apply"
+msgstr "Bruk"
+
+msgid "Error"
+msgstr "Feil"
+
+msgid "The app is open in its own window."
+msgstr "Appen er åpen i et eget vindu."
+
+msgid "Starting the app…"
+msgstr "Starter appen…"
+
+msgid "Checking…"
+msgstr "Kontrollerer…"
+
+msgid "Changes"
+msgstr "Endringer"
+
+msgid "No changes"
+msgstr "Ingen endringer"
+
+msgid "Canceled"
+msgstr "Avbrutt"
+
+msgid "Blocked"
+msgstr "Sperret"
+
+msgid "Version unknown"
+msgstr "Ukjent versjon"
+
+msgid "Device"
+msgstr "Enhet"
+
+msgid "Parameters"
+msgstr "Parametre"
+
+msgid "Module Instances"
+msgstr "Modulforekomster"
+
+msgid "Binary Data"
+msgstr "Binærdata"
+
+msgid "Group Objects"
+msgstr "Gruppeobjekter"
+
+msgid "Could not add the app file."
+msgstr "Kunne ikke legge til appfilen."
+
+msgid "MCP is controlling the app."
+msgstr "MCP styrer appen."
+
+msgid "Take Over"
+msgstr "Ta over styringen"
+
+msgid "Done"
+msgstr "Ferdig"
+
+msgid "App added."
+msgstr "Appen er lagt til."
+
+msgid "From the app cache"
+msgstr "Fra appbufferen"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Bruk fanen {tab} først. ETSApp er et alternativ."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Kunne ikke åpne appen eller bruke endringene."
+
+msgid "The project changed. Reopen the app."
+msgstr "Prosjektet er endret. Åpne appen på nytt."
+
+msgid "The result contains protected data."
+msgstr "Resultatet inneholder beskyttede data."
+
+msgid "Product data is missing."
+msgstr "Produktdata mangler."
+
+msgid "The preview could not reproduce the changes."
+msgstr "Forhåndsvisningen kunne ikke gjenskape endringene."
+
+msgid "Unsupported changes in {category}."
+msgstr "Endringer som ikke støttes i {category}."
+
+msgid "BCU Key"
+msgstr "BCU-nøkkel"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Enhetenes BCU-nøkkel (8 heksadesimale sifre)"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "Hjelpefil"
+
+msgid "The app has no help."
+msgstr "Det finnes ingen hjelp for appen."
+
+msgid "Exporting the project…"
+msgstr "Eksporterer prosjektet…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "«{name}» er en app for hele prosjektet, ikke for konfigurering av en enhet. Den kan ikke åpnes her."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "«{name}» angir ikke noe applikasjonsprogram som den konfigurerer."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Filen er ikke en gyldig app-fil (.etsapp)."
