@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui import theme
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.backgrounds import (
     box_line,
@@ -789,6 +790,13 @@ def _render_slider(
 
     While the devices differ it has no grip, as that would stand at the value of one of them. A
     value is chosen by dragging over it; a click alone stores nothing."""
+    item = imgui.get_id(f"##{widget_id}")
+    context = current_context()
+    if item not in (context.active_id, context.deactivated_item_data.id_):
+        # Not released but ended meanwhile, as its device, page or project was no longer shown.
+        # Another project can have a parameter with the same numbers.
+        _slider_values.pop(widget_id, None)
+        _slider_texts.pop(widget_id, None)
     try:
         current = float(value)
     except ValueError:
@@ -801,7 +809,6 @@ def _render_slider(
         shown = general_float(current).replace(".", regional_format().decimal)
     else:
         shown = str(round(current))
-    item = imgui.get_id(f"##{widget_id}")
     typing = widget_id in _slider_texts
     if undecided:
         clear = imgui.ImVec4(0.0, 0.0, 0.0, 0.0)

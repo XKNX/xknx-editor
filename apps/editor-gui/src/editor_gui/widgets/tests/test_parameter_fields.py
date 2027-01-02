@@ -10,6 +10,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.widgets import parameter_widgets, value_pickers
+from editor_gui.widgets.project_session import drop_active_edit
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tests._field_input import Fields, fields
 from editor_gui.widgets.tests._tree_input import RIGHT
@@ -398,6 +399,27 @@ def test_a_slider_left_while_typing_does_not_store_when_shown_again(
     fields.params = shown
     fields.frames(3)
     # Nor when it is only looked at then.
+    fields.edit_slider()
+    fields.key(imgui.Key.enter)
+    assert fields.stored == []
+
+
+@pytest.mark.parametrize("typed", [False, True])
+def test_a_slider_of_another_project_does_not_go_on_with_the_edit(
+    fields: Fields, typed: bool
+) -> None:
+    """Its parameter can have the same numbers, and so the slider the same id."""
+    fields.show(_SLIDER, "10")
+    if typed:
+        fields.edit_slider()
+        fields.type("42")
+    else:
+        fields.move("##p0")
+        fields.button(True)
+        fields.move("##p0", 0.8)
+    drop_active_edit()
+    fields.frames(2)
+    fields.button(False)
     fields.edit_slider()
     fields.key(imgui.Key.enter)
     assert fields.stored == []

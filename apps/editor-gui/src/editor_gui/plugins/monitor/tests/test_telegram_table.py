@@ -243,18 +243,21 @@ def test_copy_gives_the_marked_rows_in_the_order_shown(monitor: Table) -> None:
     ]
 
 
-def test_copy_leaves_out_marked_rows_that_are_hidden(monitor: Table) -> None:
+def test_copy_gives_marked_rows_that_are_hidden_too(monitor: Table) -> None:
     rows = recorded(monitor)
     monitor.click(rows[1])
     monitor.click(rows[2], CTRL)
     monitor.view.filter = "kitchen"
     monitor.frame()
-    assert [row[ADDRESS] for row in monitor.copied()] == ["1/2/3"]
-    # None of the rows shown is marked: all of them.
+    assert [row[ADDRESS] for row in monitor.copied()] == ["1/2/101", "1/2/3"]
+    # None of the rows shown is marked.
     monitor.view.filter = "1/2/10"
     monitor.click(rows[3])
     monitor.view.filter = "kitchen"
     monitor.frame()
+    assert [row[ADDRESS] for row in monitor.copied()] == ["1/2/103"]
+    # Nothing is marked: all rows shown.
+    monitor.view.selected = set()
     assert [row[ADDRESS] for row in monitor.copied()] == ["1/2/3"] * 4
 
 

@@ -228,6 +228,46 @@ def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     assert {v.channel for v in second.values} == {1, 2, 35}
 
 
+@pytest.mark.parametrize(
+    ("other", "levels"),
+    [
+        ({M.E64_EFFECTS: 2, KIND: 1, M.DALI_CHANNEL: 3}, (70, 5000)),
+        ({M.GIRA_GATEWAY_STEP: 3}, (0, 2700)),
+        ({M.GIRA_GATEWAY_STEP: 2, M.DALI_CHANNEL: 2}, (90, 4000)),
+        # Not in the step yet: the levels a new entry starts with.
+        ({M.DALI_CHANNEL: 2}, (173, 2700)),
+    ],
+)
+def test_another_effect_step_or_channel_shows_its_own_levels(
+    window: GatewayWindow, other: dict[str, int], levels: tuple[int, int]
+) -> None:
+    target = {M.E64_EFFECTS: 1, M.GIRA_GATEWAY_STEP: 1, KIND: 0, M.DALI_CHANNEL: 1}
+    window.inputs = dict(target)
+    window.do(section="effects")
+    shown = window.panel._state(window.device).effect_levels
+    assert (shown.brightness, shown.kelvin) == (80, 3000)
+    window.inputs |= {M.E64_BRIGHTNESS: 33, M.E64_COLOR_TEMPERATURE: 5200}
+    window.do()
+    # What was set and not assigned does not go along.
+    target |= other
+    window.inputs = dict(target)
+    window.do(S.GIRA_DALI_ASSIGN)
+    step = read_effect(window.values, target[M.E64_EFFECTS])[
+        target[M.GIRA_GATEWAY_STEP] - 1
+    ]
+    channel = target[M.DALI_CHANNEL] + 32 * target[KIND]
+    assert GiraGatewayEffectValue(channel, *levels) in step.values
+
+
+def test_the_levels_of_an_effect_follow_an_undo(window: GatewayWindow) -> None:
+    window.inputs = {M.E64_BRIGHTNESS: 33}
+    window.do(S.GIRA_DALI_ASSIGN, section="effects")
+    window.inputs = {}
+    window.project.undo()
+    window.do()
+    assert window.panel._state(window.device).effect_levels.brightness == 80
+
+
 def test_the_name_goes_with_the_ecg_only_after_a_yes(window: GatewayWindow) -> None:
     def lamp() -> tuple[str, tuple[int, ...], bool]:
         ecg = read_ecgs(window.values)[0]

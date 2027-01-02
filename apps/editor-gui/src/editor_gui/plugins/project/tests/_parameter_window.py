@@ -54,12 +54,14 @@ def application(
     many: int = 0,
     more_of_lamps: bool = False,
     highest: int = 100,
+    sliders: bool = False,
 ) -> ApplicationProgram:
     """The product: two pages and ``lamps``, which are channels of their own. ``many``: a page
     with that many parameters more. ``more_of_lamps``: each has a limit (3) in percent, which
     needs a speed above 10 when it is above 20, a serial number (4) and an age (5) in days that
     are read-only, a delay (6) in minutes, a lock (7), a read-only check box, and a run time (8)
-    of up to 100 hours as hh:mm:ss. ``highest``: the highest number, also of minutes."""
+    of up to 100 hours as hh:mm:ss. ``highest``: the highest number, also of minutes.
+    ``sliders``: the numbers are set with sliders."""
     lamp_def = f"{app}_MD-1"
     extra = (
         (3, "Limit", "N", "10", 'SuffixText="%"'),
@@ -130,7 +132,8 @@ def application(
 <Static>
 <ParameterTypes>
 <ParameterType Id="{app}_PT-N" Name="N">
-<TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="{highest}" />
+<TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="{highest}"
+  {'UIHint="Slider"' if sliders else ""} />
 </ParameterType>
 <ParameterType Id="{app}_PT-T" Name="T"><TypeText SizeInBit="160" /></ParameterType>
 <ParameterType Id="{app}_PT-M" Name="M">
@@ -348,6 +351,7 @@ _ITEMS = (
     "input_text",
     "input_text_with_hint",
     "input_text_multiline",
+    "slider_float",
     "button",
     "selectable",
     "menu_item",

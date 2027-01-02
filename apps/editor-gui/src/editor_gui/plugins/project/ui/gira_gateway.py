@@ -158,6 +158,8 @@ class _State:
     revision: int = -1
     loaded_ecg: int = 0
     loaded_scene: tuple[int, int, int] | None = None
+    # The effect, step, channel and revision the levels were loaded for.
+    loaded_effect: tuple[int, int, int, int] | None = None
     values: dict[int, str] = field(default_factory=lambda: {})
     scan_values: dict[int, str] = field(default_factory=lambda: {})
     scene_readback: (
@@ -1213,8 +1215,17 @@ class GiraGatewayPanel:
             M.GIRA_GATEWAY_STEP, min(state.step, len(steps)), 1, len(steps)
         )
         self._channel(state)
-        self._levels(state, state.effect_levels, stored=True)
+        channel = state.channel + state.channel_kind * 32
         step = steps[state.step - 1]
+        # The revision of ``values``: an edit in this frame is only in those of the next one.
+        selected = (state.effect, state.step, channel, state.cached_revision)
+        if state.loaded_effect != selected:
+            stored = next((v for v in step.values if v.channel == channel), None)
+            state.effect_levels = (
+                _Levels(stored.brightness, stored.kelvin) if stored else _Levels()
+            )
+            state.loaded_effect = selected
+        self._levels(state, state.effect_levels, stored=True)
         for entry in step.values:
             imgui.text_unformatted(
                 f"{entry.channel}: {entry.brightness}"
@@ -1231,7 +1242,6 @@ class GiraGatewayPanel:
                     else ""
                 )
             )
-        channel = state.channel + state.channel_kind * 32
         imgui.begin_disabled(not scene_channel_allowed(values, channel))
         if imgui.button(S.GIRA_DALI_ASSIGN):
             members = (

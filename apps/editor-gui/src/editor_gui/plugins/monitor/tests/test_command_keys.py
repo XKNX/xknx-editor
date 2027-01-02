@@ -3,7 +3,7 @@ are pressed in imgui's own text fields."""
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
@@ -21,6 +21,7 @@ from editor_gui.plugins.monitor.tests.panel_support import (
 )
 from editor_gui.widgets import dpt_value
 from editor_gui.widgets.dpt_value import DptValueInput
+from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests.typing_support import Typist
 from xknxeditor.app.dpt_formats import CompositeFormat as Composite
 from xknxeditor.app.dpt_formats import DptFormat, FieldFormat
@@ -315,8 +316,9 @@ def test_a_value_that_does_not_fit_is_not_sent_as_the_first_option(bar: Keys) ->
     bar.typists["address"].click()
     bar.up()
     count = len(bar.panel.sent)
-    bar.panel.screen.click(_WRITE)
-    assert len(bar.panel.sent) == count and bar.value.error
+    assert not bar.can_write
+    bar.panel.screen.frame()
+    assert not bar.panel.screen.buttons[_WRITE] and len(bar.panel.sent) == count
 
 
 def test_another_project_starts_empty(bar: Keys) -> None:
@@ -342,6 +344,27 @@ def test_a_clicked_telegram_is_what_down_comes_back_to(bar: Keys) -> None:
     assert bar.shows == (_NUMBER, "1")
     bar.down()
     assert bar.shows == (_SWITCH, 1)
+
+
+@pytest.mark.parametrize("now", ["DPST-2-1", "DPST-16-0", "DPST-232-600"])
+def test_write_waits_for_a_value_of_the_type_of_today(bar: Keys, now: str) -> None:
+    bar.send(_NUMBER, "21")
+    bar.go_to("")
+    bar.set_type(_NUMBER, now)
+    bar.typists["address"].click()
+    bar.up()
+    assert bar.shows[0] == _NUMBER and not bar.can_write
+    bar.frame()
+    assert not bar.panel.screen.buttons[_WRITE]
+    editor = bar.value._editor
+    if isinstance(editor, dpt_value._Text):
+        # Enter in the empty field sends nothing either.
+        bar.typists["value"].click()
+        bar.press(imgui.Key.enter)
+    assert len(bar.panel.sent) == 1
+    _enter(editor)
+    bar.frame()
+    assert bar.panel.screen.buttons[_WRITE]
 
 
 def test_the_field_tells_about_the_keys(bar: Keys) -> None:
@@ -437,11 +460,116 @@ def test_only_a_value_of_the_same_size_fits(old: str, new: str, fits: bool) -> N
     kept = value.keep(old)
     assert kept is not None and kept.payload == payload
     value.bring_back(new, formats, kept)
-    empty = _value(new, formats)
-    assert value._editor is not None
-    assert (value._editor != empty._editor) is fits
-    if fits:
-        assert value.payload() == payload
+    assert value.can_write(new, formats) is fits
+    assert value.payload() == (payload if fits else None)
+
+
+_BIT = FieldFormat("bit", 1, name="c", cleared="No control", set="Control")
+_TEXT = FieldFormat("string", 112, encoding="iso-8859-1")
+
+
+def _enter(editor: object) -> None:
+    """One entry in the first field of ``editor``."""
+    field = editor
+    if isinstance(editor, dpt_value._Fields | dpt_value._Master):
+        field = editor.fields[0]
+    if isinstance(field, dpt_value._Field) and field.kind == "boolean":
+        field.checked = False
+    elif hasattr(field, "selected") and cast(Any, field).selected < 0:
+        cast(Any, field).selected = 0
+    else:
+        cast(Any, field).text = "1"
+
+
+@pytest.mark.parametrize(
+    "new",
+    [
+        "DPST-1-1",  # a choice
+        "DPST-14-68",  # a number
+        "DPST-16-0",  # a text, where no letters are a value too
+        "DPST-2-1",  # a control bit and a value
+        "DPST-3-7",
+        "DPST-10-1",
+        "DPST-232-600",
+        "DPST-242-600",  # every field can be left out
+        "DPST-251-600",
+        "DPST-250-1",  # fields of the master data
+        "DPST-250-2",  # a text of the master data
+    ],
+)
+def test_a_value_that_does_not_fit_leaves_nothing_to_write(new: str) -> None:
+    formats: dict[str, DptFormat] = {
+        "DPST-250-1": Composite((_BIT, FieldFormat("unsigned", 23, name="v"))),
+        "DPST-250-2": Composite((_TEXT,)),
+    }
+    value = _value("DPST-9-1", formats)
+    cast(dpt_value._Number, value._editor).text = "21"
+    kept = value.keep("DPST-9-1")
+    value.bring_back(new, formats, kept)
+    assert not value.can_write(new, formats)
+    assert value.payload() is None and value.error == WIDGET_S.DPT_VALUE_REQUIRED
+    # Nor when the empty field is itself brought back.
+    empty = value.keep(new)
+    assert empty is not None and empty.payload is None
+    value.bring_back(new, formats, empty)
+    assert not value.can_write(new, formats) and value.payload() is None
+    _enter(value._editor)
+    assert value.can_write(new, formats)
+
+
+def test_a_half_entered_value_is_not_completed() -> None:
+    """21 °C brought back for a type with a control bit: each of its fields has to be chosen."""
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-9-1", formats)
+    cast(dpt_value._Number, value._editor).text = "21"
+    value.bring_back("DPST-2-1", formats, value.keep("DPST-9-1"))
+    editor = cast(dpt_value._Fields, value._editor)
+    for field in editor.fields:
+        assert value.payload() is None
+        field.checked, field.selected = True, 1
+    assert value.payload() == DPTBinary(3)
+
+
+def test_a_switch_does_not_take_the_bits_of_another_type() -> None:
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-2-1", formats)
+    value.set_payload("DPST-2-1", formats, DPTBinary(1))
+    value.bring_back("DPST-1-1", formats, value.keep("DPST-2-1"))
+    assert cast(dpt_value._Choice, value._editor).selected == -1
+    assert not value.can_write("DPST-1-1", formats)
+
+
+def test_an_empty_text_that_was_sent_can_be_sent_again() -> None:
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-16-0", formats)
+    kept = value.keep("DPST-16-0")
+    for token in ("DPST-16-0", "DPST-16-1"):
+        value.bring_back(token, formats, kept)
+        assert value.can_write(token, formats)
+        assert value.payload() == DPTArray((0,) * 14)
+
+
+def test_a_telegram_fills_a_field_left_empty() -> None:
+    formats: dict[str, DptFormat] = {}
+    value = _value("DPST-9-1", formats)
+    cast(dpt_value._Number, value._editor).text = "21"
+    value.bring_back("DPST-16-0", formats, value.keep("DPST-9-1"))
+    value.set_payload("DPST-16-0", formats, DPTArray((0,) * 14))
+    assert value.can_write("DPST-16-0", formats)
+
+
+def test_a_field_left_empty_stays_so_in_another_language() -> None:
+    formats: dict[str, DptFormat] = {}
+    before = get_locale()
+    try:
+        set_locale("en")
+        value = _value("DPST-9-1", formats)
+        cast(dpt_value._Number, value._editor).text = "21"
+        value.bring_back("DPST-2-1", formats, value.keep("DPST-9-1"))
+        set_locale("de")
+        assert not value.can_write("DPST-2-1", formats)
+    finally:
+        set_locale(before)
 
 
 @pytest.mark.parametrize("token", [None, "DPST-9-1"])
