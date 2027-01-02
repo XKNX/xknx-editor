@@ -639,6 +639,28 @@ _FUNCTION_TYPES = frozenset(
 )
 
 
+_NOT_OFFERED = {
+    RecordType.BUTTON_ANALOG_VALUE: Text("Analog value transmitter", "Analogwertgeber"),
+    RecordType.ROCKER_CONTROLLER: _MODE_ALTERATION,
+    RecordType.ROCKER_UNIVERSAL_VALUE: Text(
+        "Universal value transmitter", "Universalwertgeber"
+    ),
+}
+
+
+def _with_current_function(container: Element, field: Field) -> Field:
+    """A function that cannot be chosen is among the choices of the key or rocker that has
+    it, so its row names it."""
+    function = _function(container)
+    value = _int(container, _FUNCTION)
+    if function is None or value in {choice.value for choice in field.choices}:
+        return field
+    name = _NOT_OFFERED.get(RecordType(function.record.record_type))
+    if name is None:
+        return field
+    return replace(field, choices=(*field.choices, Choice(value, name)))
+
+
 def _container_fields(
     label: Text, choices: tuple[Choice, ...], types: Mapping[int, int]
 ) -> tuple[Field, ...]:
@@ -650,6 +672,7 @@ def _container_fields(
             Kind.CHOICE,
             _FUNCTION,
             choices=choices,
+            adapt=_with_current_function,
             changed=_function_changed(types),
         ),
     )
@@ -1236,7 +1259,7 @@ _FUNCTION_CLASSES = tuple(
         ),
         ElementClass(
             RecordType.BUTTON_ANALOG_VALUE,
-            Text("Analog value transmitter", "Analogwertgeber"),
+            _NOT_OFFERED[RecordType.BUTTON_ANALOG_VALUE],
             _KEY_ANALOG,
         ),
         ElementClass(
@@ -1342,7 +1365,7 @@ _FUNCTION_CLASSES = tuple(
         ),
         ElementClass(
             RecordType.ROCKER_UNIVERSAL_VALUE,
-            Text("Universal value transmitter", "Universalwertgeber"),
+            _NOT_OFFERED[RecordType.ROCKER_UNIVERSAL_VALUE],
             _ROCKER_UNIVERSAL,
         ),
     )

@@ -10,7 +10,7 @@ import pytest
 
 from xknxeditor.vendor.lkext import Record, RecordType
 from xknxeditor.vendor.lkext.smartsensor.compiler import UNIQUE_ID_SIZE, compile_device
-from xknxeditor.vendor.lkext.smartsensor.model import Device, new_device
+from xknxeditor.vendor.lkext.smartsensor.model import Device, new_device, param
 from xknxeditor.vendor.lkext.smartsensor.recover import (
     DeviceImage,
     Reconstruction,
@@ -508,6 +508,137 @@ def test_rocker_function(edits: tuple[tuple[str, str], ...]) -> None:
     )
     rebuilt = _round_trip(device)
     assert len(_of_type(rebuilt, T.BUTTON)) == 4
+
+
+def _analog_key(
+    kind: int, led: int = 0, *, linked: bool = True, **fields: str
+) -> Device:
+    """Key 3 as an analog value transmitter with the value object of its ``kind``, which the
+    model does not offer: a configuration of the plug-in has it."""
+    device = _edit(_new(), *_key(1))
+    key = _of_type(device, T.BUTTON)[2]
+    (switch,) = device.element(key).children(T.BUTTON_SWITCH)
+    switch.delete()
+    function = device.element(device.create(key, T.BUTTON_ANALOG_VALUE))
+    function.put(param(4), kind)
+    function.put(param(5), led)
+    device.element(key).put(param(4), 6)
+    device.element(key).put(param(3), function.handle)
+    for field, value in fields.items():
+        device.set(function.handle, field, value)
+    records: list[Record] = []
+    for record in device.stream().records:
+        if record.record_type == T.COM_OBJECT and record.parent == key:
+            if not linked:
+                continue
+            params = list(record.params)
+            params[7], params[8] = 9, 0x13
+            strings = list(record.strings)
+            strings[1] = ANALOG_KINDS[kind]
+            record = replace(record, params=tuple(params), strings=tuple(strings))
+        records.append(record)
+    return Device.read(replace(device.stream(), records=tuple(records)))
+
+
+ANALOG_KINDS = (
+    "Temperaturwertgeber, EIS 5",
+    "Helligkeitswertgeber (EIS 5)",
+    "Wertgeber, Eis10",
+)
+
+
+@pytest.mark.parametrize(
+    ("kind", "led", "fields"),
+    [
+        pytest.param(0, 0, {"temperature": "21"}, id="temperature"),
+        pytest.param(
+            0,
+            3,
+            {"temperature": "40", "adjustment": "1", "interval": "1"},
+            id="temperature, adjustable",
+        ),
+        pytest.param(1, 1, {"brightness": "1500"}, id="brightness"),
+        pytest.param(2, 0, {"value": "65535"}, id="EIS 10"),
+        pytest.param(
+            2,
+            2,
+            {"value": "258", "adjustment": "1", "interval": "2", "steps": "11"},
+            id="EIS 10, adjustable",
+        ),
+    ],
+)
+def test_analog_value_key(kind: int, led: int, fields: dict[str, str]) -> None:
+    rebuilt = _round_trip(_analog_key(kind, led, **fields))
+    (function,) = _of_type(rebuilt, T.BUTTON_ANALOG_VALUE)
+    key = rebuilt.record(rebuilt.record(function).parent)
+    assert (key.params[4], key.params[2], key.params[3]) == (3, function, 6)
+    (row,) = (r for r in rebuilt.fields(key.handle) if r.key == "function")
+    shown = {str(choice.value): choice.text.en for choice in row.choices}
+    assert shown[row.value] == "Analog value transmitter"
+    # It can be replaced by another function, and is not offered any more then.
+    rebuilt.set(key.handle, "function", "1", confirm=True)
+    (row,) = (r for r in rebuilt.fields(key.handle) if r.key == "function")
+    assert "6" not in {str(choice.value) for choice in row.choices}
+
+
+def test_analog_value_key_without_an_object() -> None:
+    rebuilt = _round_trip(_analog_key(0, linked=False))
+    (function,) = _of_type(rebuilt, T.BUTTON_ANALOG_VALUE)
+    key = rebuilt.record(function).parent
+    assert [item for item in rebuilt.objects() if item.owner == key] == []
+
+
+def test_the_longest_interval_of_an_analog_value_key_comes_back_as_the_shortest() -> (
+    None
+):
+    """The device gets the same bits for 0.5 s and for 3 s."""
+    images = [
+        _image(list(_analog_key(1, adjustment="1", interval=i).stream().records))
+        for i in ("0", "3")
+    ]
+    assert images[0] == images[1]
+
+
+def _controller_rocker() -> Device:
+    """Rocker 1 as the operation of the controller, which the model does not offer."""
+    device = _edit(_new(), (T.PUSH_BUTTON_ACTUATION, 0, "rocker_1", "2"))
+    (rocker,) = _of_type(device, T.ROCKER)
+    device.set(rocker, "function", "0", confirm=True)
+    (none,) = _of_type(device, T.ROCKER_NONE)
+    device.remove(none)
+    function = device.create(rocker, T.ROCKER_CONTROLLER)
+    device.element(rocker).put(param(4), 4)
+    device.element(rocker).put(param(3), function)
+    (status,) = _of_type(device, T.ROCKER_STATUS)
+    records = [
+        r
+        for r in device.stream().records
+        if not (r.record_type == T.COM_OBJECT and r.parent == status)
+    ]
+    return Device.read(replace(device.stream(), records=tuple(records)))
+
+
+def test_controller_rocker() -> None:
+    rebuilt = _round_trip(_controller_rocker())
+    (function,) = _of_type(rebuilt, T.ROCKER_CONTROLLER)
+    rocker = rebuilt.record(rebuilt.record(function).parent)
+    assert (rocker.params[4], rocker.params[2], rocker.params[3]) == (1, function, 4)
+    (row,) = (r for r in rebuilt.fields(rocker.handle) if r.key == "function")
+    shown = {str(choice.value): choice.text.en for choice in row.choices}
+    assert shown[row.value] == "Mode-alteration"
+    # It can be replaced by another function, and is not offered any more then.
+    rebuilt.set(rocker.handle, "function", "1", confirm=True)
+    (row,) = (r for r in rebuilt.fields(rocker.handle) if r.key == "function")
+    assert "4" not in {str(choice.value) for choice in row.choices}
+    assert len(_of_type(rebuilt, T.BUTTON)) == 6
+
+
+def test_a_rocker_with_an_unknown_function_still_switches() -> None:
+    device = _edit(_new(), (T.PUSH_BUTTON_ACTUATION, 0, "rocker_2", "2"))
+    result, rebuilt = _damaged(device, (KEY_3, 0, b"\x77"))
+    (default,) = result.defaults
+    assert default.german == "Wippe 2: Funktion der Wippe = Schalten"
+    assert len(_of_type(rebuilt, T.ROCKER_SWITCH)) == 1
 
 
 @pytest.mark.parametrize("mode", ["0", "1"])
