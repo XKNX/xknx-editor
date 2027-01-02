@@ -145,14 +145,21 @@ class WebOptions:
         return self.local and password is None and not self.trust_proxy
 
     def password(self) -> str | None:
-        """The sign-in password: the file's first line, else ``XKNX_WEB_PASSWORD``. Raises
-        ``ValueError`` when the file has none."""
+        """The sign-in password: the file's first line (a byte order mark, as Windows programs
+        write, left out), else ``XKNX_WEB_PASSWORD``. Raises ``ValueError`` when the file has none
+        or cannot be read."""
         if self.password_file is not None:
             if not self.password_file:
                 raise ValueError(
                     "--web-password-file names no file, write --web-password-file=FILE"
                 )
-            lines = Path(self.password_file).read_text(encoding="utf-8").splitlines()
+            try:
+                text = Path(self.password_file).read_text(encoding="utf-8-sig")
+            except OSError as exc:
+                raise ValueError(
+                    f"{self.password_file} cannot be read: {exc.strerror or exc}"
+                ) from exc
+            lines = text.splitlines()
             if not lines or not lines[0].strip():
                 raise ValueError(
                     f"the first line of {self.password_file} holds no password"

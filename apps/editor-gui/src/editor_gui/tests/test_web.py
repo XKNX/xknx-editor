@@ -291,7 +291,9 @@ def boxes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return shown
 
 
-@pytest.mark.parametrize("content", ["", "\nsecond line\n", "  \n"])
+@pytest.mark.parametrize(
+    "content", ["", "\nsecond line\n", "  \n", "\ufeff", "\ufeff\nsecond line\n"]
+)
 @pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
 def test_a_password_file_without_a_password_ends_the_start(
     tmp_path: Path,
@@ -304,7 +306,7 @@ def test_a_password_file_without_a_password_ends_the_start(
     # The password of the environment does not stand in for the file the user named.
     monkeypatch.setenv("XKNX_WEB_PASSWORD", "from the environment")
     secret = tmp_path / "password.txt"
-    secret.write_text(content)
+    secret.write_text(content, encoding="utf-8")
     with pytest.raises(SystemExit) as ended:
         web.sign_in_password(web.WebOptions(host=host, password_file=str(secret)))
     assert ended.value.code == 2
@@ -312,6 +314,39 @@ def test_a_password_file_without_a_password_ends_the_start(
     # Started from the desktop, nobody sees the terminal.
     (box,) = boxes
     assert str(secret) in box
+
+
+@pytest.mark.parametrize("line_end", ["\n", "\r\n", ""])
+def test_a_byte_order_mark_is_no_part_of_the_password(
+    tmp_path: Path, line_end: str
+) -> None:
+    # As Windows programs write it. Spaces belong to the password.
+    secret = tmp_path / "password.txt"
+    secret.write_bytes(b"\xef\xbb\xbf" + f" geh\u00e4im {line_end}".encode())
+    options = web.WebOptions(host="0.0.0.0", password_file=str(secret))
+    assert web.sign_in_password(options) == " geh\u00e4im "
+
+
+@pytest.mark.parametrize("name", ["missing.txt", "folder"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
+def test_a_password_file_that_cannot_be_read_ends_the_start(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    boxes: list[str],
+    name: str,
+    host: str,
+) -> None:
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", "from the environment")
+    (tmp_path / "folder").mkdir()
+    file = str(tmp_path / name)
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(web.WebOptions(host=host, password_file=file))
+    assert ended.value.code == 2
+    (line,) = capsys.readouterr().err.splitlines()
+    assert file in line and "does not start" in line
+    (box,) = boxes
+    assert file in box
 
 
 @pytest.mark.parametrize(
