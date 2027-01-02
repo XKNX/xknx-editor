@@ -54,7 +54,7 @@ class TestConfigAppTools(ToolChecks):
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr(
                 "AddInManifest.xml",
-                f'<Knxapp AppId="T2" Version="2"><DeviceConfiguration><ApplicationProgram Id="{APP}"/></DeviceConfiguration></Knxapp>',
+                f'<Knxapp AppId="T2"><DeviceConfiguration><ApplicationProgram Id="{APP}"/></DeviceConfiguration></Knxapp>',
             )
 
         def never(*args: Any, **kwargs: Any) -> None:
