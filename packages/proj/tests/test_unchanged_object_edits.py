@@ -109,6 +109,23 @@ def test_the_group_address_type_already_set_is_no_edit(tmp_path: Path) -> None:
     assert len(svc.history(pid)) == steps + 1
 
 
+@pytest.mark.parametrize("kind", ["group_address", "group_range"])
+def test_the_group_description_already_set_is_no_edit(
+    tmp_path: Path, kind: str
+) -> None:
+    svc, pid, _ = _project(tmp_path)
+    ga = svc.create_group_address(pid, 0, 0x0A03, "GA")
+    element = ga if kind == "group_address" else svc.group_ranges(pid, 0)[0].id
+    steps = len(svc.history(pid))
+    svc.set_group_description(pid, kind, element, "")
+    assert len(svc.history(pid)) == steps
+    svc.set_group_description(pid, kind, element, "Note")
+    svc.set_group_description(pid, kind, element, "Note")
+    assert len(svc.history(pid)) == steps + 1
+    svc.set_group_description(pid, kind, element, "")
+    assert len(svc.history(pid)) == steps + 2
+
+
 @pytest.mark.parametrize("field", ["flag", "description", "group_address_dpt"])
 def test_unchanged_values_preserve_redo(tmp_path: Path, field: str) -> None:
     svc, pid, co = _project(tmp_path)

@@ -488,9 +488,6 @@ from xknxeditor.proj import (
     ets_local_sign as ets_local_sign,
 )
 from xknxeditor.proj import (
-    export_knxproj as export_knxproj,
-)
-from xknxeditor.proj import (
     extract_oauth_credentials as extract_oauth_credentials,
 )
 from xknxeditor.proj import (
@@ -713,7 +710,8 @@ def start(start: Start) -> None:
     catalog_path.parent.mkdir(parents=True, exist_ok=True)
     # Parsed product data was kept in the data folder before, now in the cache folder.
     remove_old_product_cache(config_dir() / "ir_cache")
-    app = KnxGuiApp(catalog_path)
+    options = web_options(argv)
+    app = KnxGuiApp(catalog_path, browser=options is not None)
     app.tell_start_options(start.messages)
     app.startup_file = startup_file(argv)
     app.startup_password_file = startup_password_file(argv)
@@ -835,7 +833,6 @@ def start(start: Start) -> None:
     app.protect_drawing(runner_params)
 
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
-    options = web_options(argv)
     if options is not None:
         from editor_gui.app.integrations import program_sockets
 

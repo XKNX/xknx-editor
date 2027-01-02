@@ -800,6 +800,18 @@ def test_a_secured_address_is_found_in_every_style(
     project.close()
 
 
+def test_the_window_shows_three_levels_without_a_project(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ring: Path
+) -> None:
+    project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    editor = _Editor(monkeypatch, project)
+    editor.load(ring)
+    editor.screen.click(S.KEYRING_GROUP_ADDRESSES.format(count=1))
+    texts = editor.screen.texts
+    assert texts[texts.index("c0c1c2c3…") - 1] == "1/0/1"
+    assert "✓" not in texts
+
+
 def test_the_window_is_hidden_shown_and_closed(editor: _Editor, ring: Path) -> None:
     header = S.KEYRING_HEADER.format(project=PROJECT, by="XKNX Editor")
 

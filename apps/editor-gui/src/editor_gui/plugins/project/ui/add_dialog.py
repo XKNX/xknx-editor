@@ -343,7 +343,7 @@ class AddDialog:
         rows = self._request.rows
 
         def allowed(name: str, low: int, high: int) -> str:
-            return S.RANGE_ALLOWED.format(field=name, low=low, high=high)
+            return M.RANGE_ALLOWED.format(field=name, low=low, high=high)
 
         reasons: list[str] = []
         if any(

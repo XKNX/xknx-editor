@@ -100,18 +100,27 @@ def test_each_router_that_is_cut_off_is_named_with_what_can_be_done(
     assert all(finding in overview for finding in found.values())
 
 
-def test_a_router_whose_routing_cannot_be_secured_is_cut_off_too(
+def test_a_router_with_only_tunnels_in_its_product_data_can_be_secured(
     project: ProjectService,
 ) -> None:
-    """Secure commissioning of it secures its tunnels only."""
     _add(project, "secure ip router", 1, secured=True)
-    tunnels = _add(project, "secure tunnel router", 2, secured=True)
-    assert _written_key(project, tunnels) is None
+    tunnels = _add(project, "secure tunnel router", 2)
     (finding,) = _findings(project)
     assert finding.device_node_id == tunnels
-    assert finding.message == S.HEALTH_ROUTER_CANNOT_BE_SECURED.format(
+    assert finding.message == S.HEALTH_ROUTER_NOT_SECURED.format(
         device="1.2.0  secure tunnel router"
     )
+    assert project.set_secure_commissioning(_device(project, tunnels), True)
+    assert _written_key(project, tunnels) is not None
+    assert _cut_off(project) == []
+
+
+def test_a_router_with_only_tunnels_in_its_product_data_cuts_others_off(
+    project: ProjectService,
+) -> None:
+    _add(project, "secure tunnel router", 1, secured=True)
+    router = _add(project, "ip router", 2)
+    assert _cut_off(project) == [router]
 
 
 def test_nothing_when_all_or_none_are_secured(project: ProjectService) -> None:

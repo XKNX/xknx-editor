@@ -268,7 +268,7 @@ def test_the_app_starts_with_the_stored_size(
     params.docking_params = hello_imgui.DockingParams()
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: dict(settings))
-    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
+    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog, **_: app)
     monkeypatch.setattr(main, "create_dockable_windows", lambda _app: [])
     for name in (
         "save_settings",

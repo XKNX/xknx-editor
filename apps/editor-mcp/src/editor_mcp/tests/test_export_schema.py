@@ -51,7 +51,7 @@ async def test_export_uses_the_export_format(
             cleaned_texts=[],
         )
     )
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", export)
     monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
     try:
         async with Client(build_server(ctx)) as client:
@@ -139,7 +139,7 @@ async def test_local_export_uses_the_export_format(
         else "xknxeditor.proj.ets5_local_sign",
         signer,
     )
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", stage)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", stage)
     monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
     try:
         async with Client(build_server(ctx)) as client:
@@ -188,7 +188,7 @@ async def test_a_project_is_added_to_ets_instead_of_a_file(
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
     monkeypatch.setattr("xknxeditor.proj.ets_local_add", add)
     monkeypatch.setattr("xknxeditor.proj.ets_local_sign", sign)
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", stage)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", stage)
     try:
         async with Client(build_server(ctx)) as client:
             result = await _data(
@@ -262,7 +262,8 @@ async def test_the_export_of_an_edited_project_names_the_editor_in_its_history(
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
     monkeypatch.setattr("xknxeditor.proj.ets_local_sign", sign)
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     dest = tmp_path / "out.knxproj"
     entry = f'Text="Edited with XKNX Editor {__version__}"'.encode()
@@ -307,7 +308,7 @@ async def test_export_names_files_without_a_reliable_signature(
     _attach_files_without_a_known_order(project)
     # no download of the master data
     export = partial(_export_offline, export_knxproj)
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", export)
     dest = tmp_path / "out.knxproj"
     try:
         async with Client(build_server(ctx)) as client:
@@ -345,7 +346,8 @@ async def test_export_names_devices_whose_product_data_is_too_new(
     project.import_knxproj(source, tmp_path / "project.xknx")
     (device,) = project.devices
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
     dest = tmp_path / "out.knxproj"
@@ -382,7 +384,7 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
         "xknxeditor.proj.ets_local_sign", Mock(side_effect=EtsExportError("refused."))
     )
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj",
+        "xknxeditor.app.export_snapshot.export_knxproj",
         Mock(
             return_value=SimpleNamespace(
                 missing_references=[],
@@ -424,7 +426,8 @@ async def test_an_export_that_lacks_product_data_is_not_handed_to_ets(
     monkeypatch.setattr("xknxeditor.proj.ets_local_sign", signer)
     monkeypatch.setattr("xknxeditor.proj.ets5_local_sign", signer)
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     (tmp_path / "temp").mkdir()
     monkeypatch.setattr("tempfile.tempdir", str(tmp_path / "temp"))
@@ -451,7 +454,8 @@ async def test_an_export_that_lacks_product_data_is_incomplete(
     project.import_knxproj(knxproj_fixture(), tmp_path / "project.xknx")
     (missing,) = _lose_product_data(ctx)
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     dest = tmp_path / "out.knxproj"
     try:
@@ -490,7 +494,8 @@ async def test_an_export_leaves_devices_out_only_when_asked(
     )
     newer = next(d.node_id for d in project.devices if d.name == NEW_NAME)
     monkeypatch.setattr(
-        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+        "xknxeditor.app.export_snapshot.export_knxproj",
+        partial(_export_offline, export_knxproj),
     )
     monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
     dest = tmp_path / "out.knxproj"
@@ -541,7 +546,7 @@ async def test_a_failed_export_without_devices_keeps_the_file_before(
         done.append(1)
         return _export_offline(export_knxproj, *args, **options)
 
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", export)
     monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: "20")
     dest = tmp_path / "out.knxproj"
     dest.write_bytes(b"before")

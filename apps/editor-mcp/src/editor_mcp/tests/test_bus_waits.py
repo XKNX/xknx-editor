@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import threading
 import time
-from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
@@ -104,7 +103,6 @@ def test_an_operation_failing_raises_its_error() -> None:
     assert service.canceled == []
 
 
-@pytest.mark.parametrize("ticking", [False, True])
 @pytest.mark.parametrize(
     ("error", "text"),
     [
@@ -116,15 +114,13 @@ def test_an_operation_failing_raises_its_error() -> None:
     ],
 )
 def test_an_operation_ending_with_its_own_timeout_is_not_called_canceled(
-    error: TimeoutError, text: str, ticking: bool
+    error: TimeoutError, text: str
 ) -> None:
     service: Any = _Service()
     future: Future[Any] = Future()
     future.set_exception(error)
     with pytest.raises(ToolError) as raised:
-        await_operation(
-            service, future, 60.0, "the read", (lambda: None) if ticking else None
-        )
+        await_operation(service, future, 60.0, "the read")
     assert str(raised.value) == text
     assert service.canceled == []
 
@@ -147,8 +143,8 @@ def test_an_operation_running_too_long_is_canceled() -> None:
 async def test_an_evaluation_running_too_long_frees_the_bus(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A preview that does not end within its timeout is canceled; until then a second one
-    is refused with the running operation named, afterwards it starts again."""
+    """A preview that does not end within its timeout is canceled. One that waits behind another
+    operation is given up without starting, afterwards it starts again."""
     ctx = _build_ctx(tmp_path)
     connection = ctx.api.connection
     monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
@@ -176,8 +172,14 @@ async def test_an_evaluation_running_too_long_frees_the_bus(
         assert connection.busy_operation is None
 
         assert connection.begin_operation("program", "1.1.6")
-        with pytest.raises(ToolError, match=r"a download \(1\.1\.6\) is still running"):
-            await client.call_tool("connection_evaluate_device", {"node_id": node_id})
+        with pytest.raises(ToolError, match="did not finish"):
+            await client.call_tool(
+                "connection_evaluate_device", {"node_id": node_id, "timeout": 0.2}
+            )
+        assert len(started) == 1
+        # Not left waiting, where it would start once the bus is free.
+        assert ctx.api.operations is not None
+        assert ctx.api.operations.program_queue.queued == []
         connection.end_operation()
 
         with pytest.raises(ToolError, match="did not finish"):
@@ -578,49 +580,24 @@ def test_a_canceled_operation_that_ended_all_the_same_tells_its_result() -> None
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
-@pytest.mark.parametrize("queued", [True, False])
 @pytest.mark.parametrize("scope", ["UNLOAD_ALL", "UNLOAD"])
 async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: str, queued: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: str
 ) -> None:
     """Canceled after the reset was sent, it ends as not confirmed a moment later."""
-    from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
     from xknxeditor.download.download import DownloadResult
 
-    ctx = _build_ctx(tmp_path)
-    connection = ctx.api.connection
-    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     result = DownloadResult(reset_unconfirmed=True)
     future: Future[Any] = Future()
-    monkeypatch.setattr(connection, "program_device", lambda *_a, **_k: future)
 
-    def later(end: Callable[[], None]) -> None:
-        threading.Timer(0.1, end).start()
+    def cancel(_service: ConnectionService, _future: Future[Any]) -> None:
+        threading.Timer(0.1, lambda: future.set_result(result)).start()
 
-    monkeypatch.setattr(
-        connection,
-        "cancel_operation",
-        lambda _: later(lambda: future.set_result(result)),
-    )
-    if queued:
-
-        def queue_program(
-            node_id: int, scope: Any, *, origin: str, **_options: Any
-        ) -> QueueItem:
-            return QueueItem(
-                node_id, "1.1.5", "D", scope, origin=origin, ended=Future()
-            )
-
-        def cancel(item: QueueItem) -> None:
-            def end() -> None:
-                item.state, item.result = OperationState.FINISHED, result
-                assert item.ended is not None
-                item.ended.set_result(item)
-
-            later(end)
-
-        ctx.api.queue_program = queue_program
-        ctx.api.cancel_operation = cancel
+    # The operations queue takes it when it is built.
+    monkeypatch.setattr(ConnectionService, "cancel_operation", cancel)
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    ctx = _build_ctx(tmp_path)
+    monkeypatch.setattr(ctx.api.connection, "program_device", lambda *_a, **_k: future)
     async with Client(build_server(ctx)) as client:
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
         unloaded = await _data(
@@ -630,52 +607,29 @@ async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
             scope=scope,
             timeout=0.2,
         )
-    # Its entry in the operations, which there is none of without the queue.
-    assert (unloaded.pop("operation_id", None) is not None) is queued
+    assert unloaded.pop("operation_id") is not None
     assert unloaded == {"status": "not_confirmed", "node_id": node_id, "scope": scope}
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
-@pytest.mark.parametrize("queued", [True, False])
 async def test_an_overwrite_running_too_long_tells_of_the_programming_mode(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, queued: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Canceled, it could not switch the device off again."""
-    from xknxeditor.app.plugins.project.download_error_text import download_error_text
     from xknxeditor.app.plugins.project.messages import S
-    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
     from xknxeditor.download.errors import ProgrammingModeLeftOn
 
-    ctx = _build_ctx(tmp_path)
-    connection = ctx.api.connection
-    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     future: Future[Any] = Future()
-    monkeypatch.setattr(connection, "program_device", lambda *_a, **_k: future)
     error = ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9"))
 
-    def cancel(_future: Future[Any]) -> None:
+    def cancel(_service: ConnectionService, _future: Future[Any]) -> None:
         threading.Timer(0.1, lambda: future.set_exception(error)).start()
 
-    monkeypatch.setattr(connection, "cancel_operation", cancel)
-    if queued:
-        queue = ProgramQueue(
-            is_busy=lambda: False,
-            start=lambda _item: future,
-            cancel=cancel,
-            error_text=download_error_text,
-        )
-
-        def queue_program(
-            node_id: int, scope: Any, *, origin: str, **_options: Any
-        ) -> QueueItem:
-            item = QueueItem(
-                node_id, "1.1.5", "D", scope, origin=origin, ended=Future()
-            )
-            queue.enqueue(item)
-            return item
-
-        ctx.api.queue_program = queue_program
-        ctx.api.cancel_operation = lambda _item: queue.cancel_current()
+    # The operations queue takes it when it is built.
+    monkeypatch.setattr(ConnectionService, "cancel_operation", cancel)
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    ctx = _build_ctx(tmp_path)
+    monkeypatch.setattr(ctx.api.connection, "program_device", lambda *_a, **_k: future)
     async with Client(build_server(ctx)) as client:
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
         with pytest.raises(ToolError) as told:
@@ -690,6 +644,29 @@ async def test_an_overwrite_running_too_long_tells_of_the_programming_mode(
     assert "was canceled" in str(told.value)
     # In the language of the editor, as the Operations panel shows it.
     assert str(told.value).endswith(S.PROGRAMMING_MODE_LEFT_ON.format(address="1.1.9"))
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize(
+    "tool", ["connection_program_device", "connection_evaluate_device"]
+)
+async def test_a_device_without_usable_links_is_refused_before_it_waits_in_the_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    """Such as a powerline device without a domain address."""
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    ctx = _build_ctx(tmp_path)
+
+    def refuse(_device: object) -> None:
+        raise ValueError("Set a Powerline domain address")
+
+    monkeypatch.setattr(ctx.api.project, "group_communication_for", refuse)
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        with pytest.raises(ToolError, match="Set a Powerline domain address"):
+            await client.call_tool(tool, {"node_id": node_id})
+    assert ctx.api.operations is not None
+    assert ctx.api.operations.program_queue.history == []
 
 
 def test_an_unload_that_could_not_be_recorded_is_not_called_canceled() -> None:

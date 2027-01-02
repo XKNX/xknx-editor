@@ -21,7 +21,7 @@ from editor_gui.app import knxproj_export
 from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
-from xknxeditor.app import settings
+from xknxeditor.app import export_snapshot, settings
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -155,7 +155,7 @@ def other_task(project: ProjectService, monkeypatch: pytest.MonkeyPatch) -> _Oth
         return export_knxproj(source, dest, **{**options, "fetch_master": False})
 
     collect = knxproj_export.collect_manufacturer_bundle
-    patch_app_global(monkeypatch, "export_knxproj", task.during(export))
+    monkeypatch.setattr(export_snapshot, "export_knxproj", task.during(export))
     patch_app_global(monkeypatch, "collect_manufacturer_bundle", task.during(collect))
     return task
 
@@ -247,8 +247,12 @@ def test_a_product_deleted_during_the_export_fails_it(
     """Without its file the export would lack the product, or get another format."""
     _add_button(project, tmp_path)
     app = _App(project, tmp_path, "23")
-    name = "collect_manufacturer_bundle" if mode == "store" else "export_knxproj"
-    read = getattr(knxproj_export, name)
+    module, name = (
+        (knxproj_export, "collect_manufacturer_bundle")
+        if mode == "store"
+        else (export_snapshot, "export_knxproj")
+    )
+    read = getattr(module, name)
 
     def delete_then_read(*args: Any, **options: Any) -> Any:
         for ref in project.program_refs():
@@ -257,7 +261,7 @@ def test_a_product_deleted_during_the_export_fails_it(
             Path(source[0]).unlink()
         return read(*args, **options)
 
-    patch_app_global(monkeypatch, name, delete_then_read)
+    monkeypatch.setattr(module, name, delete_then_read)
     written = app.export(mode, "out")
     assert "deleted from the catalog" in str(app._log.error.call_args_list)
     assert not written.exists()

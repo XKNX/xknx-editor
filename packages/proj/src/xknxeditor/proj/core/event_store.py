@@ -37,6 +37,7 @@ from xknxeditor.proj.core.events import (
     CompositeEvent,
     CreateLine,
     CreateSegment,
+    EditDeviceInstances,
     Event,
     ImportGroupAddresses,
     LinkComObject,
@@ -149,6 +150,7 @@ _CHANGES_SECURITY = (
 # nothing these write.
 _PARAMETER_EDIT = (
     RemoveDeviceBinaryData,
+    EditDeviceInstances,
     ResetDeviceParameters,
     SetParameter,
     SyncDeviceModuleInstances,
@@ -919,7 +921,7 @@ class EventStore:
         return row if row is not None else 0
 
     @contextmanager
-    def as_one_event(self) -> Generator[None]:
+    def as_one_event(self, *, label_as: str | None = None) -> Generator[None]:
         """Make the events appended inside one event, stored in one transaction at the end: the
         security tables are compared once for all of them, and when the editor ends in the middle
         nothing has changed. The project can be read inside as the events left it, the history
@@ -941,7 +943,7 @@ class EventStore:
             if made.failed:
                 raise NotAsOneEvent
             if made.events:
-                self._store_as_one(made)
+                self._store_as_one(made, label_as)
         except BaseException:
             self._session.rollback()
             raise
@@ -978,10 +980,13 @@ class EventStore:
         made.events.append(event)
         return event
 
-    def _store_as_one(self, made: _OneEvent) -> None:
+    def _store_as_one(self, made: _OneEvent, label_as: str | None) -> None:
         event = made.events[0]
-        if len(made.events) > 1:
-            event = CompositeEvent(events=made.events)
+        if len(made.events) > 1 or label_as:
+            event = CompositeEvent(
+                events=made.events,
+                label_as={"type": label_as, "data": {}} if label_as else None,
+            )
             event.cleared = {}
         if made.tables is not None:
             changed = self._compared(made.tables, made.loaded, mark=True)

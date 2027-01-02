@@ -279,7 +279,8 @@ def ip_secure_users(
     The project's tunnels are numbered by :func:`tunnelling_users` (``tunnelling_interfaces``:
     ``@RefId`` -> ``@AddressIndex``; ``addresses``: the last octet of each additional address
     entry, ``None`` without an address). A keyring tunnel names its user and its address, the
-    entry with that address; it fills in a user and an entry the project leaves free. Without a
+    entry with that address; it fills in an entry the project leaves free, for a user that is
+    free too or has the same password (tunnels with the same password share one). Without a
     management password no password is returned: the hashes are written as one table, which
     would lock the management access out."""
     from xknx.exceptions import CouldNotParseAddress
@@ -305,7 +306,7 @@ def ip_secure_users(
             octet = IndividualAddress(address).raw & 0xFF
         except CouldNotParseAddress:
             continue
-        if user_id in passwords or octet not in addresses:
+        if passwords.get(user_id, password) != password or octet not in addresses:
             continue
         index = addresses.index(octet) + 1
         if any(entry == index for _user, entry in tunnelling):
@@ -319,12 +320,13 @@ def _secured_families(
     kinds: set[str],
     project: "IpSecrets",
     passwords: dict[int, str],
-    backbone: bytes | None,
+    routing: bool | None,
 ) -> dict[int, bool]:
     """Which KNXnet/IP service families a secure download makes require security: device
     management and tunnelling once their passwords are written (the tunnels as their bus
-    interfaces say, ``@IsSecureEnabled``), routing with the backbone key. A family the
-    application has no bus interface for is left alone, as is one without its passwords."""
+    interfaces say, ``@IsSecureEnabled``), routing as ``routing`` tells. Tunnelling without a bus
+    interface for it is left alone, as is a family without its passwords and the routing with
+    None."""
     from xknxeditor.download.ip_secure import (
         SERVICE_FAMILY_DEVICE_MANAGEMENT,
         SERVICE_FAMILY_ROUTING,
@@ -338,8 +340,8 @@ def _secured_families(
             families[SERVICE_FAMILY_TUNNELLING] = all(
                 bus_interface.secure for bus_interface in project.bus_interfaces
             )
-    if "Routing" in kinds and backbone is not None:
-        families[SERVICE_FAMILY_ROUTING] = True
+    if routing is not None:
+        families[SERVICE_FAMILY_ROUTING] = routing
     return families
 
 

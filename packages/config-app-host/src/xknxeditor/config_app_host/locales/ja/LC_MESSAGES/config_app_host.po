@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "適用して閉じる"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Add App File…"
+msgstr "アプリファイルを追加…"
+
+msgid "Open in ETSApp…"
+msgstr "ETSAppで開く…"
+
+msgid "Approve and Open"
+msgstr "承認して開く"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "試験的な機能です。エディターはバス接続を提供しません。"
+
+msgid "In the project"
+msgstr "プロジェクト内"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "アプリはこのデバイス以外に以下の変更を加えました。これらの変更は適用されません。"
+
+msgid "Discard"
+msgstr "破棄"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "The app is open in its own window."
+msgstr "アプリは別のウィンドウで開いています。"
+
+msgid "Starting the app…"
+msgstr "アプリを起動しています…"
+
+msgid "Checking…"
+msgstr "確認中…"
+
+msgid "Changes"
+msgstr "変更"
+
+msgid "No changes"
+msgstr "変更なし"
+
+msgid "Canceled"
+msgstr "キャンセル済み"
+
+msgid "Blocked"
+msgstr "ブロック"
+
+msgid "Version unknown"
+msgstr "バージョン不明"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Parameters"
+msgstr "パラメータ"
+
+msgid "Module Instances"
+msgstr "モジュールインスタンス"
+
+msgid "Binary Data"
+msgstr "バイナリデータ"
+
+msgid "Group Objects"
+msgstr "グループ・オブジェクト"
+
+msgid "Could not add the app file."
+msgstr "アプリファイルを追加できませんでした。"
+
+msgid "MCP is controlling the app."
+msgstr "MCP がアプリを操作しています。"
+
+msgid "Take Over"
+msgstr "操作を引き継ぐ"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "App added."
+msgstr "アプリを追加しました。"
+
+msgid "From the app cache"
+msgstr "アプリのキャッシュから"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "まず「{tab}」タブを使用してください。代わりにETSAppも使用できます。"
+
+msgid "Could not open the app or apply its changes."
+msgstr "アプリを開くか、変更を適用することができませんでした。"
+
+msgid "The project changed. Reopen the app."
+msgstr "プロジェクトが変更されました。アプリを開き直してください。"
+
+msgid "The result contains protected data."
+msgstr "結果に保護されたデータが含まれています。"
+
+msgid "Product data is missing."
+msgstr "製品データが不足しています。"
+
+msgid "The preview could not reproduce the changes."
+msgstr "プレビューで変更を再現できませんでした。"
+
+msgid "Unsupported changes in {category}."
+msgstr "「{category}」に未対応の変更があります。"
+
+msgid "BCU Key"
+msgstr "BCU キー"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "デバイスの BCU キー（16 進数 8 桁）"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Help File"
+msgstr "ヘルプファイル"
+
+msgid "The app has no help."
+msgstr "このアプリにはヘルプがありません。"
+
+msgid "Exporting the project…"
+msgstr "プロジェクトをエクスポートしています…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "「{name}」はプロジェクト全体用のアプリで、デバイスの設定用ではありません。ここでは開けません。"
+
+msgid "“{name}” names no application program that it configures."
+msgstr "「{name}」は設定対象のアプリケーションプログラムを示していません。"
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "このファイルは有効なアプリファイル (.etsapp) ではありません。"
