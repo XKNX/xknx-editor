@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+from collections.abc import Iterator
 from datetime import datetime
 from typing import Any
 
@@ -11,6 +13,8 @@ from xknx.dpt import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWrite
 
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.plugins.monitor.tests.service_support import FakeConnection
 from xknxeditor.home_assistant.telegrams import (
     link_info,
     telegram_frame,
@@ -99,3 +103,70 @@ def test_the_connection_named_in_recordings() -> None:
 @pytest.mark.parametrize("port", ["text", [], -1, 65536, float("inf"), True, None])
 def test_a_port_that_is_none_is_the_usual_one(port: object) -> None:
     assert link_info({"type": "tunneling", "port": port}).port == 3671
+
+
+@pytest.fixture(params=["Europe/Berlin", "UTC"])
+def _time_zone(  # pyright: ignore[reportUnusedFunction]
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    monkeypatch.setenv("TZ", request.param)
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+# The hour from 2 to 3 comes twice in Berlin on the first day; the second one is an ordinary day.
+_ACROSS_THE_HOUR = [
+    [
+        "2026-10-25T02:10:00+02:00",
+        "2026-10-25T02:50:00.250000+02:00",
+        "2026-10-25T02:05:00+01:00",
+        "2026-10-25T01:30:00+00:00",
+        "2026-10-25T03:00:00+01:00",
+    ],
+    [
+        "2026-10-26T02:10:00+01:00",
+        "2026-10-26T02:50:00.250000+01:00",
+        "2026-10-26T03:05:00+01:00",
+    ],
+]
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="no tzset on Windows")
+@pytest.mark.usefixtures("_time_zone")
+@pytest.mark.parametrize("stamps", _ACROSS_THE_HOUR)
+def test_telegrams_in_the_hour_repeated_when_summer_time_ends(
+    stamps: list[str],
+) -> None:
+    moments = [datetime.fromisoformat(stamp).timestamp() for stamp in stamps]
+    frames = [
+        frame
+        for index, stamp in enumerate(stamps)
+        if (frame := telegram_frame(_telegram(timestamp=stamp, payload=index)))
+    ]
+    assert [when.timestamp() for _, when in frames] == moments
+    assert all(when.tzinfo is None for _, when in frames)
+
+    def recorded(service: MonitorService) -> list[tuple[float, int]]:
+        return [(t.timestamp.timestamp(), t.payload.value) for t in service.telegrams()]
+
+    expected = [(moment, index) for index, moment in enumerate(moments)]
+    link = link_info(None)
+    live = MonitorService(FakeConnection())  # type: ignore[arg-type]
+    for index, (raw, when) in enumerate(frames):
+        assert live.on_foreign_cemi(raw, when, link)
+        latest = live.latest("1/2/3")
+        assert latest is not None and latest.payload == DPTBinary(index)
+    assert recorded(live) == expected
+    # An older one does not replace the last value.
+    live.on_foreign_cemi(*frames[0], link, log=False)
+    latest = live.latest("1/2/3")
+    assert latest is not None and latest.payload == DPTBinary(len(frames) - 1)
+
+    history = MonitorService(FakeConnection())  # type: ignore[arg-type]
+    assert history.load_foreign(reversed(frames), link) == len(frames)
+    assert recorded(history) == expected
+    assert history.channel(MonitorKind.GROUP).log.snapshot()[0].ticks == round(
+        moments[0] * 10_000_000
+    )

@@ -7,6 +7,7 @@ import random
 import pytest
 
 from xknxeditor.app.plugins.connection.busmonitor import (
+    TP1Acknowledgement,
     build_busmon_ind,
     encode_rf,
     encode_tp1,
@@ -21,6 +22,7 @@ from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.plugins.monitor.tests.service_support import FakeConnection
+from xknxeditor.app.plugins.monitor.xmlio import export_xml, import_xml
 
 _TP1 = encode_tp1(source=0x1101, destination=0x0A03, group=True, tpdu=b"\x00\x81")
 _RF = encode_rf(source=0x1101, destination=0x0A03, group=True, tpdu=b"\x00\x81")
@@ -112,3 +114,46 @@ def test_any_octets_are_recorded_and_shown() -> None:
     assert len(records) == count
     for record in records:
         assert _cell(record, "raw_data") == record.raw.hex(" ").upper()
+
+
+def test_a_loaded_recording_has_the_same_acknowledgements() -> None:
+    service = _running()
+    data, ack = build_busmon_ind(_TP1), build_busmon_ind(b"\xcc")
+    nak, busy = build_busmon_ind(b"\x0c"), build_busmon_ind(b"\xc0")
+    service.on_busmonitor_cemi(ack)  # follows the start entry
+    for raw in (data, ack, ack, data, data, nak, build_busmon_ind(_RF), busy):
+        service.on_busmonitor_cemi(raw)
+    service.on_busmonitor_cemi(build_busmon_ind(_TP1[:4]))  # cut off
+    service.on_busmonitor_cemi(ack)
+    # Another entry between a frame and the next acknowledgement.
+    service.on_busmonitor_cemi(data)
+    service.on_link_state(False)
+    service.on_link_state(True)
+    service.on_busmonitor_cemi(ack)
+
+    recorded = service.channel(MonitorKind.BUS).log.snapshot()
+    before = [record.iack for record in recorded]
+    assert [iack for iack in before if iack is not None] == [
+        TP1Acknowledgement.ACK,
+        TP1Acknowledgement.NAK,
+        TP1Acknowledgement.BUSY,
+    ]
+    cells = [_cell(record, "iack") for record in recorded]
+    exported = export_xml(recorded)
+    loaded = import_xml(exported).records
+    assert [record.iack for record in loaded] == before
+    service.load(MonitorKind.BUS, loaded)
+    shown = service.channel(MonitorKind.BUS).log.snapshot()
+    assert [_cell(record, "iack") for record in shown] == cells
+    assert export_xml(shown) == exported
+
+
+def test_an_acknowledgement_after_a_skipped_telegram_belongs_to_no_frame() -> None:
+    service = _running()
+    for raw in (_TP1, b"\xcc"):
+        service.on_busmonitor_cemi(build_busmon_ind(raw))
+    lines = export_xml(_telegrams(service)).decode().splitlines(keepends=True)
+    other = lines[2].replace("CommonEmi", "Other")
+    result = import_xml("".join([*lines[:3], other, *lines[3:]]).encode())
+    assert result.skipped == 1
+    assert [record.iack for record in result.records] == [None, None]

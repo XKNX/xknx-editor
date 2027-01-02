@@ -27,7 +27,6 @@ from xknx.telegram import GroupAddress as XGroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWrite
 
 from xknxeditor.app.local_time import RecentText
-from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
 from xknxeditor.app.plugins.connection.service import (
     SECURED_OPERATION_RUNS,
@@ -59,6 +58,7 @@ from xknxeditor.app.plugins.monitor.records import (
     RecordKind,
     TelegramLog,
     datetime_to_ticks,
+    match_acknowledgement,
     now_ticks,
 )
 from xknxeditor.app.plugins.monitor.replay import Replayer, ReplayPlan, build_plan
@@ -123,6 +123,8 @@ class Channel:
         # The session has an entry that its connection was lost, and none since that it is back.
         self.lost = False
         self.connection_name = ""
+        # The connection of the last session, as its start entry has it.
+        self.link: LinkInfo | None = None
         # The start entry of the last session.
         self.start_entry: MonitorRecord | None = None
         # The session records another program's telegrams (see MonitorService.on_foreign_cemi).
@@ -201,7 +203,8 @@ class MonitorService:
         """A frame received on the normal connection.
 
         Group telegrams (L_Data.ind, and positive L_Data.con of the app's own) go to the Group
-        Monitor; every other frame goes to Bus Activity (see :func:`is_activity_frame`)."""
+        Monitor and, with a value, to the latest values; every other frame goes to Bus Activity
+        (see :func:`is_activity_frame`). A negative L_Data.con is of a telegram no device took."""
         if not raw_cemi:
             return
         record = MonitorRecord(
@@ -211,12 +214,9 @@ class MonitorService:
         code = raw_cemi[0]
         if frame is not None and frame.is_data and code in (L_DATA_IND, L_DATA_CON):
             self._load_stamps.append(time.monotonic())
+        if frame is not None and is_group_monitor_frame(code, frame):
             payload = frame.value_payload
-            if (
-                payload is not None
-                and frame.group_value
-                and frame.destination is not None
-            ):
+            if payload is not None and frame.destination is not None:
                 kind = (
                     "Write" if isinstance(frame.apci, GroupValueWrite) else "Response"
                 )
@@ -224,7 +224,6 @@ class MonitorService:
                     str(XGroupAddress(frame.destination)),
                     LiveValue(payload=payload, timestamp=datetime.now(), service=kind),
                 )
-        if is_group_monitor_frame(code, frame):
             self._append(self.channels[MonitorKind.GROUP], record)
         elif is_activity_frame(code, frame):
             self._append(self.channels[MonitorKind.ACTIVITY], record)
@@ -248,15 +247,7 @@ class MonitorService:
         )
         frame = record.frame
         if frame is not None and frame.ack is not None:
-            previous = channel.log.last()
-            if (
-                previous is not None
-                and previous.is_telegram
-                and previous.iack is None
-                and previous.frame is not None
-                and previous.frame.is_data
-            ):
-                previous.set_iack(TP1Acknowledgement(frame.ack))
+            match_acknowledgement(channel.log.last(), record)
         elif frame is not None and frame.is_data:
             self._load_stamps.append(time.monotonic())
         self._append(channel, record)
@@ -280,7 +271,9 @@ class MonitorService:
         if payload is not None and frame.group_value and frame.destination is not None:
             key = str(XGroupAddress(frame.destination))
             known = self._values.get(key)
-            if known is None or known.timestamp <= when:
+            # By timestamp(): comparing local times ignores which of the two hours is meant when
+            # summer time ends.
+            if known is None or known.timestamp.timestamp() <= when.timestamp():
                 kind = (
                     "Write" if isinstance(frame.apci, GroupValueWrite) else "Response"
                 )
@@ -305,7 +298,7 @@ class MonitorService:
         recorded (``link``), as a loaded recording is (recording stops). Returns how many of them
         the monitor has now: the newest, up to its cap."""
         records: list[MonitorRecord] = []
-        for raw, when in sorted(frames, key=lambda item: item[1]):
+        for raw, when in sorted(frames, key=lambda item: item[1].timestamp()):
             record = MonitorRecord(
                 kind=RecordKind.TELEGRAM,
                 ticks=datetime_to_ticks(when),
@@ -446,6 +439,7 @@ class MonitorService:
             if link is not None and mode is Mode.LINK_LAYER and not foreign:
                 self._last_link = link
             channel.connection_name = link.endpoint_name if link is not None else ""
+            channel.link = link
             channel.session = True
             channel.foreign = foreign
             channel.lost = False
@@ -503,19 +497,21 @@ class MonitorService:
         self._stop_session(channel)
 
     def clear_log(self, kind: MonitorKind) -> None:
-        """Remove all entries; a running recording continues with a new start entry."""
+        """Remove all entries; a running recording continues with a new start entry, one of
+        another program's telegrams as such."""
         channel = self.channels[kind]
         with self._lock:
             channel.log.clear()
             if channel.session:
                 channel.session = False
-                link = (
-                    getattr(self._connection, "busmonitor_link", None)
-                    if kind is MonitorKind.BUS
-                    else self._link_info()
-                )
+                if channel.foreign:
+                    link = channel.link
+                elif kind is MonitorKind.BUS:
+                    link = getattr(self._connection, "busmonitor_link", None)
+                else:
+                    link = self._link_info()
                 mode = Mode.BUSMONITOR if kind is MonitorKind.BUS else Mode.LINK_LAYER
-                self._start_session(channel, link, mode)
+                self._start_session(channel, link, mode, foreign=channel.foreign)
 
     def load(self, kind: MonitorKind, records: Iterable[MonitorRecord]) -> int:
         """Replace the entries with a loaded recording; recording stops. Returns how many of

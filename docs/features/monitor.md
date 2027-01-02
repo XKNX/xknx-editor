@@ -11,7 +11,7 @@ The values of main type 1, 2.001 to 2.012 and 20.102 are translated in `xknxedit
 
 ## Recordings and Filters
 
-Recordings are imported and exported as CommunicationLog XML (`http://knx.org/xml/telegrams/01`). Print (own PDF writer `monitor/pdf.py`: Helvetica where WinAnsi has every letter, else the used part of the bundled fonts, `monitor/pdf_fonts.py`) always has the same columns (`PRINT_COLUMNS`), Copy the shown ones.
+Recordings are imported and exported as CommunicationLog XML (`http://knx.org/xml/telegrams/01`). Print (own PDF writer `monitor/pdf.py`: Helvetica where WinAnsi has every letter, else the used part of the bundled fonts, `monitor/pdf_fonts.py`) always has the same columns (`PRINT_COLUMNS`), Copy the shown ones. The format has no field for the acknowledgement of a bus monitor frame: on import it is found again in the telegram after it, so a part exported without that one has none.
 
 - Double-click a row shows its source device in the Editor.
 - The context menus of all tabs show a group address or device in the project (`monitor/address_menu.py`: gray with the reason when it cannot be shown, looked up in the project when the menu opens and again at the click, as the index of the tables can be behind an edit; additional addresses of tunnels count too).
