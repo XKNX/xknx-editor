@@ -7511,3 +7511,6 @@ msgstr "Nie zapisano grup: bramka ma te stateczniki projektu pod innymi adresami
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Nie zapisano grup: bramka nie zna tych stateczników projektu: {addresses}. Zeskanuj magistralę i zsynchronizuj ją z projektem, a następnie sprawdź grupy, nazwy i urządzenia pojedyncze."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Bramka może mieć teraz inne grupy. Zeskanuj magistralę, zanim zsynchronizujesz ją z projektem."

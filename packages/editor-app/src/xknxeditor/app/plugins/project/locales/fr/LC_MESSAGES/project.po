@@ -7518,3 +7518,6 @@ msgstr "Groupes non écrits : la passerelle a ces ballasts du projet à d'autres
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Groupes non écrits : la passerelle ne connaît pas ces ballasts du projet : {addresses}. Scannez le bus et synchronisez-le avec le projet, puis vérifiez les groupes, les noms et les appareils individuels."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "La passerelle a peut-être d'autres groupes maintenant. Scannez le bus avant de le synchroniser avec le projet."

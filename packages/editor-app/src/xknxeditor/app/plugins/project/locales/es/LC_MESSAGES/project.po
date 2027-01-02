@@ -7516,3 +7516,6 @@ msgstr "Grupos no escritos: la pasarela tiene estos balastos del proyecto en otr
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupos no escritos: la pasarela no conoce estos balastos del proyecto: {addresses}. Escanee el bus y sincronícelo con el proyecto; después compruebe los grupos, los nombres y los dispositivos individuales."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Es posible que la pasarela tenga ahora otros grupos. Escanee el bus antes de sincronizarlo con el proyecto."

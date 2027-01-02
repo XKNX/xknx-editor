@@ -90,7 +90,7 @@ async def test_search_requires_confirmation_and_reports_failure(
     monkeypatch.setattr(ui.GiraGateway, "search", search)
     button = M.GIRA_DALI_SEARCH_FULL.removesuffix("…")
     render(panel, device, monkeypatch, button)
-    assert S.GIRA_DALI_CONFIRM_SEARCH_FULL in window
+    assert M.GIRA_DALI_CONFIRM_SEARCH_FULL in window
     render(panel, device, monkeypatch, S.DALI_CANCEL)
     render(panel, device, monkeypatch, S.DALI_CONTINUE)
     run.assert_not_called()

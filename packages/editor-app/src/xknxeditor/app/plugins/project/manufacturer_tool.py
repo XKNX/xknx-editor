@@ -19,6 +19,7 @@ from xknxeditor.app.plugins.project.service_mixins.griesser_jax import (
     is_griesser_jax,
 )
 from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
+from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
@@ -47,6 +48,7 @@ class ToolTab(Enum):
     DALI = "DALI (Bus)"
     GIRA_DALI = "DALI (Gira)"
     SIEMENS_DALI = "DALI (Siemens)"
+    ABB_IBUS = "ABB i-bus"
     CAREL = "Carel"
     GRIESSER = "Griesser"
     GRIESSER_JAX = "Griesser JAX"
@@ -57,6 +59,31 @@ class ToolTab(Enum):
 class ManufacturerTool:
     coverage: Coverage = Coverage.NONE
     tab: ToolTab | None = None
+
+
+def tool_tabs(device: Device) -> list[ToolTab]:
+    """The tabs the device has for manufacturers' tools, in the order shown. Plugin Config, which
+    has more than these tools, is not among them."""
+    if device.app is None:
+        return []
+    app_id = device.app.id
+    found = (
+        (ToolTab.DALI, is_dali_dca_app(app_id)),
+        (
+            ToolTab.SIEMENS_DALI,
+            siemens_classic_line_count(app_id) or siemens_dali2_line_count(app_id),
+        ),
+        (ToolTab.ABB_IBUS, ibus_device(app_id) is not None),
+        (ToolTab.CAREL, is_carel(device)),
+        (ToolTab.GRIESSER, is_griesser(device)),
+        (ToolTab.GRIESSER_JAX, is_griesser_jax(device)),
+        (ToolTab.BEG_DALI, is_beg_dali(device)),
+        (
+            ToolTab.GIRA_DALI,
+            gira_dali_line_count(app_id) or native_pages(app_id) is not None,
+        ),
+    )
+    return [tab for tab, has_it in found if has_it]
 
 
 def manufacturer_tool(
@@ -80,23 +107,24 @@ def manufacturer_tool(
         # The configuration of a VisuControl is imported and exported, its content not edited.
         coverage = Coverage.PARTIAL if mdt.kind == "visucontrol" else Coverage.FULL
         return ManufacturerTool(coverage, ToolTab.PLUGIN_CONFIG)
-    if is_carel(device):
+    tabs = tool_tabs(device)
+    if ToolTab.CAREL in tabs:
         return ManufacturerTool(Coverage.FULL, ToolTab.CAREL)
-    if is_griesser_jax(device):
+    if ToolTab.GRIESSER_JAX in tabs:
         # Its configuration is shown and programmed, but changed only with the app.
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.GRIESSER_JAX)
-    if is_griesser(device):
+    if ToolTab.GRIESSER in tabs:
         # The manufacturer also programs the device with its plug-in.
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.GRIESSER)
-    if is_beg_dali(device):
+    if ToolTab.BEG_DALI in tabs:
         # Its configuration is changed here, but programmed only with the manufacturer's app.
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.BEG_DALI)
-    if is_dali_dca_app(app_id):
+    if ToolTab.DALI in tabs:
         coverage = Coverage.READ_ONLY if is_read_only(app_id) else Coverage.PARTIAL
         return ManufacturerTool(coverage, ToolTab.DALI)
-    if gira_dali_line_count(app_id) or native_pages(app_id) is not None:
+    if ToolTab.GIRA_DALI in tabs:
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.GIRA_DALI)
-    if siemens_classic_line_count(app_id) or siemens_dali2_line_count(app_id):
+    if ToolTab.SIEMENS_DALI in tabs:
         return ManufacturerTool(Coverage.PARTIAL, ToolTab.SIEMENS_DALI)
     mapping = mapping_for_device(device)
     if mapping is not None and mapping.blob_reader:

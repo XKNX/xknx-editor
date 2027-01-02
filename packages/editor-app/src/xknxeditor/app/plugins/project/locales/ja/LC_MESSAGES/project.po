@@ -7283,3 +7283,6 @@ msgstr "グループは書き込まれませんでした。ゲートウェイで
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "グループは書き込まれませんでした。ゲートウェイはプロジェクトの次の安定器を認識していません: {addresses}。バスをスキャンしてプロジェクトに同期し、その後グループ、名前、個別機器を確認してください。"
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "ゲートウェイのグループが変わっている可能性があります。プロジェクトに同期する前にバスをスキャンしてください。"
