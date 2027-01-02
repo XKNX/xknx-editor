@@ -586,6 +586,23 @@ class DownloadsMixin(Declared):
             medium_config_loaded=info is not None and info.medium_config_loaded,
         )
 
+    def allows_scope(self, device: Device, scope: "DownloadScope") -> bool:
+        """Whether the device takes a download of ``scope``: one programmed from the
+        configuration of a manufacturer's plugin allows only some (``download_scopes`` of
+        ``plugin_capabilities``). An address download loads nothing of the application, and
+        PARTIAL is judged once it is resolved (see ``download_parts``)."""
+        from xknxeditor.download.scope import DownloadScope
+
+        if scope.individual_address_only or scope is DownloadScope.PARTIAL:
+            return True
+        try:
+            capabilities = self.plugin_capabilities(device)
+        except ValueError:
+            # Its configuration cannot be used: the download tells why.
+            return True
+        allowed = capabilities.download_scopes if capabilities is not None else ()
+        return not allowed or scope in allowed
+
     def download_ip_config(
         self, device: Device, parts: "PartialDownload"
     ) -> "IpDeviceConfig | None":

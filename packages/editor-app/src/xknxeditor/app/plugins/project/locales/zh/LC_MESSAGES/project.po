@@ -7282,3 +7282,6 @@ msgstr "未写入组：网关中项目的这些镇流器使用了其他短地址
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "未写入组：网关不认识项目中的这些镇流器：{addresses}。请扫描总线并同步到项目，然后检查组、名称和单个设备。"
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "厂家插件的配置只能通过完整下载加载。"

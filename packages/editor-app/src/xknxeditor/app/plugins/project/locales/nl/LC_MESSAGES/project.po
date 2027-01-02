@@ -7433,3 +7433,6 @@ msgstr "Groepen niet geschreven: de gateway heeft deze EVSA's van het project op
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Groepen niet geschreven: de gateway kent deze EVSA's van het project niet: {addresses}. Scan de bus en neem die over in het project, controleer daarna de groepen, namen en afzonderlijke apparaten."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Een configuratie van de plug-in van de fabrikant kan alleen met een volledige download worden geladen."

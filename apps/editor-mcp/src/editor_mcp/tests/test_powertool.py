@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 from fastmcp import Client
 
 from editor_mcp.server import build_server
@@ -255,4 +256,45 @@ async def test_programming_reuses_cached_capabilities_before_the_fresh_image(
             assert load_config.call_count == expected_reads
 
     assert bus.await_count == 2
+    project.close()
+
+
+async def test_a_scope_the_device_does_not_allow_names_those_it_does(
+    tmp_path, monkeypatch
+):
+    from concurrent.futures import Future
+    from unittest.mock import Mock
+
+    from fastmcp.exceptions import ToolError
+
+    from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    project, node_id = native_project(tmp_path, monkeypatch, ctx.api.project)
+    project.setup_plugin(current(project, node_id))
+    connection = ctx.api.connection
+    monkeypatch.setattr(connection, "can_reach_bus", lambda: True)
+    future = Future()
+    future.set_result(DownloadResult())
+    program, evaluate = Mock(return_value=future), Mock()
+    monkeypatch.setattr(connection, "program_device", program)
+    monkeypatch.setattr(connection, "evaluate_device", evaluate)
+    async with Client(build_server(ctx)) as client:
+        # Never loaded: PARTIAL is a full download, which the device allows.
+        tool = "connection_program_device"
+        result = await _data(client, tool, node_id=node_id, scope="PARTIAL")
+        assert result["scope"] == "FULL"
+        assert program.call_args.args[1] is DownloadScope.FULL
+        program.reset_mock()
+        for scope, named in (
+            ("PARTIAL", r"PARTIAL \(here PARAMETERS\)"),
+            ("GROUP_COMMUNICATION", "GROUP_COMMUNICATION"),
+            ("UNLOAD", "UNLOAD"),
+        ):
+            for tool in ("connection_program_device", "connection_evaluate_device"):
+                with pytest.raises(ToolError, match=f"{named}.* allows: FULL"):
+                    await client.call_tool(tool, {"node_id": node_id, "scope": scope})
+    program.assert_not_called()
+    evaluate.assert_not_called()
     project.close()

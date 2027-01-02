@@ -1571,6 +1571,9 @@ class OperationsService:
             item.scope, item.medium_config = parts.scope, parts.medium_config
             if item.scope is not DownloadScope.FULL:
                 item.read_serial = None
+        if not self._api.project.allows_scope(device, item.scope):
+            item.message = S.ONLY_FULL_DOWNLOAD
+            return None
         if item.test:
             return self._start_test(item, device)
         self._api.project.require_unchanged()

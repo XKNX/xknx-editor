@@ -7518,3 +7518,6 @@ msgstr "Groupes non écrits : la passerelle a ces ballasts du projet à d'autres
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Groupes non écrits : la passerelle ne connaît pas ces ballasts du projet : {addresses}. Scannez le bus et synchronisez-le avec le projet, puis vérifiez les groupes, les noms et les appareils individuels."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Une configuration du plugin du fabricant ne peut être chargée qu'avec un téléchargement complet."

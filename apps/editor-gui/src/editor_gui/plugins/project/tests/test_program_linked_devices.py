@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from concurrent.futures import Future
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -20,6 +21,7 @@ from editor_gui.plugins.project.tests._tree_user import (
     tree_user,
 )
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 from xknxeditor.download.scope import DownloadScope
 
@@ -190,3 +192,46 @@ def test_it_is_gray_without_a_reason_while_the_project_is_busy(
     user.press("One", button=RIGHT)
     assert not user.enabled[S.GA_PROGRAM_LINKED]
     assert S.GA_NO_LINKED_TO_PROGRAM not in tooltips
+
+
+def _allow_only_full(
+    user: TreeUser, monkeypatch: pytest.MonkeyPatch, *names: str
+) -> None:
+    """The devices ``names`` are programmed from a plugin's configuration, and all are loaded."""
+    nodes = {user.id(name) for name in names}
+    only_full = SimpleNamespace(download_scopes=(DownloadScope.FULL,))
+    monkeypatch.setattr(
+        user.project,
+        "plugin_capabilities",
+        lambda device: only_full if device.node_id in nodes else None,
+    )
+    for device in user.project.devices:
+        if device.individual_address:
+            user.project.record_download(device.node_id, "full")
+
+
+def test_a_partial_download_leaves_out_what_takes_only_a_full_one(
+    user: TreeUser, hints: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _allow_only_full(user, monkeypatch, "Alpha")
+    _link(user, "Alpha", "One")
+    _link(user, "Beta", "One")
+    user.press("One", button=RIGHT)
+    user.press(S.GA_PROGRAM_LINKED)
+    assert M.ONLY_FULL_DOWNLOAD in hints
+    user.press(_PARTIAL)
+    assert _queued(user) == [("Beta", DownloadScope.GROUP_COMMUNICATION)]
+
+
+def test_only_a_full_download_is_offered_when_no_device_takes_a_partial_one(
+    user: TreeUser, hints: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _allow_only_full(user, monkeypatch, "Alpha")
+    _link(user, "Alpha", "One")
+    user.press("One", button=RIGHT)
+    user.press(S.GA_PROGRAM_LINKED)
+    assert M.ONLY_FULL_DOWNLOAD in hints
+    user.press(_PARTIAL)
+    assert _queued(user) == []
+    user.press(_FULL)
+    assert _queued(user) == [("Alpha", DownloadScope.FULL)]

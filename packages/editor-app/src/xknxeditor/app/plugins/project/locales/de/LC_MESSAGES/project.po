@@ -7530,3 +7530,6 @@ msgstr "Gruppen nicht geschrieben: Das Gateway hat diese EVG des Projekts unter 
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Gruppen nicht geschrieben: Das Gateway kennt diese EVG des Projekts nicht: {addresses}. Scannen Sie den Bus und übernehmen Sie ihn ins Projekt, prüfen Sie danach Gruppen, Namen und Einzelgeräte."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Eine Konfiguration des Hersteller-Plugins lässt sich nur mit einem vollständigen Download laden."

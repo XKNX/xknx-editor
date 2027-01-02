@@ -7427,3 +7427,6 @@ msgstr "A csoportok nem lettek kiírva: az átjáróban a projekt ezen előtéte
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "A csoportok nem lettek kiírva: az átjáró nem ismeri a projekt ezen előtéteit: {addresses}. Olvassa be a buszt, és szinkronizálja a projektbe, majd ellenőrizze a csoportokat, a neveket és az egyedi eszközöket."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "A gyártó beépülő moduljának konfigurációja csak teljes programozással tölthető be."

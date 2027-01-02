@@ -7283,3 +7283,6 @@ msgstr "グループは書き込まれませんでした。ゲートウェイで
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "グループは書き込まれませんでした。ゲートウェイはプロジェクトの次の安定器を認識していません: {addresses}。バスをスキャンしてプロジェクトに同期し、その後グループ、名前、個別機器を確認してください。"
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "メーカーのプラグインの設定は、完全ダウンロードでのみ読み込めます。"

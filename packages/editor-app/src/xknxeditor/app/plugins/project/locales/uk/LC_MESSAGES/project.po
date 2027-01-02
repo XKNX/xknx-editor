@@ -7512,3 +7512,6 @@ msgstr "Групи не записано: у шлюзі ці ЕПРА проєк
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Групи не записано: шлюз не знає цих ЕПРА проєкту: {addresses}. Проскануйте шину та синхронізуйте її з проєктом, потім перевірте групи, назви та окремі пристрої."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Конфігурацію плагіна виробника можна завантажити лише повним завантаженням."

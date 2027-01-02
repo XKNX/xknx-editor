@@ -7516,3 +7516,6 @@ msgstr "Grupos no escritos: la pasarela tiene estos balastos del proyecto en otr
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupos no escritos: la pasarela no conoce estos balastos del proyecto: {addresses}. Escanee el bus y sincronícelo con el proyecto; después compruebe los grupos, los nombres y los dispositivos individuales."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Una configuración del plugin del fabricante solo se puede cargar con una programación completa."

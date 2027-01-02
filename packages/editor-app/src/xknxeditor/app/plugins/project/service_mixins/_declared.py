@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugin_providers import (
         NativeConfiguration,
         NativeObject,
+        PluginCapabilities,
         PluginProvider,
     )
     from xknxeditor.app.plugins.base import Logger
@@ -107,6 +108,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.download.project_data import GroupObjectLink
+    from xknxeditor.download.scope import DownloadScope, PartialDownload
     from xknxeditor.download.secure_config import GroupSecurity
     from xknxeditor.prod import Application
     from xknxeditor.prod.loader import ParsedMembers
@@ -512,6 +514,13 @@ class Declared:
         @revision_cached
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _note_loaded_filter_tables(self, *, imported: bool = False) -> None: ...
+        def download_parts(
+            self, node_id: int, scope: "DownloadScope"
+        ) -> "PartialDownload": ...
+        def allows_scope(self, device: Device, scope: "DownloadScope") -> bool: ...
+        def plugin_capabilities(
+            self, device: Device
+        ) -> "PluginCapabilities | None": ...
         def _record_downloads_cut_off(self) -> None: ...
         def _is_ip_device_on_line(self, row: "DeviceRow") -> bool: ...
         def set_device_commissioning(

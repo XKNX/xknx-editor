@@ -7650,3 +7650,6 @@ msgstr "Skupine niso zapisane: prehod ima te predstikalne naprave projekta na dr
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Skupine niso zapisane: prehod ne pozna teh predstikalnih naprav projekta: {addresses}. Preglejte vodilo in ga sinhronizirajte v projekt, nato preverite skupine, imena in posamezne naprave."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "Konfiguracijo vtičnika proizvajalca je mogoče naložiti samo s popolnim programiranjem."

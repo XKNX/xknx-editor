@@ -28,8 +28,9 @@ def render_program_linked_menu(
     downloads: LinkedDownloads, ga_ids: Sequence[int]
 ) -> None:
     """The submenu for the group addresses ``ga_ids``: a partial or full download of every linked
-    device that can be programmed, and of only those that need one when others do not. Grayed out
-    with the reason when nothing can be programmed."""
+    device that can be programmed, and of only those that need one when others do not. A partial
+    one leaves out the devices that take only a full one. Grayed out with the reason when nothing
+    can be programmed."""
     linked = downloads.devices(ga_ids)
     ready = [d for d in linked or () if d.obstacle is None]
     reason = downloads.blocked()
@@ -45,8 +46,12 @@ def render_program_linked_menu(
         imgui.separator_text(S.GA_ONLY_PENDING)
         _render_scopes(downloads, pending, "pending")
     left_out = len(linked or ()) - len(ready)
-    if left_out:
+    full_only = any(d.full_only for d in ready)
+    if left_out or full_only:
         imgui.separator()
+    if full_only:
+        imgui.text_disabled(M.ONLY_FULL_DOWNLOAD)
+    if left_out:
         imgui.text_disabled(S.GA_LINKED_LEFT_OUT(left_out).format(count=left_out))
     imgui.end_menu()
 
@@ -54,10 +59,12 @@ def render_program_linked_menu(
 def _render_scopes(
     downloads: LinkedDownloads, devices: Sequence[LinkedDevice], key: str
 ) -> None:
-    count = M.DRAG_DEVICES(len(devices)).format(count=len(devices))
-    for text, scope in (
-        (S.GA_PARTIAL_DOWNLOAD, DownloadScope.PARTIAL),
-        (S.GA_FULL_DOWNLOAD, DownloadScope.FULL),
+    partial = [d for d in devices if not d.full_only]
+    for text, scope, taken in (
+        (S.GA_PARTIAL_DOWNLOAD, DownloadScope.PARTIAL, partial),
+        (S.GA_FULL_DOWNLOAD, DownloadScope.FULL, devices),
     ):
-        if imgui.menu_item(f"{text}##{key}_{scope.value}", count, False)[0]:
-            downloads.program([d.node_id for d in devices], scope)
+        count = M.DRAG_DEVICES(len(taken)).format(count=len(taken))
+        label = f"{text}##{key}_{scope.value}"
+        if imgui.menu_item(label, count, False, bool(taken))[0]:
+            downloads.program([d.node_id for d in taken], scope)

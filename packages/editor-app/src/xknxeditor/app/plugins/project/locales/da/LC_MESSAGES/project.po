@@ -7399,3 +7399,6 @@ msgstr "Grupper ikke skrevet: gatewayen har disse forkoblinger fra projektet på
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupper ikke skrevet: gatewayen kender ikke disse forkoblinger fra projektet: {addresses}. Scan bussen, og synkroniser den til projektet, og kontrollér derefter grupper, navne og enkeltenheder."
+
+msgid "A configuration of the manufacturer's plugin can only be loaded with a full download."
+msgstr "En konfiguration fra producentens plugin kan kun indlæses med en fuld download."
