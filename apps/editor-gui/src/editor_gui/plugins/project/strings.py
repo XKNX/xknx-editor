@@ -3491,6 +3491,12 @@ class ProjectStrings:
         return _("Sync to Project")
 
     @property
+    def GIRA_DALI_GROUPS_OUTDATED(self) -> str:
+        return _(
+            "The gateway may have other groups now. Scan the bus before you sync it to the project."
+        )
+
+    @property
     def GIRA_DALI_READ_LIVE_STATE(self) -> str:
         return _("Read Live State")
 

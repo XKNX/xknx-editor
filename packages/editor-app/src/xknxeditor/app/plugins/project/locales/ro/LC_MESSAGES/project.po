@@ -7538,3 +7538,6 @@ msgstr "Grupurile nu au fost scrise: gateway-ul are aceste balasturi ale proiect
 
 msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
 msgstr "Grupurile nu au fost scrise: gateway-ul nu cunoaște aceste balasturi ale proiectului: {addresses}. Scanați magistrala și sincronizați-o în proiect, apoi verificați grupurile, numele și dispozitivele individuale."
+
+msgid "The gateway may have other groups now. Scan the bus before you sync it to the project."
+msgstr "Este posibil ca gateway-ul să aibă acum alte grupuri. Scanați magistrala înainte de a o sincroniza în proiect."

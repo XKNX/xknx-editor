@@ -6,7 +6,7 @@ import functools
 import threading
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from imgui_bundle import imgui
 
@@ -43,7 +43,6 @@ from xknxeditor.app.gira_dali import (
     GiraIdentification,
     GiraIdentified,
     GiraLineConfig,
-    GiraProgrammed,
     assign_single_device_sa,
     device_type_label,
     ecg_colour_capabilities,
@@ -55,7 +54,6 @@ from xknxeditor.app.gira_dali import (
     instance_type_label,
     move_or_swap_project_ecg,
     parse_group_list,
-    program_groups,
     read_ecg_names,
     read_line_config,
     read_project_line,
@@ -72,6 +70,15 @@ from xknxeditor.app.gira_dali import (
 from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.programming_gira_dali import (
+    Action,
+    GuardedOperation,
+    Operation,
+    Result,
+    prepare_operation,
+    save_programmed,
+    target_of,
+)
 from xknxeditor.dali.gira import (
     GiraChannelState,
     GiraChannelType,
@@ -85,15 +92,11 @@ from xknxeditor.dali.gira import (
     GiraEvgColour,
     GiraEvgColourTemp,
     GiraEvgLiveState,
-    GiraSearchResult,
     activate_scene,
     compare_bus_with_project,
-    delete_group_assignments,
     dimm_channel,
-    generate_project_id,
     learn_scene,
     line_count,
-    program_short_addresses,
     read_channel_brightness,
     read_channel_colour,
     read_channel_colour_temp,
@@ -101,11 +104,6 @@ from xknxeditor.dali.gira import (
     read_evg_colour_temp,
     read_evg_live_state,
     read_line_evg_live_states,
-    reset_control_devices,
-    reset_evgs,
-    scan_gira_dali,
-    search_control_devices,
-    search_evgs,
     set_channel_brightness,
     set_channel_colour,
     set_channel_colour_temp,
@@ -135,6 +133,10 @@ GiraDaliRunner = Callable[
 ]
 
 
+# The action a question is about, "" for none.
+_Question = Action | Literal[""]
+
+
 @dataclass(frozen=True, slots=True)
 class _CachedLineMeta:
     """Decoded project metadata for one line at a specific project revision."""
@@ -159,6 +161,8 @@ class _DeviceUi:
     )
     # The version of the lamps' numbers (``LampNumbers``) each scan was made for, by line.
     scan_versions: dict[int, int] = field(default_factory=dict[int, int])
+    # The version of the gateway's groups (``LampNumbers``) each scan was made for, by line.
+    scan_tables: dict[int, int] = field(default_factory=dict[int, int])
     live_states: dict[tuple[int, int], GiraEvgLiveState] = field(
         default_factory=dict[tuple[int, int], GiraEvgLiveState]
     )
@@ -213,10 +217,11 @@ class _DeviceUi:
     adapt_brightness: bool = True
     allow_multi_groups: bool = False
     config_initialized_line: int | None = None
-    pending_confirm: str = ""
-    # A scan to save in the project, with its version and what was programmed before it.
-    pending_auto_sync: tuple[GiraDaliBusLine, int, GiraProgrammed] | None = None
+    pending_confirm: _Question = ""
+    # What was changed here in the project goes into the gateway with a download.
     needs_download: bool = False
+    # The gateway tells other types than the project, as of this number of its downloads.
+    types_differ: int | None = None
 
 
 def _live_status_text(state: GiraEvgLiveState) -> tuple[str, str]:
@@ -446,7 +451,9 @@ class GiraDaliPanel:
         op: Callable[[DeviceProgrammer], Awaitable[object]],
         *,
         writes: bool = False,
+        finish: Callable[[], None] | None = None,
     ) -> None:
+        """Queue ``op``. ``finish`` is called on the GUI thread once it has ended."""
         state = self._state(device)
         with self._lock:
             if state.busy:
@@ -457,19 +464,29 @@ class GiraDaliPanel:
             state.operation = None
             state.run += 1
             run = state.run
-        wrapped = self._wrap(state, op)
-        if isinstance(op, IdentifyingOperation):
-            wrapped = IdentifyingOperation(wrapped, op.identifies)
         operation = self._run(
-            device, wrapped, text, functools.partial(self._ended, state, run), writes
+            device,
+            GuardedOperation(
+                self._project,
+                target_of(self._project, device),
+                self._wrap(state, op),
+                op.identifies if isinstance(op, IdentifyingOperation) else None,
+            ),
+            text,
+            functools.partial(self._ended, state, run, finish),
+            writes,
         )
         with self._lock:
             state.operation = operation
 
-    def _ended(self, state: _DeviceUi, run: int) -> None:
+    def _ended(
+        self, state: _DeviceUi, run: int, finish: Callable[[], None] | None = None
+    ) -> None:
         with self._lock:
             if state.run == run:
                 state.busy = ""
+        if finish is not None:
+            finish()
 
     def _take_outcome(self, state: _DeviceUi) -> None:
         """Show why the last operation did not finish, also when it never reached the gateway:
@@ -503,24 +520,30 @@ class GiraDaliPanel:
 
         return _guarded
 
-    def _scan_bus(self, device: Device, line: int) -> None:
-        app_id = device.app.id if device.app else None
-        sensors = supports_dali2_sensors(app_id)
+    def _commission(self, device: Device, operation: Operation) -> None:
+        """Queue ``operation`` and keep its scan, which is saved in the project when it
+        programmed the gateway."""
         state = self._state(device)
-        lamps = self._project.dali_lamps
+        results: list[Result] = []
 
         async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
-            version = lamps.version(device.node_id, line)
-            scan = await scan_gira_dali(programmer, line=line, include_sensors=sensors)
-            self._store_scan(state, line, scan, version)
-            return scan
+            result = await operation(programmer)
+            self._store_scan(state, operation.line, result)
+            results.append(result)
+            return result.scan
 
         self._start(
             device,
-            M.SIEMENS_DALI_SCAN_BUS,
-            M.SIEMENS_DALI_SCAN_BUS,
+            operation.text,
+            operation.text,
             _op,
-            writes=False,
+            writes=operation.writes,
+            finish=functools.partial(self._save_programmed, state, operation, results),
+        )
+
+    def _scan_bus(self, device: Device, line: int) -> None:
+        self._commission(
+            device, prepare_operation(self._project, device, "scan", line=line)
         )
 
     def _outdated(self, device: Device, state: _DeviceUi, line: int) -> bool:
@@ -530,12 +553,25 @@ class GiraDaliPanel:
             line, 0
         ) != self._project.dali_lamps.version(device.node_id, line)
 
+    def _other_groups(self, device: Device, state: _DeviceUi, line: int) -> bool:
+        """Whether the gateway may have other groups than the line's scan says: they were
+        programmed or deleted over MCP, or a download wrote them."""
+        return line in state.scans and state.scan_tables.get(
+            line, 0
+        ) != self._project.dali_lamps.tables_version(device.node_id, line)
+
     def _store_scan(
-        self, state: _DeviceUi, line: int, scan: GiraDaliBusLine, version: int
+        self,
+        state: _DeviceUi,
+        line: int,
+        result: Result,
     ) -> None:
         with self._lock:
-            state.scans[line] = scan
-            state.scan_versions[line] = version
+            state.scans[line] = result.scan
+            state.scan_versions[line] = result.version
+            state.scan_tables[line] = result.tables
+            if result.search is not None and result.search.total_found is None:
+                state.uncounted_search = line
             state.live_states = {
                 key: val for key, val in state.live_states.items() if key[0] != line
             }
@@ -857,25 +893,17 @@ class GiraDaliPanel:
             start=None if desired is None else ("sensor", *desired),
         )
 
-    def _sync_line(
-        self,
-        device: Device,
-        state: _DeviceUi,
-        scan: GiraDaliBusLine,
-        *,
-        programmed: GiraProgrammed | None = None,
+    def _synced(
+        self, state: _DeviceUi, node_id: int, synced: tuple[int, tuple[int, ...]]
     ) -> None:
-        changed, kept_types = sync_bus_to_project(
-            self._project,
-            device,
-            scan,
-            label=M.GIRA_DALI_SYNC_LABEL,
-            programmed=programmed,
-        )
-        # The gateway gets the types of the ECGs with the download.
-        if changed or kept_types:
-            with self._lock:
+        """Keep what ``sync_bus_to_project`` returned."""
+        changed, kept_types = synced
+        with self._lock:
+            if changed:
                 state.needs_download = True
+            if kept_types:
+                # The gateway gets the types of the ECGs with the download.
+                state.types_differ = self._project.dali_lamps.downloads(node_id)
 
     def _run_project_edit(
         self,
@@ -1096,221 +1124,57 @@ class GiraDaliPanel:
 
         self._run_project_edit(device, _edit, on_success=_done)
 
-    def _start_commissioning_scan(
-        self,
-        device: Device,
-        state: _DeviceUi,
-        line: int,
-        label: str,
-        action_op: Callable[
-            [DeviceProgrammer], Awaitable[GiraDaliBusLine | GiraSearchResult | None]
-        ],
-        *,
-        include_sensors: bool,
-        programs: GiraProgrammed | None = None,
-        renumbers: bool = False,
-    ) -> None:
-        """Queue ``action_op`` and a scan after it, which is saved in the project when it
-        ``programs`` the gateway. ``renumbers``: it may give the lamps or sensors other short
-        addresses, so the scans made before it no longer count."""
-        clean_label = label.removesuffix("…")
-        lamps = self._project.dali_lamps
-
-        async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
-            version = (
-                lamps.changed(device.node_id, line)
-                if renumbers
-                else lamps.version(device.node_id, line)
-            )
-            result = await action_op(programmer)
-            scan = (
-                result
-                if isinstance(result, GiraDaliBusLine)
-                else await scan_gira_dali(
-                    programmer, line=line, include_sensors=include_sensors
-                )
-            )
-            self._store_scan(state, line, scan, version)
-            if isinstance(result, GiraSearchResult) and result.total_found is None:
-                with self._lock:
-                    state.uncounted_search = line
-            if programs is not None:
-                with self._lock:
-                    state.pending_auto_sync = scan, version, programs
-            return scan
-
-        self._start(device, clean_label, clean_label, _op, writes=True)
-
     def _run_commissioning_action(
         self,
         device: Device,
         line: int,
-        action: str,
+        action: Action,
         project_line: GiraDaliProjectLine | None,
     ) -> None:
-        app_id = device.app.id if device.app else None
-        sensors = supports_dali2_sensors(app_id)
         state = self._state(device)
+        if action == "program_groups" and self._outdated(device, state, line):
+            return  # a search ran while the question was open; the window asks for a scan
+        if (
+            action in ("program_groups", "program_short_addresses")
+            and project_line is None
+        ):
+            return
         with self._lock:
             compat = state.compat_mode
             adapt = state.adapt_brightness
-        lamps = self._project.dali_lamps
-
-        async def _void(coro: Awaitable[object]) -> None:
-            await coro
-
-        if action == "search_new":
-            self._start_commissioning_scan(
+        self._commission(
+            device,
+            prepare_operation(
+                self._project,
                 device,
-                state,
-                line,
-                M.GIRA_DALI_SEARCH_NEW,
-                lambda p: search_evgs(
-                    p,
-                    line=line,
-                    partial=True,
-                    compatibility=compat,
-                    adapt_brightness=adapt,
-                ),
-                include_sensors=sensors,
-                renumbers=True,
-            )
+                action,
+                line=line,
+                project_line=project_line,
+                compatibility=compat,
+                adapt_brightness=adapt,
+            ),
+        )
+
+    def _save_programmed(
+        self, state: _DeviceUi, operation: Operation, results: list[Result]
+    ) -> None:
+        """Save what programming read back, also while the tab is not shown."""
+        if operation.programmed is None or not results:
             return
+        saved = save_programmed(operation, results[0])
+        if saved is not None:
+            self._synced(state, operation.target[1], saved)
 
-        if action == "search_full":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_SEARCH_FULL,
-                lambda p: search_evgs(
-                    p,
-                    line=line,
-                    partial=False,
-                    compatibility=compat,
-                    adapt_brightness=adapt,
-                ),
-                include_sensors=sensors,
-                renumbers=True,
-            )
-            return
-
-        if action == "program_groups" and self._outdated(device, state, line):
-            return  # a search ran while the question was open; the window asks for a scan
-
-        if action == "program_groups" and project_line is not None:
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.DALI_PROGRAM_GROUPS,
-                # The groups are written by short address.
-                lamps.expecting(
-                    device.node_id,
-                    line,
-                    lamps.version(device.node_id, line),
-                    lambda p: program_groups(
-                        p,
-                        project_line,
-                        project_id=generate_project_id(),
-                        include_sensors=sensors,
-                    ),
-                ),
-                include_sensors=sensors,
-                programs=GiraProgrammed(project_line),
-            )
-            return
-
-        if action == "program_short_addresses" and project_line is not None:
-            addrs_raw = project_line.long_addresses_raw
-            groups_raw = project_line.groups_raw
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
-                lambda p: program_short_addresses(
-                    p,
-                    addrs_raw,
-                    line=line,
-                    groups_raw=groups_raw,
-                    project_id=generate_project_id(),
-                    compatibility=compat,
-                    include_sensors=sensors,
-                ),
-                include_sensors=sensors,
-                renumbers=True,
-                programs=GiraProgrammed(project_line, addresses=True),
-            )
-            return
-
-        if action == "delete_groups":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_DELETE_GROUPS,
-                lambda p: _void(delete_group_assignments(p, line=line)),
-                include_sensors=sensors,
-            )
-            return
-
-        if action == "reset_evgs":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_RESET_EVGS,
-                lambda p: _void(reset_evgs(p, line=line)),
-                include_sensors=sensors,
-                renumbers=True,
-            )
-            return
-
-        if action == "search_sensors_new":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_SEARCH_SENSORS_NEW,
-                lambda p: search_control_devices(p, line=line, partial=True),
-                include_sensors=True,
-                renumbers=True,
-            )
-            return
-
-        if action == "search_sensors_full":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_SEARCH_SENSORS_FULL,
-                lambda p: search_control_devices(p, line=line, partial=False),
-                include_sensors=True,
-                renumbers=True,
-            )
-            return
-
-        if action == "reset_sensors":
-            self._start_commissioning_scan(
-                device,
-                state,
-                line,
-                M.GIRA_DALI_RESET_SENSORS,
-                lambda p: _void(reset_control_devices(p, line=line)),
-                include_sensors=True,
-                renumbers=True,
-            )
-
-    def _flush_pending_auto_sync(self, device: Device, state: _DeviceUi) -> None:
+    def _download_needed(self, device: Device, state: _DeviceUi) -> bool:
+        """Whether the gateway gets something of this tab with the next download."""
         with self._lock:
-            pending_sync = state.pending_auto_sync
-            state.pending_auto_sync = None
-        if pending_sync is None:
-            return
-        scan, version, programmed = pending_sync
-        if version == self._project.dali_lamps.version(device.node_id, scan.line):
-            self._sync_line(device, state, scan, programmed=programmed)
+            changed, types = state.needs_download, state.types_differ
+        if types == self._project.dali_lamps.downloads(device.node_id):
+            return True
+        # Not after an undo or a download.
+        return changed and "parameters" in self._project.pending_downloads().get(
+            device.node_id, ()
+        )
 
     def _load_line_meta(
         self, device: Device, state: _DeviceUi, line: int
@@ -1375,7 +1239,6 @@ class GiraDaliPanel:
         state = self._state(device)
         with self._lock:
             self._rendered_keys.add(key)
-        self._flush_pending_auto_sync(device, state)
         self._take_outcome(state)
 
         with self._lock:
@@ -1391,8 +1254,8 @@ class GiraDaliPanel:
             busy = state.busy
             state_error = state.error
             uncounted_search = state.uncounted_search
-            needs_download = state.needs_download
 
+        needs_download = self._download_needed(device, state)
         meta = self._load_line_meta(device, state, line)
         project_line = meta.project_line
         line_config = meta.line_config
@@ -1490,6 +1353,13 @@ class GiraDaliPanel:
                 same_line_if_fits(button_width(M.SIEMENS_DALI_SCAN_BUS))
 
             with self._lock:
+                other_groups = self._other_groups(device, state, line)
+            if other_groups:
+                # What the scan says of them may be no difference any more, or a new one. A search
+                # still asks when the project id differed.
+                diff = None
+
+            with self._lock:
                 groups = next(
                     (
                         e.groups
@@ -1539,10 +1409,20 @@ class GiraDaliPanel:
             imgui.end_disabled()
 
             same_line_if_fits(button_width(S.GIRA_DALI_SYNC_TO_PROJECT))
-            can_sync = bus_scan is not None and (diff is None or not diff.in_sync)
+            can_sync = (
+                bus_scan is not None
+                and not other_groups
+                and (diff is None or not diff.in_sync)
+            )
             imgui.begin_disabled(not can_sync)
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT) and bus_scan is not None:
-                self._sync_line(device, state, bus_scan)
+                self._synced(
+                    state,
+                    device.node_id,
+                    sync_bus_to_project(
+                        self._project, device, bus_scan, label=M.GIRA_DALI_SYNC_LABEL
+                    ),
+                )
             imgui.end_disabled()
             imgui.end_disabled()
 
@@ -1558,6 +1438,10 @@ class GiraDaliPanel:
             if outdated and not busy:
                 imgui.push_style_color(imgui.Col_.text, status_color("warning"))
                 imgui.text_wrapped(M.DALI_SCAN_OUTDATED)
+                imgui.pop_style_color()
+            elif other_groups and not busy:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(S.GIRA_DALI_GROUPS_OUTDATED)
                 imgui.pop_style_color()
             if uncounted_search == line:
                 imgui.text_wrapped(S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS)
@@ -2082,7 +1966,7 @@ class GiraDaliPanel:
                 else:
                     imgui.text_disabled("-")
                 imgui.table_next_column()
-                if bus_scan is None:
+                if diff is None:
                     imgui.text_disabled("-")
                 else:
                     row_diff = diff_by_sa.get(ecg.short_address)
@@ -2333,15 +2217,18 @@ class GiraDaliPanel:
         if supports_rgb or supports_rgbw:
             imgui.push_id("rgbw")
             try:
-                if radio_button("RGB", not is_rgbw):
-                    is_rgbw = False
-                    with self._lock:
-                        state.colour_is_rgbw = False
-                imgui.same_line()
-                if radio_button("RGBW", is_rgbw):
-                    is_rgbw = True
-                    with self._lock:
-                        state.colour_is_rgbw = True
+                # An ECG without a white channel gets no RGBW command.
+                is_rgbw = is_rgbw and supports_rgbw
+                if supports_rgbw:
+                    if radio_button("RGB", not is_rgbw):
+                        is_rgbw = False
+                        with self._lock:
+                            state.colour_is_rgbw = False
+                    imgui.same_line()
+                    if radio_button("RGBW", is_rgbw):
+                        is_rgbw = True
+                        with self._lock:
+                            state.colour_is_rgbw = True
                 col_type = GiraColourType.RGBW if is_rgbw else GiraColourType.RGB
                 if is_rgbw:
                     changed_col, new_rgbw = imgui.input_int4(
@@ -2889,9 +2776,9 @@ class GiraDaliPanel:
         busy: bool,
         can_bus: bool,
         project_id_mismatch: bool = False,
-    ) -> str:
+    ) -> _Question:
         imgui.separator_text(M.GIRA_DALI_COMMISSIONING)
-        pending = ""
+        pending: _Question = ""
         imgui.begin_disabled(busy or not can_bus)
         try:
             with self._lock:
@@ -2950,14 +2837,14 @@ class GiraDaliPanel:
         has_sensor_name_params: bool = False,
         busy: bool,
         can_bus: bool,
-    ) -> str:
+    ) -> _Question:
         with self._lock:
             state.typing_sensor_sa = False
         if not collapsing_header(f"{S.GIRA_DALI_CONTROL_DEVICES} ({len(sensors)})"):
             return ""
         imgui.push_id("sensors")
         try:
-            pending = ""
+            pending: _Question = ""
             if sensors:
                 self._render_sensors_table(
                     state, line, sensors, sensor_names=sensor_names

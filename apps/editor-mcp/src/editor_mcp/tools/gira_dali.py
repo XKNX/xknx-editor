@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Coroutine, Mapping
+from concurrent.futures import Future
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
@@ -23,7 +25,6 @@ from xknxeditor.app.gira_dali import (
     GiraIdentification,
     GiraIdentified,
     GiraLineConfig,
-    GiraProgrammed,
     assign_single_device_sa,
     device_type_label,
     edit_ecg_groups,
@@ -32,7 +33,6 @@ from xknxeditor.app.gira_dali import (
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
-    program_groups,
     read_ecg_names,
     read_group_names,
     read_line_config,
@@ -47,6 +47,16 @@ from xknxeditor.app.gira_dali import (
 )
 from xknxeditor.app.identifying import Identifies, IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.programming_gira_dali import (
+    Action,
+    GuardedOperation,
+    Operation,
+    Result,
+    check_gateway,
+    check_line,
+    prepare_operation,
+    save_programmed,
+)
 from xknxeditor.dali.gira import (
     MAX_ECG_PER_LINE,
     MAX_GROUPS_PER_LINE,
@@ -62,19 +72,13 @@ from xknxeditor.dali.gira import (
     GiraEvgColour,
     GiraEvgColourTemp,
     GiraEvgLiveState,
-    GiraSearchResult,
     activate_scene,
     blink_selected_evgs,
     compare_bus_with_project,
-    delete_group_assignments,
     dimm_channel,
     emergency_ident_selected_evgs,
-    generate_project_id,
     identify_control_devices,
     learn_scene,
-    line_count,
-    object_index_for_line,
-    program_short_addresses,
     read_channel_brightness,
     read_channel_colour,
     read_channel_colour_temp,
@@ -82,18 +86,12 @@ from xknxeditor.dali.gira import (
     read_evg_colour_temp,
     read_evg_live_state,
     read_line_evg_live_states,
-    reset_control_devices,
-    reset_evgs,
-    scan_gira_dali,
-    search_control_devices,
-    search_evgs,
     set_channel_brightness,
     set_channel_colour,
     set_channel_colour_temp,
     set_evg_brightness,
     set_evg_colour,
     set_evg_colour_temp,
-    supports_dali2_sensors,
     switch_channel,
     switch_evg,
     switch_selected_evgs,
@@ -290,18 +288,6 @@ def _live_state_dict(state: GiraEvgLiveState) -> dict[str, Any]:
     }
 
 
-def _validate_gira_line(device: Device, line: int) -> int:
-    app_id = device.app.id if device.app else None
-    total = line_count(app_id)
-    if total == 0:
-        raise ValueError(
-            f"Device {device.individual_address or device.node_id} is not a supported Gira/Insta DALI gateway"
-        )
-    if line < 0 or line >= total:
-        raise ValueError(f"Gira DALI line must be in 0..{total - 1}, got {line}")
-    return object_index_for_line(line, total_lines=total)
-
-
 def _prepare_bus_device(
     ctx: McpContext,
     node_id: int | None,
@@ -309,15 +295,21 @@ def _prepare_bus_device(
     line: int,
     *,
     require_sensors: bool = False,
-) -> tuple[Device, bool]:
+) -> Device:
     device = require_device(ctx.api.project, node_id, device_address)
-    if not device.individual_address:
-        raise ValueError("Device has no individual address")
-    _validate_gira_line(device, line)
-    sensors_supported = supports_dali2_sensors(device.app.id if device.app else None)
-    if require_sensors and not sensors_supported:
-        raise ValueError("Device application does not support DALI-2 control devices")
-    return device, sensors_supported
+    check_gateway(device, line, require_sensors=require_sensors)
+    return device
+
+
+def _current(operation: Operation) -> Device:
+    """The device of ``operation`` as it is now, to program it or to save what was read from it.
+    Raises when it was changed or another project is open."""
+    device = operation.device()
+    if device is None:
+        raise ToolError(
+            f"Device {operation.target[1]} disappeared or changed meanwhile"
+        )
+    return device
 
 
 def _run_bus_op[T](
@@ -328,6 +320,7 @@ def _run_bus_op[T](
     timeout: float,
     writes: bool,
     execute: Callable[[Any], Coroutine[Any, Any, T]],
+    check: Callable[[], object] = lambda: None,
 ) -> T:
     service = ctx.api.connection
     if not service.can_reach_bus():
@@ -337,15 +330,19 @@ def _run_bus_op[T](
         device.node_id,
         "gira_dali",
         timeout,
+        check=check,
         op=execute,
         text=text,
         writes=writes,
     )
     if ended is not None:
         return cast(T, ended.result)
-    future = ctx.run_locked(
-        lambda: service.run_gira_dali(device, execute, writes=writes)
-    )
+
+    def start() -> Future[T] | None:
+        check()
+        return service.run_gira_dali(device, execute, writes=writes)
+
+    future = ctx.run_locked(start)
     if future is None:
         raise not_started(service, text)
     try:
@@ -359,6 +356,20 @@ def _run_bus_op[T](
         if hint := gira_lock_hint(exc):
             raise ToolError(f"{str(exc) or type(exc).__name__} {hint}") from exc
         raise
+
+
+def _commission(
+    ctx: McpContext, device: Device, operation: Operation, timeout: float
+) -> Result:
+    return _run_bus_op(
+        ctx,
+        device,
+        text=operation.text,
+        check=functools.partial(_current, operation),
+        timeout=timeout,
+        writes=operation.writes,
+        execute=operation,
+    )
 
 
 def _resolve_target(
@@ -419,7 +430,7 @@ def apply_gira_dali_edit(
     update_project_id: bool = False,
 ) -> dict[str, Any]:
     """Validate and apply one offline Gira/Insta DALI edit on ``device`` as one undo step."""
-    _validate_gira_line(device, line)
+    check_line(device, line)
     updated: GiraDaliProjectLine
     if action == "set_ecg_groups":
         if short_address is None or groups is None:
@@ -667,7 +678,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def read_it() -> dict[str, Any]:
             device = require_device(ctx.api.project, node_id, device_address)
-            _validate_gira_line(device, line)
+            check_line(device, line)
             project_line = read_project_line(device, line)
             if project_line is None:
                 raise ToolError(S.GIRA_DALI_ERR_NO_IBN_PARAMS)
@@ -700,7 +711,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def read_cfg() -> dict[str, Any]:
             device = require_device(ctx.api.project, node_id, device_address)
-            _validate_gira_line(device, line)
+            check_line(device, line)
             return _line_config_dict(
                 device.node_id,
                 device.individual_address or "",
@@ -788,17 +799,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(ctx, node_id, device_address, line)
-        )
-        sensors_enabled = include_sensors and sensors_supported
+        def prepare() -> tuple[Device, Operation]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return device, prepare_operation(
+                ctx.api.project,
+                device,
+                "scan",
+                line=line,
+                include_sensors=include_sensors,
+            )
+
+        device, operation = ctx.run_locked(prepare)
 
         async def _execute(
             programmer: Any,
         ) -> tuple[GiraDaliBusLine, list[GiraEvgLiveState]]:
-            scan = await scan_gira_dali(
-                programmer, line=line, include_sensors=sensors_enabled
-            )
+            scan = (await operation(programmer)).scan
             live_states: list[GiraEvgLiveState] = []
             if include_live_state and scan.ecgs:
                 live_states = await read_line_evg_live_states(
@@ -812,10 +828,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scan, live_states = _run_bus_op(
             ctx,
             device,
-            text=S.SIEMENS_DALI_SCAN_BUS,
+            text=operation.text,
             timeout=timeout,
-            writes=False,
-            execute=_execute,
+            writes=operation.writes,
+            execute=GuardedOperation(ctx.api.project, operation.target, _execute),
         )
 
         def _project_context() -> tuple[
@@ -879,24 +895,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(ctx, node_id, device_address, line)
-        )
-        sensors_enabled = include_sensors and sensors_supported
-
-        async def _execute(programmer: Any) -> GiraDaliBusLine:
-            return await scan_gira_dali(
-                programmer, line=line, include_sensors=sensors_enabled
+        def prepare() -> tuple[Device, Operation]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return device, prepare_operation(
+                ctx.api.project,
+                device,
+                "scan",
+                line=line,
+                include_sensors=include_sensors,
             )
 
-        scan = _run_bus_op(
-            ctx,
-            device,
-            text=S.SIEMENS_DALI_SCAN_BUS,
-            timeout=timeout,
-            writes=False,
-            execute=_execute,
-        )
+        device, operation = ctx.run_locked(prepare)
+        scan = _commission(ctx, device, operation, timeout).scan
 
         def _sync() -> tuple[
             int,
@@ -905,9 +915,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
-                raise ToolError(f"Device {device.node_id} disappeared")
+            current = _current(operation)
             count, kept = sync_bus_to_project(
                 ctx.api.project,
                 current,
@@ -990,7 +998,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if sensors and action not in ("blink", "stop"):
                 raise ValueError("sensors=True only supports action 'blink' or 'stop'")
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(
                 ctx,
                 node_id,
@@ -1084,7 +1092,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ValueError(f"brightness must be in 0..254, got {brightness}")
         sa, ct, ch_no = _resolve_target(short_address, channel_type, channel_no)
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(ctx, node_id, device_address, line)
         )
 
@@ -1154,7 +1162,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ValueError(f"brightness must be in 0..254, got {brightness}")
         sa, ct, ch_no = _resolve_target(short_address, channel_type, channel_no)
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(ctx, node_id, device_address, line)
         )
 
@@ -1228,7 +1236,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         sa, ct, ch_no = _resolve_target(short_address, channel_type, channel_no)
         col_t = GiraColourType.RGB if colour_type == "rgb" else GiraColourType.RGBW
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(ctx, node_id, device_address, line)
         )
 
@@ -1322,7 +1330,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _, ct, _ = _resolve_target(None, channel_type, channel_no)
         assert ct is not None
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(ctx, node_id, device_address, line)
         )
 
@@ -1382,7 +1390,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not 1 <= scene <= 64:
             raise ValueError(f"scene must be in 1..64, got {scene}")
 
-        device, _ = ctx.run_locked(
+        device = ctx.run_locked(
             lambda: _prepare_bus_device(ctx, node_id, device_address, line)
         )
 
@@ -1436,66 +1444,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        def prepare() -> tuple[Device, bool, bool, bool]:
-            dev, sensors_sup = _prepare_bus_device(
-                ctx,
-                node_id,
-                device_address,
-                line,
-                require_sensors=sensors,
-            )
-            saved = read_line_config(dev, line)
-            return (
-                dev,
-                sensors_sup,
-                saved.compatibility_mode if compatibility is None else compatibility,
-                saved.adapt_brightness
-                if adapt_brightness is None
-                else adapt_brightness,
-            )
-
-        device, sensors_supported, compatible, adapt = ctx.run_locked(prepare)
-
-        async def _execute(
-            programmer: Any,
-        ) -> tuple[GiraSearchResult, GiraDaliBusLine]:
-            if sensors:
-                search_res = await search_control_devices(
-                    programmer, line=line, partial=partial, timeout=timeout
-                )
-            else:
-                search_res = await search_evgs(
-                    programmer,
-                    line=line,
-                    partial=partial,
-                    compatibility=compatible,
-                    adapt_brightness=adapt,
-                    timeout=timeout,
-                )
-            scan = await scan_gira_dali(
-                programmer, line=line, include_sensors=sensors_supported
-            )
-            return search_res, scan
-
-        text = (
-            S.GIRA_DALI_SEARCH_SENSORS_NEW
-            if sensors and partial
-            else S.GIRA_DALI_SEARCH_SENSORS_FULL.removesuffix("…")
+        action: Action = (
+            ("search_sensors_new" if partial else "search_sensors_full")
             if sensors
-            else S.GIRA_DALI_SEARCH_NEW
-            if partial
-            else S.GIRA_DALI_SEARCH_FULL.removesuffix("…")
+            else ("search_new" if partial else "search_full")
         )
-        search_res, scan = _run_bus_op(
-            ctx,
-            device,
-            text=text,
-            timeout=timeout,
-            writes=True,
-            execute=ctx.api.project.dali_lamps.renumbering(
-                device.node_id, line, _execute
-            ),
-        )
+
+        def prepare() -> tuple[Device, Operation]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return device, prepare_operation(
+                ctx.api.project,
+                device,
+                action,
+                line=line,
+                compatibility=compatibility,
+                adapt_brightness=adapt_brightness,
+                timeout=timeout,
+            )
+
+        device, operation = ctx.run_locked(prepare)
+        result = _commission(ctx, device, operation, timeout)
+        scan, search = result.scan, result.search
+        assert search is not None
 
         def _after_search() -> tuple[
             int | None,
@@ -1504,10 +1474,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
+            try:
+                current = _current(operation)
+            except ToolError:
                 if sync_to_project:
-                    raise ToolError(f"Device {device.node_id} disappeared")
+                    raise
                 return None, (), {}, {}, {}
             updated_params: int | None = None
             kept: tuple[int, ...] = ()
@@ -1535,9 +1506,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         payload["search"] = {
             "sensors": sensors,
             "partial": partial,
-            "total_found": search_res.total_found,
-            "new_found": search_res.new_found,
-            "state": None if search_res.state is None else int(search_res.state),
+            "total_found": search.total_found,
+            "new_found": search.new_found,
+            "state": None if search.state is None else int(search.state),
         }
         if updated_params is not None:
             payload["updated_parameters"] = updated_params
@@ -1563,7 +1534,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project: then use ``mode='all'``, or ``connection_gira_dali_sync`` when it does not
         know an ECG at all. ``mode='short_addresses'`` writes EVG
         short addresses; ``mode='all'`` writes both. Optionally stamps ``PID 212`` ProjectID
-        and syncs the post-programming scan back into the project. The gateway does not move the
+        and syncs the post-programming scan back into the project, which keeps groups not written
+        or changed there meanwhile: ``diff`` tells what differs then. The gateway does not move the
         types of the ECGs along with their short addresses: the project keeps them, and
         ``download_for_types`` lists the short addresses at which the gateway has other ones
         until the parameters are downloaded (connection_program_device).
@@ -1584,66 +1556,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "short_address filter is only supported when mode='groups'"
                 )
 
-        def prepare() -> tuple[Device, bool, GiraDaliProjectLine, bool]:
-            dev, sensors_sup = _prepare_bus_device(ctx, node_id, device_address, line)
-            proj_line = read_project_line(dev, line)
-            if proj_line is None:
+        def prepare() -> tuple[Device, Operation]:
+            device = _prepare_bus_device(ctx, node_id, device_address, line)
+            project_line = read_project_line(device, line)
+            if project_line is None:
                 raise ToolError(
                     "Device application has no readable Gira IBN parameters"
                 )
-            compatible = (
-                read_line_config(dev, line).compatibility_mode
-                if compatibility is None
-                else compatibility
-            )
-            return dev, sensors_sup, proj_line, compatible
-
-        device, sensors_supported, project_line, compatible = ctx.run_locked(prepare)
-        project_id = generate_project_id() if update_project_id else None
-        lamps = ctx.api.project.dali_lamps
-        planned = lamps.version(device.node_id, line)
-
-        async def _execute(programmer: Any) -> GiraDaliBusLine:
-            if mode == "groups":
-                return await program_groups(
-                    programmer,
-                    project_line,
-                    project_id=project_id,
-                    short_address=short_address,
-                    include_sensors=sensors_supported,
-                    timeout=timeout,
-                )
-            groups_raw = project_line.groups_raw if mode == "all" else None
-            return await program_short_addresses(
-                programmer,
-                project_line.long_addresses_raw,
+            return device, prepare_operation(
+                ctx.api.project,
+                device,
+                "program_groups" if mode == "groups" else "program_short_addresses",
                 line=line,
-                groups_raw=groups_raw,
-                project_id=project_id,
-                compatibility=compatible,
-                include_sensors=sensors_supported,
+                project_line=project_line,
+                groups=mode != "short_addresses",
+                short_address=short_address,
+                update_project_id=update_project_id,
+                compatibility=compatibility,
                 timeout=timeout,
             )
 
-        programmed = GiraProgrammed(
-            project_line, addresses=mode != "groups", short_address=short_address
-        )
-        text = (
-            S.DALI_PROGRAM_GROUPS.removesuffix("\u2026")
-            if mode == "groups"
-            else S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("\u2026")
-        )
-        scan = _run_bus_op(
-            ctx,
-            device,
-            text=text,
-            timeout=timeout,
-            writes=True,
-            # The groups are written by short address.
-            execute=lamps.expecting(device.node_id, line, planned, _execute)
-            if mode == "groups"
-            else lamps.renumbering(device.node_id, line, _execute),
-        )
+        device, operation = ctx.run_locked(prepare)
+        result = _commission(ctx, device, operation, timeout)
+        scan = result.scan
 
         def _after_program() -> tuple[
             int | None,
@@ -1653,21 +1588,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             dict[int, str],
             dict[int, str],
         ]:
-            current = ctx.api.project.find_device_by_node_id(device.node_id)
-            if current is None:
-                raise ToolError(f"Device {device.node_id} disappeared")
+            current = _current(operation)
             updated_params: int | None = None
             if sync_to_project:
-                updated_params, kept_types = sync_bus_to_project(
-                    ctx.api.project,
-                    current,
-                    scan,
-                    label=S.GIRA_DALI_SYNC_LABEL,
-                    programmed=programmed,
-                )
+                saved = save_programmed(operation, result)
+                if saved is None:
+                    raise ToolError(S.DALI_SCAN_OUTDATED)
+                updated_params, kept_types = saved
             else:
                 _, kept_types = scan_for_project(
-                    ctx.api.project, current, scan, programmed=programmed
+                    ctx.api.project, current, scan, programmed=operation.programmed
                 )
             cur_line = read_project_line(current, line)
             diff = (
@@ -1714,42 +1644,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be positive")
 
-        device, sensors_supported = ctx.run_locked(
-            lambda: _prepare_bus_device(
-                ctx,
-                node_id,
-                device_address,
-                line,
-                require_sensors=target == "control_devices",
-            )
-        )
+        actions: dict[str, Action] = {
+            "groups": "delete_groups",
+            "evgs": "reset_evgs",
+            "control_devices": "reset_sensors",
+        }
 
-        async def _execute(programmer: Any) -> GiraDaliBusLine:
-            if target == "groups":
-                await delete_group_assignments(programmer, line=line, timeout=timeout)
-            elif target == "evgs":
-                await reset_evgs(programmer, line=line, timeout=timeout)
-            else:
-                await reset_control_devices(programmer, line=line, timeout=timeout)
-            return await scan_gira_dali(
-                programmer, line=line, include_sensors=sensors_supported
+        def prepare() -> tuple[Device, Operation]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return device, prepare_operation(
+                ctx.api.project, device, actions[target], line=line, timeout=timeout
             )
 
-        text = {
-            "groups": S.GIRA_DALI_DELETE_GROUPS.removesuffix("\u2026"),
-            "evgs": S.GIRA_DALI_RESET_EVGS.removesuffix("\u2026"),
-            "control_devices": S.GIRA_DALI_RESET_SENSORS.removesuffix("\u2026"),
-        }[target]
-        scan = _run_bus_op(
-            ctx,
-            device,
-            text=text,
-            timeout=timeout,
-            writes=True,
-            execute=_execute
-            if target == "groups"
-            else ctx.api.project.dali_lamps.renumbering(device.node_id, line, _execute),
-        )
+        device, operation = ctx.run_locked(prepare)
+        scan = _commission(ctx, device, operation, timeout).scan
 
         def _names() -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
             current = ctx.api.project.find_device_by_node_id(device.node_id)
