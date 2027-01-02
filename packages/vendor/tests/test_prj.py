@@ -565,6 +565,26 @@ def test_backlight_beep_scroll_decode_from_fixtures() -> None:
     assert mapped.backlight is BacklightMode.ON_ALARM
 
 
+def test_every_backlight_value_opens_and_is_kept() -> None:
+    from xknxeditor.vendor.triton.model import BacklightMode
+    from xknxeditor.vendor.triton.prj import HEADER_SIZE, REC_FLAGS
+
+    modes: list[BacklightMode] = []
+    for bits in (0x00, 0x20, 0x40, 0x60):
+        data = bytearray(_REAL_PRJ.read_bytes())
+        flags = HEADER_SIZE + REC_FLAGS  # of the first display, a 6136UP
+        data[flags] = data[flags] & ~0x60 | bits
+        devices = _read_prj(bytes(data))
+        modes.append(devices[0].backlight)
+        assert write_prj(devices, bytes(data)) == bytes(data)
+    assert modes == [
+        BacklightMode.ALWAYS_OFF,
+        BacklightMode.ALWAYS_ON,
+        BacklightMode.ON_RECEIVE,
+        BacklightMode.UNKNOWN_0X60,
+    ]
+
+
 def test_line_scaling_send_weekday_decode_from_fixtures() -> None:
     from xknxeditor.vendor.triton.model import LineDataType, SendModeEis1
 

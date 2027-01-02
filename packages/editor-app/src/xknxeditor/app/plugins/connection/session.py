@@ -1028,6 +1028,12 @@ class ConnectionSession:
             for c in known
         )
 
+    def _tunnel_path(self, host: str, port: int) -> tuple[bool, bool]:
+        """Whether a plain tunnel to ``host``:``port`` goes over TCP, and whether through NAT
+        (UDP only)."""
+        tcp = self._connection_type == ConnectionType.TUNNELING_TCP
+        return tcp, not tcp and self._uses_nat(host, port)
+
     def configure(
         self,
         controller_ip: str,
@@ -2491,14 +2497,14 @@ class ConnectionSession:
         if gateway is not None and interface == self._downloaded_unsecured:
             self._forget_secured(interface)
         check_unsecured(interface, self._secured_interfaces)
-        tcp = self._connection_type == ConnectionType.TUNNELING_TCP
+        tcp, route_back = self._tunnel_path(host, port)
         return ConnectionConfig(
             connection_type=(
                 ConnectionType.TUNNELING_TCP if tcp else ConnectionType.TUNNELING
             ),
             gateway_ip=host,
             gateway_port=port,
-            route_back=not tcp and self._uses_nat(host, port),
+            route_back=route_back,
             threaded=True,
         )
 
@@ -3185,11 +3191,14 @@ class ConnectionSession:
                 on_state=service.dispatch_link_state,
             )
         else:
+            tcp, route_back = self._tunnel_path(gateway_ip, port)
             monitor = BusmonitorConnection(
                 gateway_ip,
                 port,
                 on_frame=service.dispatch_busmonitor_cemi,
                 on_state=service.dispatch_link_state,
+                tcp=tcp,
+                route_back=route_back,
             )
         try:
             await monitor.connect()

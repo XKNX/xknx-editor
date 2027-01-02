@@ -136,7 +136,7 @@ class BusmonitorConnection:
 
     ``on_frame`` receives every raw cEMI frame (L_Busmon.ind) on the event loop's thread;
     ``on_state`` receives ``True``/``False`` when the tunnel is re-established or lost after
-    :meth:`connect` returned."""
+    :meth:`connect` returned. ``route_back`` is for a UDP tunnel through NAT."""
 
     def __init__(
         self,
@@ -146,12 +146,14 @@ class BusmonitorConnection:
         on_frame: Callable[[bytes], None],
         on_state: Callable[[bool], None] | None = None,
         tcp: bool = False,
+        route_back: bool = False,
         local_ip: str | None = None,
         auto_reconnect: bool = True,
     ) -> None:
         self.gateway_ip = gateway_ip
         self.gateway_port = gateway_port
         self.tcp = tcp
+        self.route_back = route_back
         self._local_ip = local_ip
         self._on_frame = on_frame
         self._on_state = on_state
@@ -181,7 +183,7 @@ class BusmonitorConnection:
             )
         else:
             local_ip = self._local_ip or util.find_local_ip(gateway_ip=self.gateway_ip)
-            route_back = False
+            route_back = self.route_back
             if local_ip is None:
                 local_ip = await util.get_default_local_ip(self.gateway_ip)
                 if local_ip is None:

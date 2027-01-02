@@ -110,6 +110,7 @@ class BacklightMode(Enum):
     )
     LIKE_TEXT_FIELDS = "like-text-fields"  # TRITON: "wie Schriftfelder"
     ON_ALARM = "on-alarm"  # TRITON: "bei Störmeldung"
+    UNKNOWN_0X60 = "unknown-0x60"  # 6136UP: bits of a ".prj" file, meaning not known
 
 
 class SendModeEis1(Enum):
@@ -382,7 +383,11 @@ def validate_device(device: DisplayDevice) -> list[str]:
             area, line, address = (int(p) for p in device.physical_address.split("."))
             if not (0 <= area <= 15 and 0 <= line <= 15 and 0 <= address <= 255):
                 issues.append("Physical address must look like '1.2.5'.")
-    if device.backlight not in backlight_modes(device.device_type):
+    modes = backlight_modes(device.device_type)
+    if not device.device_type.is_triton:
+        # Not offered, but kept when a ".prj" file holds it.
+        modes = (*modes, BacklightMode.UNKNOWN_0X60)
+    if device.backlight not in modes:
         issues.append("Backlight mode is not available on this device.")
     if device.key_backlight_blinks_on_alarm and not device.device_type.is_triton:
         issues.append("Key-backlight blinking on alarm is a triton-only option.")

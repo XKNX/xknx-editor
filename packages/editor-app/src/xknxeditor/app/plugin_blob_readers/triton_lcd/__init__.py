@@ -50,6 +50,7 @@ _BACKLIGHT_LABELS: dict[BacklightMode, str] = {
     BacklightMode.ON_RECEIVE: "On receive",
     BacklightMode.OBJECT_CONTROLLED: "Object controlled",
     BacklightMode.ON_ALARM: "On alarm",
+    BacklightMode.UNKNOWN_0X60: "Unknown (0x60)",
 }
 _DATA_TYPE_LABELS: dict[LineDataType, str] = {
     LineDataType.FREE: "Free (unused)",
@@ -136,11 +137,12 @@ def _bool_row(
     )
 
 
-def _backlight_choices(device_type: DeviceType) -> tuple[tuple[str, str], ...]:
-    return tuple(
-        (m.value, _BACKLIGHT_LABELS.get(m, m.value))
-        for m in backlight_modes(device_type)
-    )
+def _backlight_choices(device: DisplayDevice) -> tuple[tuple[str, str], ...]:
+    """The modes the device offers, and the one it has when a file set another."""
+    modes = backlight_modes(device.device_type)
+    if device.backlight not in modes:
+        modes = (*modes, device.backlight)
+    return tuple((m.value, _BACKLIGHT_LABELS.get(m, m.value)) for m in modes)
 
 
 def _data_type_choices(
@@ -190,7 +192,7 @@ def _device_rows(device: DisplayDevice, name: str) -> list[PluginParameter]:
             "Backlight",
             device.backlight.value,
             writable=True,
-            choices=_backlight_choices(dt),
+            choices=_backlight_choices(device),
             group=group,
             group_key=gkey,
         ),
@@ -617,6 +619,7 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
     except ValueError as exc:
         raise ValueError("payload is not a triton LCD config") from exc
     before = to_json_bytes(device)
+    backlight = device.backlight
     kind = parts[2]
     if kind == "device" and len(parts) == 4:
         _set_attr(device, _DEVICE_CONV, parts[3], new_value, ref_id)
@@ -634,6 +637,8 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
         )
     else:
         raise ValueError(f"unrecognised triton_lcd ref: {ref_id!r}")
+    if device.backlight is BacklightMode.UNKNOWN_0X60 and device.backlight != backlight:
+        raise ValueError("an unknown backlight mode can only be kept, not chosen")
     issues = validate_device(device)
     if issues:
         raise ValueError(f"edit would make the config invalid: {issues[0]}")

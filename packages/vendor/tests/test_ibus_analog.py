@@ -120,6 +120,9 @@ def test_values_travel_in_their_object_data_type() -> None:
     assert encode(-2, S16) == b"\xfe\xff\x00\x00"
     assert encode(50, PERCENT) == b"\x7f\x00\x00\x00"
     assert encode(100, PERCENT) == b"\xff\x00\x00\x00"
+    assert [
+        decode(encode(percent, PERCENT), PERCENT) for percent in range(101)
+    ] == list(range(101))
     assert encode(1.5, FLOAT32) == struct.pack("<f", 1.5)
     for value, data_type in ((256, U8), (-129, S8), (2, 0), (101, PERCENT)):
         with pytest.raises(ValueError):
