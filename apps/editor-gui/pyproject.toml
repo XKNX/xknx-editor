@@ -8,25 +8,26 @@ dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
     "xknxeditor-home-assistant",
+    "xknxeditor-config-app-host",
     "xknxeditor-gira-x1",
     "certifi",
     "darkdetect>=0.8.0",
     "dbus-fast>=5.2.0; sys_platform == 'linux'",
-    "hidapi>=0.15.0",
-    "httpx>=0.28.1",
+    "hidapi>=0.16.0",
+    "httpx>=0.29.0",
     "ifaddr>=0.2.0",
-    "imgui-bundle>=1.93.0",
-    "numpy>=2.5.5",
+    "imgui-bundle>=1.93.101",
+    "numpy>=2.6.0",
     "pillow>=13.0",
-    "platformdirs>=4.14.8",
+    "platformdirs>=4.16.0",
     "psutil>=7",
     "pyobjc-framework-cocoa>=13.1; sys_platform == 'darwin'",
     "pypdf>=7.4.2",
     "python-multipart>=0.0.37",
-    "sqlalchemy>=2.1.9",
+    "sqlalchemy>=2.1.10",
     "starlette>=1.11.2",
     "structlog>=26.1.0",
-    "uvicorn>=0.54.0",
+    "uvicorn>=0.58.0",
     "websockets>=17.3",
     "xknx>=4.2.0,<5",
     "xknxeditor-catalog",
@@ -71,6 +72,7 @@ packages = ["src/editor_gui"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-home-assistant = { workspace = true }
+xknxeditor-config-app-host = { workspace = true }
 xknxeditor-gira-x1 = { workspace = true }
 xknxeditor-catalog = { workspace = true }
 xknxeditor-dali = { workspace = true }

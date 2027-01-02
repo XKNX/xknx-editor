@@ -61,6 +61,7 @@ from xknxeditor.app.plugins.project.service_mixins.com_objects import (
 from xknxeditor.app.plugins.project.service_mixins.com_objects import (
     object_history_target as object_history_target,
 )
+from xknxeditor.app.plugins.project.service_mixins.config_app import ConfigAppMixin
 from xknxeditor.app.plugins.project.service_mixins.dali import DaliMixin
 from xknxeditor.app.plugins.project.service_mixins.device_compute import (
     _Recheck,
@@ -269,6 +270,7 @@ _PROJECT_NONCE = secrets.token_hex(16)
 
 
 class ProjectService(
+    ConfigAppMixin,
     CarelMixin,
     GriesserMixin,
     GriesserJaxMixin,
@@ -907,6 +909,7 @@ class ProjectService(
                 "SyncDeviceComObjects",
                 "SyncDeviceModuleInstances",
                 "SetParameter",
+                "EditDeviceInstances",
                 "ResetDeviceParameters",
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
@@ -1108,6 +1111,7 @@ class ProjectService(
             return self._svc.ensure_guid(self._pid)
 
     def _reset(self) -> None:
+        self._configuration_app_cache = None
         self._labelled_history = None
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)

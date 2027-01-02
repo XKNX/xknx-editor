@@ -1212,11 +1212,11 @@ msgstr "Toto zariadenie sa navyše konfiguruje samostatným softvérom výrobcu.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú XKNX Editor nemôže spustiť. Štandardné parametre zariadenia sa dajú naďalej programovať, ale nie doplnkové funkcie, ktoré táto aplikácia poskytuje."
 
-msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
-msgstr "XKNX Editor nemôže spustiť plugin výrobcu, časť jeho funkcií je však k dispozícii tu na karte {tab}."
+msgid "The {tab} tab provides some functions."
+msgstr "Karta {tab} ponúka niektoré funkcie."
 
-msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
-msgstr "XKNX Editor nemôže spustiť plugin výrobcu. Údaje sú tu iba zobrazené, na karte {tab}."
+msgid "The {tab} tab shows the data read-only."
+msgstr "Údaje na karte {tab} sú len na čítanie."
 
 msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
 msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo, časť jej funkcií je však k dispozícii tu na karte {tab}."
@@ -2044,8 +2044,8 @@ msgstr "Na porovnanie otvorte projekt aspoň s dvoma zariadeniami."
 msgid "The manufacturer plugin is not available here:"
 msgstr "Plugin výrobcu tu nie je k dispozícii:"
 
-msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
-msgstr "XKNX Editor nemôže spustiť plugin výrobcu, jeho funkcie sú však k dispozícii tu na karte {tab}."
+msgid "The {tab} tab provides all functions."
+msgstr "Karta {tab} ponúka všetky funkcie."
 
 msgid "Only it can program the device."
 msgstr "Len on môže zariadenie naprogramovať."
@@ -7523,3 +7523,12 @@ msgstr "{needed} z {supplied}"
 
 msgid "{needed} (current of the power supply unknown)"
 msgstr "{needed} (prúd napájacieho zdroja neznámy)"
+
+msgid "Open the app in the {tab} tab."
+msgstr "Otvorte aplikáciu na karte {tab}."
+
+msgid "ETSApp is available in the standalone editor."
+msgstr "ETSApp je dostupný v samostatnom editore."
+
+msgid "Apply ETSApp changes"
+msgstr "Použiť zmeny z ETSApp"

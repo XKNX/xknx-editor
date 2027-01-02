@@ -154,7 +154,7 @@ class Binder:
         return plan
 
     def _build(self, clazz: type, namespace: str | None) -> _Plan:
-        meta = self._context.fetch(clazz, namespace, None)
+        meta = self._context.fetch(clazz, namespace, None)  # pyright: ignore[reportUnknownMemberType]
         if meta.wildcards or meta.any_attributes or meta.wrappers or meta.nillable:
             raise Unsupported(f"{clazz.__qualname__}: wildcard, wrapper or nil")
         attributes: dict[str, tuple[str, Convert]] = {}

@@ -7,12 +7,16 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from editor_gui import host
+from editor_gui.plugins.config_app_host.plugin import ConfigAppPlugin
 from editor_gui.plugins.gira_x1.plugin import GiraX1Plugin
 from editor_gui.plugins.home_assistant.plugin import (
     HomeAssistantPlugin,
     active_host_link,
     host_socket,
 )
+from xknxeditor.config_app_host.binary import binary
+from xknxeditor.config_app_host.wiring import build as build_config_app
+from xknxeditor.config_app_host.wiring import register_tools as config_app_tools
 from xknxeditor.gira_x1.wiring import build_gira_x1
 from xknxeditor.gira_x1.wiring import register_tools as gira_x1_tools
 from xknxeditor.home_assistant.wiring import build_home_assistant, register_tools
@@ -37,6 +41,10 @@ class GuiIntegration:
     program_socket: SocketFactory | None = None
 
 
+def config_app_enabled() -> bool:
+    return not host.home_assistant() and binary() is not None
+
+
 INTEGRATIONS: tuple[GuiIntegration, ...] = (
     GuiIntegration(
         host.home_assistant,
@@ -46,6 +54,12 @@ INTEGRATIONS: tuple[GuiIntegration, ...] = (
         program_socket=host_socket,
     ),
     GuiIntegration(lambda: True, build_gira_x1, GiraX1Plugin.attach, gira_x1_tools),
+    GuiIntegration(
+        config_app_enabled,
+        build_config_app,
+        ConfigAppPlugin.attach,
+        config_app_tools,
+    ),
 )
 
 
