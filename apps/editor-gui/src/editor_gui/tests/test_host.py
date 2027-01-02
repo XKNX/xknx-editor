@@ -309,6 +309,14 @@ def test_integration_menus_and_palette() -> None:
         ("Second", "Show Second"),
     ]
 
+    palette_only = _Integration("Palette")
+    palette_only.in_menu_bar = False
+    app._integrations = (palette_only,)
+    assert "Palette" not in [label for label, _ in app._menus()]
+    assert [(item.where, item.label) for item in app._palette_plugin_menus()] == [
+        ("Palette", "Show Palette")
+    ]
+
 
 def test_all_group_address_details_and_first_tunnel_suggestion() -> None:
     rendered: list[tuple[str, int]] = []

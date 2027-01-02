@@ -9,6 +9,7 @@ dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
     "xknxeditor-home-assistant",
+    "xknxeditor-config-app-host",
     "xknxeditor-gira-x1",
     "xknxeditor-namespaces",
     "xknxeditor-prod",
@@ -65,6 +66,7 @@ source = [
     "apps/editor-mcp/src",
     "packages/editor-app/src",
     "packages/home-assistant/src",
+    "packages/config-app-host/src",
     "packages/gira-x1/src",
 ]
 omit = [
@@ -98,6 +100,7 @@ members = ["packages/*", "apps/*"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-home-assistant = { workspace = true }
+xknxeditor-config-app-host = { workspace = true }
 xknxeditor-gira-x1 = { workspace = true }
 xknxeditor-namespaces = { workspace = true }
 xknxeditor-prod = { workspace = true }

@@ -161,7 +161,7 @@ def configure_app_window(params: hello_imgui.AppWindowParams) -> None:
 
 
 class WiringMixin(Declared):
-    def __init__(self, catalog_path: Path) -> None:
+    def __init__(self, catalog_path: Path, *, browser: bool = False) -> None:
         self._catalog_service_path = catalog_path
 
         self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
@@ -563,6 +563,11 @@ class WiringMixin(Declared):
                 connect_unasked=options.home_assistant,
             ),
         )
+        from xknxeditor.app.integrations import find_integration
+        from xknxeditor.config_app_host.service import ConfigAppService
+
+        if apps := find_integration(rt.integrations, ConfigAppService):
+            apps.browser = browser
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
         self._connection_session = rt.connection_session
@@ -737,7 +742,7 @@ class WiringMixin(Declared):
 
     def _integration_tabs(self, device: "Device") -> list["DeviceTab"]:
         return [
-            (label, integration.name, integration.render_device_tab)
+            (label, integration)
             for integration in self._integrations
             if (label := integration.device_tab(device)) is not None
         ]

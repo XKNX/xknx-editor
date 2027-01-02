@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor config_app_host 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "ETSApp"
+msgstr "ETSApp"
+
+msgid "Apply and Close"
+msgstr "Uveljavi in zapri"
+
+msgid "Cancel"
+msgstr "Prekliči"
+
+msgid "Add App File…"
+msgstr "Dodaj datoteko aplikacije…"
+
+msgid "Open in ETSApp…"
+msgstr "Odpri v ETSApp…"
+
+msgid "Approve and Open"
+msgstr "Odobri in odpri"
+
+msgid "Experimental. The editor provides no bus connection."
+msgstr "Poskusna funkcija. Urejevalnik ne zagotavlja povezave z vodilom."
+
+msgid "In the project"
+msgstr "V projektu"
+
+msgid "The app changed the following outside this device. These changes are excluded."
+msgstr "Aplikacija je zunaj te naprave spremenila naslednje elemente. Te spremembe ne bodo uporabljene."
+
+msgid "Discard"
+msgstr "Zavrzi"
+
+msgid "Apply"
+msgstr "Uporabi"
+
+msgid "Error"
+msgstr "Napaka"
+
+msgid "The app is open in its own window."
+msgstr "Aplikacija je odprta v svojem oknu."
+
+msgid "Starting the app…"
+msgstr "Zaganjanje aplikacije…"
+
+msgid "Checking…"
+msgstr "Preverjanje…"
+
+msgid "Changes"
+msgstr "Spremembe"
+
+msgid "No changes"
+msgstr "Ni sprememb"
+
+msgid "Canceled"
+msgstr "Preklicano"
+
+msgid "Blocked"
+msgstr "Blokirano"
+
+msgid "Version unknown"
+msgstr "Neznana različica"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "Module Instances"
+msgstr "Primerki modulov"
+
+msgid "Binary Data"
+msgstr "Binarni podatki"
+
+msgid "Group Objects"
+msgstr "Komunikacijski objekti"
+
+msgid "Could not add the app file."
+msgstr "Datoteke aplikacije ni bilo mogoče dodati."
+
+msgid "MCP is controlling the app."
+msgstr "MCP upravlja aplikacijo."
+
+msgid "Take Over"
+msgstr "Prevzemi nadzor"
+
+msgid "Done"
+msgstr "Končano"
+
+msgid "App added."
+msgstr "Aplikacija je dodana."
+
+msgid "From the app cache"
+msgstr "Iz predpomnilnika aplikacij"
+
+msgid "Use the {tab} tab first. ETSApp is an alternative."
+msgstr "Najprej uporabite zavihek {tab}. Druga možnost je ETSApp."
+
+msgid "Could not open the app or apply its changes."
+msgstr "Aplikacije ni bilo mogoče odpreti ali uporabiti njenih sprememb."
+
+msgid "The project changed. Reopen the app."
+msgstr "Projekt se je spremenil. Ponovno odprite aplikacijo."
+
+msgid "The result contains protected data."
+msgstr "Rezultat vsebuje zaščitene podatke."
+
+msgid "Product data is missing."
+msgstr "Manjkajo podatki o izdelku."
+
+msgid "The preview could not reproduce the changes."
+msgstr "V predogledu ni bilo mogoče ponoviti sprememb."
+
+msgid "Unsupported changes in {category}."
+msgstr "Nepodprte spremembe v kategoriji {category}."
+
+msgid "BCU Key"
+msgstr "Ključ BCU"
+
+msgid "BCU key of the devices (8 hexadecimal digits)"
+msgstr "Ključ BCU naprav (8 šestnajstiških števk)"
+
+msgid "OK"
+msgstr "V redu"
+
+msgid "Help File"
+msgstr "Datoteka s pomočjo"
+
+msgid "The app has no help."
+msgstr "Aplikacija nima pomoči."
+
+msgid "Exporting the project…"
+msgstr "Izvažanje projekta…"
+
+msgid "“{name}” is an app for the whole project, not for configuring a device. It cannot be opened here."
+msgstr "»{name}« je aplikacija za celoten projekt, ne za konfiguracijo naprave. Tukaj je ni mogoče odpreti."
+
+msgid "“{name}” names no application program that it configures."
+msgstr "»{name}« ne navaja nobenega aplikacijskega programa, ki ga konfigurira."
+
+msgid "The file is not a valid app file (.etsapp)."
+msgstr "Datoteka ni veljavna datoteka aplikacije (.etsapp)."

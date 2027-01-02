@@ -304,3 +304,22 @@ def test_a_stored_parameter_of_a_module_counts() -> None:
     )
     device.app.program.module_defs = SimpleNamespace(module_def=[module])
     assert not download_overwrites_plugin_config(device)
+
+
+def test_configuration_package_keeps_oem_restriction_and_metadata() -> None:
+    filename = "UserFiles/demo.etsapp"
+    data = _etsapp(
+        '<Knxapp AppId="T" Version="2.0" Manufacturer="Example">'
+        '<DeviceConfiguration><ApplicationProgram Id="M-00FA_A-0001-01-0000-O00EF"/>'
+        "</DeviceConfiguration></Knxapp>"
+    )
+    (app,) = configuration_apps({filename: data})
+    assert (app.filename, app.data, app.manufacturer, app.version) == (
+        filename,
+        data,
+        "Example",
+        "2.0",
+    )
+    assert app.applies_to("M-00FA_A-0001-01-0123-O00EF")
+    assert not app.applies_to("M-00FA_A-0001-01-0123-O00AB")
+    assert not app.applies_to("M-00FA_A-0001-01-0123")
