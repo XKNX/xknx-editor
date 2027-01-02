@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from collections import deque
 from collections.abc import Callable, Coroutine
 from concurrent.futures import Future
 from typing import TYPE_CHECKING, Any
@@ -20,7 +21,7 @@ from xknxeditor.download.resources import mask_number
 from xknxeditor.download.scope import mask_object_types
 from xknxeditor.download.script_online import OnlineHost, OnlineSession
 from xknxeditor.prod.script import ScriptAborted, ScriptError
-from xknxeditor.prod.script.button import ParameterAccess, run_button
+from xknxeditor.prod.script.button import ParameterAccess, merge_changes, run_button
 from xknxeditor.prod.script.worker import default_worker
 
 if TYPE_CHECKING:
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.project.program_queue import QueueItem, ScriptRun
-    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
     from xknxeditor.download.data_secure import DeviceSecurity
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -61,8 +62,8 @@ def _error_text(error: BaseException) -> str:
 
 
 class OnlineButtonRunner:
-    """Starts one online handler on the script worker; writes are persisted one by one on the
-    GUI thread and the session is closed when the handler returns or fails."""
+    """Starts one online handler on the script worker. What it wrote is stored on the GUI thread
+    as one undo step, and the session closed, when the handler returns or fails."""
 
     def __init__(
         self,
@@ -70,11 +71,21 @@ class OnlineButtonRunner:
         connection: ConnectionService,
         submit: Callable[[Callable[[], None]], Any],
         log: Logger,
+        tell_removed_links: Callable[[list[RemovedLink]], None] | None = None,
     ) -> None:
         self._project = project
         self._connection = connection
         self._submit = submit
         self._log = log
+        self._tell_removed_links = tell_removed_links
+        # Stores the values of the running handler (see store_open_changes).
+        self._store_open: Callable[[], None] | None = None
+
+    def store_open_changes(self) -> None:
+        """Store what the running handler has written so far, before its project closes: how it
+        ends cannot be stored there any more."""
+        if self._store_open is not None:
+            self._store_open()
 
     def start(self, item: QueueItem) -> Future[Any] | None:
         conn = self._connection
@@ -121,7 +132,9 @@ class OnlineButtonRunner:
             old_active = self._project.parameter_driven_com_objects(device)
             ui = device.begin_script()
             if ui is not None:
-                return self._run(device, run, ui, old_active)
+                return self._run(
+                    device, run, ui, old_active, told=item.origin is not None
+                )
         except Exception:
             # Told by the queue. The bus and the device are free for the next operation.
             device.end_script()
@@ -132,9 +145,16 @@ class OnlineButtonRunner:
         return None
 
     def _run(
-        self, device: Device, run: ScriptRun, ui: DynamicUI, old_active: set[str]
+        self,
+        device: Device,
+        run: ScriptRun,
+        ui: DynamicUI,
+        old_active: set[str],
+        *,
+        told: bool = False,
     ) -> Future[Any]:
-        """Start the handler; the future ends once its changes are stored and the bus is free."""
+        """Start the handler; the future ends once its changes are stored and the bus is free.
+        ``told``: who pressed the button reads in its result which links that removed."""
         conn = self._connection
         assert conn.xknx is not None
         mask = _mask_version(device)
@@ -186,28 +206,55 @@ class OnlineButtonRunner:
         # which point the user may have opened a different project; the token lets those writes be
         # dropped instead of landing in the wrong project. Save As goes on with the same project.
         generation = self._project.download_generation
-        # Why changes of the script were not stored.
-        not_stored: list[Exception] = []
+        # What the script wrote and is not stored yet, with the description of its ``withUndo``.
+        written: deque[tuple[ChangeSet, str | None]] = deque()
 
         def commit(changes: ChangeSet, description: str | None) -> None:
-            def persist() -> None:
-                try:
-                    stored = self._project.persist_script_changes(
-                        node_id,
-                        changes,
-                        description or S.BUTTON_EXECUTED.format(run.button.text),
-                        generation=generation,
-                        app_id=app_id,
-                    )
-                except Exception as exc:
-                    not_stored.append(exc)
-                    return
-                if stored:
-                    run.record(changes)
-                else:
-                    not_stored.append(ScriptError(S.DEVICE_CHANGED))
+            written.append((changes, description))
 
-            self._submit(persist)
+        def take_written() -> tuple[ChangeSet, str]:
+            """What was written since the last call, and what the undo step is called: as the
+            script calls its only change, else after the button."""
+            changes: ChangeSet = {}
+            names: list[str | None] = []
+            while written:
+                change, name = written.popleft()
+                merge_changes(changes, change)
+                names.append(name)
+            changes = {ref: c for ref, c in changes.items() if c[0] != c[1]}
+            only = names[0] if len(names) == 1 else None
+            return changes, only or S.BUTTON_EXECUTED.format(run.button.text)
+
+        def store_open() -> None:
+            changes, label = take_written()
+            try:
+                if changes and self._project.persist_script_changes(
+                    node_id, changes, label, generation=generation, app_id=app_id
+                ):
+                    run.record(changes)
+            except Exception as exc:
+                # The project closes all the same.
+                self._log.error("script changes not stored", error=str(exc))
+
+        def store() -> None:
+            changes, label = take_written()
+            with self._project.collect_removed_links() as removed:
+                stored = self._project.finish_script_changes(
+                    node_id,
+                    old_active,
+                    changes,
+                    label,
+                    generation=generation,
+                    app_id=app_id,
+                )
+            if stored is None:
+                if changes:
+                    raise ScriptError(S.DEVICE_CHANGED)
+                return
+            run.record(changes)
+            run.lost_links = list(stored.last_lost_links)
+            if removed and not told and self._tell_removed_links is not None:
+                self._tell_removed_links(removed)
 
         def script_log(level: str, message: str) -> None:
             message = hide_keys(message)
@@ -255,11 +302,13 @@ class OnlineButtonRunner:
 
         def finish(done: Future[None]) -> None:
             error = done.exception()
+            self._store_open = None
             try:
-                self._finish(device, old_active, generation)
+                self._connection.end_operation()
+                device.end_script()
+                store()
             except Exception as exc:
                 error = error or exc
-            error = error or (not_stored[0] if not_stored else None)
             if error is None:
                 ended.set_result(None)
                 return
@@ -270,6 +319,7 @@ class OnlineButtonRunner:
             self._fail(shown, run, _error_text(error), details)
             ended.set_exception(error)
 
+        self._store_open = store_open
         default_worker().submit(job).add_done_callback(
             lambda done: self._submit(lambda: finish(done))
         )
@@ -326,11 +376,4 @@ class OnlineButtonRunner:
             button=run.button.id,
             error=details or message,
             shown=SHOWN_IN_OPERATIONS,
-        )
-
-    def _finish(self, device: Device, old_active: set[str], generation: int) -> None:
-        self._connection.end_operation()
-        device.end_script()
-        self._project.finish_script_changes(
-            device.node_id, old_active, generation=generation
         )

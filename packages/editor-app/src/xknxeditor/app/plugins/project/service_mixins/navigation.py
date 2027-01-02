@@ -82,11 +82,12 @@ class NavigationMixin(Declared):
         self._selected_space_id = None
         self._comment_target = ("device", new_id) if new_id is not None else None
         self._selected_element = None
+        # Any single-device select (command palette, Health/Cockpit navigate), also of the device
+        # already shown, collapses the multi-selection to just this device; set_multi_selection
+        # re-widens it afterwards.
+        self._selected_node_ids = {new_id} if new_id is not None else set[int]()
         if new_id != self._selected_node_id:
             self._selected_node_id = new_id
-            # Any single-device select (command palette, Health/Cockpit navigate) collapses the
-            # multi-selection to just this device; set_multi_selection re-widens it afterwards.
-            self._selected_node_ids = {new_id} if new_id is not None else set[int]()
             # Keep the few most-recently-viewed devices' DynamicUI resident (instant toggling);
             # release those that fall out of the small LRU (no-op if they have unsaved edits).
             if new_id is not None:

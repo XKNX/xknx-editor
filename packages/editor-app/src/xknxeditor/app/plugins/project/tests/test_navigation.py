@@ -1,6 +1,6 @@
 """Cross-panel requests belong to the project in which they were made."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -9,6 +9,8 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.module_instance_objects_support import _XML
+from xknxeditor.prod.application import parse_application_xml
 
 _KNXPROJ = (
     Path(__file__).resolve().parents[8]
@@ -126,3 +128,55 @@ def test_catalog_target_changes(project: ProjectService) -> None:
     assert project.take_focus_catalog()
     assert project.device_target_segment is None
     assert project.device_target_space == room
+
+
+@pytest.fixture
+def devices(project: ProjectService) -> list[int]:
+    app = parse_application_xml(_XML.encode(), "M-00FA")[0]
+    nodes = [project.add_device("P-1", "HP-1", name, app) for name in ("A", "B", "C")]
+    return [node for node in nodes if node is not None]
+
+
+def _open(project: ProjectService, node_id: int) -> None:
+    project.selected_device = project.find_device_by_node_id(node_id)
+
+
+def _open_object(project: ProjectService, node_id: int) -> None:
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    com_object_id = device.com_objects[0].db_id
+    assert com_object_id is not None
+    assert project.request_group_object(com_object_id)
+
+
+def _open_unlinked(project: ProjectService, node_id: int) -> None:
+    assert project.request_objects_without_link(node_id)
+
+
+@pytest.mark.parametrize("opens", [_open, _open_object, _open_unlinked])
+@pytest.mark.parametrize("target", [0, 1, 2])
+def test_opening_a_device_leaves_only_it_selected(
+    project: ProjectService,
+    devices: list[int],
+    opens: Callable[[ProjectService, int], None],
+    target: int,
+) -> None:
+    """Also the one already shown (the first one here)."""
+    shown, second, _ = devices
+    project.set_multi_selection(shown, [shown, second])
+    opens(project, devices[target])
+    assert project.selected_node_ids == {devices[target]}
+    assert project.selected_device is not None
+    assert project.selected_device.node_id == devices[target]
+
+
+def test_several_devices_stay_selected_with_the_one_shown_kept(
+    project: ProjectService, devices: list[int]
+) -> None:
+    shown, second, third = devices
+    project.set_multi_selection(shown, [shown, second])
+    project.set_multi_selection(shown, devices)
+    assert project.selected_node_ids == {shown, second, third}
+    project.set_multi_selection(None, [])
+    assert project.selected_node_ids == set()
+    assert project.selected_device is None

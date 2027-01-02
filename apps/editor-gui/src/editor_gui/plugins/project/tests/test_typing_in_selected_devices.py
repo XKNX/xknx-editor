@@ -247,3 +247,17 @@ def test_another_tab_of_the_editor_stores_the_value_in_all(
     window.type(window.field(trees.nodes[1], OTHER), "7")
     window.click("editor_tab_gos")
     assert window.values(OTHER) == ["7", "7", "0", "0"]
+
+
+def test_after_a_jump_to_the_shown_device_only_it_gets_the_value(
+    window: ParameterWindow, trees: _Trees
+) -> None:
+    """As from Health, the command palette or a list of linked objects."""
+    trees.click("Hall")
+    trees.click("Kitchen", _CTRL)
+    window.plugin._api.open_device(trees.nodes[1])
+    window.frames(4)
+    assert trees.selected() == ["Kitchen"]
+    window.type(window.field(trees.nodes[1], OTHER), "7")
+    window.key(imgui.Key.enter)
+    assert window.values(OTHER) == ["0", "7", "0", "0"]

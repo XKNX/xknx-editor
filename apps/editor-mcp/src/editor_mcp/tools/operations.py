@@ -95,6 +95,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         entry["progress_percent"] = progress.script_percent
         entry["script_text"] = run.text
         entry["force_stop_available"] = item.can_force_stop
+    if run is not None and run.lost_links:
+        entry["lost_links"] = list(run.lost_links)
     return entry
 
 
@@ -240,7 +242,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
         current control wrote of its memory, while it writes memory) or, for a parameter script, progress_percent, script_text and
-        force_stop_available}. Clients supporting subscriptions/listen can also read and
+        force_stop_available; for an ended parameter script whose changes removed group address
+        links lost_links, as project_press_button returns them}. Clients supporting subscriptions/listen can also read and
         subscribe to xknx://editor/operations for updates."""
         return _snapshot(history)
 

@@ -95,9 +95,11 @@ class ScriptRun:
     text: str = ""
     cancel_requested_at: float | None = None
     abort: AbortToken = field(default_factory=AbortToken)
-    # The parameters the handler stored so far, each with its value before the run and its last
-    # value, by ref id; filled on the UI thread.
+    # The parameters the handler changed in the project, each with its value before the run and
+    # its last value, by ref id; filled on the UI thread once they are stored, when it has ended.
     changes: ChangeSet = field(default_factory=dict[str, tuple[str | None, str | None]])
+    # The group address links these changes removed (as ``Device.last_lost_links``).
+    lost_links: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     # What the handler logged (info/warn/error), as (level, message).
     log: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
 
