@@ -193,6 +193,7 @@ class UndoPasteMixin(Declared):
                 return
             elif event_type in (
                 "Composite",
+                "EditDeviceInstances",
                 "ResetDeviceParameters",
                 "SyncDeviceComObjects",
             ):
@@ -314,7 +315,9 @@ class UndoPasteMixin(Declared):
             self._one_message_for_links(),
             self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
-            self.rollback_on_error(group=True),
+            self.rollback_on_error(
+                group=True, enabled=self._warnings_of_attempt is None
+            ),
         ):
             before = self._svc.security_table_sizes(pid)
             existing = {device.id for device in self._svc.devices(pid)}
@@ -380,7 +383,9 @@ class UndoPasteMixin(Declared):
                 self._svc.group_since(pid, start, label() if callable(label) else label)
                 self._bump(structural=structural)
 
-    def as_one_event[T](self, edits: Callable[[], T]) -> T | None:
+    def as_one_event[T](
+        self, edits: Callable[[], T], *, label_as: str | None = None
+    ) -> T | None:
         """Make ``edits``, which gives something but None, with one change of the project: much
         faster than one after the other, above all with KNX Secure. None when that cannot be, as
         when one of them is refused: nothing has changed then, and the caller makes them one after
@@ -396,7 +401,7 @@ class UndoPasteMixin(Declared):
         warnings: list[Callable[[], None]] = []
         outer, self._warnings_of_attempt = self._warnings_of_attempt, warnings
         try:
-            with self._svc.as_one_event(self._pid):
+            with self._svc.as_one_event(self._pid, label_as=label_as):
                 made = edits()
         except (NotAsOneEvent, KeyError, ValueError):
             return None
