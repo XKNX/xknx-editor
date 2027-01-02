@@ -26,7 +26,6 @@ from editor_gui.plugins.project.ui.add_dialog import (
     add_rows,
     no_room,
     no_undo_step,
-    numbers_fit,
     start_add,
 )
 from editor_gui.plugins.project.ui.group_address_dialogs import (
@@ -114,6 +113,20 @@ from editor_gui.widgets.tree import (
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.dpt_formats import english_type_name, translated_name
+from xknxeditor.app.plugins.project.group_adding import (
+    FreeRangeAdder,
+    GroupAdder,
+    GroupAddressAdder,
+    adding_target,
+    address_room,
+    default_capacity,
+    default_group_name,
+    free_range_limits,
+    group_addresses_fit,
+    group_numbers,
+    group_room,
+    start_range,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
@@ -127,7 +140,6 @@ from xknxeditor.app.word_search import (
     search_words,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.paste import AddressPool, group_base, place_range
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 
 if TYPE_CHECKING:
@@ -145,12 +157,6 @@ if TYPE_CHECKING:
 # Keeps the toolbar buttons apart from the menu items of the same text.
 TOOLBAR_ID = "##ga_toolbar"
 
-# The most main groups (0 to 31) and middle groups of a main group (0 to 7).
-_MAIN_GROUPS = 32
-_MIDDLE_GROUPS = 8
-# How many addresses a new Free style range at the top spans.
-_FREE_RANGE_CAPACITY = 1024
-
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
 _LIVE_COLOR = (imgui.ImVec4(0.45, 0.7, 0.9, 1.0), imgui.ImVec4(0.1, 0.38, 0.7, 1.0))
@@ -158,11 +164,6 @@ _LIVE_COLOR = (imgui.ImVec4(0.45, 0.7, 0.9, 1.0), imgui.ImVec4(0.1, 0.38, 0.7, 1
 _FILTER_MIN_WIDTH = 160.0
 # Most linked objects a group address's hover tooltip lists before trailing off with an ellipsis.
 _HOVER_OBJECT_LIMIT = 20
-
-
-def _address_room(group: "GroupRangeInfo") -> int:
-    """How many more group addresses ``group`` holds."""
-    return group.range_end - group.range_start + 1 - len(group.group_addresses)
 
 
 def _range_text(node: "GroupRangeInfo") -> str:
@@ -220,17 +221,6 @@ def range_ga_texts(node: "GroupRangeInfo") -> list[str]:
     return texts
 
 
-def used_addresses(tree: "list[GroupRangeInfo]") -> set[int]:
-    """Every address in use, in every group (Free style ranges may share them)."""
-    used: set[int] = set()
-    stack = list(tree)
-    while stack:
-        each = stack.pop()
-        used.update(ga.address for ga in each.group_addresses)
-        stack.extend(each.children)
-    return used
-
-
 def _without_type(tree: "list[GroupRangeInfo]") -> frozenset[int]:
     """The ids of the group addresses that have no data type."""
     return frozenset(
@@ -281,43 +271,6 @@ def _scroll_into_view() -> None:
         imgui.set_scroll_here_y()
 
 
-def _group_numbers(request: AddRequest, used: set[int], highest: int) -> AddressPool:
-    """The free numbers up to ``highest`` of main or middle groups, given out as ``request``
-    says."""
-    return AddressPool(
-        0,
-        highest,
-        used,
-        request.allocation,
-        start_with=request.start_with,
-        skip_zero=False,
-    )
-
-
-def _start_base(group: "GroupRangeInfo", style: GroupAddressStyle) -> int:
-    """Where "Start with" counts from in ``group``."""
-    if style is GroupAddressStyle.FREE:
-        return 0
-    return group_base(group.range_start, style)
-
-
-def _address_pool(
-    group: "GroupRangeInfo",
-    used: set[int],
-    style: GroupAddressStyle,
-    request: AddRequest,
-) -> AddressPool:
-    """The free addresses of ``group``, given out as ``request`` says."""
-    return AddressPool(
-        group.range_start,
-        group.range_end,
-        used,
-        request.allocation,
-        start_with=request.start_with,
-        base=_start_base(group, style),
-    )
-
-
 def fit_from_start(
     request: AddRequest,
     group_of: "Callable[[AddRow], GroupRangeInfo | None]",
@@ -327,16 +280,12 @@ def fit_from_start(
     """Whether every group (see :func:`add_group_addresses`) has room from "Start with" on for
     all the group addresses of its rows. A group that is gone is left to the adding, which
     tells so."""
-    used = used_addresses(tree)
-    groups: dict[int, GroupRangeInfo] = {}
-    counts: dict[int, int] = {}
-    for row in request.rows:
-        if (group := group_of(row)) is not None:
-            groups[group.id] = group
-            counts[group.id] = counts.get(group.id, 0) + row.count
-    return all(
-        _address_pool(groups[id_], used, style, request).room_from_start() >= count
-        for id_, count in counts.items()
+    chosen = ((group_of(row), row.count) for row in request.rows)
+    return group_addresses_fit(
+        ((group, count) for group, count in chosen if group is not None),
+        tree,
+        style,
+        request.numbering,
     )
 
 
@@ -348,20 +297,6 @@ def group_choice(
     return lambda row: by_id.get(row.choice)
 
 
-def start_range(
-    groups: "Iterable[GroupRangeInfo]", style: GroupAddressStyle
-) -> tuple[int, int]:
-    """The first and the last number "Start with" takes for new group addresses in ``groups``:
-    within its group, in the Free style the address itself."""
-    low, high = 0xFFFF, 0
-    for group in groups:
-        base = _start_base(group, style)
-        # The group address 0 is reserved.
-        low = min(low, max(group.range_start, 1) - base)
-        high = max(high, group.range_end - base)
-    return low, high
-
-
 def chosen_start_range(
     groups: "list[GroupRangeInfo]", rows: Iterable[AddRow], style: GroupAddressStyle
 ) -> tuple[int, int]:
@@ -370,35 +305,35 @@ def chosen_start_range(
     return start_range([g for g in chosen if g is not None] or groups, style)
 
 
+def _refusal(add: Callable[[], object]) -> str | None:
+    """Why ``add`` cannot add its element, None when it did."""
+    try:
+        add()
+    except ValueError as error:
+        return str(error)
+    return None
+
+
 def add_group_addresses(
     request: AddRequest,
     group_of: "Callable[[AddRow], GroupRangeInfo | None]",
     tree: "list[GroupRangeInfo]",
     style: GroupAddressStyle,
-    create: Callable[[int, int, str], object],
+    create: Callable[[int, int, str], int | None],
     target: str,
     undo_step: UndoStep,
     notify: Callable[[str], None],
 ) -> None:
     """Add the group addresses ``request`` asks for (to ``target``, its name), a row's into the
-    group ``group_of`` gives it, numbered as its "Generate Addresses" says: "Start with" counts
-    within the group, in the Free style it is the address itself. ``create`` makes one (group
-    id, address, name) and raises ``ValueError`` when it cannot. One undo step per row."""
-    used = used_addresses(tree)
+    group ``group_of`` gives it (see :class:`GroupAddressAdder`, also for ``create``). One undo
+    step per row."""
+    adder = GroupAddressAdder(tree, style, request.numbering, create)
 
     def add_one(row: AddRow) -> str | None:
         group = group_of(row)
         if group is None:
             return M.ADD_LIMIT_REACHED
-        address = _address_pool(group, used, style, request).take()
-        if address is None:
-            return M.ADD_LIMIT_REACHED
-        try:
-            create(group.id, address, row.name.strip() or M.GA_DEFAULT_GROUP_ADDRESS)
-        except ValueError as error:
-            return str(error)
-        used.add(address)
-        return None
+        return _refusal(lambda: adder.add(group, row.name))
 
     add_rows(
         request,
@@ -702,9 +637,9 @@ class GroupAddressesPanel:
             same_line_if_fits(button_width(S.GA_ADD_MAIN_GROUPS))
             if add_button(
                 f"{S.GA_ADD_MAIN_GROUPS}{TOOLBAR_ID}",
-                no_room(_MAIN_GROUPS - len(tree)),
+                no_room(group_room(tree, None)),
             ):
-                self._start_add_main_groups(tree)
+                self._start_add_groups(None)
         elif self._free_ranges_enabled():
             same_line_if_fits(button_width(S.GA_ADD_GROUP_RANGES))
             if imgui.button(f"{S.GA_ADD_GROUP_RANGES}{TOOLBAR_ID}"):
@@ -907,9 +842,9 @@ class GroupAddressesPanel:
         if add_menu_item(S.GA_ADD_GROUP_ADDRESSES, self._no_address_group(tree)):
             self._start_add_group_addresses_to(tree)
         if self._folders_enabled() and add_menu_item(
-            S.GA_ADD_MAIN_GROUPS, no_room(_MAIN_GROUPS - len(tree))
+            S.GA_ADD_MAIN_GROUPS, no_room(group_room(tree, None))
         ):
-            self._start_add_main_groups(tree)
+            self._start_add_groups(None)
         if (
             self._free_ranges_enabled()
             and imgui.menu_item(S.GA_ADD_GROUP_RANGES, "", False)[0]
@@ -1602,7 +1537,7 @@ class GroupAddressesPanel:
             imgui.separator()
         # Group addresses live in middle groups (ThreeLevel) or main groups (TwoLevel).
         if not (is_root and self._middle_enabled()) and add_menu_item(
-            S.GA_ADD_GROUP_ADDRESSES, no_room(_address_room(node))
+            S.GA_ADD_GROUP_ADDRESSES, no_room(address_room(node))
         ):
             self._start_add_group_addresses(node)
         # A middle group can only be added under a top-level (main) group, ThreeLevel only.
@@ -1611,10 +1546,10 @@ class GroupAddressesPanel:
             and self._middle_enabled()
             and add_menu_item(
                 S.GA_ADD_MIDDLE_GROUPS,
-                no_room(_MIDDLE_GROUPS - len(node.children)),
+                no_room(group_room([node], node)),
             )
         ):
-            self._start_add_middle_groups(node)
+            self._start_add_groups(node)
         # A Free style range holds ranges as well as group addresses.
         if (
             self._free_ranges_enabled()
@@ -1701,123 +1636,68 @@ class GroupAddressesPanel:
             return GroupAddressStyle.THREE_LEVEL
         return self._group_style()
 
-    def _start_add_main_groups(self, tree: "list[GroupRangeInfo]") -> None:
-        """ "Add Main Groups": numbers 0 to 31, at most 32 main groups."""
-        target = M.PANEL_GROUP_ADDRESSES
+    def _start_add_groups(self, main: "GroupRangeInfo | None") -> None:
+        """ "Add Main Groups" (``main`` None) or "Add Middle Groups" below ``main``."""
+        create = self._on_create_range
+        if create is None:
+            return
+        target = adding_target(main)
 
-        def numbers(request: AddRequest) -> AddressPool:
-            used = {node.range_start >> 11 for node in self._get_range_tree()}
-            return _group_numbers(request, used, 31)
-
-        def add(request: AddRequest) -> None:
-            self._add_groups(
-                request,
-                None,
-                numbers(request),
-                M.GA_DEFAULT_MAIN_GROUP,
-                target,
-                main=True,
-            )
-
-        start_add(
-            lambda: self._adder.open(
-                S.GA_TITLE_MAIN_GROUPS,
-                target,
-                add,
-                default_name=M.GA_DEFAULT_MAIN_GROUP,
-                numbered=True,
-                start_range=(0, 31),
-                has_room=lambda request: numbers_fit(request, numbers(request)),
-                limit=_MAIN_GROUPS - len(tree),
-            ),
-            add,
-            self._notify,
-        )
-
-    def _start_add_middle_groups(self, node: "GroupRangeInfo") -> None:
-        """ "Add Middle Groups" below a main group: numbers 0 to 7, at most 8."""
-        target = f"{node.address} {node.name}".strip()
-
-        def numbers(request: AddRequest) -> AddressPool:
-            main = self._find_range(node.id) or node
-            used = {(child.range_start >> 8) & 7 for child in main.children}
-            return _group_numbers(request, used, 7)
+        def adder(request: AddRequest) -> GroupAdder:
+            tree = self._get_range_tree()
+            now = None if main is None else self._find_range(main.id) or main
+            return GroupAdder(tree, now, request.numbering, create)
 
         def add(request: AddRequest) -> None:
-            if self._range_deleted(node.id):
+            if main is not None and self._range_deleted(main.id):
                 self._notify(M.ELEMENT_DELETED)
                 return
-            self._add_groups(
+            groups = adder(request)
+
+            def add_one(row: AddRow) -> str | None:
+                return _refusal(
+                    lambda: self._added.append(("group_range", groups.add(row.name)))
+                )
+
+            add_rows(
                 request,
-                node.id,
-                numbers(request),
-                M.GA_DEFAULT_MIDDLE_GROUP,
+                groups.several,
                 target,
-                main=False,
+                add_one,
+                self._one_undo_step,
+                self._notify,
             )
 
         start_add(
             lambda: self._adder.open(
-                S.GA_TITLE_MIDDLE_GROUPS,
+                S.GA_TITLE_MAIN_GROUPS if main is None else S.GA_TITLE_MIDDLE_GROUPS,
                 target,
                 add,
-                default_name=M.GA_DEFAULT_MIDDLE_GROUP,
+                default_name=default_group_name(main),
                 numbered=True,
-                start_range=(0, 7),
-                has_room=lambda request: numbers_fit(request, numbers(request)),
-                limit=_MIDDLE_GROUPS - len(node.children),
+                start_range=(0, group_numbers(main) - 1),
+                has_room=lambda request: adder(request).fits(
+                    sum(row.count for row in request.rows)
+                ),
+                limit=group_room(self._get_range_tree(), main),
             ),
             add,
             self._notify,
         )
 
-    def _add_groups(
-        self,
-        request: AddRequest,
-        parent: int | None,
-        pool: AddressPool,
-        default: str,
-        target: str,
-        *,
-        main: bool,
-    ) -> None:
-        if self._on_create_range is None:
-            return
-        create = self._on_create_range
-
-        def add(row: AddRow) -> str | None:
-            number = pool.take()
-            if number is None:
-                return M.ADD_LIMIT_REACHED
-            created = create(parent, row.name.strip() or default, number)
-            if created is None:
-                return M.ADD_LIMIT_REACHED
-            self._added.append(("group_range", created))
-            return None
-
-        add_rows(
-            request,
-            M.HISTORY_EV_ADDED_MAIN_GROUPS
-            if main
-            else M.HISTORY_EV_ADDED_MIDDLE_GROUPS,
-            target,
-            add,
-            self._one_undo_step,
-            self._notify,
-        )
-
-    def _create_ga_in(self, range_id: int, address: int, name: str) -> None:
+    def _create_ga_in(self, range_id: int, address: int, name: str) -> int | None:
         """Create a group address the tree then shows."""
         created = self._on_create_ga_in(range_id, address, name)
         if created is not None:
             self._added.append(("group_address", created))
+        return created
 
     def _start_add_group_addresses(self, node: "GroupRangeInfo") -> None:
         """ "Add Group Addresses" to a middle group (a main group in two-level style): "Start
         with" is the address within the group."""
         style = self._style()
         free = style is GroupAddressStyle.FREE
-        target = f"{node.address} {node.name}".strip() or node.name
+        target = adding_target(node)
 
         def add(request: AddRequest) -> None:
             if self._range_deleted(node.id):
@@ -1849,7 +1729,7 @@ class GroupAddressesPanel:
                     self._get_range_tree(),
                     style,
                 ),
-                limit=_address_room(node),
+                limit=address_room(node),
             ),
             add,
             self._notify,
@@ -1928,65 +1808,28 @@ class GroupAddressesPanel:
         create = self._on_create_free_range
         if create is None:
             return
-        low, high = (
-            (1, 0xFFFF) if parent is None else (parent.range_start, parent.range_end)
-        )
-        capacity = (
-            _FREE_RANGE_CAPACITY
-            if parent is None
-            else max(1, (parent.range_end - parent.range_start) // 4)
-        )
-        parent_id = parent.id if parent is not None else None
-        target = M.PANEL_GROUP_ADDRESSES if parent is None else parent.name
+        low, high = free_range_limits(parent)
+        capacity = default_capacity(parent)
+        target = adding_target(parent)
 
-        def spans() -> list[tuple[int, int]]:
-            siblings = self._get_range_tree()
-            if parent is not None:
-                siblings = (self._find_range(parent.id) or parent).children
-            return [(n.range_start, n.range_end) for n in siblings]
-
-        def place(
-            request: AddRequest, row: AddRow, taken: list[tuple[int, int]]
-        ) -> int | None:
-            return place_range(
-                low, high, taken, row.capacity, request.allocation, request.start_with
-            )
-
-        def has_room(request: AddRequest) -> bool:
-            taken = spans()
-            for row in request.rows:
-                for _ in range(row.count):
-                    start = place(request, row, taken)
-                    # Without room from there on it is the lowest place.
-                    if start is None or start < request.start_with:
-                        return False
-                    taken.append((start, start + row.capacity - 1))
-            return True
+        def adder(request: AddRequest) -> FreeRangeAdder:
+            tree = self._get_range_tree()
+            now = None if parent is None else self._find_range(parent.id) or parent
+            return FreeRangeAdder(tree, now, request.numbering, create)
 
         def add(request: AddRequest) -> None:
             if parent is not None and self._range_deleted(parent.id):
                 self._notify(M.ELEMENT_DELETED)
                 return
-            taken = spans()
+            ranges = adder(request)
 
             def add_one(row: AddRow) -> str | None:
-                start = place(request, row, taken)
-                if start is None:
-                    return M.ADD_LIMIT_REACHED
-                end = start + row.capacity - 1
-                try:
-                    created = create(
-                        parent_id,
-                        row.name.strip() or M.GA_DEFAULT_GROUP_RANGE,
-                        start,
-                        end,
-                    )
-                except ValueError as error:
-                    return str(error)
-                if created is not None:
-                    self._added.append(("group_range", created))
-                taken.append((start, end))
-                return None
+                def add_range() -> None:
+                    created = ranges.add(row.name, row.capacity).id
+                    if created is not None:
+                        self._added.append(("group_range", created))
+
+                return _refusal(add_range)
 
             add_rows(
                 request,
@@ -2005,7 +1848,9 @@ class GroupAddressesPanel:
                 default_name=M.GA_DEFAULT_GROUP_RANGE,
                 numbered=True,
                 start_range=(low, high),
-                has_room=has_room,
+                has_room=lambda request: adder(request).fits(
+                    row.capacity for row in request.rows for _ in range(row.count)
+                ),
                 capacity=capacity,
             ),
             add,

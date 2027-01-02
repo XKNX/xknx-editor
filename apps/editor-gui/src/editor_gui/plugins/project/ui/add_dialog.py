@@ -30,6 +30,8 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.whole_number import whole_number, whole_number_field
+from xknxeditor.app.plugins.project.group_adding import Numbering
+from xknxeditor.app.plugins.project.history import step_label
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -86,6 +88,11 @@ class AddRequest:
     rows: list[AddRow] = field(default_factory=list[AddRow])
     allocation: Allocation = Allocation.FILL_UP
     start_with: int = 1
+
+    @property
+    def numbering(self) -> Numbering:
+        """Where the numbers start, as the services take it."""
+        return Numbering(self.allocation, self.start_with)
 
 
 def one_row(
@@ -162,12 +169,7 @@ def add_rows(
     and ``{target}``) naming one of several elements. A row stops at its first element that cannot
     be added, telling why, and the next row goes on."""
     for row in request.rows:
-        label = (
-            several(row.count).format(count=row.count, target=target)
-            if row.count > 1
-            else None
-        )
-        with undo_step(label):
+        with undo_step(step_label(several, row.count, target)):
             for _ in range(row.count):
                 reason = add(row)
                 if reason:

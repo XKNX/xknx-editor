@@ -91,6 +91,7 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
+from xknxeditor.app.plugins.project.history import step_label
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.space_text import (
@@ -932,13 +933,7 @@ class SpacesPanel:
             return
         for row in request.rows:
             name = row.name.strip() or default_function_name(row.choice)
-            label = (
-                M.HISTORY_EV_ADDED_FUNCTIONS(row.count).format(
-                    count=row.count, target=target
-                )
-                if row.count > 1
-                else None
-            )
+            label = step_label(M.HISTORY_EV_ADDED_FUNCTIONS, row.count, target)
             with self._one_undo_step(label):
                 for _ in range(row.count):
                     self._on_create_function(space_id, row.choice, name)
@@ -1848,10 +1843,11 @@ class SpacesPanel:
                 role = row.second
                 return group_of(row)
 
-            def create_linked(group_id: int, address: int, name: str) -> None:
+            def create_linked(group_id: int, address: int, name: str) -> int | None:
                 ga_id = create(group_id, address, name)
                 if ga_id is not None:
                     link(function.id, ga_id, role)
+                return ga_id
 
             add_group_addresses(
                 request,

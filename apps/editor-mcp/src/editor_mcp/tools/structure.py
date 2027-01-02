@@ -33,6 +33,17 @@ from editor_mcp.tools.project import (
 )
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.plugins.backups.store import BackupError
+from xknxeditor.app.plugins.project.group_adding import (
+    FreeRangeAdder,
+    GroupAdder,
+    GroupAddressAdder,
+    NoRoomToAdd,
+    Numbering,
+    adding_target,
+    default_capacity,
+    default_group_name,
+)
+from xknxeditor.app.plugins.project.history import step_label
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.paste import (
     PasteError,
@@ -58,12 +69,9 @@ from xknxeditor.proj.core.function_preview import (
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
-    AddressPool,
     Allocation,
     GroupAddressCopy,
     PasteOptions,
-    group_base,
-    place_range,
 )
 
 if TYPE_CHECKING:
@@ -150,17 +158,6 @@ def _suggestion_id(candidate: FunctionCandidate) -> str:
     return f"{candidate.device_id}:{candidate.channel_id}"
 
 
-def _used_addresses(project: ProjectService) -> set[int]:
-    """Every group address of the project, as numbers."""
-    used: set[int] = set()
-    stack = list(project.get_group_range_tree())
-    while stack:
-        node = stack.pop()
-        used.update(ga.address for ga in node.group_addresses)
-        stack.extend(node.children)
-    return used
-
-
 def _role_type(function_type: str, role: str) -> str | None:
     """The datapoint type of ``role`` in a building function of this type, None without a role
     and for a type without roles of its own (custom), where it is free text. Raises a ToolError
@@ -212,13 +209,10 @@ def create_function(
     check_new_functions(count)
     title = name.strip() or default_function_name(function_type)
     require_space(project, space_id)
-    label = (
-        PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(count).format(
-            count=count,
-            target=project.paste_target_name(PasteTarget("space", space_id)),
-        )
-        if count > 1
-        else None
+    label = step_label(
+        PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS,
+        count,
+        project.paste_target_name(PasteTarget("space", space_id)),
     )
     ids: list[int] = []
     with project.one_undo_step(label, atomic=True):
@@ -1470,53 +1464,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return _create_free()
             if capacity is not None:
                 raise ToolError("capacity is for group ranges of the Free style only")
-            if parent_id is None:
-                used = {
-                    node.range_start >> 11 for node in project.get_group_range_tree()
-                }
-                highest, default = 31, PROJECT_S.GA_DEFAULT_MAIN_GROUP
-                several = PROJECT_S.HISTORY_EV_ADDED_MAIN_GROUPS
-                target = PROJECT_S.PANEL_GROUP_ADDRESSES
-            else:
-                parent = next(
-                    (n for n in project.get_group_range_tree() if n.id == parent_id),
-                    None,
-                )
-                if parent is None:
+            tree = project.get_group_range_tree()
+            main = None
+            if parent_id is not None:
+                main = next((n for n in tree if n.id == parent_id), None)
+                if main is None:
                     raise ToolError(
                         f"no group range with id {parent_id} (a main group)"
                     )
-                used = {(child.range_start >> 8) & 7 for child in parent.children}
-                highest, default = 7, PROJECT_S.GA_DEFAULT_MIDDLE_GROUP
-                several = PROJECT_S.HISTORY_EV_ADDED_MIDDLE_GROUPS
-                target = f"{parent.address} {parent.name}".strip()
-            pool = AddressPool(
-                0,
-                highest,
-                used,
-                Allocation(allocation),
-                start_with=start_with,
-                skip_zero=False,
+            adder = GroupAdder(
+                tree,
+                main,
+                Numbering(Allocation(allocation), start_with),
+                project.create_group_range,
             )
-            title = name.strip() or default
-            ids: list[int] = []
-            label = (
-                several(count).format(count=count, target=target) if count > 1 else None
-            )
-            with project.one_undo_step(label, atomic=True):
-                for _ in range(count):
-                    wanted = number if number is not None else pool.take()
-                    range_id = (
-                        project.create_group_range(parent_id, title, wanted)
-                        if wanted is not None
-                        else None
-                    )
-                    if range_id is None:
-                        raise ToolError(
-                            "no folder can be added there (the group address style has "
-                            "none, or the number is used or all numbers are)"
-                        )
-                    ids.append(range_id)
+            label = step_label(adder.several, count, adding_target(main))
+            try:
+                with project.one_undo_step(label, atomic=True):
+                    ids = [adder.add(name, number) for _ in range(count)]
+            except NoRoomToAdd as error:
+                raise ToolError(
+                    "no folder can be added there (the group address style has "
+                    "none, or the number is used or all numbers are)"
+                ) from error
             details = project.element_details("group_range", ids[0])
             return {
                 "group_range_id": ids[0],
@@ -1525,62 +1495,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "address": (
                     f"{details.prefix}{details.address}" if details is not None else ""
                 ),
-                "name": title,
+                "name": name.strip() or default_group_name(main),
             }
 
         def _create_free() -> dict[str, Any]:
             """Free style: ranges of ``capacity`` addresses, placed where they fit."""
             parent = None
-            low, high = 1, 0xFFFF
-            siblings = project.get_group_range_tree()
             if parent_id is not None:
                 parent = require_group_range(project, parent_id)
-                low, high = parent.range_start, parent.range_end
-                siblings = parent.children
             if number is not None:
                 raise ToolError("Free style ranges have no number; pass start_with")
-            size = capacity
-            if size is None:
-                size = (
-                    1024
-                    if parent is None
-                    else max(1, (parent.range_end - parent.range_start) // 4)
-                )
+            size = default_capacity(parent) if capacity is None else capacity
             if not 1 <= size <= 0xFFFF:
                 raise ToolError("capacity must be 1 to 65535")
-            taken = [(n.range_start, n.range_end) for n in siblings]
             title = name.strip() or PROJECT_S.GA_DEFAULT_GROUP_RANGE
-            target = PROJECT_S.PANEL_GROUP_ADDRESSES if parent is None else parent.name
-            label = (
-                PROJECT_S.HISTORY_EV_ADDED_GROUP_RANGES(count).format(
-                    count=count, target=target
-                )
-                if count > 1
-                else None
+            adder = FreeRangeAdder(
+                project.get_group_range_tree(),
+                parent,
+                Numbering(Allocation(allocation), start_with),
+                project.create_free_group_range,
             )
-            ids: list[int] = []
-            spans: list[str] = []
-            with project.one_undo_step(label, atomic=True):
-                for _ in range(count):
-                    start = place_range(
-                        low, high, taken, size, Allocation(allocation), start_with
-                    )
-                    if start is None:
-                        raise ToolError(PROJECT_S.ADD_LIMIT_REACHED)
-                    end = start + size - 1
-                    try:
-                        range_id = project.create_free_group_range(
-                            parent_id, title, start, end
-                        )
-                    except ValueError as error:
-                        raise ToolError(str(error)) from error
-                    assert range_id is not None
-                    taken.append((start, end))
-                    ids.append(range_id)
-                    spans.append(f"{start}-{end}")
+            label = step_label(
+                PROJECT_S.HISTORY_EV_ADDED_GROUP_RANGES, count, adding_target(parent)
+            )
+            try:
+                with project.one_undo_step(label, atomic=True):
+                    added = [adder.add(title, size) for _ in range(count)]
+            except ValueError as error:
+                raise ToolError(str(error)) from error
+            spans = [f"{each.start}-{each.end}" for each in added]
             return {
-                "group_range_id": ids[0],
-                "group_range_ids": ids,
+                "group_range_id": added[0].id,
+                "group_range_ids": [each.id for each in added],
                 "type": "group_range",
                 "address": spans[0],
                 "spans": spans,
@@ -1621,7 +1567,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
             style = project.group_address_style
-            free = style is GroupAddressStyle.FREE
             group = find_group_range(project, group_range_id)
             if group is None or (
                 style is GroupAddressStyle.THREE_LEVEL and group.parent_id is None
@@ -1641,35 +1586,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 check_datapoint_type(ctx, datapoint_type)
             except ValueError as error:
                 raise ToolError(str(error)) from error
-            pool = AddressPool(
-                node.range_start,
-                node.range_end,
-                _used_addresses(project),
-                Allocation(allocation),
-                start_with=start_with,
-                base=0 if free else group_base(node.range_start, style),
+            adder = GroupAddressAdder(
+                project.get_group_range_tree(),
+                style,
+                Numbering(Allocation(allocation), start_with),
+                project.create_group_address_in,
             )
-            title = name.strip() or PROJECT_S.GA_DEFAULT_GROUP_ADDRESS
-            target = f"{node.address} {node.name}".strip()
-            label = (
-                PROJECT_S.HISTORY_EV_ADDED_GROUP_ADDRESSES(count).format(
-                    count=count, target=target
-                )
-                if count > 1
-                else None
+            label = step_label(
+                PROJECT_S.HISTORY_EV_ADDED_GROUP_ADDRESSES, count, adding_target(node)
             )
             ids: list[int] = []
             addresses: list[str] = []
             with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
-                    address = pool.take()
-                    if address is None:
-                        raise ToolError(PROJECT_S.ADD_LIMIT_REACHED)
-                    text = format_ga(address, style)
                     try:
-                        ga_id = project.create_group_address_in(node.id, address, title)
+                        ga_id, address = adder.add(node, name)
                     except ValueError as error:
                         raise ToolError(str(error)) from error
+                    text = format_ga(address, style)
                     if ga_id is None:
                         raise ToolError(f"could not create group address {text}")
                     if datapoint_type:
