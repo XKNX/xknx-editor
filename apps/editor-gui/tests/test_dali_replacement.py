@@ -199,6 +199,7 @@ async def test_replacement_refreshes_physical_inventory_and_preserves_settings(
     device, commissioner, before = fixture(profile_index, channel, saved)
     plan = prepare_dali_replacement(device, channel)
     scan, data = await plan.execute(commissioner)
+    assert data.startswith("<device ".encode("utf-16-le"))
     root = ET.fromstring(data)
     physical = root.find("devecgs/DevECG[@index='7']")
     assert physical.get("long-address") == "123456"

@@ -101,6 +101,7 @@ async def test_bus_snapshot_apply_undo_reopen_and_export(
         ]
         blobs = [project.device_binary_data(device, name) for name in names]
         for channel, payload in enumerate(blobs):
+            assert payload.startswith("<device ".encode("utf-16-le"))
             root = ET.fromstring(payload)
             assert root.find("devecgs/DevECG[@index='3']").get("short-address") == "12"
             assert root.find("ecgs/ECG[@index='12']").get("short-address") == "3"

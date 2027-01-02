@@ -75,6 +75,7 @@ def test_the_saved_templates_are_written_and_read_back() -> None:
     complete_time_control(project, project.device, plan, 1, 1)
     ((name, data),) = project.saved
     assert name == NAME
+    assert data.startswith("<device ".encode("utf-16-le"))
     before, after = (ET.fromstring(d.decode("utf-16-le")) for d in (_blob(), data))
     for slot in before.findall("templates/*"):
         slot.set("isDirty", "False")

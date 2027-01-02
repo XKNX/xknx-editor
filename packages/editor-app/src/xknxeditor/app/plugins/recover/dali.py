@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 from xknxeditor.app.plugin_blob_readers.dali_backup.gc16 import template_mode_refs
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection
+from xknxeditor.dali.backup_store import encode_backup
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import (
     merge_effects,
@@ -517,14 +518,14 @@ def apply_recovered(
             for effect in effects:
                 ET.SubElement(parent, "Effect", index=str(effect.index))
         _logical_parameters(root, device, channel)
-        payload = merge_scenes(ET.tostring(root, encoding="utf-16le"), scenes)
+        payload = merge_scenes(encode_backup(root), scenes)
         payload = merge_templates(payload, _without_grouped_ecgs(templates, state))
         if profile.supports_extended_templates:
             payload = merge_effects(payload, _effects(row["effects"]))
             inputs = _inputs(row["inputs"])
             root = ET.fromstring(payload)
             _input_layout(root, inputs)
-            payload = merge_inputs(ET.tostring(root, encoding="utf-16le"), inputs)
+            payload = merge_inputs(encode_backup(root), inputs)
             root = ET.fromstring(payload)
             gtin = bytes.fromhex(row["gtin"])
             if len(gtin) != 128 * 6 or len(row["calibration"]) != 8:
@@ -564,7 +565,7 @@ def apply_recovered(
                 for item in root.findall(section + "/*"):
                     item.set("description", names[int(item.get("index", "0"))])
             root.set("CanRestore", "True")
-            payload = ET.tostring(root, encoding="utf-16le")
+            payload = encode_backup(root)
         compile_configuration(payload)
         blobs.append((backup_blob_name(profile.backup_blob_base, channel), payload))
     for name, payload in blobs:

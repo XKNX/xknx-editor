@@ -337,3 +337,25 @@ async def test_full_configuration_readback_and_failure(monkeypatch):
     programmer.damage = True
     with pytest.raises(DaliCommissioningError, match="scene readback"):
         await commissioner.write_configuration(compile_configuration(DATA))
+
+
+def test_saved_readback_has_no_declaration_and_no_bom():
+    """The apps save the plain document; the editor's own saving does the same."""
+    from xknxeditor.dali.configuration_readback import (
+        merge_effects,
+        merge_inputs,
+        merge_scenes,
+        merge_templates,
+    )
+
+    config = compile_configuration(DATA)
+    for data in (
+        merge_scenes(DATA, config.scenes),
+        merge_effects(DATA, config.effects),
+        merge_templates(DATA, config.templates),
+        merge_inputs(DATA, ()),
+    ):
+        assert data.startswith("<device ".encode("utf-16-le"))
+        # Still read from the bytes alone, as every reader does.
+        assert ET.fromstring(data).tag == "device"
+        assert len(compile_configuration(data).scenes) == 16

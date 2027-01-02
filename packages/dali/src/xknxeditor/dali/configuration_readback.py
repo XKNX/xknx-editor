@@ -6,6 +6,7 @@ import struct
 from copy import deepcopy
 from xml.etree import ElementTree as ET
 
+from xknxeditor.dali.backup_store import encode_backup
 from xknxeditor.dali.configuration import (
     COLOR_FADE,
     COLOR_FUNCTIONS,
@@ -107,7 +108,7 @@ def merge_scenes(data: bytes | ET.Element, scenes: list[Scene]) -> bytes:
             )
         for row in old_rows:
             slot.remove(row)
-    return ET.tostring(root, encoding="utf-16le")
+    return encode_backup(root)
 
 
 def merge_effects(data: bytes | ET.Element, effects: list[Effect]) -> bytes:
@@ -137,7 +138,7 @@ def merge_effects(data: bytes | ET.Element, effects: list[Effect]) -> bytes:
             item.set("fadetime", str(step.fade_time))
         for row in old_rows:
             slot.remove(row)
-    return ET.tostring(root, encoding="utf-16le")
+    return encode_backup(root)
 
 
 def template_command_attributes(command: TemplateCommand) -> dict[str, str]:
@@ -211,7 +212,7 @@ def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> byte
                     else "ScaleNoneEffectStop"
                 )
             ET.SubElement(commands, "TplCmd", attrs)
-    return ET.tostring(root, encoding="utf-16le")
+    return encode_backup(root)
 
 
 def merge_inputs(data: bytes | ET.Element, devices: tuple[InputDevice, ...]) -> bytes:
@@ -274,4 +275,4 @@ def merge_inputs(data: bytes | ET.Element, devices: tuple[InputDevice, ...]) -> 
                 },
             )
         parent.append(item)
-    return ET.tostring(root, encoding="utf-16le")
+    return encode_backup(root)

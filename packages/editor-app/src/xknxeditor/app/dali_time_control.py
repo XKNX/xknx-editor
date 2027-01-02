@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
+from xknxeditor.dali.backup_store import encode_backup
 from xknxeditor.dali.model import Template
 from xknxeditor.dali.profiles import backup_blob_name, profile_for
 
@@ -113,6 +114,6 @@ def mark_programmed(
     project.persist_dali_backup(
         current,
         backup_blob_name(profile.backup_blob_base, channel),
-        ET.tostring(root, encoding="utf-16le"),
+        encode_backup(root),
         label=S.DALI_PERSIST_LABEL,
     )
