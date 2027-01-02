@@ -61,6 +61,7 @@ _BACKLIGHT_CODES: dict[BacklightMode, int] = {
     BacklightMode.OBJECT_CONTROLLED: 3,
     BacklightMode.ON_ALARM: 4,
     BacklightMode.LIKE_TEXT_FIELDS: 5,
+    BacklightMode.UNKNOWN_0X60: 6,
 }
 _SEND_MODE_CODES: dict[SendModeEis1, int] = {
     SendModeEis1.TOGGLE: 0,

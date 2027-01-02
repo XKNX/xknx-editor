@@ -581,7 +581,7 @@ def test_every_backlight_value_opens_and_is_kept() -> None:
         BacklightMode.ALWAYS_OFF,
         BacklightMode.ALWAYS_ON,
         BacklightMode.ON_RECEIVE,
-        BacklightMode.OBJECT_CONTROLLED,
+        BacklightMode.UNKNOWN_0X60,
     ]
 
 

@@ -1380,7 +1380,7 @@ async def test_a_6136up_with_the_fourth_backlight_value_is_imported_and_exported
     )
 
     display = default_device(DeviceType.INTERFACE_6136UP, "LCD", "1.1.1")
-    display.backlight = BacklightMode.OBJECT_CONTROLLED
+    display.backlight = BacklightMode.UNKNOWN_0X60
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -1390,7 +1390,7 @@ async def test_a_6136up_with_the_fourth_backlight_value_is_imported_and_exported
         out = tmp_path / "exported.prj"
         await _data(client, "project_export_triton_prj", node_id=node_id, path=str(out))
     (exported,) = read_prj(out.read_bytes())
-    assert exported.backlight is BacklightMode.OBJECT_CONTROLLED
+    assert exported.backlight is BacklightMode.UNKNOWN_0X60
 
 
 async def test_setup_triton_display_rejects_unknown_type(tmp_path: Path) -> None:

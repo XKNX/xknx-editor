@@ -22,7 +22,11 @@ from xknxeditor.vendor.triton.model import (
     LineDataType,
     NumberFormat,
 )
-from xknxeditor.vendor.triton.serialize import default_device, to_json_bytes
+from xknxeditor.vendor.triton.serialize import (
+    default_device,
+    from_json_bytes,
+    to_json_bytes,
+)
 
 
 def _config() -> bytes:
@@ -233,7 +237,7 @@ def test_invalid_config_is_hidden_and_noop_does_not_bypass_validation() -> None:
         apply_edit(data, f"triton_lcd:{BLOB_NAME}:device:name", "Flur")
 
 
-def test_a_backlight_mode_the_device_does_not_offer_is_shown_by_its_name() -> None:
+def test_an_unknown_backlight_value_is_shown_as_unknown_and_kept() -> None:
     def backlight(device: DisplayDevice) -> PluginParameter:
         section = _section(to_json_bytes(device))
         return next(p for p in section.parameters if p.label == "Backlight")
@@ -241,7 +245,14 @@ def test_a_backlight_mode_the_device_does_not_offer_is_shown_by_its_name() -> No
     device = default_device(DeviceType.INTERFACE_6136UP, "Flur", "1.1.70")
     offered = backlight(device).choices
     assert [value for value, _ in offered] == ["always-off", "always-on", "on-receive"]
-    device.backlight = BacklightMode.OBJECT_CONTROLLED  # as read from a .prj file
+    device.backlight = BacklightMode.UNKNOWN_0X60  # as read from a .prj file
     row = backlight(device)
-    assert row.value == "object-controlled"
-    assert row.choices == (*offered, ("object-controlled", "Object controlled"))
+    assert row.value == "unknown-0x60"
+    assert row.choices == (*offered, ("unknown-0x60", "Unknown (0x60)"))
+    data = to_json_bytes(device)
+    ref = f"triton_lcd:{BLOB_NAME}:device"
+    renamed = from_json_bytes(apply_edit(data, f"{ref}:name", "Bad"))
+    assert renamed.backlight is BacklightMode.UNKNOWN_0X60
+    known = apply_edit(data, f"{ref}:backlight", "always-on")
+    with pytest.raises(ValueError, match="can only be kept"):
+        apply_edit(known, f"{ref}:backlight", "unknown-0x60")

@@ -180,8 +180,8 @@ _BACKLIGHT_6136UP: dict[int, BacklightMode] = {
     0x00: BacklightMode.ALWAYS_OFF,
     0x20: BacklightMode.ALWAYS_ON,
     0x40: BacklightMode.ON_RECEIVE,
-    # Not seen in a file, and not offered by LVS for this device: taken for the mode that is left.
-    0x60: BacklightMode.OBJECT_CONTROLLED,
+    # Not seen in a file, and LVS offers only the three above: kept without giving it a meaning.
+    0x60: BacklightMode.UNKNOWN_0X60,
 }
 _BACKLIGHT_TRITON_INV = {v: k for k, v in _BACKLIGHT_TRITON.items()}
 _BACKLIGHT_6136UP_INV = {v: k for k, v in _BACKLIGHT_6136UP.items()}

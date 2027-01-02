@@ -99,6 +99,12 @@ def test_minimal_device_round_trips() -> None:
     assert decode_display(encode_display(device)) == device
 
 
+def test_every_backlight_mode_round_trips() -> None:
+    for mode in BacklightMode:
+        device = DisplayDevice(device_type=DeviceType.INTERFACE_6136UP, backlight=mode)
+        assert decode_display(encode_display(device)).backlight is mode
+
+
 def test_eis5_send_floats_round_trip() -> None:
     device = DisplayDevice(
         device_type=DeviceType.INTERFACE_6136UP,

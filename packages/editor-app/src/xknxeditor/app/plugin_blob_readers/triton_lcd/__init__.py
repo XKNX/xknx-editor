@@ -50,6 +50,7 @@ _BACKLIGHT_LABELS: dict[BacklightMode, str] = {
     BacklightMode.ON_RECEIVE: "On receive",
     BacklightMode.OBJECT_CONTROLLED: "Object controlled",
     BacklightMode.ON_ALARM: "On alarm",
+    BacklightMode.UNKNOWN_0X60: "Unknown (0x60)",
 }
 _DATA_TYPE_LABELS: dict[LineDataType, str] = {
     LineDataType.FREE: "Free (unused)",
@@ -618,6 +619,7 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
     except ValueError as exc:
         raise ValueError("payload is not a triton LCD config") from exc
     before = to_json_bytes(device)
+    backlight = device.backlight
     kind = parts[2]
     if kind == "device" and len(parts) == 4:
         _set_attr(device, _DEVICE_CONV, parts[3], new_value, ref_id)
@@ -635,6 +637,8 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
         )
     else:
         raise ValueError(f"unrecognised triton_lcd ref: {ref_id!r}")
+    if device.backlight is BacklightMode.UNKNOWN_0X60 and device.backlight != backlight:
+        raise ValueError("an unknown backlight mode can only be kept, not chosen")
     issues = validate_device(device)
     if issues:
         raise ValueError(f"edit would make the config invalid: {issues[0]}")
