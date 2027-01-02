@@ -147,6 +147,7 @@ def test_an_overwrite_goes_to_the_device_at_the_current_address(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     service, calls, _ = _service(monkeypatch, None)
+    service.project_access_key = lambda: 0x01020304
     service.program_device(
         cast(Any, _DEVICE),
         DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
@@ -154,6 +155,7 @@ def test_an_overwrite_goes_to_the_device_at_the_current_address(
         project_serial_number=_SERIAL,
     )
     assert calls[0]["project_serial_number"] is None
+    assert calls[0]["access_key"] == 0x01020304
 
 
 @pytest.mark.parametrize(

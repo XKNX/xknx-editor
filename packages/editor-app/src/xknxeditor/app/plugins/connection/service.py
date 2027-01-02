@@ -2627,6 +2627,7 @@ class ConnectionService(ConnectionStateMonitor):
                         security=security,
                         current_security=current_security,
                         master=self.master,
+                        access_key=self._access_key(),
                         waiting=waiting,
                         serial_number=serial_number,
                         domain_address=domain_address or ip_domain_address,
