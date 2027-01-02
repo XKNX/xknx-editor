@@ -373,6 +373,19 @@ def test_a_refused_removal_says_why(
     monkeypatch.undo()
 
 
+def test_a_refused_removal_is_told_only_in_the_panel(
+    panel: _Panel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    site, told = panel.site, list[str]()
+    site.change(add=[site.ga("1/0/3")])
+    panel.project.set_programming_guard(lambda _node: None, told.append)
+    monkeypatch.setattr(panel.project, "_step_conflict", lambda _step: "Being loaded")
+    panel.frame(f"remove{site.ga('1/0/3')}")
+    assert "Being loaded" in panel.texts
+    assert told == []
+    assert panel.assigned() == ["1/0/3"]
+
+
 @pytest.mark.parametrize("ref", [_USB, _FIRST, _SECOND])
 def test_each_interface_has_its_own_button(panel: _Panel, ref: str) -> None:
     panel.frame()

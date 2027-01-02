@@ -14,6 +14,7 @@ import pytest
 from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from xknxeditor.app import export_snapshot
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.proj import EtsExportError
 
@@ -73,7 +74,7 @@ def test_local_export_forwards_password(
     )
     if fails:
         signer.side_effect = EtsExportError(message)
-    patch_app_global(monkeypatch, "export_knxproj", stage)
+    monkeypatch.setattr(export_snapshot, "export_knxproj", stage)
     patch_app_global(monkeypatch, "ets_local_sign", signer)
     dest = str(tmp_path / "export.knxproj")
 
@@ -125,8 +126,8 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         _show_ets_result=Mock(),
         _show_export_failure=Mock(),
     )
-    patch_app_global(
-        monkeypatch,
+    monkeypatch.setattr(
+        export_snapshot,
         "export_knxproj",
         Mock(
             return_value=SimpleNamespace(

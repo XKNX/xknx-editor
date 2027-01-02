@@ -9,6 +9,15 @@ from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import MagicMock
 
+import pytest
+
+from packages.vendor.tests.rcp_assembly_support import (
+    STRING,
+    VOID,
+    AssemblyBuilder,
+    serialized,
+    signature,
+)
 from xknxeditor.app.device_plugins import (
     DevicePlugins,
     PluginConfirmation,
@@ -124,12 +133,51 @@ _MANIFEST = """<?xml version="1.0" encoding="utf-8" ?>
 """
 
 
-def _etsapp(manifest: str) -> bytes:
+def _etsapp(manifest: str, assembly: bytes = b"MZ") -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as package:
         package.writestr("AddInManifest.xml", manifest)
-        package.writestr("Mdt-DaliDCAPlus.dll", b"MZ")
+        package.writestr("Mdt-DaliDCAPlus.dll", assembly)
     return buffer.getvalue()
+
+
+def _add_in_assembly(**named: str) -> bytes:
+    """An assembly whose app class carries ``[AddIn("SCN-DA641(2).04", **named)]``."""
+    builder = AssemblyBuilder(name="Mdt-DaliDCAPlus", version=(1, 0, 0, 0))
+    app = builder.type_def("Dca.App", "System.Object")
+    constructor = builder.member_ref(
+        "System.AddIn.AddInAttribute", ".ctor", signature(VOID, STRING)
+    )
+    blob = b"\x01\x00" + serialized("SCN-DA641(2).04")
+    blob += len(named).to_bytes(2, "little")
+    for name, value in named.items():
+        blob += b"\x54\x0e" + serialized(name) + serialized(value)
+    builder.attribute(app, constructor, blob)
+    return builder.build()
+
+
+def test_configuration_app_tells_the_version_and_publisher_of_its_add_in() -> None:
+    assembly = _add_in_assembly(Publisher="MDT technologies GmbH", Version="4.0.0.0")
+    (app,) = configuration_apps({"a.etsapp": _etsapp(_MANIFEST, assembly)})
+    # The add-in's own version, not the assembly's 1.0.0.0.
+    assert (app.version, app.manufacturer) == ("4.0.0.0", "MDT technologies GmbH")
+    (app,) = configuration_apps({"a.etsapp": _etsapp(_MANIFEST, _add_in_assembly())})
+    assert (app.version, app.manufacturer) == ("", "M0083")
+
+
+@pytest.mark.parametrize(
+    ("assembly", "logged"),
+    [
+        (b"MZ", "Could not read the AddIn attribute of Mdt-DaliDCAPlus.dll"),
+        (AssemblyBuilder(name="Mdt-DaliDCAPlus").build(), "has no AddIn attribute"),
+    ],
+)
+def test_configuration_app_without_a_readable_add_in_is_still_offered(
+    assembly: bytes, logged: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    (app,) = configuration_apps({"a.etsapp": _etsapp(_MANIFEST, assembly)})
+    assert (app.app_id, app.version, app.manufacturer) == ("M0083-A0158", "", "M0083")
+    assert logged in caplog.text
 
 
 def test_configuration_apps_from_embedded_packages() -> None:
@@ -309,17 +357,12 @@ def test_a_stored_parameter_of_a_module_counts() -> None:
 def test_configuration_package_keeps_oem_restriction_and_metadata() -> None:
     filename = "UserFiles/demo.etsapp"
     data = _etsapp(
-        '<Knxapp AppId="T" Version="2.0" Manufacturer="Example">'
+        '<Knxapp AppId="M00FA-A0001">'
         '<DeviceConfiguration><ApplicationProgram Id="M-00FA_A-0001-01-0000-O00EF"/>'
         "</DeviceConfiguration></Knxapp>"
     )
     (app,) = configuration_apps({filename: data})
-    assert (app.filename, app.data, app.manufacturer, app.version) == (
-        filename,
-        data,
-        "Example",
-        "2.0",
-    )
+    assert (app.filename, app.data, app.manufacturer) == (filename, data, "M00FA")
     assert app.applies_to("M-00FA_A-0001-01-0123-O00EF")
     assert not app.applies_to("M-00FA_A-0001-01-0123-O00AB")
     assert not app.applies_to("M-00FA_A-0001-01-0123")

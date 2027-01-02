@@ -317,7 +317,7 @@ async def test_mcp_archive_export_uses_plugin_writeback(tmp_path, monkeypatch, c
         captured["result"] = result
         return result
 
-    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("xknxeditor.app.export_snapshot.export_knxproj", export)
     async with Client(build_server(ctx)) as client:
         await _data(
             client, "project_export_knxproj", dest=str(tmp_path / "mcp.knxproj")

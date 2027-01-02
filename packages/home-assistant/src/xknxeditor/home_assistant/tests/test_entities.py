@@ -488,6 +488,10 @@ def test_a_state_alone_gives_no_light_but_its_entity_can_be_an_earlier_ones() ->
     told = {10: {1: frozenset({"InfoOnOff"})}}
     assert entity_candidates(tree, "g", _lookup, told) == []
     assert could_have_entity(tree, "g", _lookup) == {function_key("g", 10)}
+    # Also with the datapoint type of a state, which no command has.
+    assert could_have_entity(tree, "g", lambda _ga: ("DPST-1-11", 0x0901)) == {
+        function_key("g", 10)
+    }
 
 
 def test_the_knx_integrations_suggestions_tell_the_use_of_each_address() -> None:

@@ -4,6 +4,9 @@ Linker and its MCP entry point."""
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
+from xknxeditor.app.plugins.project.group_address_text import (
+    group_address_in_use_text,
+)
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.event_store import NotAsOneEvent
@@ -95,7 +98,10 @@ def link_object_pairs(
                     is None
                 ):
                     raise _PairRejected(" ".join(reasons) or "link failed, rolled back")
-        except (_PairRejected, GroupAddressInUseError) as exc:
+        except GroupAddressInUseError as exc:
+            refuse(index, name, group_address_in_use_text(exc))
+            continue
+        except _PairRejected as exc:
             refuse(index, name, str(exc))
             continue
         count += 1

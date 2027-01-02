@@ -20,7 +20,6 @@ from xknx.io.connection import ConnectionType
 
 from editor_mcp.context import (
     McpContext,
-    ProjectBusyError,
     make_tool,
     no_connection,
     note_operation,
@@ -54,7 +53,6 @@ if TYPE_CHECKING:
         TestedProject,
     )
     from xknxeditor.app.plugins.project.program_queue import DownloadTarget, QueueItem
-    from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
     from xknxeditor.download.scope import PartialDownload
@@ -123,13 +121,12 @@ _UNWIND_TIMEOUT = 10.0
 _OVERWRITE_UNWIND_TIMEOUT = 15.0
 # A Gira DALI command first releases the lock of its line, for up to 10 s.
 GIRA_UNWIND_TIMEOUT = 15.0
-_RECORD_TIMEOUT = 30.0
 # How often a progress-reporting wait wakes to poll the running download and update the client.
 _PROGRESS_POLL = 0.5
 
 
 def _await_result(
-    future: Future[Any], timeout: float, on_tick: Callable[[], None] | None
+    future: Future[Any], timeout: float, on_tick: Callable[[], None] | None = None
 ) -> Any:
     """``future.result(timeout)``, but when ``on_tick`` is given it is called every poll interval
     while waiting (to push a progress update) and a per-poll timeout does not end the wait — only
@@ -206,15 +203,13 @@ def await_operation(
     future: Future[Any],
     timeout: float,
     what: str,
-    on_tick: Callable[[], None] | None = None,
     *,
     unwind: float = _UNWIND_TIMEOUT,
 ) -> Any:
     """The operation's result. One that does not end within ``timeout`` s is canceled and given
-    ``unwind`` s to tidy up, so it does not keep the bus from later operations. ``on_tick`` (if
-    given) runs every poll interval while waiting, to push a progress update to the client."""
+    ``unwind`` s to tidy up, so it does not keep the bus from later operations."""
     try:
-        return _await_result(future, timeout, on_tick)
+        return _await_result(future, timeout)
     except TimeoutError as exc:
         if future.done() and not future.cancelled():
             # The operation ended by itself, possibly with a timeout of its own.
@@ -682,13 +677,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _not_started(what: str) -> ToolError:
         return not_started(service, what)
 
-    def _await(
-        future: Future[Any],
-        timeout: float,
-        what: str,
-        on_tick: Callable[[], None] | None = None,
-    ) -> Any:
-        return await_operation(service, future, timeout, what, on_tick)
+    def _await(future: Future[Any], timeout: float, what: str) -> Any:
+        return await_operation(service, future, timeout, what)
 
     def _program_target(
         node_id: int | None, device_address: str | None, *, by_serial: bool = False
@@ -705,22 +695,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(capture)
 
-    def _programmable_device(device: Device) -> Any:
-        """Precondition-check a device for a bus operation and build its GroupCommunication.
-
-        The download must include the project's group-address/association data (the GUI supplies it);
-        building it reads project links, so it happens on the imgui thread with the device. Raises a
-        specific error for each distinct fix (no connection / unknown device / no address)."""
+    def _require_programmable(device: Device) -> None:
+        """Raises a specific error for each distinct fix (no connection / no address / group
+        communication that cannot be built, e.g. without a powerline domain address), before the
+        operation is queued, so the client learns it at once."""
         _ensure_connected()
         if not device.individual_address:
             raise ToolError(
                 f"device {device.node_id} has no individual address; set one with "
                 "project_set_individual_address before programming"
             )
-        group_communication = ctx.run_locked(
-            lambda: ctx.api.project.group_communication_for(device)
-        )
-        return group_communication
+        ctx.run_locked(lambda: ctx.api.project.group_communication_for(device))
 
     def _certificate_error(node_id: int) -> ToolError:
         return ToolError(
@@ -731,34 +716,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "with project_set_secure_commissioning to program it in the clear"
         )
 
-    def _for_target[T](
-        target: DownloadTarget, action: Callable[[], T], *, completed: bool = False
-    ) -> T:
-        """Check the target and start or record the operation in the same project lock."""
+    def _for_target[T](target: DownloadTarget, action: Callable[[], T]) -> T:
+        """Check the target and start the operation in the same project lock."""
         from xknxeditor.app.plugins.project.messages import S
 
         def guarded() -> T:
             if not target.matches(ctx.api.project):
-                if completed:
-                    raise ToolError(S.DOWNLOAD_NOT_RECORDED)
                 raise ToolError(S.DEVICE_CHANGED)
             return action()
 
-        if not completed:
-            return ctx.run_locked(guarded)
-
-        # The bus has already been written. Wait for project I/O on this MCP worker
-        # only, then recheck the target under the lock on the main thread.
-        deadline = time.monotonic() + _RECORD_TIMEOUT
-        lock = ctx.api.catalog.io_lock
-        while True:
-            try:
-                return ctx.run_locked(guarded)
-            except ProjectBusyError as exc:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0 or not lock.acquire(timeout=remaining):
-                    raise ToolError(S.DOWNLOAD_RECORDING_PENDING) from exc
-                lock.release()
+        return ctx.run_locked(guarded)
 
     def _run_queued(
         target: DownloadTarget,
@@ -767,16 +734,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address: str | None = None,
         mcp_ctx: Context | None = None,
         **options: Any,
-    ) -> QueueItem | None:
+    ) -> QueueItem:
         """Run a programming (or with ``test=True`` its test) in the editor's operations queue,
         labelled as started by an MCP client, so the user sees it there (also in the history) and
-        can cancel it; it waits behind operations already queued. Returns the finished item, or
-        None when the editor has no queue (no project plugin, e.g. a headless server), so the
-        caller programs directly. Raises ToolError when the operation fails, is canceled, or does
-        not end within ``timeout`` (it is canceled then)."""
+        can cancel it; it waits behind operations already queued. Returns the finished item.
+        Raises ToolError when the operation fails, is canceled, or does not end within
+        ``timeout`` (it is canceled then)."""
         queue = ctx.api.queue_program
         if queue is None:
-            return None
+            raise ToolError("the Operations panel is not available here")
         from xknxeditor.app.plugins.project.messages import S
         from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
 
@@ -1217,13 +1183,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the domain address of the connected KNX RF USB interface, as the Domain Address
         row of Gateway menu > USB Interface… does. ``domain_address`` is written as lines show
         it, 4 and 8 hexadecimal digits like "0001:23456789" (project_topology lists the RF
-        lines' ones). The connection is opened again and sets it on the interface, which keeps
-        it; the interface then sends with it and receives only the telegrams of devices with
-        it. Nothing is written when the interface has that address already. Waits for the
-        result and returns ``{rf_domain_address, usb_interface}``, the latter as in
-        connection_status. Fails with the reason when it is no domain address, no USB interface
-        or one that is not a KNX RF interface is connected, or the interface did not take it
-        (then it is connected again with its domain address as it was)."""
+        lines' ones). It is written to the interface on the open connection, which stays open,
+        and the interface keeps it: from then on the interface sends with it and receives only
+        the telegrams of devices with it. Nothing is written when the interface has that address
+        already. Waits for the result and returns ``{rf_domain_address, usb_interface}``, the
+        latter as in connection_status. Fails with the reason when it is no domain address, no
+        USB interface or one that is not a KNX RF interface is connected, or the interface did
+        not take it."""
         future = _start_usb_operation(
             lambda controller: controller.set_usb_interface_domain_address(
                 domain_address
@@ -1718,7 +1684,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(str(exc)) from exc
             if capabilities is not None and capabilities.programming_error:
                 raise ToolError(capabilities.programming_error)
-        group_communication = _programmable_device(device)
+        _require_programmable(device)
         nid = device.node_id
 
         def prepare() -> PartialDownload:
@@ -1769,14 +1735,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
             )
-        from xknxeditor.app.device_info import serial_from_project
-        from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
-        from xknxeditor.download.errors import PartialDownloadError
-        from xknxeditor.download.partial import GroupTablesNotLoaded, ProgramNotLoaded
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
-            tool_key = ctx.run_locked(lambda: ctx.api.project.download_tool_key(device))
+            # Before it is queued, so the client learns at once what is missing.
+            ctx.run_locked(lambda: ctx.api.project.download_tool_key(device))
         except ProjectPasswordRequired as exc:
             raise ToolError(
                 "the device is commissioned securely: set a project password first"
@@ -1803,106 +1766,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             current_address=current_address,
             serial_number=serial,
         )
-        if item is not None:
-            return programmed(item.result)
-
-        # Prepare and start under one lock. Wait for the bus only after releasing it.
-        def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
-            project = ctx.api.project
-            project.require_unchanged()
-            info = project.get_device_info(nid)
-            stored = serial_from_project(info.serial_number) if info else None
-            ip_secure = project.download_ip_secure(device, parts, service.keyring)
-            future = service.program_device(
-                device,
-                resolved,
-                group_communication,
-                without_plugin=without_plugin,
-                current_address=current_address,
-                serial_number=serial,
-                project_serial_number=stored,
-                ip_config=project.download_ip_config(device, parts),
-                tool_key=tool_key,
-                ip_secure=ip_secure,
-                disable_security=project.download_disables_security(device),
-                routing_blocking=project.download_routing_blocking(device),
-            )
-            return future, ip_secure
-
-        try:
-            future, ip_secure = _for_target(target, start)
-        except DeviceCertificateRequired as exc:
-            raise _certificate_error(nid) from exc
-        if future is None:
-            raise _not_started("programming")
-        # Headless (no queue): report this device's download progress, scoped to its address so a
-        # request that starts right after this one hands over the bus cannot be reported here.
-        try:
-            result = _await(
-                future,
-                timeout,
-                "programming",
-                _download_progress(service, mcp_ctx, address),
-            )
-        except Exception:
-            error = (
-                future.exception() if future.done() and not future.cancelled() else None
-            )
-            if isinstance(error, PartialDownloadError):
-                key_loaded, key_sent = error.tool_key_loaded, error.tool_key_sent
-                # Why the download failed is what the client has to know.
-                with contextlib.suppress(ToolError):
-                    _for_target(
-                        target,
-                        lambda: ctx.api.project.record_interrupted_download(
-                            nid,
-                            resolved.value,
-                            medium_config=parts.medium_config,
-                            tool_key=tool_key,
-                            tool_key_loaded=key_loaded,
-                            tool_key_sent=key_sent,
-                        ),
-                        completed=True,
-                    )
-            # Not for its base class DifferentProgramLoaded; see OperationsService.
-            if isinstance(error, GroupTablesNotLoaded | ProgramNotLoaded):
-                with contextlib.suppress(ToolError):
-                    _for_target(
-                        target,
-                        lambda: ctx.api.project.record_application_not_loaded(nid),
-                        completed=True,
-                    )
-            raise
-        # Of an address download; see OperationsService.
-        serial = (
-            result
-            if isinstance(result, bytes)
-            else getattr(result, "serial_number", None)
-        )
-        mac = getattr(result, "mac_address", None)
-
-        def record() -> None:
-            project = ctx.api.project
-            try:
-                project.record_download(
-                    nid,
-                    resolved.value,
-                    serial,
-                    mac,
-                    medium_config=parts.medium_config,
-                    result=result,
-                    filter_table=group_communication.filter_table
-                    if group_communication
-                    else None,
-                )
-            finally:
-                # As in OperationsService: also when the rest is refused.
-                project.record_secure_download(device, result, tool_key)
-            if ip_secure is not None and getattr(result, "secured", False):
-                project.record_ip_secure_download(device, ip_secure)
-
-        _for_target(target, record, completed=True)
-        return programmed(result)
+        return programmed(item.result)
 
     @tool("read", open_world=True, queued=True)
     def connection_evaluate_device(
@@ -2003,7 +1867,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A compare of the procedure that checks the device's reaction to one of its own writes (e.g.
         the load state after an unload) is not checked: the preview writes nothing."""
         device, target, _ = _program_target(node_id, device_address)
-        group_communication = _programmable_device(device)
+        _require_programmable(device)
         requested = _resolve_scope(scope)
         parts = ctx.run_locked(
             lambda: ctx.api.project.download_parts(device.node_id, requested)
@@ -2038,32 +1902,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
         queued = _run_queued(target, requested, timeout, test=True)
-        if queued is not None:
-            report = queued.result
-            if queued.test_view is not None:
-                # It waited in the queue: the project as it was when the test started.
-                runtime_addresses = queued.test_view.runtime
-                driven_bits = queued.test_view.driven
-                state_key = queued.test_view.state_key
-                tested = queued.test_view.project
-                # The list of operations does not hold on to it.
-                queued.test_view = replace(queued.test_view, project=TestedProject())
-        else:
-            # Run evaluate_device under the lock on the UI thread: its synchronous security
-            # lookup reads the non-thread-safe project session and must not run on this MCP
-            # worker thread. The bus Future is awaited outside the lock below.
-            ip_config = ctx.run_locked(
-                lambda: ctx.api.project.download_ip_config(device, parts)
-            )
-            future = _for_target(
-                target,
-                lambda: service.evaluate_device(
-                    device, resolved, group_communication, ip_config
-                ),
-            )
-            if future is None:
-                raise _not_started("the evaluation")
-            report = _await(future, timeout, "the evaluation")
+        report = queued.result
+        if queued.test_view is not None:
+            # It waited in the queue: the project as it was when the test started.
+            runtime_addresses = queued.test_view.runtime
+            driven_bits = queued.test_view.driven
+            state_key = queued.test_view.state_key
+            tested = queued.test_view.project
+            # The list of operations does not hold on to it.
+            queued.test_view = replace(queued.test_view, project=TestedProject())
         # Classify the raw changed bytes (config vs. benign default/runtime) with the same logic
         # the GUI pre-flight uses.
         classes = classify_preflight(report, runtime_addresses, driven_bits)
@@ -2112,9 +1959,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device in programming mode is compared first. Another one is asked about before anything
         is written (awaiting_serial_number_answer in connection_operations, answered with
         connection_answer_serial_number); a question nobody answers ends the call after
-        ``timeout``. Without the editor's operations queue it fails and names both numbers.
-        One that does not tell its serial number is refused, unless it and the project's device
-        are both new: then the project's device gets the address, by its serial number.
+        ``timeout``. One that does not tell its serial number is refused, unless it and the
+        project's device are both new: then the project's device gets the address, by its serial
+        number.
 
         It runs in the editor's operations queue, labelled MCP, like connection_program_device with
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
@@ -2135,37 +1982,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"device {nid} has no individual address; set one with "
                 "project_set_individual_address first"
             )
-        from xknxeditor.app.device_info import serial_from_project
         from xknxeditor.download.scope import DownloadScope
 
         item = _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout)
-        if item is not None:
-            return {
-                "status": _restart_status(item.result) or "assigned",
-                "node_id": nid,
-                "address": device.individual_address,
-            }
-
-        def start() -> Future[Any] | None:
-            project = ctx.api.project
-            project.require_unchanged()
-            info = project.get_device_info(nid)
-            return service.assign_individual_address_for_device(
-                device, serial_from_project(info.serial_number) if info else None
-            )
-
-        future = _for_target(target, start)
-        if future is None:
-            raise _not_started("the assignment")
-        result = _await(future, timeout, "the assignment")
-        serial = result if isinstance(result, bytes) else None
-        _for_target(
-            target,
-            lambda: ctx.api.project.record_download(nid, "ia", serial),
-            completed=True,
-        )
         return {
-            "status": "assigned",
+            "status": _restart_status(item.result) or "assigned",
             "node_id": nid,
             "address": device.individual_address,
         }

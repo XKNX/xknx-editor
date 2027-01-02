@@ -94,8 +94,13 @@ def test_a_device_without_product_data_makes_the_table_outdated(
     assert project.pending_download_text(lines.coupler) == S.FILTER_TABLE_PENDING
 
 
+@pytest.mark.parametrize(
+    "missing", [(), ("inside",), ("outside",), ("inside", "outside")]
+)
 def test_a_shared_individual_address_keeps_the_links_of_both_devices(
-    lines: _TwoLines, reopen: Callable[..., ProjectService]
+    lines: _TwoLines,
+    reopen: Callable[..., ProjectService],
+    missing: tuple[str, ...],
 ) -> None:
     """An imported project can give an address twice: neither device's links replace the
     other's."""
@@ -105,7 +110,7 @@ def test_a_shared_individual_address_keeps_the_links_of_both_devices(
             " (SELECT segment_id FROM devices WHERE id = ?) WHERE id = ?",
             (lines.inside, lines.outside),
         )
-    project = reopen(lines.outside)
+    project = reopen(*(getattr(lines, side) for side in missing))
     links = project._all_device_group_addresses()
     assert links[0x1105] == {_SHARED, _INSIDE, _OUTSIDE}
 

@@ -538,7 +538,7 @@ def test_a_start_address_out_of_range_links_nothing(
     window.enter("1:4", "2/0/1")
     assert window.shows(S.ML_START_HINT)
     window.enter(S.ML_START_ADDRESS, start)
-    allowed = S.RANGE_ALLOWED.format(
+    allowed = M.RANGE_ALLOWED.format(
         field=S.ML_START_ADDRESS, low="0/0/1", high="31/7/255"
     )
     assert window.shows(allowed) and not window.shows(S.ML_START_HINT)
@@ -715,7 +715,8 @@ def test_a_pair_with_an_address_in_use_or_none_is_left_out(
     assert result[0].startswith("Linked 1 object pair ") and result[0].endswith(
         "2 errors"
     )
-    assert result[1].startswith("Pair 0: group address 1/1/1 is already in use")
+    in_use = M.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/1 Used")
+    assert result[1] == f"Pair 0: {in_use}"
     assert result[2] == f"Pair 1: {M.GA_RENUMBER_FAILED}"
     assert {ga.address: ga.name for ga in proj.group_addresses} == {
         "1/1/1": "Used",
@@ -852,7 +853,7 @@ def test_a_refused_pair_stays_with_the_reason_and_can_be_tried_again(
     window.link_all(2)
     first, _, refused, _ = _states(window)
     assert first == _linked("0/0/1")
-    assert refused.startswith("group address 1/1/1 is already in use")
+    assert refused == M.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/1 Used")
 
     # Tried again as it is, then with another address: the reason goes with the change.
     window.link_all(1)
@@ -873,7 +874,7 @@ def test_a_refused_pair_linked_elsewhere_is_shown_as_linked(
     window.pick(0, _entry(proj, SWITCH_1))
     window.enter("0:4", "1/1/1")
     window.link_all(1)
-    assert _states(window)[0].startswith("group address 1/1/1 is already in use")
+    assert _states(window)[0] == M.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/1 Used")
     for number in (STATUS_1, SWITCH_1):
         proj.link_com_object_to_ga(
             _object_id(proj, number), used, is_sending=number == STATUS_1

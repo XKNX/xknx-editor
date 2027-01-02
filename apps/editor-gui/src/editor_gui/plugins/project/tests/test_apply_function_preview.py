@@ -212,6 +212,24 @@ def test_a_device_being_programmed_is_not_touched(
     assert len(project.history()) == steps
 
 
+def test_a_link_that_is_refused_is_not_told_on_its_own(light: LightProject) -> None:
+    """The caller gets the reason, and nothing is made."""
+    project = light.project
+    preview = _preview(light, light.request())
+    before, steps = _addresses(project), len(project.history())
+    told: list[str] = []
+    project.set_programming_guard(
+        lambda node: "programming" if node in (None, light.button) else None,
+        told.append,
+    )
+    with pytest.raises(ValueError, match="programming"):
+        project.apply_function_preview(preview)
+    assert told == []
+    assert _addresses(project) == before
+    assert len(project.history()) == steps
+    assert light.functions() == []
+
+
 def test_without_a_project(tmp_path: Path) -> None:
     light = LightProject(tmp_path)
     preview = _preview(light, light.request())

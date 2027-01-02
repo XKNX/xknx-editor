@@ -13,6 +13,7 @@ from threading import Event
 
 import pytest
 
+from xknxeditor.app import settings
 from xknxeditor.app.export_snapshot import ExportSnapshot, capture_export
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -28,15 +29,24 @@ from xknxeditor.app.plugins.project.tests.newer_product_support import (
     OLD,
     newer_product_project,
 )
-from xknxeditor.proj import ExportResult, export_knxproj
+from xknxeditor.proj import ExportResult
+from xknxeditor.proj.core import knxproj_export as core_export
 from xknxeditor.proj.core.damaged_files import DamagedProductFiles
 from xknxeditor.proj.core.product_data import unzip_members, zip_members
 
 # pyright: reportPrivateUsage=false
 
 
+def _no_download(**_options: object) -> bytes:
+    raise OSError("offline")
+
+
 @pytest.fixture
-def project(tmp_path: Path) -> Iterator[ProjectService]:
+def project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[ProjectService]:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path / "config")
+    monkeypatch.setattr(core_export, "fetch_master_xml", _no_download)
     made = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
     made.set_logger(Logger(LogService(), "project"))
     made.import_knxproj(
@@ -48,15 +58,7 @@ def project(tmp_path: Path) -> Iterator[ProjectService]:
 
 def _export(prepared: ExportSnapshot, dest: Path) -> ExportResult:
     inputs = prepared.evaluate(Event(), lambda _done, _text: None)
-    return export_knxproj(
-        prepared.source,
-        dest,
-        schema="20",
-        catalog_sources=prepared.catalog_sources,
-        module_arguments=inputs.module_arguments,
-        group_object_trees=inputs.group_object_trees,
-        outdated_couplers=inputs.outdated_couplers,
-    )
+    return prepared.write_knxproj(dest, inputs, schema="20")
 
 
 def _state(project: ProjectService) -> tuple[object, ...]:
