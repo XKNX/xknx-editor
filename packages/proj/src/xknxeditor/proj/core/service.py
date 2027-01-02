@@ -3343,15 +3343,17 @@ class ProjectService:
     ) -> dict[int, str | None]:
         """Refuse (``GroupAddressSecurityError``) giving a group address or a group the Security
         ``mode`` when a group address cannot take the one that counts for it afterwards. Only
-        those for which another one counts than now are checked: a mode stored below a group
-        that forces its own changes nothing. Returns the modes that count afterwards, of the
-        group address or of all below the group, by group address id."""
+        those for which another one counts than now are checked, and an address set to ``On``
+        again: a mode stored below a group that forces its own changes nothing. Returns the modes
+        that count afterwards, of the group address or of all below the group, by group address
+        id."""
         session = state.session
         addresses = (
             [changing]
             if isinstance(changing, GroupAddress)
             else addresses_below(changing)
         )
+        asked = changing.id if isinstance(changing, GroupAddress) else None
         before = {ga.id: effective_mode(ga) for ga in addresses}
         old_mode = changing.security_mode
         # Tried on the row in memory only.
@@ -3366,6 +3368,9 @@ class ProjectService:
             ga_id: new
             for ga_id, new in after.items()
             if (new or "Auto") != (before[ga_id] or "Auto")
+            # On asked for again for the address itself is checked as well: a linked device may
+            # have lost its secure commissioning since.
+            or (ga_id == asked and new == "On" and ga_id not in by_group)
         }
         self._check_modes(session, changed, requires_security, by_group)
         if requires_security is not None:
