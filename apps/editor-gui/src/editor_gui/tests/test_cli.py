@@ -51,11 +51,11 @@ def test_the_help_tells_which_options_take_a_value() -> None:
     assert options["--no-connect"] == cli.Option("--no-connect", "none")
 
 
-def test_help_warns_that_logged_frames_can_contain_keys() -> None:
+def test_help_says_what_logged_frames_show() -> None:
     text = " ".join(cli.help_text().split())
     assert (
-        "The log can then contain keys and passwords, so do not post it publicly."
-        in text
+        "authentication codes are shown as zeros; the rest stays readable, such as "
+        "group values, addresses and device settings." in text
     )
 
 
