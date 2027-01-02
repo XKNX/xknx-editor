@@ -230,6 +230,20 @@ _READING_OPERATIONS = frozenset(
     {"test", "read_memory", "device_info", "recover", "scan_progmode"}
 )
 
+# The operations (``_connects``) that always write to the bus: with Block Bus Writes on they are
+# refused before a connection is opened for them.
+_WRITING_OPERATIONS = frozenset(
+    {
+        "assign_individual_address_by_serial",
+        "master_reset_device",
+        "program_device",
+        "restart_device",
+        "siemens_dca_program",
+        "switch_programming_led_off",
+        "switch_programming_led_on",
+    }
+)
+
 # What an operation reaches besides devices: group telegrams, broadcasts, or the bus monitor.
 LocalReach = Literal["group", "broadcast", "bus_monitor"]
 
@@ -298,6 +312,8 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
     def decorate(method: F) -> F:
         @functools.wraps(method)
         def run(self: ConnectionService, *args: Any, **kwargs: Any) -> Any:
+            if op in _WRITING_OPERATIONS and self.writes_refused(op):
+                return None
             target = args[0] if args else kwargs.get("device")
             scope = args[1] if len(args) > 1 else kwargs.get("scope")
             if op in (
@@ -315,8 +331,6 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                 if validate is not None:
                     validate(target)
             elif op == "siemens_dca_program":
-                if self.writes_refused(op):
-                    return None
                 if target is None:
                     raise ValueError("Missing Siemens device")
                 blob = args[1] if len(args) > 1 else kwargs["blob_xml"]
