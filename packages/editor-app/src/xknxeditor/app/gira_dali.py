@@ -24,15 +24,19 @@ from xknxeditor.dali.gira import (
     GiraDaliEcg,
     GiraDaliLineData,
     GiraDaliProjectLine,
+    GiraMisplacedEcgsError,
+    GiraProjectId,
     build_project_line,
     decode_ibn_b64,
     encode_ibn_b64,
     generate_project_id,
     line_count,
     move_or_swap_ecg,
+    program_group_assignments,
     remove_ecg,
     with_ecg_groups,
     with_group_members,
+    with_new_ecgs,
     with_project_id,
     with_project_types,
 )
@@ -1333,33 +1337,54 @@ def save_project_line(
     return len(edits)
 
 
+@dataclass(frozen=True, slots=True)
+class GiraProgrammed:
+    """What a scan was made after: the project's line when the programming began, and what of it
+    the gateway got: short addresses with groups, or groups alone."""
+
+    line: GiraDaliProjectLine
+    addresses: bool = False
+    # Only this ECG got its groups.
+    short_address: int | None = None
+
+
 def scan_for_project(
     project: ProjectService,
     device: Device,
     scan: GiraDaliBusLine,
     *,
-    programmed: bool = False,
+    programmed: GiraProgrammed | None = None,
 ) -> tuple[GiraDaliLineData, tuple[int, ...]]:
     """``scan`` as the project takes it over, and the short addresses at which the gateway has
     other types than the project until the next download.
 
-    ``programmed``: the scan was made after programming short addresses or groups, so the ECGs
-    keep the types of the project (see :func:`~xknxeditor.dali.gira.with_project_types`). Those
-    for which the gateway told other ones then keep them in later scans too, while the project
-    is open."""
+    ``programmed``: the scan was made after this. Groups alone leave the project as it is: it
+    only takes over the project id and ECGs it does not know yet. The ECGs keep the types of the
+    project (see :func:`~xknxeditor.dali.gira.with_project_types`). Those for which the gateway
+    told other ones then keep them in later scans too, while the project is open."""
     lamps = project.dali_lamps
-    only = None if programmed else lamps.own_types(device.node_id, scan.line)
+    only = (
+        None if programmed is not None else lamps.own_types(device.node_id, scan.line)
+    )
     current = project.find_device_by_node_id(device.node_id)
     project_line = None if current is None else read_project_line(current, scan.line)
     if project_line is None or (only is not None and not only):
         return scan, ()
     line_data, kept = with_project_types(scan, project_line, only=only)
-    if programmed:
+    if programmed is not None:
         lamps.keep_own_types(
             device.node_id,
             scan.line,
             (ecg.long_address for ecg in line_data.ecgs if ecg.short_address in kept),
         )
+        if not programmed.addresses:
+            known = with_new_ecgs(
+                project_line,
+                scan,
+                programmed.line,
+                short_address=programmed.short_address,
+            )
+            return with_project_id(known, scan.project_id), kept
     return line_data, kept
 
 
@@ -1369,13 +1394,46 @@ def sync_bus_to_project(
     scan: GiraDaliBusLine,
     *,
     label: str,
-    programmed: bool = False,
+    programmed: GiraProgrammed | None = None,
 ) -> tuple[int, tuple[int, ...]]:
     """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step, with the
     types of :func:`scan_for_project`. Returns the number of parameters updated and the short
     addresses at which the gateway has other types until the next download."""
     line_data, kept = scan_for_project(project, device, scan, programmed=programmed)
     return save_project_line(project, device, line_data, label=label), kept
+
+
+async def program_groups(
+    programmer: Any,
+    project_line: GiraDaliProjectLine,
+    *,
+    project_id: GiraProjectId | None,
+    short_address: int | None = None,
+    include_sensors: bool = False,
+    timeout: float = 60.0,
+) -> GiraDaliBusLine:
+    """Give the ECGs, or only the one at ``short_address``, the groups of ``project_line``, and
+    scan the line. Nothing is written when the gateway has other ECGs at these short addresses,
+    as after a search that was not taken over, or a move in the project that was not programmed."""
+    try:
+        return await program_group_assignments(
+            programmer,
+            project_line.groups_raw,
+            long_addresses_raw=project_line.long_addresses_raw,
+            line=project_line.line,
+            project_id=project_id,
+            short_address=short_address,
+            include_sensors=include_sensors,
+            timeout=timeout,
+        )
+    except GiraMisplacedEcgsError as exc:
+        text, found = (
+            # Programming the short addresses does not help an ECG the gateway does not know.
+            (_strings().GIRA_DALI_ERR_ECGS_UNKNOWN, exc.unknown)
+            if exc.unknown
+            else (_strings().GIRA_DALI_ERR_ECGS_MOVED, exc.moved)
+        )
+        raise ValueError(text.format(addresses=", ".join(map(str, found)))) from exc
 
 
 def _load_project_line_for_edit(

@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from sqlalchemy.orm import Session
 
-from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.concurrency import refusals_raised
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
 )
@@ -93,12 +93,8 @@ def _refused_then_made(
     ((reason),) = told
     assert reason.startswith("The security tables of ")
     assert f"{device.individual_address} {device.display_name}" in reason
-    token = raise_on_refusal.set(True)
-    try:
-        with pytest.raises(ValueError, match="The security tables of "):
-            step()
-    finally:
-        raise_on_refusal.reset(token)
+    with refusals_raised(), pytest.raises(ValueError, match="The security tables of "):
+        step()
     assert proj.history() == history
     assert _table(proj, receiver) == before
 

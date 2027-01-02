@@ -107,7 +107,7 @@ class CockpitPanel:
 
     def _sorted_rows(self) -> list[CockpitRow]:
         specs = imgui.table_get_sort_specs()
-        if specs.specs_dirty:
+        if specs is not None and specs.specs_dirty:
             if specs.specs_count:
                 column = specs.get_specs(0)
                 self._sort = (

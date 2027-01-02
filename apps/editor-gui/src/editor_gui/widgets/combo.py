@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets.choice import choice_colors
 from editor_gui.widgets.text_util import fit_text
 
@@ -180,7 +181,7 @@ def combo_entry(
             imgui.set_item_default_focus()
         shown = _open[-1]
         item = imgui.get_item_id()
-        item_flags = imgui.get_current_context().last_item_data.item_flags
+        item_flags = current_context().last_item_data.item_flags
         if not item_flags & imgui.ItemFlags_.disabled:
             name = label.split("##", 1)[0] if text is None else text
             shown.entries.append(_Entry(item, name.strip().casefold(), selected))
@@ -225,7 +226,7 @@ def _begin_list() -> _OpenList:
 def _type(shown: _OpenList, char: str) -> None:
     """Take in a typed character: ``shown.target`` is the entry it leads to."""
     entries = shown.last
-    at = shown.target or imgui.get_current_context().nav_id
+    at = shown.target or current_context().nav_id
     current = next((i for i, e in enumerate(entries) if e.id == at), None)
     if current is None:
         current = next((i for i, e in enumerate(entries) if e.selected), -1)
@@ -257,7 +258,7 @@ def _find(texts: list[str], typed: str, current: int, *, again: bool) -> int | N
 
 def _size_given() -> bool:
     """Whether the caller set size constraints for the list."""
-    given = imgui.get_current_context().next_window_data.has_flags
+    given = current_context().next_window_data.has_flags
     return bool(given & internal.NextWindowDataFlags_.has_size_constraint)
 
 

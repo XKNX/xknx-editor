@@ -27,6 +27,7 @@ from editor_gui.plugins.project.ui.mass_linker import (
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests._undo import recording_plugin as _plugin
 from xknxeditor.proj import GroupAddressInUseError
@@ -237,7 +238,7 @@ def test_link_co_co_skips_duplicate_address_in_batch():
     )
     assert count == 1  # only the first; the duplicate is skipped, not half-applied
     assert proj.created == [("1/1/1", "a")]
-    assert errors == ["b: group address 1/1/1 is already in use by 'a' (id 101)"]
+    assert errors == ["b: " + S.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/1 a")]
 
 
 def test_autopair_name_and_dpt_constraint():

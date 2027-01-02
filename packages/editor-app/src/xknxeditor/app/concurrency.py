@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import logging
 import queue
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from concurrent.futures import Future, wait
+from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 from time import perf_counter
@@ -153,6 +154,17 @@ class MainThreadExecutor:
 
 # A tool needs a failed result where a UI callback can show a refusal and return.
 raise_on_refusal = ContextVar("raise_on_refusal", default=False)
+
+
+@contextmanager
+def refusals_raised() -> Generator[None]:
+    """An edit the project refuses (the device is being programmed) raises ``ValueError`` with
+    the reason inside, so that it is not taken for stored and the user is not told it there."""
+    token = raise_on_refusal.set(True)
+    try:
+        yield
+    finally:
+        raise_on_refusal.reset(token)
 
 
 def io_guarded[T](

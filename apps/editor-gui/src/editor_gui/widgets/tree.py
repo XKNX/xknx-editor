@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets.backgrounds import child_background, content_background
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.dpi import px
@@ -52,7 +53,7 @@ def cancel_arrow_key() -> None:
     """The arrow key just pressed moves the keyboard nowhere. While no row has it (see
     :func:`focus_tree`), imgui answers the key with a request for the first row of the window,
     which :func:`imgui.internal.nav_move_request_cancel` leaves open."""
-    context = imgui.get_current_context()
+    context = current_context()
     context.nav_init_request = False
     context.nav_init_request_from_move = False
     context.nav_init_result.clear()
@@ -79,7 +80,7 @@ def keyboard_moved_here() -> bool:
         selects, _keyboard_to_next = _keyboard_to_next, None
         _take_keyboard(item)
         return selects
-    context = imgui.get_current_context()
+    context = current_context()
     return (
         item != 0
         and context.nav_just_moved_to_id == item
@@ -94,7 +95,7 @@ def ctrl_space_here() -> bool:
     item = imgui.get_item_id()
     return (
         item != 0
-        and imgui.get_current_context().nav_activate_id == item
+        and current_context().nav_activate_id == item
         and imgui.get_io().key_ctrl
         and imgui.is_key_pressed(imgui.Key.space, False)
     )
@@ -230,7 +231,7 @@ def _rows_moved_to() -> list[tuple[float, float]]:
     """The parts of the window being drawn (top and bottom on the screen) where a pressed key looks
     for the row to move to, and its first and last rows then too; none without such a key."""
     window = internal.get_current_window()
-    context = imgui.get_current_context()
+    context = current_context()
     focused = context.nav_window
     if (
         not context.nav_move_scoring_items
@@ -268,14 +269,14 @@ class VisibleRows:
         self._parts = [(clip.min.y, clip.max.y), *_rows_moved_to()]
         if self._focused is not None:
             ident, top, bottom = self._focused
-            if ident == imgui.get_current_context().nav_id:
+            if ident == current_context().nav_id:
                 start = window.pos.y - window.scroll.y
                 self._parts.append((start + top, start + bottom))
 
     def drawn(self) -> None:
         """Note the row just drawn if the keyboard is on it."""
         ident = imgui.get_item_id()
-        if ident != 0 and ident == imgui.get_current_context().nav_id:
+        if ident != 0 and ident == current_context().nav_id:
             window = internal.get_current_window()
             start = window.pos.y - window.scroll.y
             low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()

@@ -518,13 +518,15 @@ def test_the_backbone_key_marks_the_devices_that_get_it(tmp_path: Path) -> None:
         assert _flags(svc, pid, other) == set()
         return _flags(svc, pid, device)
 
-    # No key yet: Auto and Off change nothing, On makes one.
-    assert marked_by(None) == marked_by("Off") == marked_by(None) == set()
+    # No key yet: Auto writes nothing, Off that the routing is not secured, On makes a key.
+    assert marked_by(None) == set()
+    assert marked_by("Off") == medium
+    assert marked_by(None) == set()
     assert marked_by("On") == medium
     # Secured either way.
     assert marked_by("On") == marked_by("Auto") == marked_by("On") == set()
-    # Nothing is written for a backbone that is no longer secured.
-    assert marked_by("Off") == marked_by("Off") == set()
+    assert marked_by("Off") == medium
+    assert marked_by("Off") == set()
     assert marked_by("Auto") == medium
 
 

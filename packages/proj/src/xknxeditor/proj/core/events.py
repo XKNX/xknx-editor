@@ -1233,15 +1233,17 @@ class ChangeDeviceApplication(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
-        for model, ids in (
-            (ComObject, self.com_object_ids),
-            (Parameter, self.parameter_ids),
-            (ModuleInstance, self.module_instance_ids),
+        # Also the rows a calculation added since, which are no step: they belong to the
+        # application the device leaves.
+        for rows in (
+            device.parameters,
+            device.module_instances,
+            device.com_objects,
+            device.binary_data,
+            device.addin_data,
         ):
-            for row_id in ids:
-                row = session.get(model, row_id)
-                if row is not None:
-                    session.delete(row)
+            for row in list(rows):
+                session.delete(row)
         session.flush()
         device.hardware2program_ref_id = self.old_hardware2program_ref_id
         device.application_program_ref_id = self.old_app_id
@@ -1472,6 +1474,74 @@ class SyncDeviceComObjects(Event):
         fields: dict[str, Any] = {**data, "target": [row[:2] for row in rows]}
         ids = {row[0]: row[2] for row in rows if len(row) > 2}
         return cls(**fields, object_ids=ids)
+
+
+@_register
+@dataclass
+class EditDeviceInstances(Event):
+    """Remove overrides and replace only the named module instances, including arguments."""
+
+    event_type: ClassVar[str] = "EditDeviceInstances"
+    device_id: int
+    reset: list[str]
+    remove: list[str]
+    modules: list[dict[str, Any]]
+    previous: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
+    added_ids: list[int] = field(default_factory=list[int])
+    loaded: list[Any] = field(default_factory=list[Any])
+
+    def apply(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            raise ValueError("Missing device")
+        reset, remove = set(self.reset), set(self.remove)
+        gone: list[Parameter | ModuleInstance] = [
+            p for p in device.parameters if p.ref_id in reset
+        ]
+        gone.extend(m for m in device.module_instances if m.instance_id in remove)
+        if len(gone) != len(reset) + len(remove):
+            raise ValueError("Ambiguous or missing device instance")
+        self.loaded = _clear_application_loaded(device)
+        self.previous = [_row_to_dict(row) for row in gone]
+        for row in gone:
+            session.delete(row)
+        session.flush()
+        added = [
+            ModuleInstance(device_id=device.id, **values) for values in self.modules
+        ]
+        for module, row_id in zip(added, self.added_ids, strict=False):
+            module.id = row_id
+        session.add_all(added)
+        session.flush()
+        self.added_ids = [m.id for m in added]
+        session.expire(device, ["parameters", "module_instances"])
+
+    def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            raise ValueError("Missing device")
+        for module in list(device.module_instances):
+            if module.id in self.added_ids:
+                session.delete(module)
+        session.flush()
+        _restore_rows(session, self.previous)
+        _restore_application_loaded(device, self.loaded)
+        session.expire(device, ["parameters", "module_instances"])
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "reset": self.reset,
+            "remove": self.remove,
+            "modules": self.modules,
+            "previous": self.previous,
+            "added_ids": self.added_ids,
+            "loaded": self.loaded,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EditDeviceInstances:
+        return cls(**data)
 
 
 @_register

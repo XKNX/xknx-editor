@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.imgui_context import current_context
 from editor_gui.widgets.backgrounds import window_border
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.tree import title_gap
@@ -304,7 +305,7 @@ def _hide_while_settling(title: str) -> None:
 def _open_by_title(title: str) -> bool:
     """Whether a dialog of the title ``title`` is open in some window (dialogs of the same title
     in different windows are different popups, but one window of that name)."""
-    context = imgui.get_current_context()
+    context = current_context()
     return any(
         popup.window is not None and popup.window.name == title  # pyright: ignore[reportUnnecessaryComparison]
         for popup in context.open_popup_stack
@@ -348,7 +349,7 @@ nested_content: Callable[[], None] | None = None
 
 
 def end_dialog() -> None:
-    context = imgui.get_current_context()
+    context = current_context()
     # Not in a dialog closed in this frame: a popup opened in it never shows, but keeps every
     # later one waiting.
     closed = len(context.open_popup_stack) < len(context.begin_popup_stack)
@@ -365,7 +366,7 @@ def content_failed() -> str | None:
     brought back to the state before. Returns the title of the dialog it is in (the topmost one
     begun), None outside a dialog. A dialog that fails in several frames in a row is closed, with
     what was opened from it; those below it stay open."""
-    context = imgui.get_current_context()
+    context = current_context()
     for level in reversed(range(len(context.begin_popup_stack))):
         window = context.begin_popup_stack[level].window
         if not window.flags & imgui.WindowFlags_.modal:
@@ -428,7 +429,7 @@ def close_dialogs_here() -> None:
     """Close the dialogs and menus opened in the current window, e.g. because what they ask about
     is gone. Those of other windows stay open."""
     here = internal.get_current_window()
-    for level, popup in enumerate(imgui.get_current_context().open_popup_stack):
+    for level, popup in enumerate(current_context().open_popup_stack):
         window = popup.window
         # The bindings type the window as non-optional, but it is None until its first frame.
         if window is None:  # pyright: ignore[reportUnnecessaryComparison]

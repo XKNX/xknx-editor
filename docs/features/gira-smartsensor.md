@@ -16,7 +16,7 @@ The character set is product data in `config_dir()/gira_smartsensor_charset.ezs`
 
 Recover reads the device back (`read_device`/`recover`, `smartsensor.recover`: what the device does not keep comes from a new configuration, `with_framework`).
 
-Import Project… also takes a compiled image (`.x19`).
+Import Project… takes the plug-in's configuration export (`.rbg`) and a compiled image (`.x19`).
 
 An import whose group addresses the project lacks asks to create them (`ProjectService.import_plugin_project(group_addresses=)`, `MissingGroupAddresses`, for every provider) or to import without links (only a provider with `PluginCapabilities.import_without_links`).
 

@@ -19,7 +19,7 @@ import pytest
 from fastmcp import Client
 
 from editor_mcp.server import build_server
-from editor_mcp.tests.server_support import _build_ctx, _data
+from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
@@ -842,3 +842,118 @@ async def test_the_backup_of_a_project_that_is_replaced_is_named(
         await _error(client, tool, "was not replaced", **files)
         assert "mine" in [ga.name for ga in ctx.api.project.group_addresses]
     ctx.api.project.close()
+
+
+async def test_one_device_is_restored_by_its_address_in_the_backup(
+    tmp_path: Path,
+) -> None:
+    mcp, _ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        (product, *_) = (await _data(client, "catalog_list_products"))["items"]
+        node_id = (
+            await _data(
+                client,
+                "project_add_device",
+                product_ref_id=product["product_ref_id"],
+                name="Buttons",
+            )
+        )["node_id"]
+        objects = await _data(client, "project_list_com_objects", node_id=node_id)
+        ref = next(co for co in objects["items"] if co["linkable"])["ref_id"]
+        for address in ("1/1/1", "1/1/2"):
+            await _data(client, "project_create_group_address", address=address)
+            await _data(
+                client,
+                "project_link_com_object",
+                node_id=node_id,
+                com_object_ref_id=ref,
+                group_address=address,
+            )
+        made = await _data(client, "backup_create")
+
+        listed = await _data(client, "backup_list_devices", path=made["path"])
+        assert listed["created"] == made["created"]
+        (device,) = listed["devices"]
+        address = device["individual_address"]
+        assert (device["node_id"], device["project_node_id"]) == (node_id, node_id)
+        assert (device["name"], device["room"]) == ("Buttons", None)
+        assert device["order_number"] and device["application_program"]
+
+        await _data(client, "project_rename_device", node_id=node_id, name="Changed")
+        restored = await _data(
+            client, "backup_restore_device", path=made["path"], node_id=node_id
+        )
+        assert (restored["name"], restored["created"]) == ("Buttons", False)
+        assert restored["changed"] and restored["skipped_links"] == []
+
+        await _data(client, "project_remove_device", node_id=node_id)
+        await _data(client, "project_remove_group_address", group_address="1/1/2")
+        listed = await _data(client, "backup_list_devices", path=made["path"])
+        assert listed["devices"][0]["project_node_id"] is None
+        revision = (await _data(client, "project_status"))["project_revision"]
+        restored = await _data(
+            client,
+            "backup_restore_device",
+            path=made["path"],
+            device_address=address,
+            expected_project_revision=revision,
+        )
+        assert (restored["created"], restored["individual_address"]) == (True, address)
+        (link,) = restored["skipped_links"]
+        assert (link["group_address"], link["reason"]) == ("1/1/2", "deleted")
+        assert link["com_object_name"] and link["com_object_number"] is not None
+        assert "parameters" in restored["parts_to_download"]
+        links = await _data(client, "project_list_links", node_id=restored["node_id"])
+        assert len(links["items"]) == 1
+        assert (await _data(client, "project_undo"))["undone"]
+        assert (await _data(client, "project_list_devices"))["items"] == []
+
+
+async def test_one_device_is_not_restored_from_what_does_not_fit(
+    tmp_path: Path,
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        give_key(project, path)
+        (device,) = project.unloaded_devices
+        made = await _data(client, "backup_create")
+        project.set_project_password("another")
+        revision = project.project_revision
+        tool, there = "backup_restore_device", made["path"]
+        node_id = device.node_id
+        for name, given in (
+            (tool, {"node_id": node_id}),
+            ("backup_list_devices", {}),
+        ):
+            await _error(client, name, "pass password", path=there, **given)
+            await _error(
+                client, name, "wrong password", path=there, password="x", **given
+            )
+        known = {"path": there, "password": PASSWORD}
+        await _error(client, tool, "either node_id or device_address", **known)
+        await _error(
+            client,
+            tool,
+            "either node_id or device_address",
+            node_id=node_id,
+            device_address="1.1.1",
+            **known,
+        )
+        await _error(client, tool, "no device 9.9.9", device_address="9.9.9", **known)
+        await _error(client, tool, "no device 99", node_id=99, **known)
+        assert project.project_revision == revision
+        restored = await client.call_tool(tool, {"node_id": node_id, **known})
+        assert restored.data["changed"] is False
+        assert "enc1:" not in str(restored)
+
+        data = bytearray(Path(there).read_bytes())
+        data[len(data) // 2 : len(data) // 2 + 100] = bytes(100)
+        Path(there).write_bytes(data)
+        await _error(client, tool, "", node_id=node_id, **known)
+        assert project.project_revision == revision

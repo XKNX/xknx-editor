@@ -1,0 +1,325 @@
+The host started from six-seven under the MIT License. See LICENSE.
+The notices and licences for third-party code follow.
+
+------------------------------------------------------------------------------
+Windows Presentation Foundation (WPF)
+https://github.com/dotnet/wpf
+Branch release/10.0, commit 29242afaffae5e8eb8a6ac936617222f0446bb8c
+------------------------------------------------------------------------------
+
+BuildTools.cs applies Wpf.edits to the WPF source during compilation.
+Wpf.cs includes adaptations of PackageXmlStringTable, SplashScreen,
+GlobalUsings, DataFormats, Clipboard, DataObject and System.Printing enums.
+The original MIT headers are preserved with these sections.
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+System.Drawing.Common
+https://github.com/dotnet/winforms
+Version 10.0.16 of the package
+------------------------------------------------------------------------------
+
+Three files of the package (System.Drawing.Common.dll,
+System.Private.Windows.Core.dll, System.Private.Windows.GdiPlus.dll) are
+adapted at build time by BuildTools.cs to use the drawing implementation
+in Compat.cs on other operating systems.
+
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+The text of the licence is the same as that of WPF above.
+
+------------------------------------------------------------------------------
+tiny-knx-go
+https://github.com/shabunin/tiny-knx-go
+Commit 7183e22b2369aaf2306b7c0c9e9455919c3619a0
+------------------------------------------------------------------------------
+
+The project model follows parts of the design of tiny-knx-go.
+
+The MIT License (MIT)
+
+Copyright (c) 2017 Ole Krüger
+Copyright (c) 2026 Vladimir Shabunin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+Libraries that are shipped as they come
+------------------------------------------------------------------------------
+
+Their code is not in this repository. The longer texts lie in the folder
+licenses beside the program.
+
+.NET 10, https://github.com/dotnet
+  The runtime, which the packages for download bring along, and the packages
+  Microsoft.Bcl.HashCode, Microsoft.Extensions.ObjectPool,
+  Microsoft.Win32.SystemEvents, System.CodeDom,
+  System.ComponentModel.Composition, System.Configuration.ConfigurationManager,
+  System.Data.SqlClient 4.9.1, System.Diagnostics.EventLog,
+  System.Diagnostics.PerformanceCounter, System.IO.Packaging, System.IO.Ports,
+  System.Management, System.Runtime.Caching,
+  System.Runtime.Serialization.Formatters, System.Security.Cryptography.Pkcs,
+  System.Security.Cryptography.ProtectedData, System.Security.Cryptography.Xml,
+  System.Security.Permissions, System.ServiceModel.* and
+  System.ServiceProcess.ServiceController.
+  MIT License. Copyright (c) .NET Foundation and Contributors.
+  See licenses/DotNet.txt.
+
+Roslyn 4.14.0 (Microsoft.CodeAnalysis), https://github.com/dotnet/roslyn
+  MIT License. Copyright (c) .NET Foundation and Contributors.
+  See licenses/Roslyn.rtf for what it contains.
+
+Avalonia 12.2.2, https://github.com/AvaloniaUI/Avalonia
+  MIT License. Copyright (c) AvaloniaUI OÜ. All Rights Reserved.
+  See licenses/Avalonia.txt, also for what it contains.
+
+ANGLE (Avalonia.Angle.Windows.Natives 2.1.27548.20260419)
+  BSD 3-Clause License. Copyright 2018 The ANGLE Project Authors.
+  See licenses/Angle.txt. Only used on Windows.
+
+SkiaSharp 3.119.4 and HarfBuzzSharp 8.3.1.3, https://github.com/mono/SkiaSharp
+  MIT License. Copyright (c) 2015-2016 Xamarin, Inc.
+  Copyright (c) 2017-2018 Microsoft Corporation.
+  See licenses/SkiaSharp and HarfBuzzSharp.txt, also for Skia, HarfBuzz and
+  what else their native libraries contain.
+
+MicroCom.Runtime 0.11.7, https://github.com/kekekeks/MicroCom
+  MIT License. Copyright (c) 2021 Nikita Tsukanov.
+
+Tmds.DBus.Protocol 0.94.1, https://github.com/tmds/Tmds.DBus
+  MIT License. Copyright 2006 Alp Toker. Copyright 2010 Other Contributors.
+  Copyright 2016 Tom Deseyn.
+
+Mono.Cecil 0.11.6, https://github.com/jbevain/cecil
+  MIT License. Copyright (c) 2008 - 2015 Jb Evain.
+  Copyright (c) 2008 - 2011 Novell, Inc.
+
+The text of the MIT License is the same as that of WPF above.
+
+------------------------------------------------------------------------------
+Notices that come with WPF (its THIRD-PARTY-NOTICES.TXT)
+------------------------------------------------------------------------------
+
+.NET Core uses third-party libraries or other resources that may be
+distributed under licenses different than the .NET Core software.
+
+In the event that we accidentally failed to list a required notice, please
+bring it to our attention. Post an issue or email us:
+
+           dotnet@microsoft.com
+
+The attached notices are provided for information only.
+
+License notice for Zlib 
+-----------------------
+
+https://github.com/madler/zlib
+http://zlib.net/zlib_license.html
+
+/* zlib.h -- interface of the 'zlib' general purpose compression library
+  version 1.2.11, January 15th, 2017
+
+  Copyright (C) 1995-2017 Jean-loup Gailly and Mark Adler
+
+  This software is provided 'as-is', without any express or implied
+  warranty.  In no event will the authors be held liable for any damages
+  arising from the use of this software.
+
+  Permission is granted to anyone to use this software for any purpose,
+  including commercial applications, and to alter it and redistribute it
+  freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+  2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+  3. This notice may not be removed or altered from any source distribution.
+  
+  License notice for Json.NET
+-------------------------------
+
+https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md
+
+The MIT License (MIT)
+
+Copyright (c) 2007 James Newton-King
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+Jint 4.18.2
+https://github.com/sebastienros/jint
+------------------------------------------------------------------------------
+
+Runs the scripts, and the calculations that manufacturers write for the
+parameters of their devices. Used as a package; its code is not in this
+repository.
+
+BSD 2-Clause License
+
+Copyright (c) 2013, Sebastien Ros
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+Acornima 1.9.1
+https://github.com/adams85/acornima
+------------------------------------------------------------------------------
+
+Reads JavaScript for Jint. Used as a package; its code is not in this
+repository.
+
+Copyright (c) Adam Simon. All rights reserved.
+BSD 3-Clause License - https://opensource.org/licenses/BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Acornima nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Its NOTICE says:
+
+This software is a fork of the following software, originally licensed under the
+BSD 3-Clause License:
+
+Esprima.NET - https://github.com/sebastienros/esprima-dotnet
+
+Copyright (c) Sebastien Ros. All rights reserved.
+BSD 3-Clause License - https://opensource.org/licenses/BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Esprima-Dotnet nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+A copy of the BSD-3 license can be found here:
+https://github.com/sebastienros/esprima-dotnet/blob/main/LICENSE.txt
+
+---
+
+This software also adopts ideas and solutions invented by other free and open
+source software projects, including but not limited to:
+* acorn (MIT License) - https://github.com/acornjs/acorn
+* AcornSharp (MIT License) - https://github.com/MatthewSmit/AcornSharp
+* Test262-Harness-dotnet (MIT License) - https://github.com/lahma/test262-harness-dotnet

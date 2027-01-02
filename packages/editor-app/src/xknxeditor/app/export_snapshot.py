@@ -6,12 +6,14 @@ import os
 import sqlite3
 import tempfile
 from dataclasses import dataclass, field, replace
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from xknxeditor.app import __version__, settings
 from xknxeditor.app.messages import S
 from xknxeditor.app.plugins.backups.store import BackupError
-from xknxeditor.proj import ExportCancelled, ExportInputs
+from xknxeditor.proj import ExportCancelled, ExportInputs, export_knxproj
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
@@ -25,6 +27,8 @@ if TYPE_CHECKING:
         ProjectModelSnapshot,
     )
     from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.proj import ExportResult
+    from xknxeditor.proj.core.knxproj_export import CertificateSigner
     from xknxeditor.proj.core.manufacturer_xml import DeviceProduct
 
 
@@ -66,6 +70,30 @@ class CapturedSources:
         was copied: what was read of the files may lack it."""
         if not all(map(os.path.exists, self._files)):
             raise ValueError(DELETED_MEANWHILE)
+
+    def catalog_sources(
+        self,
+        devices: list[DeviceProduct],
+        missing: list[DeviceProduct] | None,
+        *,
+        log: Logger | None = None,
+        on_collected: Callable[[], None] | None = None,
+    ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
+        """The product data of the catalog for ``export_knxproj``, as the catalog was when the
+        project was copied (see :func:`catalog_export_sources`)."""
+        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+            catalog_export_sources,
+        )
+
+        found = catalog_export_sources(
+            devices,
+            missing,
+            catalog=cast("CatalogService", self),
+            log=log,
+            on_collected=on_collected,
+        )
+        self.check()
+        return found
 
 
 @dataclass
@@ -126,34 +154,50 @@ class ExportSnapshot:
             return evaluated.inputs
         return replace(evaluated.inputs, outdated_couplers=self.outdated_couplers)
 
+    def write_knxproj(
+        self,
+        dest: Path,
+        inputs: ExportInputs,
+        *,
+        schema: str,
+        certificate_signer: CertificateSigner | None = None,
+        remove_unused_products: bool = False,
+        cancel: Event | None = None,
+        on_collected: Callable[[], None] | None = None,
+        log: Logger | None = None,
+    ) -> ExportResult:
+        """Write the copy to the ``.knxproj`` file ``dest``, with the ``inputs`` that
+        :meth:`evaluate` gave (see :func:`export_knxproj`). ``on_collected`` is called once the
+        product data is read and the file itself is next. Raises :class:`ExportCancelled` once
+        ``cancel`` is set."""
+        from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+
+        return export_knxproj(
+            self.source,
+            dest,
+            schema=schema,
+            password=self.password,
+            catalog_sources=partial(
+                self.products.catalog_sources, log=log, on_collected=on_collected
+            ),
+            # The current signed master, cached with the app's master data for exports without a
+            # download.
+            fetch_master=True,
+            master_cache_dir=settings.config_dir(),
+            certificate_signer=certificate_signer,
+            remove_unused_products=remove_unused_products,
+            cancelled=cancel.is_set if cancel is not None else None,
+            module_arguments=inputs.module_arguments,
+            group_object_trees=inputs.group_object_trees,
+            outdated_couplers=inputs.outdated_couplers,
+            binary_data_transform=binary_data_for_export,
+            editor_version=__version__,
+        )
+
     @property
     def catalog(self) -> CatalogService:
         """What the export reads of the catalog."""
         return cast("CatalogService", self.products)
-
-    def catalog_sources(
-        self,
-        devices: list[DeviceProduct],
-        missing: list[DeviceProduct] | None,
-        *,
-        log: Logger | None = None,
-        on_collected: Callable[[], None] | None = None,
-    ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
-        """The product data of the catalog for ``export_knxproj``, as the catalog was when the
-        project was copied (see :func:`catalog_export_sources`)."""
-        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
-            catalog_export_sources,
-        )
-
-        found = catalog_export_sources(
-            devices,
-            missing,
-            catalog=self.catalog,
-            log=log,
-            on_collected=on_collected,
-        )
-        self.products.check()
-        return found
 
     def finish(self, main_thread: MainThreadExecutor) -> None:
         """Remove the copy at the end of the export. The open project takes over what an
@@ -179,14 +223,18 @@ class ExportSnapshot:
 
 
 def capture_export(
-    project: ProjectService, catalog: CatalogService, session: int
+    project: ProjectService,
+    catalog: CatalogService,
+    session: int,
+    *,
+    scratch: Path | None = None,
 ) -> ExportSnapshot:
     """Copy the database, with what evaluating it needs and where ``catalog`` has its product
     data, under the shared project lock. It is the open project's, whatever is at the place of its
     file by now. ``session`` is the project session (``ProjectService.download_generation``) the
     export was asked for in: raises :class:`OtherProjectOpen` when it is over, and
     :class:`BackupError` when the project cannot be copied."""
-    directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
+    directory = tempfile.TemporaryDirectory(prefix="xknx_export_", dir=scratch)
     try:
         with catalog.io_lock:
             if project.download_generation != session:
@@ -201,7 +249,7 @@ def capture_export(
                 project.copy_to(database)
             except (OSError, sqlite3.Error) as e:
                 raise BackupError(str(e)) from e
-            model = project.capture_model_snapshot(database)
+            model = project.capture_model_snapshot(database, scratch=scratch)
             if model is None:
                 raise ValueError("No project open")
             unloaded = frozenset(d.node_id for d in project.unloaded_devices)

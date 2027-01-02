@@ -5,6 +5,7 @@ from imgui_bundle import imgui
 
 from editor_gui import web
 from editor_gui.app._declared import Declared
+from editor_gui.imgui_context import current_context
 from editor_gui.plugins.project.ui.configure import edit_being_stored
 from editor_gui.plugins.project.ui.refused_edit import typing_goes_on
 from editor_gui.window_title import wake
@@ -27,15 +28,15 @@ def edit_open() -> bool:
     """Whether a field is in use, so it may hold a value that is not stored yet, or one was left
     just now and stores it in the next frame. Also outside a frame."""
     context = imgui.get_current_context()
-    # The bindings type it as non-optional, but it is None before the window is there.
-    if context is None:  # pyright: ignore[reportUnnecessaryComparison]
+    # None before the window is there.
+    if context is None:
         return False
     return context.active_id != 0 or edit_being_stored()
 
 
 def _text_field() -> int:
     """The text field that has the keyboard, else 0. Not one that a slider became for a moment."""
-    context = imgui.get_current_context()
+    context = current_context()
     field = context.active_id
     if field == context.input_text_state.id_ and field != context.temp_input_id:
         return field
@@ -44,7 +45,7 @@ def _text_field() -> int:
 
 def _type_on(field: int) -> None:
     """Give the text field left last the keyboard again, unless the user has gone on elsewhere."""
-    context = imgui.get_current_context()
+    context = current_context()
     if (
         context.active_id != 0
         or context.nav_id != field
@@ -136,7 +137,7 @@ class OpenEditsMixin(Declared):
     def hold_input_back(self) -> None:
         """Right before imgui starts a frame, after all input was given to it: the input that
         waits is not taken in this frame."""
-        queue = imgui.get_current_context().input_events_queue
+        queue = current_context().input_events_queue
         if self._input_waits() and len(queue) > 0:
             self._held_input = imgui.ImVector_InputEvent(queue)
             queue.clear()
@@ -147,7 +148,7 @@ class OpenEditsMixin(Declared):
         held, self._held_input = self._held_input, None
         if held is None:
             return
-        queue = imgui.get_current_context().input_events_queue
+        queue = current_context().input_events_queue
         newer = imgui.ImVector_InputEvent(queue)
         queue.clear()
         for events in (held, newer):
@@ -182,7 +183,7 @@ class OpenEditsMixin(Declared):
         if self._edits_left_at is None:
             # Asked for outside a frame: what was typed before is in this one at the earliest.
             waited = frame - self._edits_asked_at
-            queued = len(imgui.get_current_context().input_events_queue) > 0
+            queued = len(current_context().input_events_queue) > 0
             if not queued or waited >= _INPUT_FRAMES:
                 self._edits_field = _text_field()
                 imgui.internal.clear_active_id()
