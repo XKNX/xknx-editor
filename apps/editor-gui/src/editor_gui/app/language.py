@@ -13,7 +13,7 @@ from xknxeditor.app.languages import (
     product_text_languages,
     set_product_language,
 )
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings
 
 
 def _alphabetical(text: str) -> str:
@@ -120,15 +120,10 @@ class LanguageMixin(Declared):
     def _apply_language(self, code: str, product: str | None) -> None:
         set_locale(code)
         set_product_language(product)
-        data = load_settings("app")
-        data["locale"] = code
-        data["product_language"] = product
-        save_settings("app", data)
+        change_settings("app", locale=code, product_language=product)
         # Re-translate the docked panel/tab titles in place (kept identity via ###name).
         self._refresh_dock_titles()
 
     def _apply_product_language(self, code: str | None) -> None:
         set_product_language(code)
-        data = load_settings("app")
-        data["product_language"] = code
-        save_settings("app", data)
+        change_settings("app", product_language=code)

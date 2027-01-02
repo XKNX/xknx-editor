@@ -24,7 +24,7 @@ from editor_gui.web import dialogs
 from editor_gui.web.dialogs import WebDialog
 from editor_gui.web.server import WebHub
 from packages.proj.tests.project_model_fixture import knxproj_fixture
-from xknxeditor.app import settings
+from xknxeditor.app import export_snapshot, settings
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -351,14 +351,14 @@ def test_store_export_fails_loudly_when_product_data_is_missing(
     )
     # Neither stored in the project nor returned by the catalog bundle.
     if bundle_fails:
-        patch_app_global(
-            monkeypatch,
+        monkeypatch.setattr(
+            export_snapshot,
             "collect_manufacturer_bundle",
             MagicMock(side_effect=OSError("archive unreadable")),
         )
     else:
-        patch_app_global(
-            monkeypatch,
+        monkeypatch.setattr(
+            export_snapshot,
             "collect_manufacturer_bundle",
             lambda *_args, **_kwargs: SimpleNamespace(extra_files={}),
         )

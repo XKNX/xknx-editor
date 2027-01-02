@@ -232,15 +232,14 @@ class TestIndividualAddress:
         assert service.busy_operation == ("program", "1.1.9")
         pending.set_result(None)
         assert service.busy_operation is None
-        # the overwrite and the assignment take the same way
+        # the overwrite takes the same way
         service.set_local_address_writer(lambda address: _done(written.append(address)))
         assert service.program_device(
             _ACTUATOR,
             DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
             current_address="1.0.2",
         )
-        assert service.assign_individual_address("1.0.7") is not None
-        assert written == ["1.1.9", "1.0.2", "1.0.7"]
+        assert written == ["1.1.9", "1.0.2"]
 
     def test_a_writer_that_refuses(self) -> None:
         service = _service()

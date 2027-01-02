@@ -41,7 +41,7 @@ from xknxeditor.app.runtime.projects import (
     add_recent,
     recent_files,
 )
-from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.settings import change_settings, load_settings
 from xknxeditor.proj import (
     InvalidProjectPassword,
     NewerProject,
@@ -115,9 +115,7 @@ class ProjectFilesMixin(Declared):
     def _remove_recent(self, path: str) -> None:
         """Drop a path from the recent list (e.g. a file that no longer exists)."""
         recent = [p for p in self._recent_files() if p != path]
-        data = load_settings("app")
-        data["recent_files"] = recent
-        save_settings("app", data)
+        change_settings("app", recent_files=recent)
 
     def _new_project(self) -> None:
         # Open the wizard first; it collects name + GA style, then opens the save dialog on confirm.

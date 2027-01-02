@@ -273,6 +273,64 @@ def test_another_editor_never_reads_half_a_file(tmp_path: Path) -> None:
     assert settings.take_problems() == []
 
 
+def test_a_change_leaves_the_other_settings(tmp_path: Path) -> None:
+    assert settings.change_settings("app", locale="de", font_scale=2.0)
+    _elsewhere(tmp_path, "app", from_later=[1])
+    # Any key can be set, and None is stored as well.
+    assert settings.change_settings("app", name="x", locale=None)
+    assert _stored(tmp_path, "app") == {
+        "locale": None,
+        "font_scale": 2.0,
+        "from_later": [1],
+        "name": "x",
+    }
+
+
+def test_a_change_that_cannot_be_saved_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings.change_settings("app", locale="de")
+    with monkeypatch.context() as patch:
+        patch.setattr(settings.os, "fdopen", _FullDisk)
+        assert not settings.change_settings("app", locale="fr")
+    assert [p.kind for p in settings.take_problems()] == ["not_saved"]
+    assert _stored(tmp_path, "app") == {"locale": "de"}
+
+
+def test_two_threads_change_different_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The second change waits until the first one is saved: with the file read before, it would
+    take the first one back."""
+    first_has_read, go_on = threading.Event(), threading.Event()
+    real = settings.load_settings
+
+    def load(name: str) -> dict[str, Any]:
+        data = real(name)
+        if threading.current_thread() is first:
+            first_has_read.set()
+            go_on.wait(10)
+        return data
+
+    first = threading.Thread(
+        target=settings.change_settings, args=("app",), kwargs={"locale": "fr"}
+    )
+    second = threading.Thread(
+        target=settings.change_settings, args=("app",), kwargs={"font_scale": 2.0}
+    )
+    monkeypatch.setattr(settings, "load_settings", load)
+    first.start()
+    assert first_has_read.wait(10)
+    second.start()
+    # Without one lock for the whole change, the second one would be through by now.
+    second.join(0.2)
+    assert second.is_alive()
+    go_on.set()
+    first.join(10)
+    second.join(10)
+    assert _stored(tmp_path, "app") == {"locale": "fr", "font_scale": 2.0}
+
+
 def test_two_editors_change_different_settings(tmp_path: Path) -> None:
     backup_settings.save(backup_settings.BackupSettings())
     mine = backup_settings.load()
@@ -317,7 +375,7 @@ def test_two_editors_change_the_monitor_and_the_catalog_filters(
     filters.set_market("FR")
     assert _stored(tmp_path, "catalog")["market"] == "FR"
 
-    monitor = SimpleNamespace(_max_file_mb=10, _save_setting=ProjectLog._save_setting)  # pyright: ignore[reportPrivateUsage]
+    monitor = SimpleNamespace(_max_file_mb=10)
     _elsewhere(tmp_path, "monitor", persist=True)
     ProjectLog.set_max_file_mb(cast(Any, monitor), 5)
     assert _stored(tmp_path, "monitor") == {"persist": True, "max_file_mb": 5}

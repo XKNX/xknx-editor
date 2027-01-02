@@ -34,9 +34,9 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
-from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import exit_notes, running_tasks
 from xknxeditor.app.file_names import with_ending
+from xknxeditor.app.file_size import human_size
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.backups.messages import S as M
 from xknxeditor.app.plugins.backups.service import (

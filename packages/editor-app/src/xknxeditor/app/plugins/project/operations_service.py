@@ -555,21 +555,20 @@ class OperationsService:
             current = self._api.project.find_device_by_node_id(node_id)
             if current is None:
                 return None
-            if kind in (
-                "read_memory",
-                "read_plugin_memory",
-                "dali",
-                "gira_dali",
-                "siemens_dali",
-                "abb_ibus",
-                "mdt_symbols",
-                "read_mdt_symbols",
-                "mdt_firmware",
-                "programming_mode_on",
-            ) and (
-                self._api.project.generation != generation
-                or current.individual_address != item.address
-                or (current.app.id if current.app else None) != app_id
+            # A restart or reset acts on the device at the address, whatever its application is.
+            # Save As (a new generation of the same project) matters to none of the three kinds
+            # left out below, as they use nothing opened before it. The queue itself refuses
+            # another project.
+            if (
+                current.individual_address != item.address
+                or (
+                    kind not in ("restart", "reset")
+                    and (current.app.id if current.app else None) != app_id
+                )
+                or (
+                    kind not in ("restart", "reset", "siemens_dca")
+                    and self._api.project.generation != generation
+                )
             ):
                 raise ValueError(S.DEVICE_CHANGED)
             if kind == "read_memory":
@@ -601,9 +600,7 @@ class OperationsService:
             ):
                 raise ValueError("Symbols changed while the operation was queued")
             future = start(current)
-            if future is not None:
-                item.address = current.individual_address or ""
-            elif conn.xknx is None:
+            if future is None and conn.xknx is None:
                 item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return future
 
@@ -792,7 +789,8 @@ class OperationsService:
         """Send the master reset. The project records what it took from the device; a factory
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
         self._api.project.require_unchanged()
-        generation = self._api.project.generation
+        # Save As goes on with the same project.
+        generation = self._api.project.download_generation
         future = self._api.connection.master_reset_device(
             device,
             erase_code,
@@ -807,7 +805,7 @@ class OperationsService:
             confirmed: bool = f.result().confirmed
 
             def apply() -> None:
-                if self._api.project.generation == generation:
+                if self._api.project.download_generation == generation:
                     self._api.project.record_master_reset(
                         device, erase_code, confirmed=confirmed
                     )
@@ -1680,7 +1678,12 @@ class OperationsService:
                 plugin_confirmation,
             )
 
-            if download_needs_plugin_confirmation(device) and not item.without_plugin:
+            if (
+                download_needs_plugin_confirmation(device)
+                and not item.without_plugin
+                # Then that is the reason, and the connection tells it.
+                and not self._api.connection.writes_blocked()
+            ):
                 self._api.connection.take_refusal()  # said in more detail
                 item.message = {
                     PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
@@ -1891,10 +1894,11 @@ class OperationsService:
             self._api.project.drop_running_download(item.node_id)
 
     def _on_project_closing(self) -> None:
-        """The project closes while a download to one of its devices runs (the editor ends, or
-        another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded. What was started to find a device is stopped."""
+        """The project closes while a download to one of its devices or a master reset runs (the
+        editor ends, or another project is opened): how it ends can't be recorded any more, and
+        the device may be left partially loaded. What was started to find a device is stopped."""
         self._record_cut_download()
+        self._record_cut_reset()
         self.stop_identifying()
 
     def stop_identifying(self) -> None:
@@ -1993,6 +1997,36 @@ class OperationsService:
             # The project still has to close.
             self._api.log.warning(
                 "download not recorded", plugin="project", error=str(exc)
+            )
+
+    def _record_cut_reset(self) -> None:
+        """Record the running master reset as one the device did not confirm, as it may still
+        reset the device. One that has ended just now is recorded with its result."""
+        item = self.program_queue.current
+        if (
+            item is None
+            or item.action is None
+            or item.action.erase_code is None
+            or item.generation != self._api.project.download_generation
+        ):
+            return
+        device = self._api.project.find_device_by_node_id(item.node_id)
+        ended = item.future
+        if device is None or ended is None:
+            return
+        confirmed = False
+        if ended.done():
+            if ended.cancelled() or ended.exception() is not None:
+                return
+            confirmed = ended.result().confirmed
+        try:
+            self._api.project.record_master_reset(
+                device, item.action.erase_code, confirmed=confirmed
+            )
+        except Exception as exc:
+            # The project still has to close.
+            self._api.log.warning(
+                "master reset not recorded", plugin="project", error=str(exc)
             )
 
     def _find_ip_after_download(self, node_id: int) -> None:

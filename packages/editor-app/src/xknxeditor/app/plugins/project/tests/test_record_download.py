@@ -6,6 +6,7 @@ import re
 import sqlite3
 import zipfile
 from collections.abc import Callable, Iterator
+from concurrent.futures import Future
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,8 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins import downloads
 from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.master_reset import MasterResetResult
 from xknxeditor.proj.core.fdsk import Fdsk
 
 
@@ -405,6 +408,131 @@ def test_a_master_reset_takes_its_part_of_the_device(
         assert service.undo()
         assert service.cursor == before
         assert pending() == lost
+
+
+class _Reset:
+    """A factory reset that keeps the address, running in the queue of a real project; the
+    connection is a stand-in."""
+
+    def __init__(self, project: ProjectService, device: Any) -> None:
+        from xknxeditor.app.plugins.base import PluginAPI
+        from xknxeditor.app.plugins.project.operations_service import OperationsService
+
+        connection = MagicMock(busy=None, xknx=object())
+        connection.busy_for_queue.return_value = False
+        connection.take_refusal.return_value = None
+        connection.take_ended_operations.return_value = []
+        connection.connection_label.return_value = "USB"
+        self.answer: Future[Any] = Future()
+        connection.master_reset_device.return_value = self.answer
+        self.project = project
+        self.node_id: int = device.node_id
+        self.log = MagicMock()
+        self.operations = OperationsService(
+            PluginAPI(1, project, MagicMock(), connection, self.log)
+        )
+        item = self.operations.enqueue_action(self.node_id, "reset", erase_code=7)
+        assert item is not None and item.future is self.answer, item
+
+    def end(self, *, confirmed: bool) -> None:
+        self.answer.set_result(MasterResetResult(confirmed=confirmed))
+        self.operations.tick()
+
+    def pending(self) -> set[str]:
+        return set(self.project.pending_downloads().get(self.node_id, ()))
+
+
+@pytest.mark.parametrize("confirmed", [True, False])
+def test_a_master_reset_is_recorded_after_save_as(
+    loaded: tuple[ProjectService, Any], tmp_path: Path, confirmed: bool
+) -> None:
+    service, device = loaded
+    reset = _Reset(service, device)
+    service.save_as(tmp_path / "copy.xknx")
+    # How it ends is not known yet, and goes on into the new file.
+    assert reset.pending() == set()
+    reset.end(confirmed=confirmed)
+    assert reset.pending() == set(_NOT_THE_ADDRESS)
+
+
+def test_closing_the_project_during_a_master_reset_records_it_as_not_confirmed(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    path = service.path
+    assert path is not None
+    reset = _Reset(service, device)
+    service.close()
+    service.open(path)
+    assert reset.pending() == set(_NOT_THE_ADDRESS)
+    # The project opened again may have been changed meanwhile: what comes later is not its own.
+    service.record_download(reset.node_id, "full", _SERIAL)
+    reset.end(confirmed=True)
+    assert reset.pending() == set()
+
+
+def test_a_master_reset_is_not_recorded_in_another_project_that_closes(
+    loaded: tuple[ProjectService, Any], tmp_path: Path
+) -> None:
+    service, device = loaded
+    path = service.path
+    assert path is not None
+    reset = _Reset(service, device)
+    service.close()
+    service.open(path)
+    service.record_download(reset.node_id, "full", _SERIAL)
+    # The reset still runs while this project closes too.
+    service.close()
+    service.open(path)
+    assert reset.pending() == set()
+
+
+def test_closing_the_project_right_after_a_refused_master_reset_records_nothing(
+    loaded: tuple[ProjectService, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The project closes before the UI thread has taken the result."""
+    service, device = loaded
+    path = service.path
+    assert path is not None
+    reset = _Reset(service, device)
+    monkeypatch.setattr(reset.operations.program_queue, "_submit", lambda _: None)
+    reset.answer.set_exception(MasterResetRefused(7, 0, 2))
+    service.close()
+    service.open(path)
+    assert reset.pending() == set()
+
+
+def test_closing_the_project_right_after_a_master_reset_records_how_it_ended(
+    loaded: tuple[ProjectService, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, device = loaded
+    path = service.path
+    assert path is not None
+    reset = _Reset(service, device)
+    monkeypatch.setattr(reset.operations, "_when_project_free", lambda _: None)
+    monkeypatch.setattr(reset.operations.program_queue, "_submit", lambda _: None)
+    record = MagicMock(wraps=service.record_master_reset)
+    monkeypatch.setattr(service, "record_master_reset", record)
+    reset.answer.set_result(MasterResetResult(confirmed=True))
+    service.close()
+    assert [call.kwargs for call in record.call_args_list] == [{"confirmed": True}]
+    service.open(path)
+    assert reset.pending() == set(_NOT_THE_ADDRESS)
+
+
+def test_the_project_closes_when_a_master_reset_cannot_be_recorded(
+    loaded: tuple[ProjectService, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, device = loaded
+    reset = _Reset(service, device)
+    monkeypatch.setattr(
+        service, "record_master_reset", MagicMock(side_effect=OSError("disk full"))
+    )
+    service.close()
+    assert not service.is_open
+    warning = reset.log.warning.call_args
+    assert warning.args == ("master reset not recorded",)
+    assert warning.kwargs["error"] == "disk full"
 
 
 @pytest.mark.parametrize("confirmed", [True, False])

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import (
     io_guarded,
-    raise_on_refusal,
+    refusals_raised,
     revision_cached,
     revision_cached_by_args,
 )
@@ -659,15 +659,11 @@ class UndoPasteMixin(Declared):
         ):
             return self.move_group_addresses(ids, target.element_id)
         # What is refused is a reason here too, not told on its own.
-        token = raise_on_refusal.set(True)
-        try:
-            with self.one_undo_step():
-                for ident in ids:
-                    reason = self._move_to(kind, ident, target)
-                    if reason:
-                        return reason
-        finally:
-            raise_on_refusal.reset(token)
+        with refusals_raised(), self.one_undo_step():
+            for ident in ids:
+                reason = self._move_to(kind, ident, target)
+                if reason:
+                    return reason
         return None
 
     def _move_to(self, kind: PasteKind, ident: int, target: PasteTarget) -> str | None:

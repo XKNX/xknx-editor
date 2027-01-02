@@ -1,5 +1,10 @@
 """Match by Name in the Mass Linker."""
 
+from typing import Any
+from unittest.mock import patch
+
+from imgui_bundle import imgui
+
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._mass_linker_frame import (
     frame,
@@ -10,13 +15,10 @@ from editor_gui.plugins.project.tests._mass_linker_rows import (
     recording_panel,
 )
 from editor_gui.plugins.project.ui import mass_linker
+from editor_gui.theme import status_color
 
 # Seed the rows directly, then drive the panel through its buttons.
 # pyright: reportPrivateUsage=false
-
-
-def test_unknown_dpt_label() -> None:
-    assert mass_linker._dpt_label(make_object("Light", "")) == "-"
 
 
 @mass_linker_context()
@@ -63,3 +65,37 @@ def test_match_by_name_links_by_function_and_warns_about_other_subtypes() -> Non
     shown = frame(panel, S.ML_LINK_ALL.format(count=2))
     assert S.ML_SUMMARY.format(ready=1, amb=1, bad=1, none=0) in shown
     assert linked == [(status, 2), (switch, 1)]
+
+
+@mass_linker_context()
+def test_each_row_shows_the_mark_and_the_type_of_its_object() -> None:
+    panel, _ = recording_panel(
+        ("Light", "DPST-1-1"), ("Hall", "DPST-1-1"), ("Level", "DPST-9-1")
+    )
+    panel._rows1.extend(
+        mass_linker._Row("Device", co)
+        for co in (
+            make_object("Light", "DPST-1-1"),
+            make_object("Hall", "DPT-5"),
+            make_object("Level", ""),
+            make_object("Blind", "DPST-16-0"),
+        )
+    )
+    frame(panel, S.ML_MATCH_NAME)
+    real = imgui.text_colored
+    marks: list[tuple[Any, str]] = []
+
+    def text_colored(color: Any, text: str) -> None:
+        marks.append((color, text))
+        real(color, text)
+
+    with patch.object(imgui, "text_colored", text_colored):
+        shown = frame(panel, "")
+    assert marks == [
+        (status_color("success"), "OK"),
+        (status_color("error"), "x"),
+        (status_color("warning"), "!"),
+    ]
+    # The types, one unknown, and the mark of the row without a target before its own.
+    cells = ["1.1", "5", "-", "-", "16.0"]
+    assert [text for text in shown if text in cells] == cells

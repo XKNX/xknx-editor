@@ -95,11 +95,11 @@ def test_a_failed_operation_raises_no_toast() -> None:
     ConnectionService._log_reset_result(service, _failed(timeout), "1.1.1")  # pyright: ignore[reportPrivateUsage]
     ConnectionService._log_dali_result(service, _failed(timeout), "1.1.1")  # pyright: ignore[reportPrivateUsage]
     records = [r for r in logs.get_records() if r.plugin == "connection"]
-    assert len(records) == 11
+    assert len(records) == 10
     assert all(r.level == "error" for r in records)
     assert [log_toast(r.level, r.plugin, r.event, r.payload) for r in records] == [
         None
-    ] * 11
+    ] * 10
 
 
 @pytest.mark.parametrize(

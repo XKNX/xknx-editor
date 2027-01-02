@@ -7511,3 +7511,9 @@ msgstr "O ETSApp está disponível no editor autónomo."
 
 msgid "Apply ETSApp changes"
 msgstr "Aplicar alterações do ETSApp"
+
+msgid "Groups not written: the gateway has these ECGs of the project at other short addresses: {addresses}. Program the short addresses first."
+msgstr "Grupos não escritos: o gateway tem estes balastros do projeto noutros endereços curtos: {addresses}. Programe primeiro os endereços curtos."
+
+msgid "Groups not written: the gateway does not know these ECGs of the project: {addresses}. Scan the bus and sync it to the project, then check the groups, names and single devices."
+msgstr "Grupos não escritos: o gateway não conhece estes balastros do projeto: {addresses}. Analise o barramento e sincronize-o com o projeto; depois verifique os grupos, os nomes e os dispositivos individuais."

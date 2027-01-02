@@ -44,6 +44,7 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from xknxeditor.app.canceled_operation import CanceledWithHint
 from xknxeditor.app.error_text import without_credentials
+from xknxeditor.app.i18n import in_english
 from xknxeditor.app.identifying import Gateway, Identifying, RunnerKind
 from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.state import ConnectionState as ConnectionState
@@ -92,6 +93,16 @@ def _exc_traceback(exc: BaseException) -> str:
     bus operation so an intermittent, hard-to-reproduce error (e.g. a cross-thread DB race) keeps
     its stack instead of only a one-line message."""
     return "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+
+
+def _failure_reason(exc: BaseException) -> dict[str, str]:
+    """The ``reason`` a failed download is logged with: the text the operations history has for
+    it, in English. Empty for an error without one."""
+    from xknxeditor.app.plugins.project.download_error_text import download_error_text
+
+    with in_english():
+        reason = download_error_text(exc)
+    return {} if reason is None else {"reason": reason}
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +241,20 @@ _READING_OPERATIONS = frozenset(
     {"test", "read_memory", "device_info", "recover", "scan_progmode"}
 )
 
+# The operations (``_connects``) that always write to the bus: with Block Bus Writes on they are
+# refused before a connection is opened for them.
+_WRITING_OPERATIONS = frozenset(
+    {
+        "assign_individual_address_by_serial",
+        "master_reset_device",
+        "program_device",
+        "restart_device",
+        "siemens_dca_program",
+        "switch_programming_led_off",
+        "switch_programming_led_on",
+    }
+)
+
 # What an operation reaches besides devices: group telegrams, broadcasts, or the bus monitor.
 LocalReach = Literal["group", "broadcast", "bus_monitor"]
 
@@ -298,6 +323,8 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
     def decorate(method: F) -> F:
         @functools.wraps(method)
         def run(self: ConnectionService, *args: Any, **kwargs: Any) -> Any:
+            if op in _WRITING_OPERATIONS and self.writes_refused(op):
+                return None
             target = args[0] if args else kwargs.get("device")
             scope = args[1] if len(args) > 1 else kwargs.get("scope")
             if op in (
@@ -315,8 +342,6 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                 if validate is not None:
                     validate(target)
             elif op == "siemens_dca_program":
-                if self.writes_refused(op):
-                    return None
                 if target is None:
                     raise ValueError("Missing Siemens device")
                 blob = args[1] if len(args) > 1 else kwargs["blob_xml"]
@@ -1643,40 +1668,6 @@ class ConnectionService(ConnectionStateMonitor):
             )
         )
 
-    @_connects("assign_individual_address")
-    def assign_individual_address(
-        self,
-        address: str,
-        *,
-        security: DeviceSecurity | None = None,
-        project_serial_number: bytes | None = None,
-    ) -> Future[Any] | None:
-        """Write ``address`` to the device in programming mode. With ``security`` it has to be the
-        one with ``project_serial_number``: another one is refused."""
-        if self.writes_refused("assign_individual_address") or self.not_connected(
-            "assign_individual_address"
-        ):
-            return None
-        if self.local_device is not None:
-            # No broadcast reaches it: the interface's own device gets it as its address.
-            return self._write_local_device_address(address, address)
-        self._log.debug("Assigning individual address", address=address)
-        self._forget_coupler(address)
-        # Write the address to the device in programming mode without restarting it. xknx's
-        # nm_individual_address_write restarts the device here, which leaves it briefly unreachable
-        # and races a following download; program_individual_address writes directly and leaves the
-        # device running and in programming mode.
-        from xknxeditor.download.commissioning import program_individual_address
-
-        return self._run_with_led_off(
-            program_individual_address(
-                self._connected_xknx,
-                address,
-                security=security,
-                project_serial_number=project_serial_number,
-            )
-        )
-
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
         """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
         connection and a device descriptor read), also one that only acknowledges, over the open
@@ -1694,27 +1685,6 @@ class ConnectionService(ConnectionStateMonitor):
 
         self._log.debug("Checking individual address", address=address)
         return self.run_async(occupied())
-
-    def assign_individual_address_for_device(
-        self, device: Device, project_serial_number: bytes | None = None
-    ) -> Future[Any] | None:
-        if not device.individual_address:
-            self._refuse_no_address(device, "Device has no individual address assigned")
-            return None
-        security = None
-        if project_serial_number is not None:
-            security = self._security_for(device)
-            if (
-                security is None
-                and self._rf_domain_address(device) is None
-                and self._ip_domain_address(device)[0] is None
-            ):
-                security = self._factory_security(device)
-        return self.assign_individual_address(
-            device.individual_address,
-            security=security,
-            project_serial_number=project_serial_number,
-        )
 
     @_connects("restart_device")
     def restart_device(self, device: Device) -> Future[Any] | None:
@@ -2290,6 +2260,16 @@ class ConnectionService(ConnectionStateMonitor):
         """The group keys the connection's Data Secure tables were last built with (raw group
         address -> key)."""
         return self._group_keys
+
+    @property
+    def data_secure_rf_domain(self) -> int | None:
+        """The domain address of the RF interface in use, by which the Data Secure tables tell what
+        the connection sends secured; set when it gets another one while the connection is open."""
+        return self._data_secure_rf_domain
+
+    @data_secure_rf_domain.setter
+    def data_secure_rf_domain(self, domain_address: int | None) -> None:
+        self._data_secure_rf_domain = domain_address
 
     def refresh_data_secure(self) -> None:
         """Give the open connection the current Data Secure tables (not while a bus operation
@@ -2934,7 +2914,6 @@ class ConnectionService(ConnectionStateMonitor):
                 PartialDownloadError,
                 ProgrammingModeLeftOn,
             )
-            from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
             # raise no toast.
@@ -2965,6 +2944,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(cause),
+                    **_failure_reason(cause),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
@@ -2978,28 +2958,11 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.error(
                     "Programming failed",
                     error=str(exc),
+                    **_failure_reason(exc),
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
-                if self._log_connection_lost(exc):
-                    pass
-                elif confirmation_timed_out(exc):
-                    self._log.error(
-                        "The interface did not confirm the frames in time; a slow "
-                        "connection (a remote tunnel, a VPN) needs a longer Confirmation "
-                        "Timeout in Settings > Connection",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
-                elif isinstance(exc, ManagementConnectionError):
-                    # A full download of a virgin device first writes its address to the single
-                    # device in programming mode; nothing answering here usually means the device
-                    # is not in (or more than one device is in) programming mode.
-                    self._log.error(
-                        "No device responded at the address — for a new device put exactly "
-                        "one device into programming mode; otherwise check it is powered and "
-                        "reachable from this interface (line/coupler)",
-                        shown=SHOWN_IN_OPERATIONS,
-                    )
+                self._log_connection_lost(exc)
             self._set_program_notice(False)
         elif getattr(future.result(), "reset_unconfirmed", False):
             # An unload by a Master Reset, neither failed nor known to be complete.
