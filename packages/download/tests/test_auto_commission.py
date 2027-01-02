@@ -52,6 +52,7 @@ async def _run(
         serial_number_known: bool = False,
         confirm_serial_number: Any = None,
         project_serial_number: bytes | None = None,
+        confirm_shared_serial_number: Any = None,
         mask_check: Any = None,
         restart: bool = False,
     ) -> None:

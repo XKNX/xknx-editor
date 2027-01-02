@@ -354,6 +354,11 @@ def _render_full_download_question(item: QueueItem) -> None:
     if item.devices_to_forget != 0:
         imgui.text_wrapped(M.download_forgets(item.devices_to_forget))
         imgui.text_wrapped(M.DOWNLOAD_ANYWAY)
+    elif item.shared_serial_number_owner is not None:
+        imgui.text_wrapped(
+            M.SERIAL_NUMBER_ALREADY_USED.format(device=item.shared_serial_number_owner)
+        )
+        imgui.text_wrapped(M.DOWNLOAD_ANYWAY)
     else:
         imgui.text_wrapped(S.FULL_DOWNLOAD_DIFFERENT)
         imgui.text_wrapped(S.FULL_DOWNLOAD_QUESTION)

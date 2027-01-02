@@ -373,9 +373,8 @@ class ProgramRequest:
     without_plugin: bool = False
     current_address: str | None = None
     use_serial_number: bool = False
-    # The answer when another device of the project has the serial number too: whether to use it
-    # all the same. None: not asked.
-    shared_serial_number: bool | None = None
+    # Confirmed, as another device of the project has that serial number too.
+    shared_serial_number: bool = False
 
 
 def direct_program_request(
@@ -400,11 +399,7 @@ def direct_program_request(
         return None
     if use_serial_number and serial_owner is not None:
         return None
-    # A full download uses it by itself.
-    return ProgramRequest(
-        scope=scope,
-        use_serial_number=use_serial_number and scope.individual_address_only,
-    )
+    return ProgramRequest(scope=scope, use_serial_number=use_serial_number)
 
 
 def _timestamp_field(stamp: str | None) -> None:
@@ -531,8 +526,6 @@ class ConfigurePanel:
         on_ip_settings_change: Callable[..., str | None] | None = None,
         use_serial_number_default: Callable[[], bool] | None = None,
         find_serial_owner: Callable[[Device, bytes], str | None] | None = None,
-        get_program_scope: Callable[[Device, DownloadScope], DownloadScope]
-        | None = None,
         is_coupler: Callable[[int], bool] = lambda _n: False,
         get_unloaded_address: Callable[[Device], str] = lambda _d: "15.15.255",
         find_product: "Callable[[str], ProductSummary | None] | None" = None,
@@ -706,8 +699,6 @@ class ConfigurePanel:
         self._select_plugin_tab: int | None = None
         self._overwrite_current_address = ""
         self._program_use_serial = False
-        # The scope its download resolves to.
-        self._program_scope = DownloadScope.FULL
         self._serial_buffer = ""
         self._on_serial_number_change = on_serial_number_change
         self._get_status = get_status
@@ -760,8 +751,6 @@ class ConfigurePanel:
         self._ip_error: tuple[str, str, str] | None = None
         self._use_serial_number_default = use_serial_number_default
         self._find_serial_owner = find_serial_owner
-        # The scope a partial download resolves to.
-        self._get_program_scope = get_program_scope
         self._is_coupler = is_coupler
         # The individual address an unload of everything gives a device.
         self._get_unloaded_address = get_unloaded_address
@@ -1058,7 +1047,6 @@ class ConfigurePanel:
                 imgui.open_popup(f"{title}{_PROGRAM_DIALOG_ID}")
                 self._confirm_program_open = False
                 self._program_node_id = device.node_id
-                self._program_scope = self._resolved_scope(device)
                 self._program_without_plugin = False
                 self._overwrite_current_address = ""
                 self._program_use_serial = bool(
@@ -2792,41 +2780,22 @@ class ConfigurePanel:
             self._value_copy(value)
         imgui.end_table()
 
-    def _resolved_scope(self, device: Device) -> DownloadScope:
-        scope = self._download_scope
-        if self._get_program_scope is None:
-            return scope
-        return self._get_program_scope(device, scope)
-
-    def _program_serial(
-        self, device: Device, scope: DownloadScope
-    ) -> tuple[bytes | None, str | None]:
-        """The serial number a download of ``scope`` can write the individual address by, and the
-        other device of the project that has it too. A full download uses it by itself: there it
-        is only told when another device has it."""
-        if scope not in (DownloadScope.INDIVIDUAL_ADDRESS, DownloadScope.FULL):
-            return None, None
-        if scope is DownloadScope.FULL and not (
-            self._use_serial_number_default and self._use_serial_number_default()
-        ):
-            return None, None
-        serial = self._project_serial(device)
-        owner = (
-            self._find_serial_owner(device, serial)
-            if serial is not None and self._find_serial_owner is not None
-            else None
-        )
-        if scope is DownloadScope.FULL and owner is None:
-            return None, None
-        return serial, owner
-
     def _direct_program_request(self, device: Device) -> ProgramRequest | None:
         scope = self._download_scope
-        serial, owner = self._program_serial(device, self._resolved_scope(device))
+        serial = (
+            self._project_serial(device)
+            if scope is DownloadScope.INDIVIDUAL_ADDRESS
+            else None
+        )
         use_serial = bool(
             serial is not None
             and self._use_serial_number_default
             and self._use_serial_number_default()
+        )
+        owner = (
+            self._find_serial_owner(device, serial)
+            if use_serial and serial is not None and self._find_serial_owner is not None
+            else None
         )
         return direct_program_request(
             scope,
@@ -2866,8 +2835,13 @@ class ConfigurePanel:
             return
         scope = self._download_scope
         address = device.individual_address or "?"
-        serial, owner = self._program_serial(device, self._program_scope)
+        serial = (
+            self._project_serial(device)
+            if scope is DownloadScope.INDIVIDUAL_ADDRESS
+            else None
+        )
         use_serial = serial is not None and self._program_use_serial
+        owner = None
         plugin_required = (
             self._program_plugin_required and not scope.individual_address_only
         )
@@ -2890,7 +2864,7 @@ class ConfigurePanel:
                     address=address, serial=serial_text(serial)
                 )
             )
-        elif scope is DownloadScope.INDIVIDUAL_ADDRESS or serial is not None:
+        elif scope is DownloadScope.INDIVIDUAL_ADDRESS:
             imgui.text_wrapped(S.PROGRAM_ADDRESS_TEXT.format(address=address))
         if scope in (
             DownloadScope.UNLOAD,
@@ -2904,7 +2878,12 @@ class ConfigurePanel:
             _, self._program_use_serial = checkbox(
                 S.PROGRAM_USE_SERIAL_NUMBER, self._program_use_serial
             )
-            if use_serial and owner is not None:
+            owner = (
+                self._find_serial_owner(device, serial)
+                if use_serial and self._find_serial_owner is not None
+                else None
+            )
+            if owner is not None:
                 imgui.text_colored(
                     status_color("warning"),
                     M.SERIAL_NUMBER_ALREADY_USED.format(device=owner),
@@ -2953,8 +2932,8 @@ class ConfigurePanel:
                         scope=scope,
                         without_plugin=plugin_required,
                         current_address=current_address,
-                        use_serial_number=use_serial and scope.individual_address_only,
-                        shared_serial_number=use_serial if owner is not None else None,
+                        use_serial_number=use_serial,
+                        shared_serial_number=owner is not None,
                     ),
                 )
             imgui.close_current_popup()

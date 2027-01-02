@@ -272,6 +272,13 @@ def test_the_question_about_forgotten_lamps_says_how_many(
     item.devices_to_forget = None
     window.frame()
     assert M.download_forgets(None) in texts and M.DOWNLOAD_ANYWAY in texts
+    texts.clear()
+    item.devices_to_forget = 0
+    item.shared_serial_number_owner = "1.1.8 Switch"
+    window.frame()
+    used = M.SERIAL_NUMBER_ALREADY_USED.format(device="1.1.8 Switch")
+    assert used in texts and M.DOWNLOAD_ANYWAY in texts
+    assert S.FULL_DOWNLOAD_QUESTION not in texts
 
 
 @pytest.mark.parametrize("serial", [True, False])

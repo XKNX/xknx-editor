@@ -939,6 +939,7 @@ async def download_device(
     serial_number_known: bool = False,
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     project_serial_number: bytes | None = None,
+    confirm_shared_serial_number: Callable[[], Awaitable[bool]] | None = None,
     confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     confirm_forget: Callable[[int | None], Awaitable[bool]] | None = None,
     *,
@@ -988,7 +989,8 @@ async def download_device(
     project's secured device; ``confirm_serial_number`` is asked when the
     secured device in programming mode has another serial number, ``confirm_other_device`` when
     the device that answers at the address has another one than ``project_serial_number`` (an
-    unload fails then without a question).
+    unload fails then without a question), ``confirm_shared_serial_number`` before the address
+    goes to the device with ``serial_number``.
     """
     from xknxeditor.app.plugin_providers import prepared_for
     from xknxeditor.app.plugins.connection.usb import ensure_rf_domain_address
@@ -1028,6 +1030,7 @@ async def download_device(
             commission_serial_number_known=serial_number_known,
             confirm_serial_number=confirm_serial_number,
             project_serial_number=project_serial_number,
+            confirm_shared_serial_number=confirm_shared_serial_number,
             confirm_other_device=confirm_other_device,
             progress=progress,
             security=security,

@@ -116,6 +116,56 @@ async def test_program_via_serial_number(monkeypatch: pytest.MonkeyPatch) -> Non
     assert calls == [("serial", serial, IndividualAddress("1.1.5"))]
 
 
+@pytest.mark.parametrize("pressed", [False, True])
+@pytest.mark.parametrize("answer", [False, True])
+async def test_a_serial_number_of_two_devices_is_asked_about_when_it_decides(
+    monkeypatch: pytest.MonkeyPatch, pressed: bool, answer: bool
+) -> None:
+    """Only before the address goes to the device with it: a pressed button tells which device is
+    meant."""
+    calls: list[str] = []
+
+    async def in_programming_mode(_xknx: XKNX) -> list[IndividualAddress]:
+        return [IndividualAddress("1.1.9")] if pressed else []
+
+    async def by_serial(*_args: object) -> None:
+        calls.append("by serial number")
+
+    async def by_button(*_args: object, **_options: object) -> None:
+        calls.append("by button")
+
+    async def confirm() -> bool:
+        calls.append("asked")
+        return answer
+
+    monkeypatch.setattr(
+        commissioning, "devices_in_programming_mode", in_programming_mode
+    )
+    monkeypatch.setattr(
+        commissioning, "nm_individual_address_serial_number_write", by_serial
+    )
+    monkeypatch.setattr(commissioning, "_write_address_via_programming_mode", by_button)
+
+    async def program() -> None:
+        await commissioning.program_individual_address(
+            cast("XKNX", object()),
+            "1.1.5",
+            serial_number=bytes.fromhex("00FAE70AA822"),
+            confirm_shared_serial_number=confirm,
+        )
+
+    if pressed:
+        await program()
+        assert calls == ["by button"]
+    elif answer:
+        await program()
+        assert calls == ["asked", "by serial number"]
+    else:
+        with pytest.raises(SerialNumberDeclined):
+            await program()
+        assert calls == ["asked"]
+
+
 async def test_program_not_via_a_serial_number_devices_share(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

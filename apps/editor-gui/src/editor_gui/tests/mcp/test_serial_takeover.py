@@ -217,11 +217,11 @@ async def test_with_the_project_closed_nothing_is_said_to_start(
         assert bench.serial_number() == serial_to_project(_STORED)
 
 
-@pytest.mark.parametrize("scope", ["INDIVIDUAL_ADDRESS", "FULL", "PARTIAL"])
 async def test_a_serial_number_of_two_devices_addresses_none(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The address could go to the other one. Without the serial number the download runs."""
+    """The address could go to the other one. Without the serial number the download runs, and a
+    full one may find the device at its address."""
     async with _bench(tmp_path, monkeypatch) as bench:
         product = (await _data(bench.client, "catalog_list_products"))["items"][0]
         other = await _data(
@@ -234,7 +234,7 @@ async def test_a_serial_number_of_two_devices_addresses_none(
                 node_id=node_id,
                 serial_number=_FOUND_TEXT,
             )
-        arguments = {"node_id": bench.node_id, "scope": scope}
+        arguments = {"node_id": bench.node_id, "scope": "INDIVIDUAL_ADDRESS"}
         with pytest.raises(ToolError) as raised:
             await bench.client.call_tool(
                 "connection_program_device", {**arguments, "use_serial_number": True}
@@ -244,6 +244,9 @@ async def test_a_serial_number_of_two_devices_addresses_none(
         assert bench.device.written == []
         assert bench.queue.history == []
         await _data(bench.client, "connection_program_device", **arguments)
+        full = {"node_id": bench.node_id, "scope": "FULL", "use_serial_number": True}
+        await _data(bench.client, "connection_program_device", **full)
         assert bench.device.written == [
-            DownloadScope.FULL if scope == "PARTIAL" else DownloadScope[scope]
+            DownloadScope.INDIVIDUAL_ADDRESS,
+            DownloadScope.FULL,
         ]

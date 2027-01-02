@@ -72,6 +72,11 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
     if item.open_overwrite_question is not None and item.devices_to_forget != 0:
         entry["devices_to_forget"] = item.devices_to_forget
     if (
+        item.open_overwrite_question is not None
+        and item.shared_serial_number_owner is not None
+    ):
+        entry["shared_serial_number_owner"] = item.shared_serial_number_owner
+    if (
         item.open_serial_number_question is not None
         and item.serial_number_asked is not None
     ):
@@ -230,7 +235,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
         application in the device, or with devices_to_forget whether a DALI gateway may forget so
-        many lamps and sensors, null when it did not tell all: answer with connection_answer_overwrite), when asked
+        many lamps and sensors, null when it did not tell all, or with shared_serial_number_owner whether
+        the address may go to the device with a serial number that this other device of the project
+        has too: answer with connection_answer_overwrite), when asked
         awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
         serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
@@ -515,7 +522,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
         is its Yes (a full download overwrites the application), false its No. With
         ``devices_to_forget`` there, it asks instead whether a DALI gateway may forget so many
-        lamps and sensors the project does not know: true downloads all the same. Returns
+        lamps and sensors the project does not know: true downloads all the same. With
+        ``shared_serial_number_owner`` there, no device answers at the address, and the address
+        would go to the device with a serial number that this other device of the project has
+        too: true writes it, which may take the address from that device. Returns
         {answered: true}."""
         service = _operations()
 

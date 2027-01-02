@@ -534,9 +534,6 @@ class ProjectPlugin(ParamEdits):
             find_serial_owner=lambda device, serial: (
                 self.operations.address_serial_owner(device.node_id, serial)
             ),
-            get_program_scope=lambda device, scope: (
-                api.project.download_parts(device.node_id, scope).scope
-            ),
             is_coupler=api.project.is_coupler,
             get_unloaded_address=self._unloaded_address,
             find_product=api.catalog.find_product,
@@ -2704,12 +2701,8 @@ class ProjectPlugin(ParamEdits):
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
         target = DownloadTarget.capture(self._api.project, device)
-        by_serial = (
-            self._api.connection.use_serial_number
-            and request.shared_serial_number is not False
-        )
         use_serial = request.use_serial_number or (
-            scope is DownloadScope.FULL and by_serial
+            scope is DownloadScope.FULL and self._api.connection.use_serial_number
         )
         info = self._api.project.get_device_info(device.node_id) if use_serial else None
         serial = serial_from_project(info.serial_number) if info else None
@@ -2717,7 +2710,7 @@ class ProjectPlugin(ParamEdits):
         if request.use_serial_number and serial is None:
             read_serial = "required"
         elif (use_serial and info is None) or (
-            scope is DownloadScope.PARTIAL and by_serial
+            scope is DownloadScope.PARTIAL and self._api.connection.use_serial_number
         ):
             read_serial = "preferred"
         self._api.log.debug(
@@ -2737,7 +2730,7 @@ class ProjectPlugin(ParamEdits):
                 without_plugin=request.without_plugin,
                 current_address=request.current_address,
                 serial_number=serial,
-                shared_serial_number=request.shared_serial_number is True,
+                shared_serial_number=request.shared_serial_number,
                 read_serial=read_serial,
             )
         )

@@ -1095,6 +1095,7 @@ async def download(
     commission_serial_number_known: bool = False,
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     project_serial_number: bytes | None = None,
+    confirm_shared_serial_number: Callable[[], Awaitable[bool]] | None = None,
     confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     progress: Callable[[int, int], None] | None = None,
     confirm_full_download: Callable[[str], Awaitable[bool]] | None = None,
@@ -1150,7 +1151,8 @@ async def download(
     the one with the serial number, unless ``commission_serial_number_known`` or, with
     ``security``, when it is a new one that is not the project's;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
-    serial number (see :func:`.commissioning.program_individual_address`).
+    serial number, ``confirm_shared_serial_number`` before the address goes to the device with
+    ``commission_serial_number`` (see :func:`.commissioning.program_individual_address`).
     A device that got the address through programming mode, or is in that mode when it has the
     address already or gets it by serial number, is restarted and waited for before its application is loaded, as ETS does; not a
     KNX RF device.
@@ -1407,6 +1409,7 @@ async def download(
             serial_number_known=commission_serial_number_known,
             confirm_serial_number=confirm_serial_number,
             project_serial_number=project_serial_number,
+            confirm_shared_serial_number=confirm_shared_serial_number,
             mask_check=mask_check,
             restart=True,
         )

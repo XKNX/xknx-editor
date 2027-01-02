@@ -1,5 +1,6 @@
 """Operations without a panel."""
 
+import asyncio
 from concurrent.futures import Future
 from pathlib import Path
 from threading import Lock
@@ -18,6 +19,7 @@ from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP, OperationState
+from xknxeditor.app.programming import DeviceProgrammingError
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
@@ -343,12 +345,12 @@ def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
 @pytest.mark.parametrize(
     ("scope", "starts"),
     [
-        (DownloadScope.FULL, False),
+        (DownloadScope.FULL, True),
         (DownloadScope.INDIVIDUAL_ADDRESS, False),
         (DownloadScope.APPLICATION, True),
     ],
 )
-def test_the_serial_number_of_two_devices_gives_neither_an_address(
+def test_an_address_download_by_the_serial_number_of_two_devices_is_refused(
     scope: DownloadScope, starts: bool
 ) -> None:
     service, project, connection = _setup()
@@ -368,6 +370,47 @@ def test_the_serial_number_of_two_devices_gives_neither_an_address(
         assert item.message == S.SERIAL_NUMBER_ALREADY_USED.format(
             device="1.1.8 Switch"
         )
+
+
+async def _ask_shared(origin: str | None) -> tuple[Any, asyncio.Task[bool]]:
+    service, project, connection = _setup()
+    project.devices.append(
+        SimpleNamespace(node_id=8, name="Switch", individual_address="1.1.8", app=None)
+    )
+    project.get_device_info.return_value = SimpleNamespace(
+        serial_number=serial_to_project(_SERIAL)
+    )
+    connection.program_device.return_value = Future[Any]()
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=origin, serial_number=_SERIAL
+    )
+    ask = connection.program_device.call_args.kwargs["confirm_shared_serial_number"]
+    return item, asyncio.ensure_future(ask())
+
+
+@pytest.mark.parametrize("answer", [True, False])
+async def test_a_full_download_asks_in_operations_when_it_needs_the_shared_number(
+    answer: bool,
+) -> None:
+    item, asked = await _ask_shared(None)
+    await asyncio.sleep(0)
+    assert item.shared_serial_number_owner == "1.1.8 Switch"
+    question = item.open_overwrite_question
+    assert question is not None
+    question.set_result(answer)
+    assert await asked is answer
+    assert item.shared_serial_number_owner is None
+    assert item.open_overwrite_question is None
+
+
+async def test_an_mcp_client_gets_the_shared_number_as_the_error() -> None:
+    item, asked = await _ask_shared(ORIGIN_MCP)
+    with pytest.raises(DeviceProgrammingError) as raised:
+        await asked
+    assert str(raised.value) == S.SERIAL_NUMBER_ALREADY_USED.format(
+        device="1.1.8 Switch"
+    )
+    assert item.open_overwrite_question is None
 
 
 def test_a_confirmed_takeover_from_another_device_is_not_refused() -> None:

@@ -216,6 +216,8 @@ class QueueItem:
     serial_number: bytes | None = None
     # Confirmed by the user, as another device of the project has that serial number too.
     shared_serial_number: bool = False
+    # ``full_download_question`` asks whether to use the serial number this device has too.
+    shared_serial_number_owner: str | None = None
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)

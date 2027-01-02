@@ -228,7 +228,7 @@ async def test_a_canceled_download_takes_no_answer(tmp_path: Path) -> None:
         assert not overwrite.done() and not serial.done()
 
 
-async def test_a_question_about_forgotten_lamps_tells_their_number(
+async def test_a_question_about_lamps_or_a_serial_number_tells_what_it_is_about(
     tmp_path: Path,
 ) -> None:
     _ctx, mcp, plugin, _started = _setup(tmp_path)
@@ -246,6 +246,12 @@ async def test_a_question_about_forgotten_lamps_tells_their_number(
         item.devices_to_forget = None
         entry = (await _data(client, "connection_operations"))["active"][0]
         assert entry["devices_to_forget"] is None
+        assert "shared_serial_number_owner" not in entry
+        item.devices_to_forget = 0
+        item.shared_serial_number_owner = "1.1.8 Switch"
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert "devices_to_forget" not in entry
+        assert entry["shared_serial_number_owner"] == "1.1.8 Switch"
         await _data(
             client, "connection_answer_overwrite", overwrite=False, node_id=node_id
         )

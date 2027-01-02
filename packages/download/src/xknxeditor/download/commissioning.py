@@ -153,6 +153,7 @@ async def program_individual_address(
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
     project_serial_number: bytes | None = None,
+    confirm_shared_serial_number: Callable[[], Awaitable[bool]] | None = None,
     mask_check: DeviceMaskCheck | None = None,
     restart: bool = False,
 ) -> bytes | None:
@@ -171,6 +172,10 @@ async def program_individual_address(
     :func:`distinct_serial_number`), nor one while a device is in programming mode (see
     :func:`_serial_number_unless_programming_mode`, with ``serial_number_known``,
     ``confirm_serial_number`` and ``project_serial_number``).
+
+    ``confirm_shared_serial_number`` is given when ``serial_number`` may belong to another device:
+    it is asked before the address goes to the device with it, not when a programming button tells
+    which one is meant. No raises ``SerialNumberDeclined``, and nothing is written.
 
     ``mask_check`` refuses a device of another type than the application's before its address
     is written, where the device can be asked (see :func:`_refuse_other_type`); a KNX RF or
@@ -207,6 +212,8 @@ async def program_individual_address(
                 _may_replace, xknx, mask_check, target=None if ip else address
             ),
         )
+        if not pressed:
+            await _ask_about_shared(serial_number, confirm_shared_serial_number)
     medium = _domain_medium(domain_address, serial_number)
     async with broadcast_path(
         xknx,
@@ -233,6 +240,7 @@ async def program_individual_address(
                 confirm=confirm_serial_number,
                 project_serial_number=project_serial_number,
             )
+            await _ask_about_shared(serial_number, confirm_shared_serial_number)
             return await _program_rf_addresses(
                 xknx, address, domain_address, serial_number, security, path
             )
@@ -251,6 +259,18 @@ async def program_individual_address(
                 xknx, address, mask_check, restart=restart, security=security
             )
     return None
+
+
+async def _ask_about_shared(
+    serial_number: bytes | None, confirm: Callable[[], Awaitable[bool]] | None
+) -> None:
+    """Ask before the address goes to the device with ``serial_number``, which may be another one's
+    (``confirm_shared_serial_number`` of :func:`program_individual_address`)."""
+    if serial_number is not None and confirm is not None and not await confirm():
+        raise SerialNumberDeclined(
+            f"The serial number {serial_number.hex().upper()} may belong to another device; "
+            "the address was not written."
+        )
 
 
 async def address_in_use(
